@@ -15,8 +15,6 @@
       --text-primary: #0F172A;
       --text-secondary: #475569;
       --text-muted: #94A3B8;
-      --btn-primary-bg: #0F172A;
-      --btn-primary-hover: #1E293B;
       --shadow-card: 0 20px 50px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.04);
     }
 
@@ -49,7 +47,7 @@
 
     .page-container {
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       margin: 0 auto;
       padding: 0 20px;
     }
@@ -126,24 +124,24 @@
 
     /* 主体内容 */
     main {
-      padding: 52px 0 24px;
-    }
-
-    .cards-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
+      padding: 56px 0 24px;
     }
 
     .about-card {
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 32px;
+      padding: 36px;
       box-shadow: var(--shadow-card);
     }
 
-    .card-title {
+    .about-section + .about-section {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .section-title {
       font-size: 20px;
       font-weight: 650;
       letter-spacing: -0.025em;
@@ -152,87 +150,26 @@
       margin-bottom: 14px;
     }
 
-    .card-body {
+    .section-body {
       font-size: 15px;
       color: var(--text-secondary);
-      line-height: 1.8;
+      line-height: 1.85;
     }
 
-    /* 工具由来子卡片 */
-    .story-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 6px;
+    /* 行内文字链接 */
+    .inline-link {
+      color: #0F172A;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: #94A3B8;
+      text-decoration-thickness: 1.5px;
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
     }
 
-    .story-subcard {
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 22px;
-    }
-
-    .story-name {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15.5px;
-      font-weight: 650;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-      letter-spacing: -0.015em;
-    }
-
-    .story-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .story-dot.indigo {
-      background-color: #4F6EF7;
-    }
-
-    .story-dot.emerald {
-      background-color: #10B981;
-    }
-
-    .story-desc {
-      font-size: 14.5px;
-      color: var(--text-secondary);
-      line-height: 1.78;
-    }
-
-    /* 收尾卡片与引导按钮 */
-    .closing-card {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 20px;
-    }
-
-    .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 550;
-      color: #FFFFFF;
-      background-color: var(--btn-primary-bg);
-      border: 1px solid var(--btn-primary-bg);
-      border-radius: 11px;
-      padding: 10px 20px;
-      text-decoration: none;
-      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.35);
-      transition: background-color 0.18s ease, border-color 0.18s ease;
-    }
-
-    .cta-btn:hover {
-      background-color: var(--btn-primary-hover);
-      border-color: var(--btn-primary-hover);
+    .inline-link:hover {
+      color: #2563EB;
+      text-decoration-color: #2563EB;
     }
 
     /* 极简版权页脚 */
@@ -262,43 +199,27 @@
       }
 
       main {
-        padding: 28px 0 16px;
-      }
-
-      .cards-stack {
-        gap: 16px;
+        padding: 32px 0 16px;
       }
 
       .about-card {
-        padding: 22px 20px;
+        padding: 26px 22px;
         border-radius: 18px;
       }
 
-      .card-title {
+      .about-section + .about-section {
+        margin-top: 24px;
+        padding-top: 24px;
+      }
+
+      .section-title {
         font-size: 18px;
         margin-bottom: 10px;
       }
 
-      .card-body {
+      .section-body {
         font-size: 14.5px;
-      }
-
-      .story-subcard {
-        padding: 16px 16px;
-        border-radius: 12px;
-      }
-
-      .story-name {
-        font-size: 15px;
-      }
-
-      .story-desc {
-        font-size: 14px;
-      }
-
-      .cta-btn {
-        width: 100%;
-        height: 44px;
+        line-height: 1.8;
       }
     }
   </style>
@@ -316,35 +237,17 @@
 
   <main>
     <div class="page-container">
-      <div class="cards-stack">
-        <!-- 区块一：关于这个小站 -->
-        <section class="about-card" aria-labelledby="about-site-heading">
-          <h1 class="card-title" id="about-site-heading">关于这个小站</h1>
-          <p class="card-body">之前一直没正经搭过属于自己的免费网页，纯粹是抱着“多尝试一下”的心态，把平时零散折腾出来的几个桌面小工具汇总到了这里。没有复杂的商业包装，就是一个安静存放作品、方便有需要的人随手取用的小角落。</p>
+      <article class="about-card">
+        <section class="about-section" aria-labelledby="about-site-heading">
+          <h1 class="section-title" id="about-site-heading">关于这个小站</h1>
+          <p class="section-body">之前一直没正经搭过属于自己的免费网页，纯粹是抱着“多尝试一下”的心态，把平时零散折腾出来的桌面小工具汇总到了这里。没有复杂的商业包装，就是一个安静存放作品、方便有需要的人随手取用的小角落。</p>
         </section>
 
-        <!-- 区块二：工具背后的由来 -->
-        <section class="about-card" aria-labelledby="about-tools-heading">
-          <h2 class="card-title" id="about-tools-heading">工具背后的由来</h2>
-          <div class="story-list">
-            <article class="story-subcard">
-              <h3 class="story-name"><span class="story-dot indigo" aria-hidden="true"></span>思维导图工作台</h3>
-              <p class="story-desc">最初做它的原因很简单：家里那位恰好需要。市面上的导图工具要么过于臃肿，要么强制联网登录，于是干脆自己动手写了一个纯本地运行的轻量桌面版。后来顺手把细节打磨完善了，想着既然挺好用，不如拿出来分享给同样需要安静整理思绪的有缘人。</p>
-            </article>
-
-            <article class="story-subcard">
-              <h3 class="story-name"><span class="story-dot emerald" aria-hidden="true"></span>IdleMeter</h3>
-              <p class="story-desc">诞生于工作空闲时间的一次突发奇想。某天闲来无事，想做一个纯粹记录下班倒计时、周末进度和今日结算的“无聊”小玩意。没想到做完自己放在桌面上还挺解压，便一并放了上来。</p>
-            </article>
-          </div>
+        <section class="about-section" aria-labelledby="about-dev-heading">
+          <h2 class="section-title" id="about-dev-heading">关于开发者</h2>
+          <p class="section-body">一个喜欢用代码解决生活与工作小需求的折腾者。站内所有工具均纯本地运行、免费使用且无任何广告，希望能恰好帮上你一点忙。如果你在使用中遇到任何问题，或有其他想法与建议，欢迎随时<a class="inline-link" href="/contact.html">联系开发者</a>。</p>
         </section>
-
-        <!-- 区块三：极简收尾卡片 -->
-        <section class="about-card closing-card" aria-label="结语与联系入口">
-          <p class="card-body">一个喜欢用代码解决生活与工作小需求的折腾者。站内所有工具均免费使用、无任何广告，希望能恰好帮上你一点忙。</p>
-          <a class="cta-btn" href="/contact.html">联系开发者 →</a>
-        </section>
-      </div>
+      </article>
     </div>
   </main>
 

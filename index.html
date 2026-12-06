@@ -897,33 +897,16 @@
       transform: scaleX(0);
     }
 
-    /* 页脚（底部留足安全距离，避免被 iPhone Safari 地址栏遮挡） */
+    /* 极简版权页脚 */
     footer {
-      border-top: 1px solid var(--border);
       padding: 40px 0 calc(64px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .footer-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .footer-desc {
-      font-size: 14px;
-      color: var(--text-secondary);
+      text-align: center;
     }
 
     .footer-copy {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 13px;
+      color: #94A3B8;
+      letter-spacing: 0.01em;
     }
 
     /* 中等屏幕微调 */
@@ -1329,11 +1312,9 @@
     </div>
   </main>
 
-  <footer id="contact">
-    <div class="container footer-inner">
-      <h2 class="footer-title">联系 / 反馈</h2>
-      <p class="footer-desc">如有使用问题、功能建议或反馈交流，欢迎先通过对应项目的 GitHub 仓库留言，更多联系方式即将补充。</p>
-      <p class="footer-copy">&copy; Bluen01</p>
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
     </div>
   </footer>
 

@@ -462,10 +462,10 @@
 
     .visual-stage.theme-indigo {
       background:
-        radial-gradient(circle at 20% 18%, rgba(79, 110, 247, 0.24), transparent 52%),
-        radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.18), transparent 48%),
-        linear-gradient(145deg, #0F1320 0%, #181C28 55%, #1E2538 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        radial-gradient(circle at 18% 18%, rgba(99, 102, 241, 0.15), transparent 54%),
+        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.12), transparent 50%),
+        linear-gradient(145deg, #F1F5F9 0%, #EEF2FF 55%, #F5F3FF 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
     .visual-stage.theme-emerald {
@@ -489,214 +489,161 @@
       box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.2);
     }
 
-    /* Indigo 概念 UI 预览：100% 自适应宽度 */
-    .ui-indigo-window {
+    /* Indigo 概念 UI 预览：亮色点阵画布 + 顶部工具栏 + 彩色渐变节点 */
+    .ui-mm-window {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       min-width: 0;
-      background: #181C28;
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.09);
       border-radius: 14px;
       overflow: hidden;
       box-shadow:
-        0 24px 48px -12px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(79, 110, 247, 0.16);
-      color: #E2E8F0;
-      font-size: 11px;
+        0 20px 44px -14px rgba(15, 23, 42, 0.14),
+        0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      color: #0F172A;
     }
 
-    .ui-indigo-topbar {
-      height: 32px;
-      padding: 0 12px;
-      background: #131722;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    .ui-mm-toolbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
-    .ui-dots {
+    .ui-mm-tools {
       display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .ui-dots span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    .ui-indigo-title {
-      font-size: 11px;
-      color: #94A3B8;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      align-items: center;
+      gap: 4px;
       min-width: 0;
+      overflow: hidden;
     }
 
-    .ui-indigo-saved {
+    .ui-mm-pill {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: #475569;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 2.5px 6.5px;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .ui-mm-saved {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 10px;
-      color: #93C5FD;
-      background: rgba(79, 110, 247, 0.16);
-      padding: 2px 7px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .ui-indigo-saved::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #4F6EF7;
-    }
-
-    .ui-indigo-body {
-      display: grid;
-      grid-template-columns: minmax(0, 30%) minmax(0, 70%);
-      min-height: 214px;
-    }
-
-    .ui-indigo-sidebar {
-      background: #12151F;
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 11px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .ui-side-label {
       font-size: 9.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #64748B;
-      padding: 0 5px 2px;
-    }
-
-    .ui-side-item {
-      padding: 5px 7px;
-      border-radius: 7px;
-      font-size: 10.5px;
-      color: #94A3B8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .ui-side-item.is-active {
-      background: rgba(79, 110, 247, 0.22);
-      color: #FFFFFF;
-      border: 1px solid rgba(79, 110, 247, 0.35);
-    }
-
-    .ui-side-foot {
-      margin-top: auto;
-      padding: 5px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.04);
-      color: #94A3B8;
-      font-size: 9.5px;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ui-indigo-canvas {
-      padding: 14px 12px;
-      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-      background-size: 14px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .mm-tree {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      justify-content: center;
-      min-width: 0;
-    }
-
-    .mm-root {
-      background: linear-gradient(135deg, #4F6EF7 0%, #3B5BDB 100%);
-      color: #FFFFFF;
-      font-weight: 600;
-      font-size: 11px;
-      padding: 8px 11px;
-      border-radius: 9px;
-      box-shadow: 0 8px 20px -4px rgba(79, 110, 247, 0.55);
+      font-weight: 500;
+      color: #059669;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .mm-branches {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      position: relative;
-      padding-left: 12px;
-      min-width: 0;
-    }
-
-    .mm-branches::before {
+    .ui-mm-saved::before {
       content: "";
-      position: absolute;
-      left: 0;
-      top: 13px;
-      bottom: 13px;
-      width: 1.5px;
-      background: rgba(148, 163, 184, 0.32);
-    }
-
-    .mm-node {
-      position: relative;
-      background: #212636;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: #E2E8F0;
-      padding: 5px 9px;
-      border-radius: 7px;
-      font-size: 10.5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mm-node::before {
-      content: "";
-      position: absolute;
-      left: -12px;
-      top: 50%;
-      width: 12px;
-      height: 1.5px;
-      background: rgba(148, 163, 184, 0.32);
-    }
-
-    .mm-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.18);
+    }
+
+    .ui-mm-canvas {
+      background-color: #F8FAFC;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 24px 16px;
+      min-height: 214px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .mm-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .mm-root-pill {
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.42);
+      white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .mm-curves {
+      width: 34px;
+      height: 126px;
+      flex-shrink: 0;
+      display: block;
+      overflow: visible;
+    }
+
+    .mm-children {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .mm-grad-node {
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 550;
+      padding: 6.5px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+      line-height: 1.3;
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.25);
+    }
+
+    .mm-grad-indigo {
+      background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+    }
+
+    .mm-grad-emerald {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    }
+
+    .mm-grad-purple {
+      background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    }
+
+    .mm-group-frame {
+      position: relative;
+      border: 1.5px dashed #A855F7;
+      background: rgba(168, 85, 247, 0.06);
+      border-radius: 10px;
+      padding: 15px 7px 6px;
+    }
+
+    .mm-group-label {
+      position: absolute;
+      top: 2px;
+      left: 7px;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #9333EA;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     /* Emerald 概念 UI 预览：100% 自适应宽度 */
@@ -1072,95 +1019,73 @@
         border-radius: 14px;
       }
 
-      .ui-indigo-window {
+      .ui-mm-window {
         max-width: 100%;
         border-radius: 10px;
       }
 
-      .ui-indigo-topbar {
-        height: 24px;
-        padding: 0 9px;
-      }
-
-      .ui-dots span {
-        width: 5px;
-        height: 5px;
-      }
-
-      .ui-indigo-title {
-        font-size: 9.5px;
-      }
-
-      .ui-indigo-saved {
-        font-size: 8.5px;
-        padding: 1px 6px;
-      }
-
-      .ui-indigo-body {
-        grid-template-columns: minmax(0, 29%) minmax(0, 71%);
-        min-height: 130px;
-      }
-
-      .ui-indigo-sidebar {
-        padding: 7px 6px;
+      .ui-mm-toolbar {
+        padding: 4.5px 7px;
         gap: 4px;
       }
 
-      .ui-side-label {
-        font-size: 8px;
-        padding: 0 3px 1px;
+      .ui-mm-tools {
+        gap: 3px;
       }
 
-      .ui-side-item {
+      .ui-mm-pill {
+        font-size: 7.5px;
+        padding: 1.5px 4.5px;
+        border-radius: 4px;
+      }
+
+      .ui-mm-saved {
+        font-size: 7.5px;
+        gap: 3px;
+      }
+
+      .ui-mm-saved::before {
+        width: 4.5px;
+        height: 4.5px;
+      }
+
+      .ui-mm-canvas {
+        min-height: 132px;
+        padding: 10px 8px;
+        background-size: 12px 12px;
+      }
+
+      .mm-root-pill {
         font-size: 9px;
-        padding: 3px 5px;
-        border-radius: 5px;
+        padding: 5.5px 8px;
+        border-radius: 7px;
       }
 
-      .ui-side-foot {
-        font-size: 8px;
-        padding: 3px 4px;
+      .mm-curves {
+        width: 22px;
+        height: 92px;
       }
 
-      .ui-indigo-canvas {
-        padding: 8px 8px;
+      .mm-children {
+        gap: 6px;
       }
 
-      .mm-tree {
-        gap: 8px;
-      }
-
-      .mm-root {
-        font-size: 9.5px;
-        padding: 5px 8px;
+      .mm-grad-node {
+        font-size: 8.5px;
+        padding: 4px 7px;
         border-radius: 6px;
       }
 
-      .mm-branches {
-        gap: 5px;
-        padding-left: 9px;
+      .mm-group-frame {
+        padding: 11px 5px 4px;
+        border-radius: 7px;
+        border-width: 1.2px;
       }
 
-      .mm-branches::before {
-        top: 10px;
-        bottom: 10px;
-      }
-
-      .mm-node {
-        font-size: 9px;
-        padding: 3.5px 6px;
-        border-radius: 5px;
-        gap: 4px;
-      }
-
-      .mm-node::before {
-        left: -9px;
-        width: 9px;
-      }
-
-      .mm-dot {
-        width: 4.5px;
-        height: 4.5px;
+      .mm-group-label {
+        font-size: 7px;
+        top: 1.5px;
+        left: 5px;
       }
 
       .ui-emerald-card {
@@ -1417,27 +1342,30 @@
 
       if (tool.theme === "indigo") {
         return `
-          <div class="ui-indigo-window" aria-hidden="true">
-            <div class="ui-indigo-topbar">
-              <div class="ui-dots"><span></span><span></span><span></span></div>
-              <div class="ui-indigo-title">MindMap Workbench</div>
-              <div class="ui-indigo-saved">已自动保存</div>
-            </div>
-            <div class="ui-indigo-body">
-              <div class="ui-indigo-sidebar">
-                <div class="ui-side-label">工作区</div>
-                <div class="ui-side-item is-active">产品架构拆解</div>
-                <div class="ui-side-item">长文读书笔记</div>
-                <div class="ui-side-item">季度目标规划</div>
-                <div class="ui-side-foot">飞书 / 本地导入</div>
+          <div class="ui-mm-window" aria-hidden="true">
+            <div class="ui-mm-toolbar">
+              <div class="ui-mm-tools">
+                <span class="ui-mm-pill">添加子节点</span>
+                <span class="ui-mm-pill">新建画框</span>
+                <span class="ui-mm-pill">导出 JPG</span>
+                <span class="ui-mm-pill">飞书导入</span>
               </div>
-              <div class="ui-indigo-canvas">
-                <div class="mm-tree">
-                  <div class="mm-root">核心主题</div>
-                  <div class="mm-branches">
-                    <div class="mm-node"><span class="mm-dot" style="background:#60A5FA;"></span>多级节点梳理</div>
-                    <div class="mm-node"><span class="mm-dot" style="background:#818CF8;"></span>自定义存储</div>
-                    <div class="mm-node"><span class="mm-dot" style="background:#34D399;"></span>高清大图导出</div>
+              <div class="ui-mm-saved">已自动保存</div>
+            </div>
+            <div class="ui-mm-canvas">
+              <div class="mm-diagram">
+                <div class="mm-root-pill">思维导图工作台</div>
+                <svg class="mm-curves" viewBox="0 0 36 126" preserveAspectRatio="none">
+                  <path d="M0 63 C18 63, 18 18, 36 18" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M0 63 C18 63, 18 58, 36 58" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M0 63 C18 63, 18 106, 36 106" fill="none" stroke="#A855F7" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="mm-children">
+                  <div class="mm-grad-node mm-grad-indigo">节点与高效编辑</div>
+                  <div class="mm-grad-node mm-grad-emerald">Ctrl 框选与批量操作</div>
+                  <div class="mm-group-frame">
+                    <span class="mm-group-label">分组画框</span>
+                    <div class="mm-grad-node mm-grad-purple">PS 色彩与高清导出</div>
                   </div>
                 </div>
               </div>

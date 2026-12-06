@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>联系开发者 · Bluen01</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
     :root {
       --bg: #F8FAFC;
@@ -338,56 +339,6 @@
       cursor: not-allowed;
     }
 
-    /* 底部备选联系方式卡片 */
-    .alt-card {
-      margin-top: 20px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 24px;
-    }
-
-    .alt-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-
-    .alt-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .alt-link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: inherit;
-      color: var(--text-secondary);
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 12px;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-    }
-
-    .alt-link-btn:hover {
-      background-color: var(--btn-secondary-hover);
-      color: var(--text-primary);
-      border-color: #CBD5E1;
-    }
-
-    .alt-link-btn.is-hidden {
-      display: none;
-    }
-
     /* 手机端适配 */
     @media (max-width: 767px) {
       .nav-container {
@@ -426,11 +377,6 @@
 
       .form-textarea {
         min-height: 140px;
-      }
-
-      .alt-card {
-        padding: 18px;
-        border-radius: 14px;
       }
     }
   </style>
@@ -508,7 +454,7 @@
               type="text"
               class="form-input"
               maxlength="120"
-              placeholder="选填，留下邮箱或微信号方便回复你"
+              placeholder="选填，留下你的联系方式"
             >
           </div>
 
@@ -527,23 +473,10 @@
           <button type="submit" class="submit-btn" id="submitBtn">发送留言</button>
         </form>
       </section>
-
-      <!-- 底部备选联系方式卡片 -->
-      <aside class="alt-card" aria-label="其他联系与反馈渠道">
-        <div class="alt-title">其他开源反馈渠道</div>
-        <div class="alt-links">
-          <a class="alt-link-btn" href="https://github.com/Bluen01" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
-          <a class="alt-link-btn" href="https://github.com/Bluen01/mindmap-workbench/issues" target="_blank" rel="noopener noreferrer">思维导图工作台 Issues</a>
-          <a class="alt-link-btn" href="https://github.com/Bluen01/PayTick-Releases/issues" target="_blank" rel="noopener noreferrer">IdleMeter Issues</a>
-          <button type="button" class="alt-link-btn is-hidden" id="copyEmailBtn">一键复制邮箱</button>
-        </div>
-      </aside>
     </div>
   </main>
 
   <script>
-    // 可选邮箱配置：填入邮箱后底部将自动显示“一键复制邮箱”按钮，留空则隐藏
-    const EMAIL = "";
     const API_ENDPOINT = "https://api.bluen01.ccwu.cc/api/contact";
 
     // 智能返回按钮：本站来源且存在历史记录时回退，否则兜底跳转首页 /
@@ -651,41 +584,6 @@
         submitBtn.textContent = "发送留言";
       }
     });
-
-    // 可选邮箱复制按钮
-    async function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
-
-    const copyEmailBtn = document.getElementById("copyEmailBtn");
-    if (EMAIL && EMAIL.trim()) {
-      const cleanEmail = EMAIL.trim();
-      copyEmailBtn.classList.remove("is-hidden");
-      let emailTimer = null;
-      copyEmailBtn.addEventListener("click", async () => {
-        try {
-          await copyText(cleanEmail);
-          copyEmailBtn.textContent = "已复制邮箱";
-        } catch {
-          copyEmailBtn.textContent = "复制失败";
-        }
-        clearTimeout(emailTimer);
-        emailTimer = setTimeout(() => {
-          copyEmailBtn.textContent = "一键复制邮箱";
-        }, 2000);
-      });
-    }
   </script>
 </body>
 </html>

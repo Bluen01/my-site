@@ -67,14 +67,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
     }
 
-    .brand {
-      font-size: 16px;
-      font-weight: 650;
-      letter-spacing: -0.025em;
-      color: var(--text-primary);
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      font-size: 15px;
+      font-weight: 500;
+      color: #64748B;
       text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+
+    .nav-link:hover {
+      color: #0F172A;
+    }
+
+    .nav-link.is-active {
+      color: #0F172A;
+      font-weight: 600;
     }
 
     .nav-contact-btn {
@@ -92,6 +110,8 @@
       font-family: inherit;
       text-decoration: none;
       line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
@@ -1269,8 +1289,11 @@
 <body>
   <header>
     <div class="container nav">
-      <a class="brand" href="#">Bluen01</a>
-      <a class="nav-contact-btn" href="contact.html">联系开发者</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link is-active" href="/" aria-current="page">首页</a>
+        <a class="nav-link" href="/about.html">关于</a>
+      </nav>
+      <a class="nav-contact-btn" href="/contact.html">联系开发者</a>
     </div>
   </header>
 

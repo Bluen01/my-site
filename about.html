@@ -77,24 +77,33 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .nav-link {
-      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
       font-weight: 500;
       color: #64748B;
+      background: transparent;
       text-decoration: none;
       white-space: nowrap;
-      transition: color 0.18s ease;
+      line-height: 1.4;
+      transition: all 0.2s ease;
     }
 
     .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
       color: #0F172A;
     }
 
-    .nav-link.is-active {
+    .nav-link.is-active,
+    .nav-link.is-active:hover {
+      background: rgba(15, 23, 42, 0.07);
       color: #0F172A;
       font-weight: 600;
     }
@@ -103,26 +112,34 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13.5px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 500;
-      color: var(--text-secondary);
-      background-color: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 6px 15px;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
       cursor: pointer;
       font-family: inherit;
       text-decoration: none;
       line-height: 1.4;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: background-color 0.2s ease;
     }
 
     .nav-contact-btn:hover {
-      background-color: #FFFFFF;
-      color: var(--text-primary);
-      border-color: var(--border-strong);
+      background: #1E293B;
+    }
+
+    .nav-contact-btn svg {
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-contact-btn:hover svg {
+      transform: translateX(2px);
     }
 
     /* 主体内容 */
@@ -200,6 +217,16 @@
         height: 54px;
       }
 
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 14px;
+        font-size: 13.5px;
+      }
+
       .page-container {
         padding: 0;
       }
@@ -237,7 +264,13 @@
         <a class="nav-link" href="/">首页</a>
         <a class="nav-link is-active" href="/about.html" aria-current="page">关于</a>
       </nav>
-      <a class="nav-contact-btn" href="/contact.html">联系开发者</a>
+      <a class="nav-contact-btn" href="/contact.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
     </div>
   </header>
 

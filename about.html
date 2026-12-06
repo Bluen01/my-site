@@ -36,6 +36,9 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
 
     .nav-container {
@@ -124,7 +127,8 @@
 
     /* 主体内容 */
     main {
-      padding: 56px 0 24px;
+      flex: 1;
+      padding: 48px 0 24px;
     }
 
     .about-card {
@@ -147,12 +151,14 @@
     .card-body {
       font-size: 15px;
       color: var(--text-secondary);
-      line-height: 1.75;
+      line-height: 1.8;
+      text-align: justify;
+      text-justify: inter-ideograph;
       text-wrap: pretty;
     }
 
     .card-body + .card-body {
-      margin-top: 14px;
+      margin-top: 16px;
     }
 
     /* 行内文字链接 */
@@ -163,7 +169,7 @@
       text-decoration: underline;
       text-underline-offset: 4px;
       text-decoration-color: #94A3B8;
-      text-decoration-thickness: 1.5px;
+      text-decoration-thickness: 1px;
       transition: color 0.18s ease, text-decoration-color 0.18s ease;
     }
 
@@ -174,7 +180,7 @@
 
     /* 极简版权页脚 */
     footer {
-      padding: 40px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 24px 0 calc(24px + env(safe-area-inset-bottom, 0px));
       text-align: center;
     }
 
@@ -195,16 +201,17 @@
       }
 
       .page-container {
-        padding: 0 16px;
+        padding: 0;
       }
 
       main {
-        padding: 32px 0 16px;
+        padding: 28px 0 24px;
       }
 
       .about-card {
-        padding: 26px 22px;
-        border-radius: 18px;
+        margin: 0 16px;
+        padding: 24px 22px;
+        border-radius: 16px;
       }
 
       .card-title {
@@ -213,8 +220,12 @@
       }
 
       .card-body {
-        font-size: 14.5px;
-        line-height: 1.75;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .card-body + .card-body {
+        margin-top: 16px;
       }
     }
   </style>

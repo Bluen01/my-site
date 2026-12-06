@@ -135,25 +135,23 @@
       box-shadow: var(--shadow-card);
     }
 
-    .about-section + .about-section {
-      margin-top: 30px;
-      padding-top: 30px;
-      border-top: 1px solid #F1F5F9;
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 650;
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
       letter-spacing: -0.025em;
-      color: var(--text-primary);
+      color: #0F172A;
       line-height: 1.3;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
-    .section-body {
+    .card-body {
       font-size: 15px;
       color: var(--text-secondary);
       line-height: 1.85;
+    }
+
+    .card-body + .card-body {
+      margin-top: 14px;
     }
 
     /* 行内文字链接 */
@@ -207,17 +205,12 @@
         border-radius: 18px;
       }
 
-      .about-section + .about-section {
-        margin-top: 24px;
-        padding-top: 24px;
+      .card-title {
+        font-size: 20px;
+        margin-bottom: 14px;
       }
 
-      .section-title {
-        font-size: 18px;
-        margin-bottom: 10px;
-      }
-
-      .section-body {
+      .card-body {
         font-size: 14.5px;
         line-height: 1.8;
       }
@@ -237,16 +230,10 @@
 
   <main>
     <div class="page-container">
-      <article class="about-card">
-        <section class="about-section" aria-labelledby="about-site-heading">
-          <h1 class="section-title" id="about-site-heading">关于这个小站</h1>
-          <p class="section-body">之前一直没正经搭过属于自己的免费网页，纯粹是抱着“多尝试一下”的心态，把平时零散折腾出来的桌面小工具汇总到了这里。没有复杂的商业包装，就是一个安静存放作品、方便有需要的人随手取用的小角落。</p>
-        </section>
-
-        <section class="about-section" aria-labelledby="about-dev-heading">
-          <h2 class="section-title" id="about-dev-heading">关于开发者</h2>
-          <p class="section-body">一个喜欢用代码解决生活与工作小需求的折腾者。站内所有工具均纯本地运行、免费使用且无任何广告，希望能恰好帮上你一点忙。如果你在使用中遇到任何问题，或有其他想法与建议，欢迎随时<a class="inline-link" href="/contact.html">联系开发者</a>。</p>
-        </section>
+      <article class="about-card" aria-labelledby="about-heading">
+        <h1 class="card-title" id="about-heading">关于本站</h1>
+        <p class="card-body">本站用于汇总与分享个人开发的轻量级桌面效率工具。所有软件均支持纯本地运行，免费使用且无任何广告，旨在为日常工作与生活提供简洁实用的辅助。</p>
+        <p class="card-body">如在使用过程中遇到问题，或有任何功能建议与合作意向，欢迎随时<a class="inline-link" href="/contact.html">联系开发者</a>。</p>
       </article>
     </div>
   </main>

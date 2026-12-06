@@ -3,9 +3,487 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的个人主页</title>
+  <title>Bluen01 · 免费工具</title>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-subtle: #F1F1F3;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #9CA3AF;
+      --btn-primary-bg: #18181B;
+      --btn-primary-hover: #27272A;
+      --btn-secondary-hover: #F4F4F5;
+      --badge-bg: #F4F4F5;
+      --badge-border: #E4E4E7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 顶部极简导航栏 */
+    header {
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-contact-btn {
+      font-size: 14px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background-color: var(--btn-secondary-hover);
+      color: var(--text-primary);
+    }
+
+    /* 主体内容 */
+    main {
+      padding: 72px 0 96px;
+    }
+
+    .section-header {
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    /* 工具卡片网格 */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .tool-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tool-top {
+      margin-bottom: 24px;
+    }
+
+    .tool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tool-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .version-tag {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-secondary);
+      background-color: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .tool-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+
+    .tool-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 操作按钮组 */
+    .tool-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      border: 1px solid var(--btn-primary-bg);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+      border-color: var(--btn-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--btn-secondary-hover);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--btn-secondary-hover);
+      color: var(--text-primary);
+    }
+
+    .tool-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* 底部联系 / 反馈占位区 */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 0 64px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .footer-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .footer-copy {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 720px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      main {
+        padding: 48px 0 64px;
+      }
+
+      .section-title {
+        font-size: 24px;
+      }
+
+      .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .tool-card {
+        padding: 22px;
+      }
+
+      .tool-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tool-actions .btn-primary {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
 </head>
 <body>
-  <p>欢迎来到我的个人主页。</p>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">Bluen01</a>
+      <button type="button" class="nav-contact-btn" id="contactBtn">联系 / 反馈</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section aria-labelledby="tools-heading">
+        <div class="section-header">
+          <h1 class="section-title" id="tools-heading">免费工具</h1>
+          <p class="section-subtitle">轻量、开源、开箱即用的桌面小工具，持续更新。</p>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <h2 class="footer-title">联系 / 反馈</h2>
+      <p class="footer-desc">如有使用问题、功能建议或反馈交流，欢迎先通过对应项目的 GitHub 仓库留言，更多联系方式即将补充。</p>
+      <p class="footer-copy">&copy; Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    // 免费工具配置列表：新增工具只需在此数组追加对象即可
+    const TOOLS = [
+      {
+        repo: "Bluen01/mindmap-workbench",
+        name: "思维导图工具",
+        description: "轻量高效的本地思维导图与大纲整理桌面工具"
+      },
+      {
+        repo: "Bluen01/PayTick-Releases",
+        name: "摸鱼小工具",
+        description: "支持今日结算单、假期倒计时与桌面提醒的轻量化摸鱼助手"
+      }
+    ];
+
+    const FALLBACK_NOTE = "支持 Windows 10/11 · 若浏览器拦截请点击‘保留’即可运行";
+
+    document.getElementById("contactBtn").addEventListener("click", () => {
+      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function formatSizeMB(bytes) {
+      if (typeof bytes !== "number" || Number.isNaN(bytes) || bytes <= 0) {
+        return "";
+      }
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    function pickDownloadAsset(assets) {
+      if (!Array.isArray(assets)) return null;
+      const exeAsset = assets.find(
+        (asset) => typeof asset.name === "string" && asset.name.toLowerCase().endsWith(".exe")
+      );
+      if (exeAsset) return exeAsset;
+      return (
+        assets.find(
+          (asset) => typeof asset.name === "string" && asset.name.toLowerCase().endsWith(".zip")
+        ) || null
+      );
+    }
+
+    function createToolCard(tool) {
+      const repoUrl = `https://github.com/${tool.repo}`;
+      const fallbackReleaseUrl = `${repoUrl}/releases/latest`;
+
+      const card = document.createElement("article");
+      card.className = "tool-card";
+      card.innerHTML = `
+        <div class="tool-top">
+          <div class="tool-header">
+            <h2 class="tool-name"></h2>
+            <span class="version-tag">获取版本中…</span>
+          </div>
+          <p class="tool-desc"></p>
+          <p class="tool-meta">安装包大小：获取中…</p>
+        </div>
+        <div>
+          <div class="tool-actions">
+            <a class="btn btn-primary" href="${fallbackReleaseUrl}" target="_blank" rel="noopener noreferrer">直接下载</a>
+            <button type="button" class="btn btn-secondary">复制链接</button>
+            <a class="btn btn-ghost" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+          </div>
+          <p class="tool-note">${FALLBACK_NOTE}</p>
+        </div>
+      `;
+
+      card.querySelector(".tool-name").textContent = tool.name;
+      card.querySelector(".tool-desc").textContent = tool.description;
+
+      const versionEl = card.querySelector(".version-tag");
+      const metaEl = card.querySelector(".tool-meta");
+      const downloadBtn = card.querySelector(".btn-primary");
+      const copyBtn = card.querySelector(".btn-secondary");
+
+      let currentDownloadUrl = fallbackReleaseUrl;
+      let copyTimer = null;
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await copyText(currentDownloadUrl);
+          copyBtn.textContent = "已复制链接";
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = "复制链接";
+          }, 2000);
+        } catch {
+          copyBtn.textContent = "复制失败";
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = "复制链接";
+          }, 2000);
+        }
+      });
+
+      return {
+        element: card,
+        applyRelease(release) {
+          const tagName = release && release.tag_name ? release.tag_name : "最新版本";
+          versionEl.textContent = tagName;
+
+          const asset = pickDownloadAsset(release && release.assets);
+          if (asset && asset.browser_download_url) {
+            currentDownloadUrl = asset.browser_download_url;
+            downloadBtn.href = currentDownloadUrl;
+            downloadBtn.removeAttribute("target");
+            const sizeText = formatSizeMB(asset.size);
+            metaEl.textContent = sizeText ? `安装包大小：${sizeText}` : "安装包大小：未知";
+          } else {
+            currentDownloadUrl = fallbackReleaseUrl;
+            downloadBtn.href = currentDownloadUrl;
+            downloadBtn.target = "_blank";
+            metaEl.textContent = "安装包大小：前往 Release 查看";
+          }
+        },
+        applyFallback() {
+          versionEl.textContent = "最新版本";
+          currentDownloadUrl = fallbackReleaseUrl;
+          downloadBtn.href = currentDownloadUrl;
+          downloadBtn.target = "_blank";
+          metaEl.textContent = "安装包大小：前往 Release 查看";
+        }
+      };
+    }
+
+    async function syncToolRelease(tool, cardController) {
+      const apiUrl = `https://api.github.com/repos/${tool.repo}/releases/latest`;
+      try {
+        const response = await fetch(apiUrl, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        cardController.applyRelease(data);
+      } catch {
+        cardController.applyFallback();
+      }
+    }
+
+    function initTools() {
+      const grid = document.getElementById("toolsGrid");
+      TOOLS.forEach((tool) => {
+        const controller = createToolCard(tool);
+        grid.appendChild(controller.element);
+        syncToolRelease(tool, controller);
+      });
+    }
+
+    initTools();
+  </script>
 </body>
 </html>

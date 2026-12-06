@@ -77,6 +77,9 @@
     }
 
     .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -86,6 +89,8 @@
       padding: 6px 15px;
       cursor: pointer;
       font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
       transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
@@ -1281,7 +1286,7 @@
   <header>
     <div class="container nav">
       <a class="brand" href="#">Bluen01</a>
-      <button type="button" class="nav-contact-btn" id="contactBtn">联系 / 反馈</button>
+      <a class="nav-contact-btn" href="contact.html">联系开发者</a>
     </div>
   </header>
 
@@ -1357,10 +1362,6 @@
     const AUTO_PLAY_MS = 5000;
     const TRANSITION_MS = 800;
     const INSTALL_NOTE = "支持 Windows 10/11 · 若浏览器拦截请点击‘保留’即可运行";
-
-    document.getElementById("contactBtn").addEventListener("click", () => {
-      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-    });
 
     const releaseState = TOOLS.map((tool) => ({
       version: "检测版本中…",

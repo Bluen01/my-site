@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>联系开发者 · Bluen01</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --btn-secondary-hover: #F1F5F9;
+      --pill-bg: #F1F5F9;
+      --shadow-card: 0 20px 50px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.04);
+      --success-bg: #F0FDF4;
+      --success-border: #BBF7D0;
+      --success-text: #166534;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --error-text: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    .nav-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .page-container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.4;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    /* 主体内容 */
+    main {
+      padding: 48px 0 calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 纯白表单卡片 */
+    .form-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .label-hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .required-mark {
+      color: #EF4444;
+      margin-left: 3px;
+    }
+
+    /* 留言分类胶囊单选 */
+    .category-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category-option {
+      position: relative;
+    }
+
+    .category-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 15px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .category-pill:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .category-option input[type="radio"]:checked + .category-pill {
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      border-color: var(--btn-primary-bg);
+      box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.35);
+    }
+
+    .category-option input[type="radio"]:focus-visible + .category-pill {
+      outline: 2px solid #94A3B8;
+      outline-offset: 2px;
+    }
+
+    /* 输入框 */
+    .textarea-wrap {
+      position: relative;
+    }
+
+    .form-textarea,
+    .form-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      outline: none;
+    }
+
+    .form-textarea {
+      min-height: 156px;
+      padding: 14px 16px 34px;
+      resize: vertical;
+      line-height: 1.65;
+      display: block;
+    }
+
+    .form-input {
+      height: 46px;
+      padding: 0 15px;
+    }
+
+    .form-textarea::placeholder,
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-textarea:focus,
+    .form-input:focus {
+      border-color: #94A3B8;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .char-counter {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .char-counter.is-limit {
+      color: #DC2626;
+    }
+
+    /* 隐藏蜜罐字段（视觉隐藏，不影响正常用户与键盘焦点） */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* 状态提示卡片 */
+    .status-banner {
+      display: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.is-visible {
+      display: block;
+    }
+
+    .status-banner.is-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-banner.is-error {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    /* 提交按钮 */
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.35);
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 底部备选联系方式卡片 */
+    .alt-card {
+      margin-top: 20px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+
+    .alt-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .alt-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alt-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-secondary);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .alt-link-btn:hover {
+      background-color: var(--btn-secondary-hover);
+      color: var(--text-primary);
+      border-color: #CBD5E1;
+    }
+
+    .alt-link-btn.is-hidden {
+      display: none;
+    }
+
+    /* 手机端适配 */
+    @media (max-width: 767px) {
+      .nav-container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .page-container {
+        padding: 0 16px;
+      }
+
+      main {
+        padding: 28px 0 calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .page-subtitle {
+        font-size: 13.5px;
+      }
+
+      .form-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+      }
+
+      .category-pill {
+        font-size: 12.5px;
+        padding: 6px 13px;
+      }
+
+      .form-textarea {
+        min-height: 140px;
+      }
+
+      .alt-card {
+        padding: 18px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container nav">
+      <button type="button" class="back-btn" id="smartBackBtn" aria-label="返回上一页">← 返回</button>
+      <a class="brand" href="/">Bluen01</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-container">
+      <div class="page-header">
+        <h1 class="page-title">联系开发者</h1>
+        <p class="page-subtitle">欢迎反馈工具使用建议、Bug 或交流合作，消息将直达开发者后台</p>
+      </div>
+
+      <section class="form-card" aria-label="在线留言表单">
+        <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+        <form id="contactForm" novalidate>
+          <!-- 留言分类 -->
+          <div class="form-group">
+            <div class="form-label">留言分类</div>
+            <div class="category-group" role="radiogroup" aria-label="留言分类">
+              <label class="category-option">
+                <input type="radio" name="category" value="工具建议" checked>
+                <span class="category-pill">工具建议</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="Bug 反馈">
+                <span class="category-pill">Bug 反馈</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="合作交流">
+                <span class="category-pill">合作交流</span>
+              </label>
+              <label class="category-option">
+                <input type="radio" name="category" value="常规留言">
+                <span class="category-pill">常规留言</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 留言正文 -->
+          <div class="form-group">
+            <label class="form-label" for="contentInput">
+              <span>留言内容<span class="required-mark">*</span></span>
+              <span class="label-hint">最多 1000 字</span>
+            </label>
+            <div class="textarea-wrap">
+              <textarea
+                id="contentInput"
+                name="content"
+                class="form-textarea"
+                maxlength="1000"
+                required
+                placeholder="请描述你的想法、遇到的问题或建议..."
+              ></textarea>
+              <span class="char-counter" id="charCounter">0 / 1000</span>
+            </div>
+          </div>
+
+          <!-- 联系方式 -->
+          <div class="form-group">
+            <label class="form-label" for="contactInput">
+              <span>联系方式</span>
+              <span class="label-hint">选填</span>
+            </label>
+            <input
+              id="contactInput"
+              name="contact"
+              type="text"
+              class="form-input"
+              maxlength="120"
+              placeholder="选填，留下邮箱或微信号方便回复你"
+            >
+          </div>
+
+          <!-- 隐藏蜜罐字段，配合后端防刷 -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="websiteInput">Website</label>
+            <input
+              id="websiteInput"
+              name="website"
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+            >
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">发送留言</button>
+        </form>
+      </section>
+
+      <!-- 底部备选联系方式卡片 -->
+      <aside class="alt-card" aria-label="其他联系与反馈渠道">
+        <div class="alt-title">其他开源反馈渠道</div>
+        <div class="alt-links">
+          <a class="alt-link-btn" href="https://github.com/Bluen01" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+          <a class="alt-link-btn" href="https://github.com/Bluen01/mindmap-workbench/issues" target="_blank" rel="noopener noreferrer">思维导图工作台 Issues</a>
+          <a class="alt-link-btn" href="https://github.com/Bluen01/PayTick-Releases/issues" target="_blank" rel="noopener noreferrer">IdleMeter Issues</a>
+          <button type="button" class="alt-link-btn is-hidden" id="copyEmailBtn">一键复制邮箱</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // 可选邮箱配置：填入邮箱后底部将自动显示“一键复制邮箱”按钮，留空则隐藏
+    const EMAIL = "";
+    const API_ENDPOINT = "https://api.bluen01.ccwu.cc/api/contact";
+
+    // 智能返回按钮：本站来源且存在历史记录时回退，否则兜底跳转首页 /
+    document.getElementById("smartBackBtn").addEventListener("click", () => {
+      try {
+        const sameOrigin =
+          document.referrer &&
+          new URL(document.referrer).origin === window.location.origin;
+        if (sameOrigin && window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+      } catch {
+        // 忽略非法 referrer，直接兜底返回首页
+      }
+      window.location.href = "/";
+    });
+
+    // 实时字数统计
+    const contentInput = document.getElementById("contentInput");
+    const charCounter = document.getElementById("charCounter");
+
+    function updateCharCount() {
+      const len = contentInput.value.length;
+      charCounter.textContent = `${len} / 1000`;
+      charCounter.classList.toggle("is-limit", len >= 1000);
+    }
+
+    contentInput.addEventListener("input", updateCharCount);
+    updateCharCount();
+
+    // 状态提示控制
+    const statusBanner = document.getElementById("statusBanner");
+
+    function showStatus(type, message) {
+      statusBanner.textContent = message;
+      statusBanner.className = `status-banner is-visible is-${type}`;
+    }
+
+    function clearStatus() {
+      statusBanner.textContent = "";
+      statusBanner.className = "status-banner";
+    }
+
+    // 表单提交
+    const form = document.getElementById("contactForm");
+    const contactInput = document.getElementById("contactInput");
+    const websiteInput = document.getElementById("websiteInput");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearStatus();
+
+      const categoryEl = form.querySelector('input[name="category"]:checked');
+      const category = categoryEl ? categoryEl.value : "工具建议";
+      const content = contentInput.value.trim();
+      const contact = contactInput.value.trim();
+      const website = websiteInput.value;
+
+      if (!content) {
+        showStatus("error", "请先填写留言内容后再发送。");
+        contentInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "发送中...";
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            category,
+            content,
+            contact,
+            website
+          })
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+
+        if (response.status === 200 && data && data.ok === true) {
+          form.reset();
+          updateCharCount();
+          showStatus("success", "留言已送达，感谢你的反馈");
+        } else {
+          const errorMsg =
+            (data && typeof data.error === "string" && data.error.trim()) ||
+            `提交失败（状态码 ${response.status}），请稍后重试。`;
+          showStatus("error", errorMsg);
+        }
+      } catch {
+        showStatus("error", "网络请求失败，请检查网络连接后重试。");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "发送留言";
+      }
+    });
+
+    // 可选邮箱复制按钮
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    if (EMAIL && EMAIL.trim()) {
+      const cleanEmail = EMAIL.trim();
+      copyEmailBtn.classList.remove("is-hidden");
+      let emailTimer = null;
+      copyEmailBtn.addEventListener("click", async () => {
+        try {
+          await copyText(cleanEmail);
+          copyEmailBtn.textContent = "已复制邮箱";
+        } catch {
+          copyEmailBtn.textContent = "复制失败";
+        }
+        clearTimeout(emailTimer);
+        emailTimer = setTimeout(() => {
+          copyEmailBtn.textContent = "一键复制邮箱";
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>

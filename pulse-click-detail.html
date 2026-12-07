@@ -152,7 +152,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      padding: 10px 12px;
+      padding: 8px 12px;
       border-radius: 10px;
       text-decoration: none;
       transition: background-color 0.16s ease;
@@ -575,12 +575,20 @@
         <a class="nav-link" href="/">首页</a>
         <div class="nav-dropdown" id="toolsDropdown">
           <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
-            <span>小工具</span>
+            <span>工具</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
           <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
             <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
               <span class="nav-dropdown-item-title">图片批量填字工具</span>
               <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>

@@ -51,7 +51,7 @@
       padding: 0 28px;
     }
 
-    /* 顶部毛玻璃吸顶导航栏 */
+    /* 顶部毛玻璃吸顶导航栏（与全站一致） */
     header {
       position: sticky;
       top: 0;
@@ -70,52 +70,132 @@
       gap: 16px;
     }
 
-    .nav-brand {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-    }
-
-    .nav-right {
+    .nav-links {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .nav-download-btn {
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 32px;
-      padding: 0 16px;
-      border-radius: 9999px;
-      background-color: var(--btn-primary-bg);
-      color: #FFFFFF;
-      font-size: 13px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
       text-decoration: none;
+      line-height: 1.4;
       white-space: nowrap;
-      transition: background-color 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
     }
 
-    .nav-download-btn:hover {
-      background-color: var(--btn-primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .nav-back-link {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      white-space: nowrap;
-      transition: color 0.2s ease;
-    }
-
-    .nav-back-link:hover {
-      color: var(--text-primary);
+    .nav-contact-btn:hover {
+      background: #1E293B;
     }
 
     main {
@@ -515,11 +595,47 @@
 <body>
   <header>
     <div class="container nav">
-      <span class="nav-brand">图片批量填字工具</span>
-      <div class="nav-right">
-        <a class="nav-download-btn" href="https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe">桌面版</a>
-        <a class="nav-back-link" href="./index.html">返回首页</a>
-      </div>
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="/about.html">关于</a>
+      </nav>
+      <a class="nav-contact-btn" href="/contact.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
     </div>
   </header>
 
@@ -648,6 +764,28 @@
       <p class="footer-copy">&copy; 2026 Bluen01</p>
     </div>
   </footer>
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+    })();
+  </script>
   <script>
     (() => {
       const page = location.pathname;

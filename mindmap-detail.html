@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>思维导图工作台 · 离线桌面版与网页版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --shadow-card: 0 24px 48px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+      --shadow-soft: 0 12px 30px -18px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏（与全站一致） */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 40px 0 12px;
+    }
+
+    /* 首屏双栏区 */
+    .hero-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 46px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background-color: var(--emerald-soft);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: 9999px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: #D1D5DB;
+      background-color: #F9FAFB;
+      transform: translateY(-1px);
+    }
+
+    .hero-source-link {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-source-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 右侧极简思维导图画布示意图 */
+    .ui-stage {
+      background: linear-gradient(145deg, #F8FAFC 0%, #ECFDF5 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mm-window {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 16px;
+      box-shadow: 0 20px 44px -22px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+    }
+
+    .mm-topbar {
+      height: 36px;
+      padding: 0 14px;
+      border-bottom: 1px solid #EAECEF;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748B;
+    }
+
+    .mm-topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    .mm-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    .mm-topbar-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mm-mini-pill {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      font-size: 10px;
+      color: #64748B;
+    }
+
+    .mm-mini-pill.is-saved {
+      background-color: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .mm-canvas {
+      position: relative;
+      min-height: 256px;
+      padding: 22px 18px;
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mm-graph {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 208px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mm-wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .mm-root-col {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .mm-root-node {
+      background-color: #FFFFFF;
+      border: 2px solid #10B981;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .mm-branch-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 186px;
+    }
+
+    .mm-branch-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mm-node-l1 {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-left: 3px solid #10B981;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0F172A;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+
+    .mm-node-l1.is-blue {
+      border-left-color: #3B82F6;
+    }
+
+    .mm-node-l1.is-amber {
+      border-left-color: #F59E0B;
+    }
+
+    .mm-leaf-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mm-node-l2 {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 500;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    /* 通用区块 */
+    .section {
+      margin-top: 52px;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* 常见使用场景：3 列网格 */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .scene-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 24px 26px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .scene-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .scene-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: var(--emerald-soft);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    /* 核心特性：2x2 网格 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* 极简页脚 */
+    footer {
+      margin-top: 64px;
+      padding: 26px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    /* 响应式断点 */
+    @media (max-width: 980px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 34px 28px;
+        gap: 30px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 22px 0 8px;
+      }
+
+      .hero-card {
+        padding: 24px 18px;
+        border-radius: 22px;
+        gap: 24px;
+      }
+
+      .hero-title {
+        font-size: 30px;
+      }
+
+      .ui-stage {
+        padding: 14px;
+      }
+
+      .mm-canvas {
+        padding: 16px 10px;
+        min-height: 220px;
+      }
+
+      .mm-branch-group {
+        gap: 12px;
+      }
+
+      .mm-root-node {
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .mm-node-l1 {
+        padding: 5px 8px;
+        font-size: 10px;
+      }
+
+      .mm-node-l2 {
+        padding: 3px 7px;
+        font-size: 9.5px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scene-card,
+      .feature-card {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="/about.html">关于</a>
+      </nav>
+      <a class="nav-contact-btn" href="/contact.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 首屏双栏区 -->
+      <section class="hero-card" aria-labelledby="hero-title">
+        <div>
+          <span class="hero-badge" id="versionBadge">免费工具 · 网页版 &amp; 桌面版 · Windows 10/11</span>
+          <h1 class="hero-title" id="hero-title">思维导图工作台</h1>
+          <p class="hero-subtitle">离线桌面版与网页版 · 实时自动保存</p>
+          <p class="hero-desc">专为灵感梳理与结构化拆解打造的本地效率工作台，支持多级节点编辑、飞书及本地文件导入、自定义数据存储路径与高清导出。</p>
+          <div class="hero-actions">
+            <a class="btn-hero-primary" href="./mindmap.html">网页版</a>
+            <a class="btn-hero-secondary" id="downloadBtn" href="https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe">桌面版</a>
+            <a class="hero-source-link" href="https://github.com/Bluen01/mindmap-workbench" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+          </div>
+          <p class="hero-note">支持 Windows 10/11 · 若浏览器拦截请点击“保留”即可运行</p>
+        </div>
+
+        <div class="ui-stage" aria-hidden="true">
+          <div class="mm-window">
+            <div class="mm-topbar">
+              <div class="mm-topbar-left">
+                <span class="mm-dot"></span>
+                <span>思维导图工作台</span>
+              </div>
+              <div class="mm-topbar-pills">
+                <span class="mm-mini-pill is-saved">已自动保存</span>
+                <span class="mm-mini-pill">100%</span>
+              </div>
+            </div>
+            <div class="mm-canvas">
+              <div class="mm-graph">
+                <svg class="mm-wires" viewBox="0 0 440 208" fill="none">
+                  <path d="M126 104 C162 104, 168 30, 206 30" stroke="#10B981" stroke-width="1.8" />
+                  <path d="M126 104 C162 104, 168 104, 206 104" stroke="#3B82F6" stroke-width="1.8" />
+                  <path d="M126 104 C162 104, 168 178, 206 178" stroke="#F59E0B" stroke-width="1.8" />
+                  <path d="M294 30 C312 30, 316 18, 332 18" stroke="#CBD5E1" stroke-width="1.4" />
+                  <path d="M294 30 C312 30, 316 42, 332 42" stroke="#CBD5E1" stroke-width="1.4" />
+                  <path d="M294 104 C312 104, 316 92, 332 92" stroke="#CBD5E1" stroke-width="1.4" />
+                  <path d="M294 104 C312 104, 316 116, 332 116" stroke="#CBD5E1" stroke-width="1.4" />
+                  <path d="M294 178 C312 178, 316 166, 332 166" stroke="#CBD5E1" stroke-width="1.4" />
+                  <path d="M294 178 C312 178, 316 190, 332 190" stroke="#CBD5E1" stroke-width="1.4" />
+                </svg>
+
+                <div class="mm-root-col">
+                  <div class="mm-root-node">思维导图工作台</div>
+                </div>
+
+                <div class="mm-branch-col">
+                  <div class="mm-branch-group">
+                    <div class="mm-node-l1">项目规划拆解</div>
+                    <div class="mm-leaf-stack">
+                      <div class="mm-node-l2">目标里程碑</div>
+                      <div class="mm-node-l2">优先级排期</div>
+                    </div>
+                  </div>
+                  <div class="mm-branch-group">
+                    <div class="mm-node-l1 is-blue">飞书文件导入</div>
+                    <div class="mm-leaf-stack">
+                      <div class="mm-node-l2">大纲自动解析</div>
+                      <div class="mm-node-l2">智能配色布局</div>
+                    </div>
+                  </div>
+                  <div class="mm-branch-group">
+                    <div class="mm-node-l1 is-amber">纯本地存储</div>
+                    <div class="mm-leaf-stack">
+                      <div class="mm-node-l2">实时自动保存</div>
+                      <div class="mm-node-l2">高清大图导出</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 常见使用场景 -->
+      <section class="section" aria-labelledby="scenes-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="scenes-heading">常见使用场景</h2>
+          <p class="section-desc">从碎片灵感到系统化结构拆解，全程离线流畅响应</p>
+        </div>
+        <div class="scenes-grid">
+          <article class="scene-card">
+            <div class="scene-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="8" y1="9" x2="16" y2="9"></line>
+                <line x1="8" y1="13" x2="13" y2="13"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">项目规划与任务拆解</h3>
+            <p class="card-desc">围绕核心目标逐层拆解阶段里程碑与执行细节，支持框选分组与节点拖拽重组，复杂项目脉络一目了然。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="scene-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">读书笔记与知识体系梳理</h3>
+            <p class="card-desc">将章节要点与个人思考沉淀为结构化树状导图，同级分支自动配色区分，方便长期复盘与知识检索。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="scene-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">会议纪要与头脑风暴整理</h3>
+            <p class="card-desc">快速记录讨论议题并借助快捷键增删同级或子节点，会后一键导出高清图片即可直接分发同步。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 核心特性 -->
+      <section class="section" aria-labelledby="features-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="features-heading">核心特性</h2>
+          <p class="section-desc">聚焦专注编辑与本地数据安全，打开即用无需账号</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 class="card-title">飞书及本地文件导入一键生成导图</h3>
+            <p class="card-desc">支持直接导入飞书文档大纲及本地文本、JSON 等格式文件，自动解析层级关系并生成规范思维导图。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">每步操作实时自动保存且支持自定义目录</h3>
+            <p class="card-desc">桌面端每一次节点编辑与结构调整均实时落盘保存，支持自定义本地数据存储文件夹路径，多设备同步更省心。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">同级分支智能配色与框选分组自动排版</h3>
+            <p class="card-desc">自动为不同一级分支分配协调色系，支持框选多节点批量对齐、概要分组与画布自动整理排版。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">一键导出高清大图且数据纯本地存储</h3>
+            <p class="card-desc">内置高分辨率图片导出与多格式备份能力，所有导图内容全程在本地处理与存储，不上传任何云端服务器。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const fallbackUrl = "https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe";
+      fetch("https://api.github.com/repos/Bluen01/mindmap-workbench/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          const badge = document.getElementById("versionBadge");
+          if (badge && data.tag_name) {
+            badge.textContent = `免费工具 · ${data.tag_name} · Windows 10/11`;
+          }
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+          const exeAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
+          const btn = document.getElementById("downloadBtn");
+          if (btn) {
+            btn.href = (exeAsset && exeAsset.browser_download_url) ? exeAsset.browser_download_url : fallbackUrl;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

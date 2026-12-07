@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>图片批量填字工具 · 网页版</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 18px 44px -22px rgba(15, 23, 42, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 58px;
+      flex-shrink: 0;
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: #059669;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 9999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .topbar-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .topbar-download:hover {
+      background-color: #1E293B;
+      transform: translateY(-1px);
+    }
+
+    .topbar-back {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .topbar-back:hover {
+      color: var(--text-primary);
+    }
+
+    /* 主工作区 */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 356px minmax(0, 1fr);
+    }
+
+    /* 左侧控制栏 */
+    .sidebar {
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background-color: var(--surface);
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.is-dragover {
+      border-color: var(--emerald);
+      background-color: var(--emerald-soft);
+    }
+
+    .upload-zone-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .upload-zone-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--emerald);
+      color: #059669;
+      background-color: var(--emerald-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-xs {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #FECACA;
+      background-color: var(--danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+
+    .field-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .field-chip {
+      appearance: none;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .field-chip:hover {
+      border-color: var(--emerald);
+      color: var(--text-primary);
+    }
+
+    .field-chip.is-active {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-item.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background-color: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      appearance: none;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .color-input {
+      width: 34px;
+      height: 28px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      cursor: pointer;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* 右侧预览画布区 */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--bg);
+    }
+
+    .stage-bar {
+      height: 48px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .row-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-indicator {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .stage-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canvas-area {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .empty-stage {
+      max-width: 420px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .empty-stage-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-stage-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .preview-frame {
+      position: relative;
+      display: none;
+      box-shadow: var(--shadow-card);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .preview-frame.is-ready {
+      display: inline-block;
+    }
+
+    .preview-canvas {
+      display: block;
+    }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .drag-box {
+      position: absolute;
+      pointer-events: auto;
+      cursor: move;
+      border: 1.5px dashed transparent;
+      border-radius: 4px;
+      padding: 2px 4px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .drag-box:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+
+    .drag-box.is-selected {
+      border-color: var(--emerald);
+      background-color: rgba(16, 185, 129, 0.10);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+
+    .drag-box-tag {
+      position: absolute;
+      left: 0;
+      top: -20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: none;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .drag-box.is-selected .drag-box-tag {
+      display: inline-flex;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      body {
+        overflow: auto;
+        height: auto;
+      }
+
+      .topbar {
+        padding: 0 14px;
+      }
+
+      .topbar-sub {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .canvas-area {
+        min-height: 420px;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">图片批量填字工具 · 网页版</span>
+      <span class="topbar-sub">纯本地浏览器处理 · 数据不上传</span>
+    </div>
+    <div class="topbar-right">
+      <a class="topbar-download" href="https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe">下载桌面版</a>
+      <a class="topbar-back" href="./index.html">返回首页</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧控制栏 -->
+    <aside class="sidebar">
+      <!-- 1. 上传底图 -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <span class="panel-title">1. 上传底图模板</span>
+          <span class="panel-meta" id="imgMeta">未加载</span>
+        </div>
+        <div class="upload-zone" id="imgDropZone" role="button" tabindex="0">
+          <div class="upload-zone-title">点击或拖拽 PNG / JPG 底图</div>
+          <div class="upload-zone-sub">按原图分辨率高清合成导出</div>
+        </div>
+        <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="btn-row">
+          <button type="button" class="btn btn-xs" id="btnLoadSample">加载示例模板与数据</button>
+        </div>
+      </section>
+
+      <!-- 2. 导入 Excel / CSV -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <span class="panel-title">2. 导入 Excel / CSV</span>
+          <span class="panel-meta" id="dataMeta">0 条数据</span>
+        </div>
+        <div class="upload-zone" id="dataDropZone" role="button" tabindex="0">
+          <div class="upload-zone-title">点击或拖拽 .xlsx / .xls / .csv</div>
+          <div class="upload-zone-sub">纯本地解析表头与数据行</div>
+        </div>
+        <input type="file" id="dataFileInput" accept=".xlsx,.xls,.csv" hidden>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkHeaderRow" checked>
+          <span>首行作为表头字段名</span>
+        </label>
+        <div id="columnsWrap" style="display:none;">
+          <div class="form-label" style="margin-bottom:6px;">点击字段添加到画布（或取消）：</div>
+          <div class="field-chips" id="columnChips"></div>
+        </div>
+      </section>
+
+      <!-- 3. 文字样式与坐标 -->
+      <section class="panel-card" id="stylePanel">
+        <div class="panel-head">
+          <span class="panel-title">3. 文字样式与定位</span>
+          <span class="panel-meta" id="selectedFieldLabel">未选中字段</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-item is-full">
+            <label class="form-label" for="selFontFamily">字体</label>
+            <select class="form-control" id="selFontFamily">
+              <option value='"Microsoft YaHei", "PingFang SC", sans-serif'>微软雅黑 / 系统默认</option>
+              <option value='"PingFang SC", "Hiragino Sans GB", sans-serif'>苹方 / 冬青黑体</option>
+              <option value='"SimHei", "Microsoft YaHei", sans-serif'>黑体</option>
+              <option value='"SimSun", "Songti SC", serif'>宋体</option>
+              <option value='Arial, Helvetica, sans-serif'>Arial</option>
+              <option value='ui-monospace, Consolas, monospace'>等宽字体</option>
+            </select>
+          </div>
+          <div class="form-item">
+            <label class="form-label" for="inpFontSize">字号 (px)</label>
+            <input type="number" class="form-control" id="inpFontSize" min="10" max="400" value="48">
+          </div>
+          <div class="form-item">
+            <label class="form-label" for="selFontWeight">字重</label>
+            <select class="form-control" id="selFontWeight">
+              <option value="400">常规</option>
+              <option value="600">半粗</option>
+              <option value="700">加粗</option>
+            </select>
+          </div>
+          <div class="form-item is-full">
+            <span class="form-label">对齐方式</span>
+            <div class="seg-group" id="alignSeg">
+              <button type="button" class="seg-btn is-active" data-align="left">左对齐</button>
+              <button type="button" class="seg-btn" data-align="center">居中</button>
+              <button type="button" class="seg-btn" data-align="right">右对齐</button>
+            </div>
+          </div>
+          <div class="form-item is-full">
+            <span class="form-label">文字颜色</span>
+            <div class="color-row">
+              <input type="color" class="color-input" id="inpColor" value="#111827">
+              <button type="button" class="swatch-btn" data-color="#111827" style="background:#111827;" title="#111827"></button>
+              <button type="button" class="swatch-btn" data-color="#00141E" style="background:#00141E;" title="#00141E"></button>
+              <button type="button" class="swatch-btn" data-color="#991B1B" style="background:#991B1B;" title="#991B1B"></button>
+              <button type="button" class="swatch-btn" data-color="#B45309" style="background:#B45309;" title="#B45309"></button>
+              <button type="button" class="swatch-btn" data-color="#1D4ED8" style="background:#1D4ED8;" title="#1D4ED8"></button>
+              <button type="button" class="swatch-btn" data-color="#059669" style="background:#059669;" title="#059669"></button>
+              <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF;" title="#FFFFFF"></button>
+            </div>
+          </div>
+          <div class="form-item">
+            <label class="form-label" for="inpPosX">X 坐标 (px)</label>
+            <input type="number" class="form-control" id="inpPosX" value="0">
+          </div>
+          <div class="form-item">
+            <label class="form-label" for="inpPosY">Y 坐标 (px)</label>
+            <input type="number" class="form-control" id="inpPosY" value="0">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-xs" id="btnApplyAll" disabled>应用样式到全部字段</button>
+          <button type="button" class="btn btn-xs btn-danger" id="btnRemoveField" disabled>移除当前字段</button>
+        </div>
+      </section>
+
+      <!-- 4. 批量命名与导出 -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <span class="panel-title">4. 批量命名与导出</span>
+          <span class="panel-meta" id="exportMeta">就绪</span>
+        </div>
+        <div>
+          <div class="form-label" style="margin-bottom:6px;">输出文件命名字段（可多选，默认按序号）：</div>
+          <div class="field-chips" id="namingChips"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="btnExportZip" disabled>批量生成并导出 .zip</button>
+        <button type="button" class="btn btn-full" id="btnExportSingle" disabled style="height:34px;font-size:12.5px;">导出当前预览图</button>
+      </section>
+    </aside>
+
+    <!-- 右侧预览画布 -->
+    <section class="stage-wrap">
+      <div class="stage-bar">
+        <div class="row-nav">
+          <button type="button" class="btn btn-xs" id="btnPrevRow" disabled>上一条</button>
+          <span class="row-indicator" id="rowIndicator">0 / 0</span>
+          <button type="button" class="btn btn-xs" id="btnNextRow" disabled>下一条</button>
+        </div>
+        <span class="stage-tip">拖拽画布上的文字框可定位，方向键可微调 1px（按住 Shift 微调 10px）</span>
+      </div>
+
+      <div class="canvas-area" id="canvasArea">
+        <div class="empty-stage" id="emptyStage">
+          <div class="empty-stage-title">上传底图与 Excel 开始批量排版</div>
+          <p class="empty-stage-desc">所有图片合成与表格解析均在浏览器本地完成，不会上传任何文件。点击下方按钮可直接载入示例证书模板体验完整流程。</p>
+          <button type="button" class="btn btn-primary" id="btnStageSample">加载示例模板与数据</button>
+        </div>
+
+        <div class="preview-frame" id="previewFrame">
+          <canvas class="preview-canvas" id="previewCanvas"></canvas>
+          <div class="overlay-layer" id="overlayLayer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./assets/vendor/xlsx.full.min.js"></script>
+  <script src="./assets/vendor/jszip.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      baseImage: null,
+      imageName: '',
+      imageExt: '.png',
+      imageMime: 'image/png',
+      rawSheetMatrix: [],
+      columns: [],
+      rows: [],
+      currentRowIndex: 0,
+      fields: [],
+      selectedCol: null,
+      namingCols: [],
+      displayScale: 1,
+      exporting: false
+    };
+
+    const el = {
+      imgDropZone: $('imgDropZone'),
+      imgFileInput: $('imgFileInput'),
+      imgMeta: $('imgMeta'),
+      dataDropZone: $('dataDropZone'),
+      dataFileInput: $('dataFileInput'),
+      dataMeta: $('dataMeta'),
+      chkHeaderRow: $('chkHeaderRow'),
+      columnsWrap: $('columnsWrap'),
+      columnChips: $('columnChips'),
+      namingChips: $('namingChips'),
+      selectedFieldLabel: $('selectedFieldLabel'),
+      selFontFamily: $('selFontFamily'),
+      inpFontSize: $('inpFontSize'),
+      selFontWeight: $('selFontWeight'),
+      alignSeg: $('alignSeg'),
+      inpColor: $('inpColor'),
+      inpPosX: $('inpPosX'),
+      inpPosY: $('inpPosY'),
+      btnApplyAll: $('btnApplyAll'),
+      btnRemoveField: $('btnRemoveField'),
+      btnExportZip: $('btnExportZip'),
+      btnExportSingle: $('btnExportSingle'),
+      exportMeta: $('exportMeta'),
+      btnPrevRow: $('btnPrevRow'),
+      btnNextRow: $('btnNextRow'),
+      rowIndicator: $('rowIndicator'),
+      canvasArea: $('canvasArea'),
+      emptyStage: $('emptyStage'),
+      previewFrame: $('previewFrame'),
+      previewCanvas: $('previewCanvas'),
+      overlayLayer: $('overlayLayer'),
+      btnLoadSample: $('btnLoadSample'),
+      btnStageSample: $('btnStageSample'),
+      toast: $('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || '')
+        .replace(/[\\/:*?"<>|\x00-\x1f]/g, '')
+        .trim()
+        .replace(/[. ]+$/, '');
+    }
+
+    function getSelectedField() {
+      return state.fields.find((f) => f.column === state.selectedCol) || null;
+    }
+
+    function buildFontString(field, scale = 1) {
+      const size = Math.max(8, Math.round(field.fontSize * scale));
+      return `${field.fontWeight} ${size}px ${field.fontFamily}`;
+    }
+
+    // 在指定 CanvasRenderingContext2D 上按真实/缩放坐标绘制单个字段
+    function drawFieldOnContext(ctx, field, text, scale = 1) {
+      if (!text) return;
+      const lines = String(text).split(/\r?\n/);
+      const fontSize = field.fontSize * scale;
+      const lineHeight = fontSize * 1.28;
+      ctx.save();
+      ctx.font = buildFontString(field, scale);
+      ctx.fillStyle = field.color;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = field.align;
+
+      const x = field.x * scale;
+      const y = field.y * scale;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, x, y + idx * lineHeight);
+      });
+      ctx.restore();
+    }
+
+    // 测量字段在真实原图上的包围盒，用于交互框显示与点击命中
+    function measureFieldRect(ctx, field, text) {
+      const lines = String(text || field.column || '示例').split(/\r?\n/);
+      ctx.save();
+      ctx.font = buildFontString(field, 1);
+      let maxW = 0;
+      lines.forEach((line) => {
+        maxW = Math.max(maxW, ctx.measureText(line || ' ').width);
+      });
+      ctx.restore();
+      const w = Math.max(40, maxW);
+      const h = Math.max(field.fontSize * 1.28, lines.length * field.fontSize * 1.28);
+      let left = field.x;
+      if (field.align === 'center') left = field.x - w / 2;
+      else if (field.align === 'right') left = field.x - w;
+      return { left, top: field.y, width: w, height: h };
+    }
+
+    function updateStylePanel() {
+      const f = getSelectedField();
+      const hasField = Boolean(f);
+      el.selectedFieldLabel.textContent = hasField ? f.column : '未选中字段';
+      el.selFontFamily.disabled = !hasField;
+      el.inpFontSize.disabled = !hasField;
+      el.selFontWeight.disabled = !hasField;
+      el.inpColor.disabled = !hasField;
+      el.inpPosX.disabled = !hasField;
+      el.inpPosY.disabled = !hasField;
+      el.btnApplyAll.disabled = !hasField || state.fields.length < 2;
+      el.btnRemoveField.disabled = !hasField;
+      el.alignSeg.querySelectorAll('.seg-btn').forEach((b) => {
+        b.disabled = !hasField;
+        b.classList.toggle('is-active', hasField && b.dataset.align === f.align);
+      });
+
+      if (f) {
+        el.selFontFamily.value = f.fontFamily;
+        el.inpFontSize.value = String(f.fontSize);
+        el.selFontWeight.value = f.fontWeight;
+        el.inpColor.value = f.color;
+        el.inpPosX.value = String(Math.round(f.x));
+        el.inpPosY.value = String(Math.round(f.y));
+      }
+    }
+
+    function updateRowControls() {
+      const total = state.rows.length;
+      el.rowIndicator.textContent = total ? `${state.currentRowIndex + 1} / ${total}` : '0 / 0';
+      el.btnPrevRow.disabled = total <= 1 || state.currentRowIndex <= 0;
+      el.btnNextRow.disabled = total <= 1 || state.currentRowIndex >= total - 1;
+
+      const canExportSingle = Boolean(state.baseImage) && !state.exporting;
+      const canExportZip = Boolean(state.baseImage) && total > 0 && state.fields.length > 0 && !state.exporting;
+      el.btnExportSingle.disabled = !canExportSingle;
+      el.btnExportZip.disabled = !canExportZip;
+    }
+
+    function renderChips() {
+      el.columnsWrap.style.display = state.columns.length ? 'block' : 'none';
+      el.columnChips.innerHTML = '';
+      el.namingChips.innerHTML = '';
+
+      state.columns.forEach((col) => {
+        const active = state.fields.some((f) => f.column === col);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'field-chip' + (active ? ' is-active' : '');
+        btn.textContent = col;
+        btn.addEventListener('click', () => toggleFieldColumn(col));
+        el.columnChips.appendChild(btn);
+
+        const nActive = state.namingCols.includes(col);
+        const nBtn = document.createElement('button');
+        nBtn.type = 'button';
+        nBtn.className = 'field-chip' + (nActive ? ' is-active' : '');
+        nBtn.textContent = col;
+        nBtn.addEventListener('click', () => {
+          if (nActive) {
+            state.namingCols = state.namingCols.filter((c) => c !== col);
+          } else {
+            state.namingCols.push(col);
+          }
+          renderChips();
+        });
+        el.namingChips.appendChild(nBtn);
+      });
+    }
+
+    function renderPreview() {
+      if (!state.baseImage) {
+        el.emptyStage.style.display = 'block';
+        el.previewFrame.classList.remove('is-ready');
+        updateStylePanel();
+        updateRowControls();
+        return;
+      }
+
+      el.emptyStage.style.display = 'none';
+      el.previewFrame.classList.add('is-ready');
+
+      const areaRect = el.canvasArea.getBoundingClientRect();
+      const maxW = Math.max(260, areaRect.width - 48);
+      const maxH = Math.max(240, areaRect.height - 48);
+      const natW = state.baseImage.naturalWidth;
+      const natH = state.baseImage.naturalHeight;
+      const scale = Math.min(1, maxW / natW, maxH / natH);
+      state.displayScale = scale;
+
+      const dispW = Math.round(natW * scale);
+      const dispH = Math.round(natH * scale);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      el.previewCanvas.width = Math.round(dispW * dpr);
+      el.previewCanvas.height = Math.round(dispH * dpr);
+      el.previewCanvas.style.width = dispW + 'px';
+      el.previewCanvas.style.height = dispH + 'px';
+
+      const ctx = el.previewCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, dispW, dispH);
+      ctx.drawImage(state.baseImage, 0, 0, dispW, dispH);
+
+      const row = state.rows[state.currentRowIndex] || {};
+
+      // 绘制文字预览
+      state.fields.forEach((field) => {
+        const val = row[field.column] !== undefined ? row[field.column] : `{${field.column}}`;
+        drawFieldOnContext(ctx, field, val, scale);
+      });
+
+      // 绘制可拖拽交互框
+      el.overlayLayer.innerHTML = '';
+      const measureCtx = document.createElement('canvas').getContext('2d');
+      state.fields.forEach((field) => {
+        const val = row[field.column] !== undefined ? row[field.column] : `{${field.column}}`;
+        const rect = measureFieldRect(measureCtx, field, val);
+
+        const box = document.createElement('div');
+        box.className = 'drag-box' + (field.column === state.selectedCol ? ' is-selected' : '');
+        box.style.left = Math.round(rect.left * scale) + 'px';
+        box.style.top = Math.round(rect.top * scale) + 'px';
+        box.style.width = Math.max(24, Math.round(rect.width * scale)) + 'px';
+        box.style.height = Math.max(18, Math.round(rect.height * scale)) + 'px';
+
+        const tag = document.createElement('span');
+        tag.className = 'drag-box-tag';
+        tag.textContent = field.column;
+        box.appendChild(tag);
+
+        box.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          state.selectedCol = field.column;
+          updateStylePanel();
+          el.overlayLayer.querySelectorAll('.drag-box').forEach((b) => b.classList.remove('is-selected'));
+          box.classList.add('is-selected');
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const origX = field.x;
+          const origY = field.y;
+
+          const onMove = (ev) => {
+            const dx = (ev.clientX - startX) / state.displayScale;
+            const dy = (ev.clientY - startY) / state.displayScale;
+            field.x = Math.round(origX + dx);
+            field.y = Math.round(origY + dy);
+            renderPreview();
+          };
+
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          };
+
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        });
+
+        el.overlayLayer.appendChild(box);
+      });
+
+      updateStylePanel();
+      updateRowControls();
+    }
+
+    function toggleFieldColumn(col) {
+      const idx = state.fields.findIndex((f) => f.column === col);
+      if (idx >= 0) {
+        state.fields.splice(idx, 1);
+        if (state.selectedCol === col) {
+          state.selectedCol = state.fields.length ? state.fields[0].column : null;
+        }
+      } else {
+        const natW = state.baseImage ? state.baseImage.naturalWidth : 1000;
+        const natH = state.baseImage ? state.baseImage.naturalHeight : 700;
+        const offset = state.fields.length * 64;
+        const newField = {
+          column: col,
+          x: Math.round(natW * 0.5),
+          y: Math.round(Math.min(natH - 80, natH * 0.36 + offset)),
+          fontFamily: el.selFontFamily.value,
+          fontSize: Number(el.inpFontSize.value) || 48,
+          fontWeight: el.selFontWeight.value,
+          align: 'center',
+          color: el.inpColor.value || '#111827'
+        };
+        state.fields.push(newField);
+        state.selectedCol = col;
+      }
+      renderChips();
+      renderPreview();
+    }
+
+    function rebuildTableFromMatrix() {
+      const matrix = state.rawSheetMatrix;
+      if (!matrix.length) {
+        state.columns = [];
+        state.rows = [];
+        state.currentRowIndex = 0;
+        el.dataMeta.textContent = '0 条数据';
+        renderChips();
+        renderPreview();
+        return;
+      }
+
+      const useHeader = el.chkHeaderRow.checked;
+      const maxCols = matrix.reduce((m, r) => Math.max(m, r.length), 0);
+      let cols = [];
+      let dataStart = 0;
+
+      if (useHeader) {
+        const headerRow = matrix[0] || [];
+        const seen = new Set();
+        for (let i = 0; i < maxCols; i++) {
+          let name = String(headerRow[i] ?? '').trim() || `列${i + 1}`;
+          let candidate = name;
+          let c = 1;
+          while (seen.has(candidate)) {
+            candidate = `${name}_${c++}`;
+          }
+          seen.add(candidate);
+          cols.push(candidate);
+        }
+        dataStart = 1;
+      } else {
+        for (let i = 0; i < maxCols; i++) {
+          cols.push(`列${i + 1}`);
+        }
+      }
+
+      const rows = [];
+      for (let r = dataStart; r < matrix.length; r++) {
+        const arr = matrix[r] || [];
+        const hasAny = arr.some((cell) => String(cell ?? '').trim() !== '');
+        if (!hasAny) continue;
+        const obj = {};
+        cols.forEach((col, i) => {
+          obj[col] = String(arr[i] ?? '').trim();
+        });
+        rows.push(obj);
+      }
+
+      state.columns = cols;
+      state.rows = rows;
+      state.currentRowIndex = 0;
+      state.fields = state.fields.filter((f) => cols.includes(f.column));
+      if (!state.fields.length && cols.length) {
+        toggleFieldColumn(cols[0]);
+      }
+      state.namingCols = state.namingCols.filter((c) => cols.includes(c));
+      if (!state.namingCols.length && cols.length) {
+        state.namingCols = [cols[0]];
+      }
+
+      el.dataMeta.textContent = `${rows.length} 条数据`;
+      renderChips();
+      renderPreview();
+    }
+
+    function loadImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('请选择 PNG / JPG / WebP 图片文件');
+        return;
+      }
+      const extMatch = file.name.match(/\.(png|jpe?g|webp)$/i);
+      const ext = extMatch ? ('.' + extMatch[1].toLowerCase()) : '.png';
+      const mime = (ext === '.jpg' || ext === '.jpeg') ? 'image/jpeg' : (ext === '.webp' ? 'image/webp' : 'image/png');
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.baseImage = img;
+          state.imageName = file.name;
+          state.imageExt = ext;
+          state.imageMime = mime;
+          el.imgMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+          renderPreview();
+          showToast('底图加载成功');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadDataFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[firstSheet];
+          state.rawSheetMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          rebuildTableFromMatrix();
+          showToast(`已导入 ${state.rows.length} 条数据`);
+        } catch {
+          showToast('表格解析失败，请检查文件格式');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // 加载内置示例模板与数据
+    function loadSampleProject() {
+      const c = document.createElement('canvas');
+      c.width = 1200;
+      c.height = 840;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 1200, 840);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(44, 44, 1112, 752);
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(60, 60, 1080, 720);
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 22px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HONOR CERTIFICATE', 600, 145);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '700 46px "Microsoft YaHei", sans-serif';
+      ctx.fillText('优秀创作者荣誉证书', 600, 215);
+
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(320, 420);
+      ctx.lineTo(880, 420);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '400 20px "Microsoft YaHei", sans-serif';
+      ctx.fillText('特发此证，以资鼓励', 600, 660);
+
+      const img = new Image();
+      img.onload = () => {
+        state.baseImage = img;
+        state.imageName = 'certificate-sample.png';
+        state.imageExt = '.png';
+        state.imageMime = 'image/png';
+        el.imgMeta.textContent = '1200 × 840 px';
+
+        state.rawSheetMatrix = [
+          ['姓名', '奖项名称', '编号'],
+          ['林清远', '年度效率工具设计奖', 'NO.2026-001'],
+          ['陈若微', '极简界面创意奖', 'NO.2026-002'],
+          ['周明轩', '开源社区贡献奖', 'NO.2026-003']
+        ];
+        el.chkHeaderRow.checked = true;
+        state.fields = [];
+        rebuildTableFromMatrix();
+
+        state.fields = [
+          {
+            column: '姓名',
+            x: 600,
+            y: 345,
+            fontFamily: '"Microsoft YaHei", "PingFang SC", sans-serif',
+            fontSize: 54,
+            fontWeight: '700',
+            align: 'center',
+            color: '#0F172A'
+          },
+          {
+            column: '奖项名称',
+            x: 600,
+            y: 470,
+            fontFamily: '"Microsoft YaHei", "PingFang SC", sans-serif',
+            fontSize: 34,
+            fontWeight: '600',
+            align: 'center',
+            color: '#059669'
+          },
+          {
+            column: '编号',
+            x: 600,
+            y: 555,
+            fontFamily: 'ui-monospace, Consolas, monospace',
+            fontSize: 22,
+            fontWeight: '400',
+            align: 'center',
+            color: '#64748B'
+          }
+        ];
+        state.selectedCol = '姓名';
+        state.namingCols = ['姓名', '编号'];
+        renderChips();
+        renderPreview();
+        showToast('已加载示例模板与 3 条数据');
+      };
+      img.src = c.toDataURL('image/png');
+    }
+
+    function renderFullResToBlob(row) {
+      return new Promise((resolve) => {
+        const natW = state.baseImage.naturalWidth;
+        const natH = state.baseImage.naturalHeight;
+        const off = document.createElement('canvas');
+        off.width = natW;
+        off.height = natH;
+        const ctx = off.getContext('2d');
+        if (state.imageMime === 'image/jpeg') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, natW, natH);
+        }
+        ctx.drawImage(state.baseImage, 0, 0, natW, natH);
+        state.fields.forEach((field) => {
+          const val = row[field.column] ?? '';
+          drawFieldOnContext(ctx, field, val, 1);
+        });
+        off.toBlob((blob) => resolve(blob), state.imageMime, 0.96);
+      });
+    }
+
+    async function exportSingleImage() {
+      if (!state.baseImage) return;
+      const row = state.rows[state.currentRowIndex] || {};
+      const blob = await renderFullResToBlob(row);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `preview_${state.currentRowIndex + 1}${state.imageExt}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出当前预览图');
+    }
+
+    async function exportBatchZip() {
+      if (!state.baseImage || !state.rows.length || !state.fields.length || state.exporting) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('本地打包组件未加载');
+        return;
+      }
+
+      state.exporting = true;
+      updateRowControls();
+      const zip = new JSZip();
+      const usedNames = new Set();
+      const total = state.rows.length;
+
+      try {
+        for (let i = 0; i < total; i++) {
+          const row = state.rows[i];
+          el.exportMeta.textContent = `合成 ${i + 1} / ${total}`;
+          const blob = await renderFullResToBlob(row);
+          if (!blob) continue;
+
+          const parts = state.namingCols
+            .map((col) => sanitizeFilename(row[col] ?? ''))
+            .filter(Boolean);
+          const baseName = parts.length ? parts.join('-') : `第${i + 1}条`;
+
+          let candidate = baseName;
+          let counter = 1;
+          while (usedNames.has(candidate.toLowerCase())) {
+            candidate = `${baseName}_${counter++}`;
+          }
+          usedNames.add(candidate.toLowerCase());
+
+          zip.file(`${candidate}${state.imageExt}`, blob);
+        }
+
+        el.exportMeta.textContent = '正在打包 .zip...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `batch_images_${total}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        el.exportMeta.textContent = `已完成 (${total} 张)`;
+        showToast(`成功打包导出 ${total} 张高清图片`);
+      } catch {
+        el.exportMeta.textContent = '导出失败';
+        showToast('批量导出失败，请重试');
+      } finally {
+        state.exporting = false;
+        updateRowControls();
+      }
+    }
+
+    // 绑定上传与拖拽
+    function bindDropZone(zone, input, onFile) {
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+      input.addEventListener('change', () => {
+        if (input.files && input.files[0]) onFile(input.files[0]);
+        input.value = '';
+      });
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('is-dragover');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('is-dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+      });
+    }
+
+    bindDropZone(el.imgDropZone, el.imgFileInput, loadImageFile);
+    bindDropZone(el.dataDropZone, el.dataFileInput, loadDataFile);
+
+    el.chkHeaderRow.addEventListener('change', rebuildTableFromMatrix);
+
+    // 样式输入同步
+    el.selFontFamily.addEventListener('change', () => {
+      const f = getSelectedField();
+      if (!f) return;
+      f.fontFamily = el.selFontFamily.value;
+      renderPreview();
+    });
+    el.inpFontSize.addEventListener('input', () => {
+      const f = getSelectedField();
+      const val = Number(el.inpFontSize.value);
+      if (!f || !Number.isFinite(val) || val < 10) return;
+      f.fontSize = Math.min(400, val);
+      renderPreview();
+    });
+    el.selFontWeight.addEventListener('change', () => {
+      const f = getSelectedField();
+      if (!f) return;
+      f.fontWeight = el.selFontWeight.value;
+      renderPreview();
+    });
+    el.alignSeg.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-align]');
+      const f = getSelectedField();
+      if (!btn || !f) return;
+      f.align = btn.dataset.align;
+      renderPreview();
+    });
+    el.inpColor.addEventListener('input', () => {
+      const f = getSelectedField();
+      if (!f) return;
+      f.color = el.inpColor.value;
+      renderPreview();
+    });
+    document.querySelectorAll('.swatch-btn').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const f = getSelectedField();
+        if (!f) return;
+        f.color = sw.dataset.color;
+        el.inpColor.value = sw.dataset.color;
+        renderPreview();
+      });
+    });
+    el.inpPosX.addEventListener('input', () => {
+      const f = getSelectedField();
+      if (!f) return;
+      f.x = Number(el.inpPosX.value) || 0;
+      renderPreview();
+    });
+    el.inpPosY.addEventListener('input', () => {
+      const f = getSelectedField();
+      if (!f) return;
+      f.y = Number(el.inpPosY.value) || 0;
+      renderPreview();
+    });
+
+    el.btnApplyAll.addEventListener('click', () => {
+      const cur = getSelectedField();
+      if (!cur) return;
+      state.fields.forEach((f) => {
+        f.fontFamily = cur.fontFamily;
+        f.fontSize = cur.fontSize;
+        f.fontWeight = cur.fontWeight;
+        f.align = cur.align;
+        f.color = cur.color;
+      });
+      renderPreview();
+      showToast('已将当前样式应用到全部字段');
+    });
+
+    el.btnRemoveField.addEventListener('click', () => {
+      if (!state.selectedCol) return;
+      toggleFieldColumn(state.selectedCol);
+    });
+
+    el.btnPrevRow.addEventListener('click', () => {
+      if (state.currentRowIndex > 0) {
+        state.currentRowIndex--;
+        renderPreview();
+      }
+    });
+    el.btnNextRow.addEventListener('click', () => {
+      if (state.currentRowIndex < state.rows.length - 1) {
+        state.currentRowIndex++;
+        renderPreview();
+      }
+    });
+
+    el.btnLoadSample.addEventListener('click', loadSampleProject);
+    el.btnStageSample.addEventListener('click', loadSampleProject);
+    el.btnExportSingle.addEventListener('click', exportSingleImage);
+    el.btnExportZip.addEventListener('click', exportBatchZip);
+
+    // 方向键微调选中文字坐标
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const f = getSelectedField();
+      if (!f) return;
+      const step = e.shiftKey ? 10 : 1;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); f.x -= step; renderPreview(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); f.x += step; renderPreview(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); f.y -= step; renderPreview(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); f.y += step; renderPreview(); }
+    });
+
+    window.addEventListener('resize', renderPreview);
+    updateStylePanel();
+    updateRowControls();
+  })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

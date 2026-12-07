@@ -20,9 +20,9 @@
       --emerald-soft: #ECFDF5;
       --emerald-border: #A7F3D0;
       --danger: #DC2626;
-      --danger-soft: #FEF2F2;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
       --shadow-card: 0 18px 44px -22px rgba(15, 23, 42, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 50px -16px rgba(15, 23, 42, 0.18);
     }
 
     * {
@@ -47,15 +47,13 @@
       overflow: hidden;
     }
 
-    /* 顶部栏 */
+    /* 顶部网页导航栏 */
     .topbar {
-      height: 58px;
+      height: 54px;
       flex-shrink: 0;
-      background-color: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -66,12 +64,25 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
+    .topbar-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .topbar-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;
@@ -79,20 +90,15 @@
     }
 
     .topbar-sub {
-      font-size: 12px;
-      color: #059669;
-      background-color: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      border-radius: 9999px;
-      padding: 2px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
       white-space: nowrap;
-      font-weight: 500;
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-shrink: 0;
     }
 
@@ -100,12 +106,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 32px;
-      padding: 0 16px;
+      height: 30px;
+      padding: 0 14px;
       border-radius: 9999px;
       background-color: var(--text-primary);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       text-decoration: none;
       white-space: nowrap;
@@ -118,7 +124,7 @@
     }
 
     .topbar-back {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-secondary);
       text-decoration: none;
       white-space: nowrap;
@@ -129,165 +135,79 @@
       color: var(--text-primary);
     }
 
-    /* 主工作区 */
-    .workspace {
+    /* 主体：左画布 + 右固定控制栏 */
+    .app-main {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 356px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 340px;
     }
 
-    /* 左侧控制栏 */
-    .sidebar {
-      background-color: var(--surface);
-      border-right: 1px solid var(--border);
-      overflow-y: auto;
-      padding: 18px;
+    /* 左侧主工作区 */
+    .left-workspace {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-card {
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 12px 14px 10px;
       gap: 10px;
     }
 
-    .panel-head {
+    /* 顶部横向白卡片：选择填字段 */
+    .fields-bar-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .fields-bar-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .panel-title {
+    .fields-bar-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
     }
 
-    .panel-meta {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .upload-zone {
-      border: 1.5px dashed var(--border-strong);
-      border-radius: 10px;
-      background-color: var(--surface);
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.18s ease, background-color 0.18s ease;
-    }
-
-    .upload-zone:hover,
-    .upload-zone.is-dragover {
-      border-color: var(--emerald);
-      background-color: var(--emerald-soft);
-    }
-
-    .upload-zone-title {
-      font-size: 12.5px;
+    .fields-order-text {
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .upload-zone-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .btn-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      appearance: none;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--surface);
-      color: var(--text-primary);
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--emerald);
       color: #059669;
       background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 9999px;
+      padding: 2px 10px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-xs {
-      height: 26px;
-      padding: 0 9px;
-      font-size: 11.5px;
-      border-radius: 6px;
-    }
-
-    .btn-primary {
-      background-color: var(--emerald);
-      border-color: var(--emerald);
-      color: #FFFFFF;
-      font-weight: 600;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--emerald-hover);
-      border-color: var(--emerald-hover);
-      color: #FFFFFF;
-    }
-
-    .btn-danger {
-      color: var(--danger);
-      border-color: #FECACA;
-      background-color: var(--danger-soft);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background-color: var(--danger);
-      border-color: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .btn-full {
-      width: 100%;
-      height: 38px;
-      border-radius: 10px;
-      font-size: 13.5px;
-    }
-
-    .field-chips {
+    .fields-chips-row {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
+      min-height: 28px;
     }
 
-    .field-chip {
+    .fields-empty-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .col-chip {
       appearance: none;
       height: 28px;
       padding: 0 10px;
@@ -299,215 +219,123 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
     }
 
-    .field-chip:hover {
+    .col-chip:hover {
       border-color: var(--emerald);
       color: var(--text-primary);
     }
 
-    .field-chip.is-active {
+    .col-chip.is-checked {
       background-color: var(--emerald-soft);
       border-color: var(--emerald);
       color: #059669;
       font-weight: 600;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .form-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .form-item.is-full {
-      grid-column: 1 / -1;
-    }
-
-    .form-label {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .form-control {
-      width: 100%;
-      height: 32px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--surface);
-      color: var(--text-primary);
-      font: inherit;
-      font-size: 12.5px;
-      outline: none;
-    }
-
-    .form-control:focus {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
-    }
-
-    .seg-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background-color: var(--surface-subtle);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .seg-btn {
-      appearance: none;
-      height: 26px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--text-secondary);
-      font: inherit;
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .seg-btn.is-active {
-      background-color: var(--surface);
-      color: var(--text-primary);
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .color-row {
-      display: flex;
+    .col-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      justify-content: center;
+      line-height: 1;
     }
 
-    .color-input {
-      width: 34px;
-      height: 28px;
-      padding: 2px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--surface);
-      cursor: pointer;
-    }
-
-    .swatch-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid rgba(15, 23, 42, 0.16);
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .swatch-btn:hover {
-      transform: scale(1.1);
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    /* 右侧预览画布区 */
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      background-color: var(--bg);
-    }
-
-    .stage-bar {
-      height: 48px;
-      flex-shrink: 0;
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .row-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .row-indicator {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-      min-width: 82px;
-      text-align: center;
-    }
-
-    .stage-tip {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .canvas-area {
+    /* 中间大画布区 */
+    .canvas-stage {
+      position: relative;
       flex: 1;
       min-height: 0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       overflow: auto;
-      padding: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 24px;
       background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
       background-size: 20px 20px;
     }
 
-    .empty-stage {
-      max-width: 420px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px 28px;
-      text-align: center;
-      box-shadow: var(--shadow-card);
+    .canvas-stage.is-dragover {
+      border-color: var(--emerald);
+      background-color: var(--emerald-soft);
     }
 
-    .empty-stage-title {
-      font-size: 16px;
+    .help-float-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.94);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .help-float-btn:hover {
+      border-color: var(--emerald);
+      color: #059669;
+      background-color: var(--emerald-soft);
+    }
+
+    .drop-guide-box {
+      width: 100%;
+      max-width: 460px;
+      border: 2px dashed #CBD5E1;
+      border-radius: 16px;
+      background-color: rgba(255, 255, 255, 0.92);
+      padding: 36px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .drop-guide-box:hover {
+      border-color: var(--emerald);
+      background-color: var(--emerald-soft);
+    }
+
+    .drop-guide-title {
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 8px;
     }
 
-    .empty-stage-desc {
-      font-size: 13.5px;
+    .drop-guide-desc {
+      font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.65;
-      margin-bottom: 18px;
     }
 
     .preview-frame {
       position: relative;
       display: none;
       box-shadow: var(--shadow-card);
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
       background-color: #FFFFFF;
       border: 1px solid var(--border);
@@ -532,21 +360,20 @@
       position: absolute;
       pointer-events: auto;
       cursor: move;
-      border: 1.5px dashed transparent;
+      border: 1.5px dashed rgba(16, 185, 129, 0.35);
       border-radius: 4px;
-      padding: 2px 4px;
       transition: border-color 0.12s ease, background-color 0.12s ease;
     }
 
     .drag-box:hover {
-      border-color: rgba(16, 185, 129, 0.55);
+      border-color: var(--emerald);
       background-color: rgba(16, 185, 129, 0.06);
     }
 
     .drag-box.is-selected {
       border-color: var(--emerald);
       background-color: rgba(16, 185, 129, 0.10);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
     }
 
     .drag-box-tag {
@@ -570,6 +397,375 @@
       display: inline-flex;
     }
 
+    /* 底部状态栏 */
+    .status-bar {
+      height: 28px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 右侧固定控制栏 */
+    .right-sidebar {
+      background-color: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--emerald);
+      color: #059669;
+      background-color: var(--emerald-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+      color: #FFFFFF;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input[type="checkbox"] {
+      accent-color: var(--emerald);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .file-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .file-status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    .file-status-name {
+      color: var(--text-primary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .green-tip-bar {
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-select,
+    .form-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .form-select:focus,
+    .form-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .font-tools-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .size-stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .size-slider {
+      flex: 1;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .size-num-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .size-num-input {
+      width: 48px;
+      height: 26px;
+      text-align: center;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      font: inherit;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .size-num-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-native {
+      width: 32px;
+      height: 28px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preview-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 底部操作区 */
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .naming-preview-box {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 使用步骤弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .modal-step {
+      padding: 8px 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .modal-step strong {
+      color: var(--text-primary);
+    }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -584,7 +780,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
-      z-index: 100;
+      z-index: 200;
     }
 
     .toast.show {
@@ -599,33 +795,39 @@
       }
 
       .topbar {
-        padding: 0 14px;
+        padding: 0 12px;
       }
 
       .topbar-sub {
         display: none;
       }
 
-      .workspace {
+      .app-main {
         grid-template-columns: 1fr;
       }
 
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
+      .canvas-stage {
+        min-height: 360px;
       }
 
-      .canvas-area {
-        min-height: 420px;
-        padding: 16px;
+      .right-sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
       }
     }
   </style>
 </head>
 <body>
+  <!-- 顶部网页导航栏 -->
   <header class="topbar">
     <div class="topbar-left">
-      <span class="topbar-title">图片批量填字工具 · 网页版</span>
+      <span class="topbar-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M7 10h10M12 10v7"></path>
+        </svg>
+      </span>
+      <span class="topbar-title">图片批量填字工具</span>
       <span class="topbar-sub">纯本地浏览器处理 · 数据不上传</span>
     </div>
     <div class="topbar-right">
@@ -634,143 +836,27 @@
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- 左侧控制栏 -->
-    <aside class="sidebar">
-      <!-- 1. 上传底图 -->
-      <section class="panel-card">
-        <div class="panel-head">
-          <span class="panel-title">1. 上传底图模板</span>
-          <span class="panel-meta" id="imgMeta">未加载</span>
+  <main class="app-main">
+    <!-- 左侧主工作区 -->
+    <section class="left-workspace">
+      <!-- 顶部横向白卡片：选择填字段 -->
+      <div class="fields-bar-card">
+        <div class="fields-bar-head">
+          <span class="fields-bar-title">选择填字段（按勾选顺序编号）</span>
+          <span class="fields-order-text" id="orderSummaryText">当前顺序：未选择</span>
         </div>
-        <div class="upload-zone" id="imgDropZone" role="button" tabindex="0">
-          <div class="upload-zone-title">点击或拖拽 PNG / JPG 底图</div>
-          <div class="upload-zone-sub">按原图分辨率高清合成导出</div>
+        <div class="fields-chips-row" id="fieldChipsRow">
+          <span class="fields-empty-hint">导入表格后将在此显示全部字段，点击勾选即可添加到画布并参与命名排序</span>
         </div>
-        <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp" hidden>
-        <div class="btn-row">
-          <button type="button" class="btn btn-xs" id="btnLoadSample">加载示例模板与数据</button>
-        </div>
-      </section>
-
-      <!-- 2. 导入 Excel / CSV -->
-      <section class="panel-card">
-        <div class="panel-head">
-          <span class="panel-title">2. 导入 Excel / CSV</span>
-          <span class="panel-meta" id="dataMeta">0 条数据</span>
-        </div>
-        <div class="upload-zone" id="dataDropZone" role="button" tabindex="0">
-          <div class="upload-zone-title">点击或拖拽 .xlsx / .xls / .csv</div>
-          <div class="upload-zone-sub">纯本地解析表头与数据行</div>
-        </div>
-        <input type="file" id="dataFileInput" accept=".xlsx,.xls,.csv" hidden>
-        <label class="checkbox-row">
-          <input type="checkbox" id="chkHeaderRow" checked>
-          <span>首行作为表头字段名</span>
-        </label>
-        <div id="columnsWrap" style="display:none;">
-          <div class="form-label" style="margin-bottom:6px;">点击字段添加到画布（或取消）：</div>
-          <div class="field-chips" id="columnChips"></div>
-        </div>
-      </section>
-
-      <!-- 3. 文字样式与坐标 -->
-      <section class="panel-card" id="stylePanel">
-        <div class="panel-head">
-          <span class="panel-title">3. 文字样式与定位</span>
-          <span class="panel-meta" id="selectedFieldLabel">未选中字段</span>
-        </div>
-        <div class="form-grid">
-          <div class="form-item is-full">
-            <label class="form-label" for="selFontFamily">字体</label>
-            <select class="form-control" id="selFontFamily">
-              <option value='"Microsoft YaHei", "PingFang SC", sans-serif'>微软雅黑 / 系统默认</option>
-              <option value='"PingFang SC", "Hiragino Sans GB", sans-serif'>苹方 / 冬青黑体</option>
-              <option value='"SimHei", "Microsoft YaHei", sans-serif'>黑体</option>
-              <option value='"SimSun", "Songti SC", serif'>宋体</option>
-              <option value='Arial, Helvetica, sans-serif'>Arial</option>
-              <option value='ui-monospace, Consolas, monospace'>等宽字体</option>
-            </select>
-          </div>
-          <div class="form-item">
-            <label class="form-label" for="inpFontSize">字号 (px)</label>
-            <input type="number" class="form-control" id="inpFontSize" min="10" max="400" value="48">
-          </div>
-          <div class="form-item">
-            <label class="form-label" for="selFontWeight">字重</label>
-            <select class="form-control" id="selFontWeight">
-              <option value="400">常规</option>
-              <option value="600">半粗</option>
-              <option value="700">加粗</option>
-            </select>
-          </div>
-          <div class="form-item is-full">
-            <span class="form-label">对齐方式</span>
-            <div class="seg-group" id="alignSeg">
-              <button type="button" class="seg-btn is-active" data-align="left">左对齐</button>
-              <button type="button" class="seg-btn" data-align="center">居中</button>
-              <button type="button" class="seg-btn" data-align="right">右对齐</button>
-            </div>
-          </div>
-          <div class="form-item is-full">
-            <span class="form-label">文字颜色</span>
-            <div class="color-row">
-              <input type="color" class="color-input" id="inpColor" value="#111827">
-              <button type="button" class="swatch-btn" data-color="#111827" style="background:#111827;" title="#111827"></button>
-              <button type="button" class="swatch-btn" data-color="#00141E" style="background:#00141E;" title="#00141E"></button>
-              <button type="button" class="swatch-btn" data-color="#991B1B" style="background:#991B1B;" title="#991B1B"></button>
-              <button type="button" class="swatch-btn" data-color="#B45309" style="background:#B45309;" title="#B45309"></button>
-              <button type="button" class="swatch-btn" data-color="#1D4ED8" style="background:#1D4ED8;" title="#1D4ED8"></button>
-              <button type="button" class="swatch-btn" data-color="#059669" style="background:#059669;" title="#059669"></button>
-              <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF;" title="#FFFFFF"></button>
-            </div>
-          </div>
-          <div class="form-item">
-            <label class="form-label" for="inpPosX">X 坐标 (px)</label>
-            <input type="number" class="form-control" id="inpPosX" value="0">
-          </div>
-          <div class="form-item">
-            <label class="form-label" for="inpPosY">Y 坐标 (px)</label>
-            <input type="number" class="form-control" id="inpPosY" value="0">
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-xs" id="btnApplyAll" disabled>应用样式到全部字段</button>
-          <button type="button" class="btn btn-xs btn-danger" id="btnRemoveField" disabled>移除当前字段</button>
-        </div>
-      </section>
-
-      <!-- 4. 批量命名与导出 -->
-      <section class="panel-card">
-        <div class="panel-head">
-          <span class="panel-title">4. 批量命名与导出</span>
-          <span class="panel-meta" id="exportMeta">就绪</span>
-        </div>
-        <div>
-          <div class="form-label" style="margin-bottom:6px;">输出文件命名字段（可多选，默认按序号）：</div>
-          <div class="field-chips" id="namingChips"></div>
-        </div>
-        <button type="button" class="btn btn-primary btn-full" id="btnExportZip" disabled>批量生成并导出 .zip</button>
-        <button type="button" class="btn btn-full" id="btnExportSingle" disabled style="height:34px;font-size:12.5px;">导出当前预览图</button>
-      </section>
-    </aside>
-
-    <!-- 右侧预览画布 -->
-    <section class="stage-wrap">
-      <div class="stage-bar">
-        <div class="row-nav">
-          <button type="button" class="btn btn-xs" id="btnPrevRow" disabled>上一条</button>
-          <span class="row-indicator" id="rowIndicator">0 / 0</span>
-          <button type="button" class="btn btn-xs" id="btnNextRow" disabled>下一条</button>
-        </div>
-        <span class="stage-tip">拖拽画布上的文字框可定位，方向键可微调 1px（按住 Shift 微调 10px）</span>
       </div>
 
-      <div class="canvas-area" id="canvasArea">
-        <div class="empty-stage" id="emptyStage">
-          <div class="empty-stage-title">上传底图与 Excel 开始批量排版</div>
-          <p class="empty-stage-desc">所有图片合成与表格解析均在浏览器本地完成，不会上传任何文件。点击下方按钮可直接载入示例证书模板体验完整流程。</p>
-          <button type="button" class="btn btn-primary" id="btnStageSample">加载示例模板与数据</button>
+      <!-- 中间大画布区 -->
+      <div class="canvas-stage" id="canvasStage">
+        <button type="button" class="help-float-btn" id="btnHelpModal">? 使用步骤</button>
+
+        <div class="drop-guide-box" id="dropGuideBox" role="button" tabindex="0">
+          <div class="drop-guide-title">将底图或 Excel / CSV 表格拖入此处</div>
+          <p class="drop-guide-desc">支持 PNG / JPG / BMP / WEBP 底图与 XLSX / XLS / CSV 表格，拖入或点击选择均可，不分先后顺序</p>
         </div>
 
         <div class="preview-frame" id="previewFrame">
@@ -778,8 +864,132 @@
           <div class="overlay-layer" id="overlayLayer"></div>
         </div>
       </div>
+
+      <!-- 底部状态栏 -->
+      <div class="status-bar">
+        <span id="statusLeft">就绪：请导入底图与表格</span>
+        <span id="statusRight">方向键 1px 微调 · Shift+方向键 10px</span>
+      </div>
     </section>
+
+    <!-- 右侧固定控制栏 -->
+    <aside class="right-sidebar">
+      <div class="sidebar-scroll">
+        <!-- 1. 素材导入 -->
+        <section class="ctrl-card">
+          <div class="ctrl-card-title">1. 素材导入</div>
+          <div class="btn-pair">
+            <button type="button" class="btn" id="btnImportImg">导入底图</button>
+            <button type="button" class="btn" id="btnImportData">导入表格</button>
+          </div>
+          <label class="chk-row">
+            <input type="checkbox" id="chkExcludeHeader" checked>
+            <span>排除标题行（首行作为列名，从第2行起读取）</span>
+          </label>
+          <div class="file-status-list">
+            <div class="file-status-item">
+              <span>底图</span>
+              <span class="file-status-name" id="imgFileStatus">未导入</span>
+            </div>
+            <div class="file-status-item">
+              <span>表格</span>
+              <span class="file-status-name" id="dataFileStatus">未导入</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-xs" id="btnLoadSample">加载示例底图与表格</button>
+        </section>
+
+        <!-- 2. 样式设置与预览 -->
+        <section class="ctrl-card">
+          <div class="ctrl-card-title">2. 样式设置与预览</div>
+          <div class="green-tip-bar" id="selectionTipBar">请在画布中点击选择文字</div>
+
+          <label class="chk-row">
+            <input type="checkbox" id="chkApplyAll" checked>
+            <span>应用全部统一修改</span>
+          </label>
+
+          <!-- 字体与备选字体 -->
+          <div class="field-block">
+            <span class="field-label">主字体（支持筛选与导入）</span>
+            <input type="text" class="form-input" id="inpFontSearch" placeholder="输入关键词筛选字体...">
+            <select class="form-select" id="selPrimaryFont"></select>
+            <span class="field-label" style="margin-top:2px;">备选回退字体（生僻字兜底）</span>
+            <select class="form-select" id="selFallbackFont"></select>
+            <div class="font-tools-row">
+              <button type="button" class="btn btn-xs" id="btnReadLocalFonts">读取本机字体</button>
+              <button type="button" class="btn btn-xs" id="btnLoadFontFile">加载字体文件</button>
+            </div>
+          </div>
+
+          <!-- 字号 -->
+          <div class="field-block">
+            <span class="field-label">大小</span>
+            <div class="size-stepper-row">
+              <input type="range" class="size-slider" id="rngFontSize" min="10" max="260" value="48">
+              <div class="size-num-box">
+                <button type="button" class="btn btn-xs" id="btnSizeMinus">-</button>
+                <input type="number" class="size-num-input" id="inpFontSize" min="10" max="400" value="48">
+                <span style="font-size:11px;color:var(--text-muted);">px</span>
+                <button type="button" class="btn btn-xs" id="btnSizePlus">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 颜色（最近使用） -->
+          <div class="field-block">
+            <span class="field-label">颜色（最近使用）</span>
+            <div class="swatches-grid" id="recentSwatchesGrid"></div>
+            <div class="color-picker-row">
+              <input type="color" class="color-native" id="inpColorNative" value="#111827">
+              <input type="text" class="form-input" id="inpColorHex" value="#111827" maxlength="7" style="font-family:ui-monospace,monospace;">
+              <button type="button" class="btn btn-xs" id="btnEyedropper">吸管</button>
+            </div>
+          </div>
+
+          <!-- 数据预览切换 -->
+          <div class="field-block">
+            <span class="field-label">数据预览切换</span>
+            <div class="preview-nav-row">
+              <button type="button" class="btn btn-xs" id="btnPrevRow" disabled>上一条</button>
+              <span class="preview-count" id="previewCountLabel">第 0 / 0 条</span>
+              <button type="button" class="btn btn-xs" id="btnNextRow" disabled>下一条</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 底部操作区 -->
+      <div class="sidebar-footer">
+        <div class="naming-preview-box" id="namingPreviewBox" title="导出文件名示例">命名示意：未选择字段</div>
+        <div class="btn-pair">
+          <button type="button" class="btn" id="btnClearCanvas">清空画布</button>
+          <button type="button" class="btn btn-primary" id="btnExportZip" disabled>导出图片</button>
+        </div>
+      </div>
+    </aside>
   </main>
+
+  <!-- 隐藏文件选择器 -->
+  <input type="file" id="hiddenImgInput" accept="image/png,image/jpeg,image/bmp,image/webp" hidden>
+  <input type="file" id="hiddenDataInput" accept=".xlsx,.xls,.csv" hidden>
+  <input type="file" id="hiddenFontInput" accept=".ttf,.otf,.woff,.woff2" hidden>
+
+  <!-- 使用步骤弹窗 -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">使用步骤说明</span>
+        <button type="button" class="btn btn-xs" id="btnCloseHelp">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-step"><strong>1. 导入素材：</strong>点击或直接将底图（PNG/JPG/BMP/WEBP）与表格（XLSX/XLS/CSV）拖入中央画布。</div>
+        <div class="modal-step"><strong>2. 勾选字段：</strong>在顶部「选择填字段」栏按顺序勾选需要填写的列，勾选顺序同时决定导出文件的命名顺序。</div>
+        <div class="modal-step"><strong>3. 拖拽定位与调样式：</strong>在画布中拖动文字框调整坐标，可用方向键微调；在右侧设置字体、字号、颜色并预览不同数据行。</div>
+        <div class="modal-step"><strong>4. 批量导出：</strong>确认底部「命名示意」无误后，点击「导出图片」即可在本地高清合成并打包为 .zip 下载。</div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -791,56 +1001,81 @@
 
     const $ = (id) => document.getElementById(id);
 
+    const BUILTIN_FONTS = [
+      { label: '微软雅黑 (Microsoft YaHei)', family: 'Microsoft YaHei' },
+      { label: '苹方 (PingFang SC)', family: 'PingFang SC' },
+      { label: '黑体 (SimHei)', family: 'SimHei' },
+      { label: '宋体 (SimSun)', family: 'SimSun' },
+      { label: '楷体 (KaiTi)', family: 'KaiTi' },
+      { label: '仿宋 (FangSong)', family: 'FangSong' },
+      { label: '思源黑体 (Noto Sans SC)', family: 'Noto Sans SC' },
+      { label: 'Arial', family: 'Arial' },
+      { label: 'Times New Roman', family: 'Times New Roman' },
+      { label: 'Consolas', family: 'Consolas' }
+    ];
+
     const state = {
       baseImage: null,
       imageName: '',
       imageExt: '.png',
       imageMime: 'image/png',
-      rawSheetMatrix: [],
+      rawMatrix: [],
+      dataFileName: '',
       columns: [],
+      orderedColumns: [],
       rows: [],
       currentRowIndex: 0,
       fields: [],
       selectedCol: null,
-      namingCols: [],
       displayScale: 1,
-      exporting: false
+      exporting: false,
+      fonts: [...BUILTIN_FONTS],
+      recentColors: ['#111827', '#991B1B', '#B45309', '#065F46', '#374151', '#1D4ED8', '#059669', '#FFFFFF']
     };
 
     const el = {
-      imgDropZone: $('imgDropZone'),
-      imgFileInput: $('imgFileInput'),
-      imgMeta: $('imgMeta'),
-      dataDropZone: $('dataDropZone'),
-      dataFileInput: $('dataFileInput'),
-      dataMeta: $('dataMeta'),
-      chkHeaderRow: $('chkHeaderRow'),
-      columnsWrap: $('columnsWrap'),
-      columnChips: $('columnChips'),
-      namingChips: $('namingChips'),
-      selectedFieldLabel: $('selectedFieldLabel'),
-      selFontFamily: $('selFontFamily'),
-      inpFontSize: $('inpFontSize'),
-      selFontWeight: $('selFontWeight'),
-      alignSeg: $('alignSeg'),
-      inpColor: $('inpColor'),
-      inpPosX: $('inpPosX'),
-      inpPosY: $('inpPosY'),
-      btnApplyAll: $('btnApplyAll'),
-      btnRemoveField: $('btnRemoveField'),
-      btnExportZip: $('btnExportZip'),
-      btnExportSingle: $('btnExportSingle'),
-      exportMeta: $('exportMeta'),
-      btnPrevRow: $('btnPrevRow'),
-      btnNextRow: $('btnNextRow'),
-      rowIndicator: $('rowIndicator'),
-      canvasArea: $('canvasArea'),
-      emptyStage: $('emptyStage'),
+      orderSummaryText: $('orderSummaryText'),
+      fieldChipsRow: $('fieldChipsRow'),
+      canvasStage: $('canvasStage'),
+      dropGuideBox: $('dropGuideBox'),
       previewFrame: $('previewFrame'),
       previewCanvas: $('previewCanvas'),
       overlayLayer: $('overlayLayer'),
+      statusLeft: $('statusLeft'),
+      statusRight: $('statusRight'),
+      btnImportImg: $('btnImportImg'),
+      btnImportData: $('btnImportData'),
+      chkExcludeHeader: $('chkExcludeHeader'),
+      imgFileStatus: $('imgFileStatus'),
+      dataFileStatus: $('dataFileStatus'),
       btnLoadSample: $('btnLoadSample'),
-      btnStageSample: $('btnStageSample'),
+      selectionTipBar: $('selectionTipBar'),
+      chkApplyAll: $('chkApplyAll'),
+      inpFontSearch: $('inpFontSearch'),
+      selPrimaryFont: $('selPrimaryFont'),
+      selFallbackFont: $('selFallbackFont'),
+      btnReadLocalFonts: $('btnReadLocalFonts'),
+      btnLoadFontFile: $('btnLoadFontFile'),
+      rngFontSize: $('rngFontSize'),
+      inpFontSize: $('inpFontSize'),
+      btnSizeMinus: $('btnSizeMinus'),
+      btnSizePlus: $('btnSizePlus'),
+      recentSwatchesGrid: $('recentSwatchesGrid'),
+      inpColorNative: $('inpColorNative'),
+      inpColorHex: $('inpColorHex'),
+      btnEyedropper: $('btnEyedropper'),
+      btnPrevRow: $('btnPrevRow'),
+      btnNextRow: $('btnNextRow'),
+      previewCountLabel: $('previewCountLabel'),
+      namingPreviewBox: $('namingPreviewBox'),
+      btnClearCanvas: $('btnClearCanvas'),
+      btnExportZip: $('btnExportZip'),
+      hiddenImgInput: $('hiddenImgInput'),
+      hiddenDataInput: $('hiddenDataInput'),
+      hiddenFontInput: $('hiddenFontInput'),
+      btnHelpModal: $('btnHelpModal'),
+      helpModal: $('helpModal'),
+      btnCloseHelp: $('btnCloseHelp'),
       toast: $('toast')
     };
 
@@ -863,134 +1098,298 @@
       return state.fields.find((f) => f.column === state.selectedCol) || null;
     }
 
-    function buildFontString(field, scale = 1) {
-      const size = Math.max(8, Math.round(field.fontSize * scale));
-      return `${field.fontWeight} ${size}px ${field.fontFamily}`;
+    function getTargetFields() {
+      if (el.chkApplyAll.checked) return state.fields;
+      const sel = getSelectedField();
+      return sel ? [sel] : [];
     }
 
-    // 在指定 CanvasRenderingContext2D 上按真实/缩放坐标绘制单个字段
+    function quoteFont(name) {
+      return `"${String(name || 'Microsoft YaHei').replace(/"/g, '')}"`;
+    }
+
+    function buildCanvasFont(field, scale = 1) {
+      const size = Math.max(8, Math.round(field.fontSize * scale));
+      return `${size}px ${quoteFont(field.primaryFont)}, ${quoteFont(field.fallbackFont)}, sans-serif`;
+    }
+
     function drawFieldOnContext(ctx, field, text, scale = 1) {
       if (!text) return;
       const lines = String(text).split(/\r?\n/);
       const fontSize = field.fontSize * scale;
-      const lineHeight = fontSize * 1.28;
+      const lineHeight = fontSize * 1.25;
       ctx.save();
-      ctx.font = buildFontString(field, scale);
+      ctx.font = buildCanvasFont(field, scale);
       ctx.fillStyle = field.color;
       ctx.textBaseline = 'top';
-      ctx.textAlign = field.align;
-
-      const x = field.x * scale;
-      const y = field.y * scale;
+      ctx.textAlign = 'left';
       lines.forEach((line, idx) => {
-        ctx.fillText(line, x, y + idx * lineHeight);
+        ctx.fillText(line, field.x * scale, field.y * scale + idx * lineHeight);
       });
       ctx.restore();
     }
 
-    // 测量字段在真实原图上的包围盒，用于交互框显示与点击命中
     function measureFieldRect(ctx, field, text) {
       const lines = String(text || field.column || '示例').split(/\r?\n/);
       ctx.save();
-      ctx.font = buildFontString(field, 1);
+      ctx.font = buildCanvasFont(field, 1);
       let maxW = 0;
       lines.forEach((line) => {
         maxW = Math.max(maxW, ctx.measureText(line || ' ').width);
       });
       ctx.restore();
-      const w = Math.max(40, maxW);
-      const h = Math.max(field.fontSize * 1.28, lines.length * field.fontSize * 1.28);
-      let left = field.x;
-      if (field.align === 'center') left = field.x - w / 2;
-      else if (field.align === 'right') left = field.x - w;
-      return { left, top: field.y, width: w, height: h };
+      return {
+        left: field.x,
+        top: field.y,
+        width: Math.max(40, maxW),
+        height: Math.max(field.fontSize * 1.25, lines.length * field.fontSize * 1.25)
+      };
     }
 
-    function updateStylePanel() {
-      const f = getSelectedField();
-      const hasField = Boolean(f);
-      el.selectedFieldLabel.textContent = hasField ? f.column : '未选中字段';
-      el.selFontFamily.disabled = !hasField;
-      el.inpFontSize.disabled = !hasField;
-      el.selFontWeight.disabled = !hasField;
-      el.inpColor.disabled = !hasField;
-      el.inpPosX.disabled = !hasField;
-      el.inpPosY.disabled = !hasField;
-      el.btnApplyAll.disabled = !hasField || state.fields.length < 2;
-      el.btnRemoveField.disabled = !hasField;
-      el.alignSeg.querySelectorAll('.seg-btn').forEach((b) => {
-        b.disabled = !hasField;
-        b.classList.toggle('is-active', hasField && b.dataset.align === f.align);
+    // ==================== 字体列表与本机字体/字体文件 ====================
+    function renderFontSelects() {
+      const kw = el.inpFontSearch.value.trim().toLowerCase();
+      const filtered = kw
+        ? state.fonts.filter((f) => f.label.toLowerCase().includes(kw) || f.family.toLowerCase().includes(kw))
+        : state.fonts;
+
+      const curPrimary = el.selPrimaryFont.value || (state.fonts[0] && state.fonts[0].family) || 'Microsoft YaHei';
+      const curFallback = el.selFallbackFont.value || (state.fonts[0] && state.fonts[0].family) || 'Microsoft YaHei';
+
+      el.selPrimaryFont.innerHTML = '';
+      el.selFallbackFont.innerHTML = '';
+
+      (filtered.length ? filtered : state.fonts).forEach((f) => {
+        const opt1 = document.createElement('option');
+        opt1.value = f.family;
+        opt1.textContent = f.label;
+        el.selPrimaryFont.appendChild(opt1);
       });
 
-      if (f) {
-        el.selFontFamily.value = f.fontFamily;
-        el.inpFontSize.value = String(f.fontSize);
-        el.selFontWeight.value = f.fontWeight;
-        el.inpColor.value = f.color;
-        el.inpPosX.value = String(Math.round(f.x));
-        el.inpPosY.value = String(Math.round(f.y));
+      state.fonts.forEach((f) => {
+        const opt2 = document.createElement('option');
+        opt2.value = f.family;
+        opt2.textContent = f.label;
+        el.selFallbackFont.appendChild(opt2);
+      });
+
+      if ([...el.selPrimaryFont.options].some((o) => o.value === curPrimary)) {
+        el.selPrimaryFont.value = curPrimary;
+      }
+      if ([...el.selFallbackFont.options].some((o) => o.value === curFallback)) {
+        el.selFallbackFont.value = curFallback;
       }
     }
 
-    function updateRowControls() {
+    async function readLocalFonts() {
+      if (typeof window.queryLocalFonts !== 'function') {
+        showToast('当前浏览器不支持读取本机字体，可使用「加载字体文件」');
+        return;
+      }
+      try {
+        const list = await window.queryLocalFonts();
+        const existing = new Set(state.fonts.map((f) => f.family.toLowerCase()));
+        let added = 0;
+        list.forEach((fontData) => {
+          const fam = String(fontData.family || '').trim();
+          if (fam && !existing.has(fam.toLowerCase())) {
+            existing.add(fam.toLowerCase());
+            state.fonts.push({ label: fam, family: fam });
+            added++;
+          }
+        });
+        renderFontSelects();
+        showToast(added ? `已读取 ${added} 款本机字体` : '本机字体列表已更新');
+      } catch {
+        showToast('未获得读取本机字体权限');
+      }
+    }
+
+    async function loadFontFile(file) {
+      if (!file) return;
+      try {
+        const baseName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '');
+        const family = baseName || ('CustomFont_' + Date.now());
+        const buf = await file.arrayBuffer();
+        const face = new FontFace(family, buf);
+        await face.load();
+        document.fonts.add(face);
+        if (!state.fonts.some((f) => f.family === family)) {
+          state.fonts.unshift({ label: `${family} (已导入)`, family });
+        }
+        el.inpFontSearch.value = '';
+        renderFontSelects();
+        el.selPrimaryFont.value = family;
+        applyStyleUpdate((f) => { f.primaryFont = family; });
+        showToast(`已加载字体：${family}`);
+      } catch {
+        showToast('字体文件解析失败，请确认格式为 TTF / OTF / WOFF2');
+      }
+    }
+
+    // ==================== 最近颜色与吸管 ====================
+    function pushRecentColor(hex) {
+      const normalized = String(hex || '').toUpperCase();
+      if (!/^#[0-9A-F]{6}$/.test(normalized)) return;
+      state.recentColors = [normalized, ...state.recentColors.filter((c) => c.toUpperCase() !== normalized)].slice(0, 8);
+      renderRecentSwatches();
+    }
+
+    function renderRecentSwatches() {
+      el.recentSwatchesGrid.innerHTML = '';
+      state.recentColors.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn';
+        btn.style.backgroundColor = hex;
+        btn.title = hex;
+        btn.addEventListener('click', () => {
+          el.inpColorNative.value = hex;
+          el.inpColorHex.value = hex;
+          applyStyleUpdate((f) => { f.color = hex; });
+        });
+        el.recentSwatchesGrid.appendChild(btn);
+      });
+    }
+
+    async function pickEyeDropper() {
+      if (typeof window.EyeDropper !== 'function') {
+        showToast('当前浏览器不支持屏幕吸管取色');
+        return;
+      }
+      try {
+        const eyeDropper = new window.EyeDropper();
+        const res = await eyeDropper.open();
+        if (res && res.sRGBHex) {
+          const hex = res.sRGBHex.toUpperCase();
+          el.inpColorNative.value = hex;
+          el.inpColorHex.value = hex;
+          pushRecentColor(hex);
+          applyStyleUpdate((f) => { f.color = hex; });
+        }
+      } catch {
+        // 用户取消取色
+      }
+    }
+
+    // ==================== 样式同步与状态刷新 ====================
+    function applyStyleUpdate(mutator) {
+      const targets = getTargetFields();
+      targets.forEach(mutator);
+      renderPreview();
+    }
+
+    function updateControlPanel() {
+      const sel = getSelectedField();
+      if (sel) {
+        el.selectionTipBar.textContent = `当前选中字段：${sel.column}`;
+        el.selPrimaryFont.value = sel.primaryFont;
+        el.selFallbackFont.value = sel.fallbackFont;
+        el.rngFontSize.value = String(sel.fontSize);
+        el.inpFontSize.value = String(sel.fontSize);
+        el.inpColorNative.value = sel.color;
+        el.inpColorHex.value = sel.color.toUpperCase();
+      } else {
+        el.selectionTipBar.textContent = '请在画布中点击选择文字';
+      }
+
       const total = state.rows.length;
-      el.rowIndicator.textContent = total ? `${state.currentRowIndex + 1} / ${total}` : '0 / 0';
+      el.previewCountLabel.textContent = total ? `第 ${state.currentRowIndex + 1} / ${total} 条` : '第 0 / 0 条';
       el.btnPrevRow.disabled = total <= 1 || state.currentRowIndex <= 0;
       el.btnNextRow.disabled = total <= 1 || state.currentRowIndex >= total - 1;
 
-      const canExportSingle = Boolean(state.baseImage) && !state.exporting;
-      const canExportZip = Boolean(state.baseImage) && total > 0 && state.fields.length > 0 && !state.exporting;
-      el.btnExportSingle.disabled = !canExportSingle;
-      el.btnExportZip.disabled = !canExportZip;
+      const row = state.rows[state.currentRowIndex] || {};
+      const parts = state.orderedColumns
+        .map((col) => sanitizeFilename(row[col] !== undefined ? row[col] : col))
+        .filter(Boolean);
+      const demoName = parts.length ? `${parts.join('-')}${state.imageExt}` : (total ? `第${state.currentRowIndex + 1}条${state.imageExt}` : '未选择字段');
+      el.namingPreviewBox.textContent = `命名示意：${demoName}`;
+
+      el.btnExportZip.disabled = !(state.baseImage && total > 0 && state.fields.length > 0 && !state.exporting);
+
+      const imgText = state.baseImage ? `${state.baseImage.naturalWidth} × ${state.baseImage.naturalHeight} px` : '未导入底图';
+      const rowText = total ? `表格共 ${total} 条数据` : '未导入表格';
+      el.statusLeft.textContent = `${imgText} · ${rowText}`;
     }
 
-    function renderChips() {
-      el.columnsWrap.style.display = state.columns.length ? 'block' : 'none';
-      el.columnChips.innerHTML = '';
-      el.namingChips.innerHTML = '';
+    function renderFieldOrderChips() {
+      el.orderSummaryText.textContent = state.orderedColumns.length
+        ? `当前顺序：${state.orderedColumns.join(' → ')}`
+        : '当前顺序：未选择';
+
+      el.fieldChipsRow.innerHTML = '';
+      if (!state.columns.length) {
+        const hint = document.createElement('span');
+        hint.className = 'fields-empty-hint';
+        hint.textContent = '导入表格后将在此显示全部字段，点击勾选即可添加到画布并参与命名排序';
+        el.fieldChipsRow.appendChild(hint);
+        return;
+      }
 
       state.columns.forEach((col) => {
-        const active = state.fields.some((f) => f.column === col);
+        const orderIdx = state.orderedColumns.indexOf(col);
+        const checked = orderIdx >= 0;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'field-chip' + (active ? ' is-active' : '');
-        btn.textContent = col;
-        btn.addEventListener('click', () => toggleFieldColumn(col));
-        el.columnChips.appendChild(btn);
+        btn.className = 'col-chip' + (checked ? ' is-checked' : '');
 
-        const nActive = state.namingCols.includes(col);
-        const nBtn = document.createElement('button');
-        nBtn.type = 'button';
-        nBtn.className = 'field-chip' + (nActive ? ' is-active' : '');
-        nBtn.textContent = col;
-        nBtn.addEventListener('click', () => {
-          if (nActive) {
-            state.namingCols = state.namingCols.filter((c) => c !== col);
-          } else {
-            state.namingCols.push(col);
-          }
-          renderChips();
-        });
-        el.namingChips.appendChild(nBtn);
+        if (checked) {
+          const badge = document.createElement('span');
+          badge.className = 'col-badge';
+          badge.textContent = String(orderIdx + 1);
+          btn.appendChild(badge);
+        }
+        const txt = document.createElement('span');
+        txt.textContent = col;
+        btn.appendChild(txt);
+
+        btn.addEventListener('click', () => toggleOrderedColumn(col));
+        el.fieldChipsRow.appendChild(btn);
       });
+    }
+
+    function toggleOrderedColumn(col) {
+      const idx = state.orderedColumns.indexOf(col);
+      if (idx >= 0) {
+        state.orderedColumns.splice(idx, 1);
+        state.fields = state.fields.filter((f) => f.column !== col);
+        if (state.selectedCol === col) {
+          state.selectedCol = state.fields.length ? state.fields[0].column : null;
+        }
+      } else {
+        state.orderedColumns.push(col);
+        const natW = state.baseImage ? state.baseImage.naturalWidth : 1000;
+        const natH = state.baseImage ? state.baseImage.naturalHeight : 700;
+        const offset = state.fields.length * 64;
+        state.fields.push({
+          column: col,
+          x: Math.round(natW * 0.25),
+          y: Math.round(Math.min(natH - 80, natH * 0.30 + offset)),
+          primaryFont: el.selPrimaryFont.value || 'Microsoft YaHei',
+          fallbackFont: el.selFallbackFont.value || 'Microsoft YaHei',
+          fontSize: Number(el.inpFontSize.value) || 48,
+          color: el.inpColorNative.value || '#111827'
+        });
+        state.selectedCol = col;
+      }
+      renderFieldOrderChips();
+      renderPreview();
     }
 
     function renderPreview() {
       if (!state.baseImage) {
-        el.emptyStage.style.display = 'block';
+        el.dropGuideBox.style.display = 'block';
         el.previewFrame.classList.remove('is-ready');
-        updateStylePanel();
-        updateRowControls();
+        updateControlPanel();
         return;
       }
 
-      el.emptyStage.style.display = 'none';
+      el.dropGuideBox.style.display = 'none';
       el.previewFrame.classList.add('is-ready');
 
-      const areaRect = el.canvasArea.getBoundingClientRect();
-      const maxW = Math.max(260, areaRect.width - 48);
-      const maxH = Math.max(240, areaRect.height - 48);
+      const stageRect = el.canvasStage.getBoundingClientRect();
+      const maxW = Math.max(260, stageRect.width - 52);
+      const maxH = Math.max(220, stageRect.height - 52);
       const natW = state.baseImage.naturalWidth;
       const natH = state.baseImage.naturalHeight;
       const scale = Math.min(1, maxW / natW, maxH / natH);
@@ -1011,14 +1410,11 @@
       ctx.drawImage(state.baseImage, 0, 0, dispW, dispH);
 
       const row = state.rows[state.currentRowIndex] || {};
-
-      // 绘制文字预览
       state.fields.forEach((field) => {
         const val = row[field.column] !== undefined ? row[field.column] : `{${field.column}}`;
         drawFieldOnContext(ctx, field, val, scale);
       });
 
-      // 绘制可拖拽交互框
       el.overlayLayer.innerHTML = '';
       const measureCtx = document.createElement('canvas').getContext('2d');
       state.fields.forEach((field) => {
@@ -1041,7 +1437,7 @@
           if (e.button !== 0) return;
           e.stopPropagation();
           state.selectedCol = field.column;
-          updateStylePanel();
+          updateControlPanel();
           el.overlayLayer.querySelectorAll('.drag-box').forEach((b) => b.classList.remove('is-selected'));
           box.classList.add('is-selected');
 
@@ -1057,12 +1453,10 @@
             field.y = Math.round(origY + dy);
             renderPreview();
           };
-
           const onUp = () => {
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
           };
-
           window.addEventListener('mousemove', onMove);
           window.addEventListener('mouseup', onUp);
         });
@@ -1070,83 +1464,47 @@
         el.overlayLayer.appendChild(box);
       });
 
-      updateStylePanel();
-      updateRowControls();
+      updateControlPanel();
     }
 
-    function toggleFieldColumn(col) {
-      const idx = state.fields.findIndex((f) => f.column === col);
-      if (idx >= 0) {
-        state.fields.splice(idx, 1);
-        if (state.selectedCol === col) {
-          state.selectedCol = state.fields.length ? state.fields[0].column : null;
-        }
-      } else {
-        const natW = state.baseImage ? state.baseImage.naturalWidth : 1000;
-        const natH = state.baseImage ? state.baseImage.naturalHeight : 700;
-        const offset = state.fields.length * 64;
-        const newField = {
-          column: col,
-          x: Math.round(natW * 0.5),
-          y: Math.round(Math.min(natH - 80, natH * 0.36 + offset)),
-          fontFamily: el.selFontFamily.value,
-          fontSize: Number(el.inpFontSize.value) || 48,
-          fontWeight: el.selFontWeight.value,
-          align: 'center',
-          color: el.inpColor.value || '#111827'
-        };
-        state.fields.push(newField);
-        state.selectedCol = col;
-      }
-      renderChips();
-      renderPreview();
-    }
-
+    // ==================== 数据与底图导入 ====================
     function rebuildTableFromMatrix() {
-      const matrix = state.rawSheetMatrix;
+      const matrix = state.rawMatrix;
       if (!matrix.length) {
         state.columns = [];
+        state.orderedColumns = [];
         state.rows = [];
+        state.fields = [];
+        state.selectedCol = null;
         state.currentRowIndex = 0;
-        el.dataMeta.textContent = '0 条数据';
-        renderChips();
+        renderFieldOrderChips();
         renderPreview();
         return;
       }
 
-      const useHeader = el.chkHeaderRow.checked;
+      const excludeHeader = el.chkExcludeHeader.checked;
       const maxCols = matrix.reduce((m, r) => Math.max(m, r.length), 0);
-      let cols = [];
-      let dataStart = 0;
+      const cols = [];
+      const seen = new Set();
 
-      if (useHeader) {
-        const headerRow = matrix[0] || [];
-        const seen = new Set();
-        for (let i = 0; i < maxCols; i++) {
-          let name = String(headerRow[i] ?? '').trim() || `列${i + 1}`;
-          let candidate = name;
-          let c = 1;
-          while (seen.has(candidate)) {
-            candidate = `${name}_${c++}`;
-          }
-          seen.add(candidate);
-          cols.push(candidate);
-        }
-        dataStart = 1;
-      } else {
-        for (let i = 0; i < maxCols; i++) {
-          cols.push(`列${i + 1}`);
-        }
+      for (let i = 0; i < maxCols; i++) {
+        const rawHead = excludeHeader ? String((matrix[0] || [])[i] ?? '').trim() : '';
+        const base = rawHead || `列${i + 1}`;
+        let cand = base;
+        let c = 1;
+        while (seen.has(cand)) cand = `${base}_${c++}`;
+        seen.add(cand);
+        cols.push(cand);
       }
 
+      const startRow = excludeHeader ? 1 : 0;
       const rows = [];
-      for (let r = dataStart; r < matrix.length; r++) {
+      for (let r = startRow; r < matrix.length; r++) {
         const arr = matrix[r] || [];
-        const hasAny = arr.some((cell) => String(cell ?? '').trim() !== '');
-        if (!hasAny) continue;
+        if (!arr.some((cell) => String(cell ?? '').trim() !== '')) continue;
         const obj = {};
-        cols.forEach((col, i) => {
-          obj[col] = String(arr[i] ?? '').trim();
+        cols.forEach((col, idx) => {
+          obj[col] = String(arr[idx] ?? '').trim();
         });
         rows.push(obj);
       }
@@ -1154,26 +1512,19 @@
       state.columns = cols;
       state.rows = rows;
       state.currentRowIndex = 0;
+      state.orderedColumns = state.orderedColumns.filter((c) => cols.includes(c));
       state.fields = state.fields.filter((f) => cols.includes(f.column));
-      if (!state.fields.length && cols.length) {
-        toggleFieldColumn(cols[0]);
-      }
-      state.namingCols = state.namingCols.filter((c) => cols.includes(c));
-      if (!state.namingCols.length && cols.length) {
-        state.namingCols = [cols[0]];
-      }
 
-      el.dataMeta.textContent = `${rows.length} 条数据`;
-      renderChips();
-      renderPreview();
+      if (!state.orderedColumns.length && cols.length) {
+        toggleOrderedColumn(cols[0]);
+      } else {
+        renderFieldOrderChips();
+        renderPreview();
+      }
     }
 
-    function loadImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('请选择 PNG / JPG / WebP 图片文件');
-        return;
-      }
-      const extMatch = file.name.match(/\.(png|jpe?g|webp)$/i);
+    function handleImageFile(file) {
+      const extMatch = file.name.match(/\.(png|jpe?g|bmp|webp)$/i);
       const ext = extMatch ? ('.' + extMatch[1].toLowerCase()) : '.png';
       const mime = (ext === '.jpg' || ext === '.jpeg') ? 'image/jpeg' : (ext === '.webp' ? 'image/webp' : 'image/png');
 
@@ -1185,25 +1536,24 @@
           state.imageName = file.name;
           state.imageExt = ext;
           state.imageMime = mime;
-          el.imgMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+          el.imgFileStatus.textContent = file.name;
           renderPreview();
-          showToast('底图加载成功');
+          showToast('底图导入成功');
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function loadDataFile(file) {
-      if (!file) return;
+    function handleDataFile(file) {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[firstSheet];
-          state.rawSheetMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          state.rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          state.dataFileName = file.name;
+          el.dataFileStatus.textContent = file.name;
           rebuildTableFromMatrix();
           showToast(`已导入 ${state.rows.length} 条数据`);
         } catch {
@@ -1213,13 +1563,22 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // 加载内置示例模板与数据
+    function handleAnyDroppedFile(file) {
+      if (!file) return;
+      if (/\.(png|jpe?g|bmp|webp)$/i.test(file.name) || file.type.startsWith('image/')) {
+        handleImageFile(file);
+      } else if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
+        handleDataFile(file);
+      } else {
+        showToast('请拖入 PNG/JPG/BMP/WEBP 底图或 XLSX/XLS/CSV 表格');
+      }
+    }
+
     function loadSampleProject() {
       const c = document.createElement('canvas');
       c.width = 1200;
       c.height = 840;
       const ctx = c.getContext('2d');
-
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, 1200, 840);
       ctx.strokeStyle = '#0F172A';
@@ -1252,62 +1611,58 @@
       const img = new Image();
       img.onload = () => {
         state.baseImage = img;
-        state.imageName = 'certificate-sample.png';
+        state.imageName = '示例证书底图.png';
         state.imageExt = '.png';
         state.imageMime = 'image/png';
-        el.imgMeta.textContent = '1200 × 840 px';
+        el.imgFileStatus.textContent = state.imageName;
 
-        state.rawSheetMatrix = [
-          ['姓名', '奖项名称', '编号'],
+        state.rawMatrix = [
+          ['姓名', '奖项', '编号'],
           ['林清远', '年度效率工具设计奖', 'NO.2026-001'],
           ['陈若微', '极简界面创意奖', 'NO.2026-002'],
           ['周明轩', '开源社区贡献奖', 'NO.2026-003']
         ];
-        el.chkHeaderRow.checked = true;
-        state.fields = [];
-        rebuildTableFromMatrix();
+        state.dataFileName = '示例名单.xlsx';
+        el.dataFileStatus.textContent = state.dataFileName;
+        el.chkExcludeHeader.checked = true;
 
+        state.columns = ['姓名', '奖项', '编号'];
+        state.rows = [
+          { 姓名: '林清远', 奖项: '年度效率工具设计奖', 编号: 'NO.2026-001' },
+          { 姓名: '陈若微', 奖项: '极简界面创意奖', 编号: 'NO.2026-002' },
+          { 姓名: '周明轩', 奖项: '开源社区贡献奖', 编号: 'NO.2026-003' }
+        ];
+        state.currentRowIndex = 0;
+        state.orderedColumns = ['姓名', '奖项'];
         state.fields = [
           {
             column: '姓名',
-            x: 600,
-            y: 345,
-            fontFamily: '"Microsoft YaHei", "PingFang SC", sans-serif',
+            x: 520,
+            y: 330,
+            primaryFont: 'Microsoft YaHei',
+            fallbackFont: 'Microsoft YaHei',
             fontSize: 54,
-            fontWeight: '700',
-            align: 'center',
             color: '#0F172A'
           },
           {
-            column: '奖项名称',
-            x: 600,
-            y: 470,
-            fontFamily: '"Microsoft YaHei", "PingFang SC", sans-serif',
+            column: '奖项',
+            x: 440,
+            y: 465,
+            primaryFont: 'Microsoft YaHei',
+            fallbackFont: 'Microsoft YaHei',
             fontSize: 34,
-            fontWeight: '600',
-            align: 'center',
             color: '#059669'
-          },
-          {
-            column: '编号',
-            x: 600,
-            y: 555,
-            fontFamily: 'ui-monospace, Consolas, monospace',
-            fontSize: 22,
-            fontWeight: '400',
-            align: 'center',
-            color: '#64748B'
           }
         ];
         state.selectedCol = '姓名';
-        state.namingCols = ['姓名', '编号'];
-        renderChips();
+        renderFieldOrderChips();
         renderPreview();
-        showToast('已加载示例模板与 3 条数据');
+        showToast('已加载示例底图与 3 条数据');
       };
       img.src = c.toDataURL('image/png');
     }
 
+    // ==================== 高清合成与 .zip 导出 ====================
     function renderFullResToBlob(row) {
       return new Promise((resolve) => {
         const natW = state.baseImage.naturalWidth;
@@ -1322,27 +1677,10 @@
         }
         ctx.drawImage(state.baseImage, 0, 0, natW, natH);
         state.fields.forEach((field) => {
-          const val = row[field.column] ?? '';
-          drawFieldOnContext(ctx, field, val, 1);
+          drawFieldOnContext(ctx, field, row[field.column] ?? '', 1);
         });
         off.toBlob((blob) => resolve(blob), state.imageMime, 0.96);
       });
-    }
-
-    async function exportSingleImage() {
-      if (!state.baseImage) return;
-      const row = state.rows[state.currentRowIndex] || {};
-      const blob = await renderFullResToBlob(row);
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `preview_${state.currentRowIndex + 1}${state.imageExt}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('已导出当前预览图');
     }
 
     async function exportBatchZip() {
@@ -1353,7 +1691,8 @@
       }
 
       state.exporting = true;
-      updateRowControls();
+      el.btnExportZip.disabled = true;
+      el.btnExportZip.textContent = '正在导出...';
       const zip = new JSZip();
       const usedNames = new Set();
       const total = state.rows.length;
@@ -1361,26 +1700,24 @@
       try {
         for (let i = 0; i < total; i++) {
           const row = state.rows[i];
-          el.exportMeta.textContent = `合成 ${i + 1} / ${total}`;
+          el.statusLeft.textContent = `正在合成第 ${i + 1} / ${total} 张...`;
           const blob = await renderFullResToBlob(row);
           if (!blob) continue;
 
-          const parts = state.namingCols
+          const parts = state.orderedColumns
             .map((col) => sanitizeFilename(row[col] ?? ''))
             .filter(Boolean);
           const baseName = parts.length ? parts.join('-') : `第${i + 1}条`;
 
-          let candidate = baseName;
+          let cand = baseName;
           let counter = 1;
-          while (usedNames.has(candidate.toLowerCase())) {
-            candidate = `${baseName}_${counter++}`;
+          while (usedNames.has(cand.toLowerCase())) {
+            cand = `${baseName}_${counter++}`;
           }
-          usedNames.add(candidate.toLowerCase());
-
-          zip.file(`${candidate}${state.imageExt}`, blob);
+          usedNames.add(cand.toLowerCase());
+          zip.file(`${cand}${state.imageExt}`, blob);
         }
 
-        el.exportMeta.textContent = '正在打包 .zip...';
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         const url = URL.createObjectURL(zipBlob);
         const a = document.createElement('a');
@@ -1390,120 +1727,109 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        el.exportMeta.textContent = `已完成 (${total} 张)`;
-        showToast(`成功打包导出 ${total} 张高清图片`);
+        showToast(`成功导出 ${total} 张高清图片`);
       } catch {
-        el.exportMeta.textContent = '导出失败';
         showToast('批量导出失败，请重试');
       } finally {
         state.exporting = false;
-        updateRowControls();
+        el.btnExportZip.textContent = '导出图片';
+        updateControlPanel();
       }
     }
 
-    // 绑定上传与拖拽
-    function bindDropZone(zone, input, onFile) {
-      zone.addEventListener('click', () => input.click());
-      zone.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          input.click();
-        }
-      });
-      input.addEventListener('change', () => {
-        if (input.files && input.files[0]) onFile(input.files[0]);
-        input.value = '';
-      });
-      zone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        zone.classList.add('is-dragover');
-      });
-      zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
-      zone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        zone.classList.remove('is-dragover');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
-      });
+    function clearCanvasAll() {
+      state.baseImage = null;
+      state.imageName = '';
+      state.rawMatrix = [];
+      state.dataFileName = '';
+      state.columns = [];
+      state.orderedColumns = [];
+      state.rows = [];
+      state.fields = [];
+      state.selectedCol = null;
+      state.currentRowIndex = 0;
+      el.imgFileStatus.textContent = '未导入';
+      el.dataFileStatus.textContent = '未导入';
+      renderFieldOrderChips();
+      renderPreview();
+      showToast('已清空画布');
     }
 
-    bindDropZone(el.imgDropZone, el.imgFileInput, loadImageFile);
-    bindDropZone(el.dataDropZone, el.dataFileInput, loadDataFile);
+    // ==================== 事件绑定 ====================
+    el.btnImportImg.addEventListener('click', () => el.hiddenImgInput.click());
+    el.btnImportData.addEventListener('click', () => el.hiddenDataInput.click());
+    el.dropGuideBox.addEventListener('click', () => el.hiddenImgInput.click());
 
-    el.chkHeaderRow.addEventListener('change', rebuildTableFromMatrix);
-
-    // 样式输入同步
-    el.selFontFamily.addEventListener('change', () => {
-      const f = getSelectedField();
-      if (!f) return;
-      f.fontFamily = el.selFontFamily.value;
-      renderPreview();
+    el.hiddenImgInput.addEventListener('change', () => {
+      if (el.hiddenImgInput.files && el.hiddenImgInput.files[0]) handleImageFile(el.hiddenImgInput.files[0]);
+      el.hiddenImgInput.value = '';
     });
-    el.inpFontSize.addEventListener('input', () => {
-      const f = getSelectedField();
-      const val = Number(el.inpFontSize.value);
-      if (!f || !Number.isFinite(val) || val < 10) return;
-      f.fontSize = Math.min(400, val);
-      renderPreview();
-    });
-    el.selFontWeight.addEventListener('change', () => {
-      const f = getSelectedField();
-      if (!f) return;
-      f.fontWeight = el.selFontWeight.value;
-      renderPreview();
-    });
-    el.alignSeg.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-align]');
-      const f = getSelectedField();
-      if (!btn || !f) return;
-      f.align = btn.dataset.align;
-      renderPreview();
-    });
-    el.inpColor.addEventListener('input', () => {
-      const f = getSelectedField();
-      if (!f) return;
-      f.color = el.inpColor.value;
-      renderPreview();
-    });
-    document.querySelectorAll('.swatch-btn').forEach((sw) => {
-      sw.addEventListener('click', () => {
-        const f = getSelectedField();
-        if (!f) return;
-        f.color = sw.dataset.color;
-        el.inpColor.value = sw.dataset.color;
-        renderPreview();
-      });
-    });
-    el.inpPosX.addEventListener('input', () => {
-      const f = getSelectedField();
-      if (!f) return;
-      f.x = Number(el.inpPosX.value) || 0;
-      renderPreview();
-    });
-    el.inpPosY.addEventListener('input', () => {
-      const f = getSelectedField();
-      if (!f) return;
-      f.y = Number(el.inpPosY.value) || 0;
-      renderPreview();
+    el.hiddenDataInput.addEventListener('change', () => {
+      if (el.hiddenDataInput.files && el.hiddenDataInput.files[0]) handleDataFile(el.hiddenDataInput.files[0]);
+      el.hiddenDataInput.value = '';
     });
 
-    el.btnApplyAll.addEventListener('click', () => {
-      const cur = getSelectedField();
-      if (!cur) return;
-      state.fields.forEach((f) => {
-        f.fontFamily = cur.fontFamily;
-        f.fontSize = cur.fontSize;
-        f.fontWeight = cur.fontWeight;
-        f.align = cur.align;
-        f.color = cur.color;
-      });
-      renderPreview();
-      showToast('已将当前样式应用到全部字段');
+    el.canvasStage.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.canvasStage.classList.add('is-dragover');
+    });
+    el.canvasStage.addEventListener('dragleave', () => el.canvasStage.classList.remove('is-dragover'));
+    el.canvasStage.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.canvasStage.classList.remove('is-dragover');
+      if (e.dataTransfer.files) {
+        [...e.dataTransfer.files].forEach(handleAnyDroppedFile);
+      }
     });
 
-    el.btnRemoveField.addEventListener('click', () => {
-      if (!state.selectedCol) return;
-      toggleFieldColumn(state.selectedCol);
+    el.chkExcludeHeader.addEventListener('change', rebuildTableFromMatrix);
+    el.btnLoadSample.addEventListener('click', loadSampleProject);
+
+    el.inpFontSearch.addEventListener('input', renderFontSelects);
+    el.selPrimaryFont.addEventListener('change', () => {
+      const val = el.selPrimaryFont.value;
+      applyStyleUpdate((f) => { f.primaryFont = val; });
     });
+    el.selFallbackFont.addEventListener('change', () => {
+      const val = el.selFallbackFont.value;
+      applyStyleUpdate((f) => { f.fallbackFont = val; });
+    });
+    el.btnReadLocalFonts.addEventListener('click', readLocalFonts);
+    el.btnLoadFontFile.addEventListener('click', () => el.hiddenFontInput.click());
+    el.hiddenFontInput.addEventListener('change', () => {
+      if (el.hiddenFontInput.files && el.hiddenFontInput.files[0]) loadFontFile(el.hiddenFontInput.files[0]);
+      el.hiddenFontInput.value = '';
+    });
+
+    function setFontSize(val) {
+      const clamped = Math.max(10, Math.min(400, Math.round(Number(val) || 48)));
+      el.rngFontSize.value = String(Math.min(260, clamped));
+      el.inpFontSize.value = String(clamped);
+      applyStyleUpdate((f) => { f.fontSize = clamped; });
+    }
+    el.rngFontSize.addEventListener('input', () => setFontSize(el.rngFontSize.value));
+    el.inpFontSize.addEventListener('input', () => setFontSize(el.inpFontSize.value));
+    el.btnSizeMinus.addEventListener('click', () => setFontSize((Number(el.inpFontSize.value) || 48) - 2));
+    el.btnSizePlus.addEventListener('click', () => setFontSize((Number(el.inpFontSize.value) || 48) + 2));
+
+    el.inpColorNative.addEventListener('input', () => {
+      const hex = el.inpColorNative.value.toUpperCase();
+      el.inpColorHex.value = hex;
+      applyStyleUpdate((f) => { f.color = hex; });
+    });
+    el.inpColorNative.addEventListener('change', () => {
+      pushRecentColor(el.inpColorNative.value);
+    });
+    el.inpColorHex.addEventListener('input', () => {
+      const val = el.inpColorHex.value.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        const hex = val.toUpperCase();
+        el.inpColorNative.value = hex;
+        pushRecentColor(hex);
+        applyStyleUpdate((f) => { f.color = hex; });
+      }
+    });
+    el.btnEyedropper.addEventListener('click', pickEyeDropper);
 
     el.btnPrevRow.addEventListener('click', () => {
       if (state.currentRowIndex > 0) {
@@ -1518,13 +1844,22 @@
       }
     });
 
-    el.btnLoadSample.addEventListener('click', loadSampleProject);
-    el.btnStageSample.addEventListener('click', loadSampleProject);
-    el.btnExportSingle.addEventListener('click', exportSingleImage);
+    el.btnClearCanvas.addEventListener('click', clearCanvasAll);
     el.btnExportZip.addEventListener('click', exportBatchZip);
 
-    // 方向键微调选中文字坐标
+    // 弹窗
+    el.btnHelpModal.addEventListener('click', () => el.helpModal.classList.add('is-open'));
+    el.btnCloseHelp.addEventListener('click', () => el.helpModal.classList.remove('is-open'));
+    el.helpModal.addEventListener('click', (e) => {
+      if (e.target === el.helpModal) el.helpModal.classList.remove('is-open');
+    });
+
+    // 方向键微调
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el.helpModal.classList.contains('is-open')) {
+        el.helpModal.classList.remove('is-open');
+        return;
+      }
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       const f = getSelectedField();
@@ -1537,8 +1872,11 @@
     });
 
     window.addEventListener('resize', renderPreview);
-    updateStylePanel();
-    updateRowControls();
+
+    renderFontSelects();
+    renderRecentSwatches();
+    renderFieldOrderChips();
+    updateControlPanel();
   })();
   </script>
   <script>

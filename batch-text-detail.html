@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>图片批量填字工具 · 工具详情</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --shadow-card: 0 24px 60px -24px rgba(15, 23, 42, 0.10), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 16px 38px -18px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-brand {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-download-btn:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .nav-back-link {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .nav-back-link:hover {
+      color: var(--text-primary);
+    }
+
+    main {
+      padding: 40px 0 12px;
+    }
+
+    /* 首屏双栏区 */
+    .hero-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 46px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.16;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: 9999px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      background-color: var(--surface-subtle);
+      border-color: rgba(15, 23, 42, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .hero-source-link {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 4px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-source-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 右侧纯 HTML/CSS 极简 UI 示意图 */
+    .ui-diagram-stage {
+      background: linear-gradient(145deg, #F8FAFC 0%, #ECFDF5 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      border-radius: 22px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .ui-table-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .ui-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ui-mini-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ui-mini-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: #059669;
+      background-color: var(--emerald-soft);
+      border-radius: 9999px;
+      padding: 1px 7px;
+    }
+
+    .ui-table-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ui-tr {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6px;
+      font-size: 11px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+    }
+
+    .ui-tr.is-head {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .ui-tr.is-active {
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .ui-cert-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-float);
+      text-align: center;
+    }
+
+    .ui-cert-border {
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 16px 12px;
+    }
+
+    .ui-cert-kicker {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .ui-cert-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .ui-cert-slot {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1.5px dashed var(--emerald);
+      background-color: var(--emerald-soft);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 10px;
+    }
+
+    .ui-cert-subslot {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 10px;
+      padding: 3px 10px;
+      border: 1px dashed #CBD5E1;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .ui-cert-foot {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 通用区块 */
+    .section-block {
+      margin-top: 38px;
+    }
+
+    .block-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    /* 使用场景 3 栏卡片 */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .scene-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scene-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.10);
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.8px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    /* 核心特性 2x2 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+    }
+
+    /* 页脚与扫码弹窗 */
+    footer {
+      padding: 48px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: #94A3B8;
+      letter-spacing: 0.01em;
+    }
+
+    .footer-social {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #94A3B8;
+    }
+
+    .footer-social-link {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #94A3B8;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .footer-social-link:hover,
+    .footer-social-link:focus-visible {
+      color: #475569;
+      outline: none;
+    }
+
+    .footer-social-sep {
+      color: #CBD5E1;
+      user-select: none;
+    }
+
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .qr-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .qr-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 312px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+      text-align: center;
+      transform: translateY(6px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .qr-modal-backdrop.is-open .qr-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .qr-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .qr-modal-close:hover,
+    .qr-modal-close:focus-visible {
+      background-color: var(--surface-subtle);
+      color: var(--text-secondary);
+      outline: none;
+    }
+
+    .qr-modal-platform {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .qr-modal-img-wrap {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 16px;
+      padding: 8px;
+      border-radius: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-modal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-modal-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .qr-modal-account {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 6px 5px 12px;
+      background-color: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .qr-modal-id {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qr-modal-copy {
+      appearance: none;
+      border: none;
+      background-color: #E2E8F0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .qr-modal-copy:hover {
+      background-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 960px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 34px 28px;
+        gap: 30px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      main {
+        padding: 22px 0 8px;
+      }
+
+      .hero-card {
+        padding: 24px 18px;
+        border-radius: 22px;
+        gap: 24px;
+      }
+
+      .hero-title {
+        font-size: 30px;
+      }
+
+      .ui-diagram-stage {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scene-card,
+      .feature-card {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <span class="nav-brand">图片批量填字工具</span>
+      <div class="nav-right">
+        <a class="nav-download-btn" href="https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe">下载</a>
+        <a class="nav-back-link" href="./index.html">返回首页</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 首屏双栏区 -->
+      <section class="hero-card" aria-labelledby="hero-title">
+        <div>
+          <span class="hero-badge">免费工具 · 网页版 / 桌面版</span>
+          <h1 class="hero-title" id="hero-title">图片批量填字工具</h1>
+          <p class="hero-subtitle">表格数据一键套版出图 · 纯本地处理</p>
+          <p class="hero-desc">上传一张底图模板并导入 Excel / CSV 名单表格，拖拽即可精准定位文字坐标，支持读取本机系统字体、生僻字回退、吸管取色与按字段顺序自动命名导出。</p>
+          <div class="hero-actions">
+            <a class="btn-hero-primary" href="./batch-text.html">网页版</a>
+            <a class="btn-hero-secondary" href="https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe">下载</a>
+            <a class="hero-source-link" href="https://github.com/Bluen01/BatchImageText" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+          </div>
+          <p class="hero-note">网页版打开即用、数据不上传服务器；桌面版支持超大批量高速合成</p>
+        </div>
+
+        <div class="ui-diagram-stage" aria-hidden="true">
+          <div class="ui-table-card">
+            <div class="ui-mini-head">
+              <span class="ui-mini-title">名单表格.xlsx</span>
+              <span class="ui-mini-tag">列映射</span>
+            </div>
+            <div class="ui-table-rows">
+              <div class="ui-tr is-head">
+                <span>1 姓名</span>
+                <span>2 奖项</span>
+              </div>
+              <div class="ui-tr is-active">
+                <span>林清远</span>
+                <span>设计奖</span>
+              </div>
+              <div class="ui-tr">
+                <span>陈若微</span>
+                <span>创意奖</span>
+              </div>
+              <div class="ui-tr">
+                <span>周明轩</span>
+                <span>贡献奖</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ui-cert-card">
+            <div class="ui-cert-border">
+              <div class="ui-cert-kicker">CERTIFICATE</div>
+              <div class="ui-cert-title">荣誉证书模板</div>
+              <div class="ui-cert-slot">林清远</div>
+              <span class="ui-cert-subslot">年度效率工具设计奖</span>
+              <div class="ui-cert-foot">自动输出：林清远-设计奖.png</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 使用场景模块 -->
+      <section class="section-block" aria-labelledby="scenes-heading">
+        <h2 class="block-title" id="scenes-heading">常见使用场景</h2>
+        <div class="scenes-grid">
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"></circle>
+                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">证书与奖状批量签发</h3>
+            <p class="card-desc">导入获奖或结业名单表格，自动将姓名、编号、日期精准填入证书模板并批量导出，告别重复改图。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                <line x1="7" y1="9" x2="17" y2="9"></line>
+                <line x1="7" y1="13" x2="13" y2="13"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">培训通知单与准考证制作</h3>
+            <p class="card-desc">将学员姓名、班级、校区或考场信息批量套版生成高清图片，免去逐张手动修改与核对的繁琐流程。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">活动物料与席卡标签</h3>
+            <p class="card-desc">快速批量生成参会证、桌签、编号牌等标准化物料，支持按勾选字段顺序自动命名导出文件。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 核心特性与说明 -->
+      <section class="section-block" aria-labelledby="features-heading">
+        <h2 class="block-title" id="features-heading">核心特性与说明</h2>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 class="card-title">纯本地浏览器处理</h3>
+            <p class="card-desc">网页版基于浏览器 Canvas 与本地表格解析库运行，所有底图、名单数据与导出图片均在本地完成，不上传至任何服务器。</p>
+          </article>
+          <article class="feature-card">
+            <h3 class="card-title">支持读取本机系统字体与生僻字回退</h3>
+            <p class="card-desc">支持一键授权读取本机已安装的数百款系统字体，也可导入 .ttf / .otf / .woff2 字体文件，并支持设置备选字体实现生僻字自动回退。</p>
+          </article>
+          <article class="feature-card">
+            <h3 class="card-title">可视化拖拽定位与吸管取色</h3>
+            <p class="card-desc">支持画布直接拖拽文字框定位、方向键 1px 精细微调、最近使用快捷色板与屏幕吸管取色，实时切换不同数据行预览效果。</p>
+          </article>
+          <article class="feature-card">
+            <h3 class="card-title">ZIP 一键打包导出</h3>
+            <p class="card-desc">按勾选字段顺序自动拼接文件名并过滤非法字符，保持底图原始高清分辨率合成后一键打包为 .zip 下载。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+      <p class="footer-social">
+        <button type="button" class="footer-social-link" data-social="xhs">小红书</button>
+        <span class="footer-social-sep" aria-hidden="true">·</span>
+        <button type="button" class="footer-social-link" data-social="douyin">抖音</button>
+      </p>
+    </div>
+  </footer>
+
+  <div class="qr-modal-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
+    <div class="qr-modal-card">
+      <button type="button" class="qr-modal-close" id="qrModalClose" aria-label="关闭弹窗">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <p class="qr-modal-platform" id="qrModalPlatform"></p>
+      <div class="qr-modal-img-wrap">
+        <img class="qr-modal-img" id="qrModalImg" src="" alt="">
+      </div>
+      <p class="qr-modal-name" id="qrModalTitle">蜉蝣微生物</p>
+      <div class="qr-modal-account">
+        <span class="qr-modal-id" id="qrModalId"></span>
+        <button type="button" class="qr-modal-copy" id="qrModalCopy">复制</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      const SOCIAL_PROFILES = {
+        xhs: {
+          platform: "小红书",
+          qr: "/assets/qr-xhs.png",
+          name: "蜉蝣微生物",
+          accountId: "9475456989"
+        },
+        douyin: {
+          platform: "抖音",
+          qr: "/assets/qr-douyin.png",
+          name: "蜉蝣微生物",
+          accountId: "62035535736"
+        }
+      };
+
+      const backdrop = document.getElementById("qrModalBackdrop");
+      const closeBtn = document.getElementById("qrModalClose");
+      const platformEl = document.getElementById("qrModalPlatform");
+      const imgEl = document.getElementById("qrModalImg");
+      const nameEl = document.getElementById("qrModalTitle");
+      const idEl = document.getElementById("qrModalId");
+      const copyBtn = document.getElementById("qrModalCopy");
+
+      let currentAccountId = "";
+      let copyTimer = null;
+
+      function openSocialModal(key) {
+        const profile = SOCIAL_PROFILES[key];
+        if (!profile) return;
+        currentAccountId = profile.accountId;
+        platformEl.textContent = profile.platform;
+        imgEl.src = profile.qr;
+        imgEl.alt = `${profile.platform}二维码 - ${profile.name}`;
+        nameEl.textContent = profile.name;
+        idEl.textContent = profile.accountId;
+        clearTimeout(copyTimer);
+        copyBtn.textContent = "复制";
+        backdrop.classList.add("is-open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
+
+      function closeSocialModal() {
+        backdrop.classList.remove("is-open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll("[data-social]").forEach((btn) => {
+        btn.addEventListener("click", () => openSocialModal(btn.dataset.social));
+      });
+
+      closeBtn.addEventListener("click", closeSocialModal);
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) closeSocialModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && backdrop.classList.contains("is-open")) closeSocialModal();
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!currentAccountId) return;
+        try {
+          await copyText(currentAccountId);
+          copyBtn.textContent = "已复制";
+        } catch {
+          copyBtn.textContent = "复制失败";
+        }
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyBtn.textContent = "复制";
+        }, 2000);
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

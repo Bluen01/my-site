@@ -918,8 +918,9 @@
             <select class="form-select" id="selFallbackFont"></select>
             <div class="font-tools-row">
               <button type="button" class="btn btn-xs" id="btnReadLocalFonts">读取本机字体</button>
-              <button type="button" class="btn btn-xs" id="btnLoadFontFile">加载字体文件</button>
+              <button type="button" class="btn btn-xs" id="btnLoadFontFile">导入本地字体文件</button>
             </div>
+            <span id="localFontCount" style="font-size:11.5px;color:#059669;font-weight:500;display:none;"></span>
           </div>
 
           <!-- 字号 -->
@@ -1014,6 +1015,40 @@
       { label: 'Consolas', family: 'Consolas' }
     ];
 
+    const FONT_ZH_MAP = {
+      'simsun': '宋体 (SimSun)',
+      'nsimsun': '新宋体 (NSimSun)',
+      'kaiti': '楷体 (KaiTi)',
+      'fangsong': '仿宋 (FangSong)',
+      'dengxian': '等线 (DengXian)',
+      'simhei': '黑体 (SimHei)',
+      'microsoft yahei': '微软雅黑 (Microsoft YaHei)',
+      'microsoft yahei ui': '微软雅黑 UI (Microsoft YaHei UI)',
+      'microsoft jhenghei': '微软正黑体 (Microsoft JhengHei)',
+      'youyuan': '幼圆 (YouYuan)',
+      'lisu': '隶书 (LiSu)',
+      'stxinwei': '华文新魏 (STXinwei)',
+      'stsong': '华文宋体 (STSong)',
+      'stkaiti': '华文楷体 (STKaiti)',
+      'stfangsong': '华文仿宋 (STFangsong)',
+      'stxihei': '华文细黑 (STXihei)',
+      'stzhongsong': '华文中宋 (STZhongsong)',
+      'stxingkai': '华文行楷 (STXingkai)',
+      'stcaiyun': '华文彩云 (STCaiyun)',
+      'sthupo': '华文琥珀 (STHupo)',
+      'stliti': '华文隶书 (STLiti)',
+      'fzshuti': '方正舒体 (FZShuTi)',
+      'fzyaoti': '方正姚体 (FZYaoTi)',
+      'pingfang sc': '苹方 (PingFang SC)',
+      'noto sans sc': '思源黑体 (Noto Sans SC)',
+      'noto serif sc': '思源宋体 (Noto Serif SC)'
+    };
+
+    function formatFontLabel(family) {
+      const key = String(family || '').trim().toLowerCase();
+      return FONT_ZH_MAP[key] || family;
+    }
+
     const state = {
       baseImage: null,
       imageName: '',
@@ -1056,6 +1091,7 @@
       selFallbackFont: $('selFallbackFont'),
       btnReadLocalFonts: $('btnReadLocalFonts'),
       btnLoadFontFile: $('btnLoadFontFile'),
+      localFontCount: $('localFontCount'),
       rngFontSize: $('rngFontSize'),
       inpFontSize: $('inpFontSize'),
       btnSizeMinus: $('btnSizeMinus'),
@@ -1183,25 +1219,39 @@
 
     async function readLocalFonts() {
       if (typeof window.queryLocalFonts !== 'function') {
-        showToast('当前浏览器不支持读取本机字体，可使用「加载字体文件」');
+        showToast('当前浏览器不支持读取本机字体，可使用「导入本地字体文件」');
         return;
       }
       try {
         const list = await window.queryLocalFonts();
         const existing = new Set(state.fonts.map((f) => f.family.toLowerCase()));
+        const localFamilies = new Set();
         let added = 0;
         list.forEach((fontData) => {
           const fam = String(fontData.family || '').trim();
-          if (fam && !existing.has(fam.toLowerCase())) {
+          if (!fam) return;
+          localFamilies.add(fam.toLowerCase());
+          if (!existing.has(fam.toLowerCase())) {
             existing.add(fam.toLowerCase());
-            state.fonts.push({ label: fam, family: fam });
+            state.fonts.push({ label: formatFontLabel(fam), family: fam });
             added++;
           }
         });
+
+        state.fonts.sort((a, b) => {
+          const aZh = /[\u4e00-\u9fa5]/.test(a.label) ? 0 : 1;
+          const bZh = /[\u4e00-\u9fa5]/.test(b.label) ? 0 : 1;
+          if (aZh !== bZh) return aZh - bZh;
+          return a.label.localeCompare(b.label, 'zh-CN');
+        });
+
         renderFontSelects();
-        showToast(added ? `已读取 ${added} 款本机字体` : '本机字体列表已更新');
+        const totalLocal = localFamilies.size || state.fonts.length;
+        el.localFontCount.textContent = `已加载 ${totalLocal} 款本机字体`;
+        el.localFontCount.style.display = 'block';
+        showToast(`已加载 ${totalLocal} 款本机字体`);
       } catch {
-        showToast('未获得读取本机字体权限');
+        showToast('未获得读取本机字体权限，可使用「导入本地字体文件」');
       }
     }
 

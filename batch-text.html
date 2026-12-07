@@ -658,7 +658,7 @@
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
       background-color: var(--surface);
       border: 1px solid #EAECEF;
@@ -1172,9 +1172,18 @@
       'noto serif sc': '思源宋体 (Noto Serif SC)'
     };
 
-    function formatFontLabel(family) {
-      const key = String(family || '').trim().toLowerCase();
-      return FONT_ZH_MAP[key] || family;
+    function formatFontLabel(family, fullName) {
+      const fam = String(family || '').trim();
+      const key = fam.toLowerCase();
+      if (FONT_ZH_MAP[key]) return FONT_ZH_MAP[key];
+      const full = String(fullName || '').trim();
+      if (full && full.toLowerCase() !== key && /[\u4e00-\u9fa5]/.test(full)) {
+        const cleanFull = full.replace(/\s+(Regular|Bold|Medium|Light|Normal)$/i, '').trim();
+        if (cleanFull && cleanFull.toLowerCase() !== key) {
+          return `${cleanFull} (${fam})`;
+        }
+      }
+      return fam;
     }
 
     const state = {
@@ -1444,15 +1453,27 @@
       }
       try {
         const list = await window.queryLocalFonts();
-        const existing = new Set(state.fonts.map((f) => f.family.toLowerCase()));
+        const byFamily = new Map();
+        state.fonts.forEach((f) => {
+          byFamily.set(f.family.toLowerCase(), f);
+        });
+
         const localFamilies = new Set();
         list.forEach((fontData) => {
           const fam = String(fontData.family || '').trim();
+          const full = String(fontData.fullName || '').trim();
           if (!fam) return;
-          localFamilies.add(fam.toLowerCase());
-          if (!existing.has(fam.toLowerCase())) {
-            existing.add(fam.toLowerCase());
-            state.fonts.push({ label: formatFontLabel(fam), family: fam });
+          const key = fam.toLowerCase();
+          localFamilies.add(key);
+
+          const candidateLabel = formatFontLabel(fam, full);
+          const existing = byFamily.get(key);
+          if (!existing) {
+            const entry = { label: candidateLabel, family: fam };
+            byFamily.set(key, entry);
+            state.fonts.push(entry);
+          } else if (!/[\u4e00-\u9fa5]/.test(existing.label) && /[\u4e00-\u9fa5]/.test(candidateLabel)) {
+            existing.label = candidateLabel;
           }
         });
 

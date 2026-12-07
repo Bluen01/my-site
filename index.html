@@ -1500,6 +1500,7 @@
         subtitle: "离线桌面版 · 实时自动保存",
         desc: "专为灵感梳理与结构化拆解打造的本地桌面工作台，支持多级节点编辑、飞书及本地文件导入、自定义数据存储路径与高清导出。",
         tags: ["离线桌面版", "实时自动保存", "飞书/本地导入"],
+        webUrl: "./mindmap.html",
         theme: "indigo", // 视觉卡片采用深藏青(#181C28)与科技蓝(#4F6EF7)质感 UI 预览风格
         coverImage: "" // 预留真实截图路径，留空时展示内置精致 UI 风格预览卡片
       },
@@ -1684,6 +1685,18 @@
         .map(() => `<span class="feature-tag"></span>`)
         .join("");
 
+      const actionsHtml = tool.webUrl
+        ? `
+          <a class="btn btn-primary" href="${tool.webUrl}">进入</a>
+          <a class="btn btn-secondary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">下载</a>
+          <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+        `
+        : `
+          <a class="btn btn-primary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">下载</a>
+          <button type="button" class="btn btn-secondary" data-role="copy">复制链接</button>
+          <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+        `;
+
       slide.innerHTML = `
         <div class="slide-info">
           <div class="slide-badges">
@@ -1704,9 +1717,7 @@
 
         <div class="slide-actions-wrap">
           <div class="slide-actions">
-            <a class="btn btn-primary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">直接下载</a>
-            <button type="button" class="btn btn-secondary" data-role="copy">复制链接</button>
-            <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+            ${actionsHtml}
           </div>
           <p class="install-note">${INSTALL_NOTE}</p>
         </div>
@@ -1729,20 +1740,22 @@
       }
 
       const copyBtn = slide.querySelector('[data-role="copy"]');
-      let copyTimer = null;
-      copyBtn.addEventListener("click", async () => {
-        const targetUrl = releaseState[toolIndex].downloadUrl;
-        try {
-          await copyText(targetUrl);
-          copyBtn.textContent = "已复制直链";
-        } catch {
-          copyBtn.textContent = "复制失败";
-        }
-        clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
-          copyBtn.textContent = "复制链接";
-        }, 2000);
-      });
+      if (copyBtn) {
+        let copyTimer = null;
+        copyBtn.addEventListener("click", async () => {
+          const targetUrl = releaseState[toolIndex].downloadUrl;
+          try {
+            await copyText(targetUrl);
+            copyBtn.textContent = "已复制直链";
+          } catch {
+            copyBtn.textContent = "复制失败";
+          }
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = "复制链接";
+          }, 2000);
+        });
+      }
 
       return slide;
     }
@@ -1756,7 +1769,7 @@
 
         versionEl.textContent = state.version;
         downloadBtn.href = state.downloadUrl;
-        downloadBtn.textContent = state.sizeText ? `直接下载 (${state.sizeText})` : "直接下载";
+        downloadBtn.textContent = "下载";
 
         if (state.isDirect) {
           downloadBtn.removeAttribute("target");

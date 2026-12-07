@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>思维导图工作台 · 网页体验版</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-toolbar: #F7F8FA;
+      --border: #EAECEF;
+      --border-strong: #D5DAE2;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --btn-hover: #EEF1F5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* 顶部工具栏 */
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      z-index: 30;
+      background-color: var(--bg-toolbar);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .toolbar-left::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .tool-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      appearance: none;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      background-color: var(--btn-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tool-btn svg {
+      flex-shrink: 0;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .download-btn {
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .download-btn:hover {
+      background-color: #1E293B;
+    }
+
+    .back-link {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* 无限画布 */
+    .canvas-viewport {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    .canvas-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* 思维导图节点 */
+    .mm-node {
+      position: absolute;
+      min-width: 72px;
+      max-width: 280px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+      box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mm-node:hover {
+      border-color: #94A3B8;
+    }
+
+    .mm-node.is-root {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.28);
+    }
+
+    .mm-node.is-level-1 {
+      border-color: rgba(16, 185, 129, 0.45);
+      font-weight: 500;
+    }
+
+    .mm-node.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 4px 12px -4px rgba(15, 23, 42, 0.10);
+    }
+
+    .mm-node.is-root.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28), 0 8px 20px -8px rgba(15, 23, 42, 0.28);
+    }
+
+    .mm-node-input {
+      width: 100%;
+      min-width: 96px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* 左下角克制本地提示 */
+    .local-notice {
+      position: fixed;
+      left: 20px;
+      bottom: 16px;
+      z-index: 20;
+      max-width: calc(100vw - 40px);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      .toolbar {
+        padding: 0 12px;
+        gap: 10px;
+      }
+
+      .brand-title {
+        display: none;
+      }
+
+      .toolbar-divider {
+        display: none;
+      }
+
+      .local-notice {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <span class="brand-title">思维导图工作台 · 网页体验版</span>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <div class="tool-actions">
+        <button type="button" class="tool-btn" id="btnAddChild" title="添加子节点 (Tab)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>添加子节点</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnAddSibling" title="添加同级节点 (Enter)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="7" height="6" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="6" rx="1.5"></rect>
+            <line x1="17" y1="9" x2="17" y2="15"></line>
+            <line x1="14" y1="12" x2="20" y2="12"></line>
+          </svg>
+          <span>添加同级节点</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnDelete" title="删除节点 (Delete / Backspace)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span>删除节点</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnCenter" title="居中视图">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M3 12h3M18 12h3M12 3v3M12 18v3"></path>
+          </svg>
+          <span>居中视图</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnExport" title="导出 PNG 图片">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>导出 PNG 图片</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <a class="download-btn" href="https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe">下载</a>
+      <a class="back-link" href="./index.html">返回首页</a>
+    </div>
+  </header>
+
+  <main class="canvas-viewport" id="viewport">
+    <div class="canvas-world" id="world">
+      <svg class="edges-layer" id="edgesLayer"></svg>
+      <div class="nodes-layer" id="nodesLayer"></div>
+    </div>
+  </main>
+
+  <p class="local-notice">当前为纯本地即时体验版（不注册账号，刷新后内容不保留）；如需自动保存与多文件管理，可点击右上角下载桌面版</p>
+
+  <script>
+    (() => {
+      const H_GAP = 56;
+      const V_GAP = 16;
+      const MIN_ZOOM = 0.35;
+      const MAX_ZOOM = 2.2;
+
+      let idSeq = 1;
+      function makeNode(text, children = []) {
+        return {
+          id: "n" + idSeq++,
+          text,
+          children,
+          x: 0,
+          y: 0,
+          w: 0,
+          h: 0,
+          subtreeH: 0
+        };
+      }
+
+      const root = makeNode("思维导图工作台", [
+        makeNode("快速上手", [
+          makeNode("Tab 添加子节点"),
+          makeNode("Enter 添加同级节点"),
+          makeNode("双击节点修改文字")
+        ]),
+        makeNode("画布与导出", [
+          makeNode("拖拽画布自由平移"),
+          makeNode("滚轮缩放与居中视图"),
+          makeNode("一键导出高清 PNG")
+        ]),
+        makeNode("桌面版增强", [
+          makeNode("本地实时自动保存"),
+          makeNode("多文件工作区管理")
+        ])
+      ]);
+
+      let selectedId = root.id;
+      let editingId = null;
+
+      let panX = 0;
+      let panY = 0;
+      let zoom = 1;
+      let isPanning = false;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panOriginX = 0;
+      let panOriginY = 0;
+
+      const viewport = document.getElementById("viewport");
+      const world = document.getElementById("world");
+      const edgesLayer = document.getElementById("edgesLayer");
+      const nodesLayer = document.getElementById("nodesLayer");
+
+      const btnAddChild = document.getElementById("btnAddChild");
+      const btnAddSibling = document.getElementById("btnAddSibling");
+      const btnDelete = document.getElementById("btnDelete");
+      const btnCenter = document.getElementById("btnCenter");
+      const btnExport = document.getElementById("btnExport");
+
+      function findNodeAndParent(node, targetId, parent = null) {
+        if (node.id === targetId) return { node, parent };
+        for (const child of node.children) {
+          const found = findNodeAndParent(child, targetId, node);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function applyTransform() {
+        world.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      }
+
+      function updateToolbarState() {
+        const isRoot = selectedId === root.id;
+        btnAddSibling.disabled = isRoot || !selectedId;
+        btnDelete.disabled = isRoot || !selectedId;
+        btnAddChild.disabled = !selectedId;
+      }
+
+      function measureAndLayout() {
+        const nodeElements = new Map();
+
+        function createElements(node, level) {
+          const el = document.createElement("div");
+          el.className = "mm-node";
+          if (level === 0) el.classList.add("is-root");
+          else if (level === 1) el.classList.add("is-level-1");
+          if (node.id === selectedId) el.classList.add("is-selected");
+          el.dataset.id = node.id;
+
+          if (editingId === node.id) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "mm-node-input";
+            input.value = node.text;
+
+            const commit = () => {
+              if (editingId !== node.id) return;
+              const val = input.value.trim();
+              if (val) node.text = val;
+              editingId = null;
+              render();
+            };
+
+            const cancel = () => {
+              if (editingId !== node.id) return;
+              editingId = null;
+              render();
+            };
+
+            input.addEventListener("keydown", (e) => {
+              e.stopPropagation();
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commit();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                cancel();
+              } else if (e.key === "Tab") {
+                e.preventDefault();
+                commit();
+              }
+            });
+            input.addEventListener("blur", commit);
+            input.addEventListener("mousedown", (e) => e.stopPropagation());
+            el.appendChild(input);
+            setTimeout(() => {
+              input.focus();
+              input.select();
+            }, 0);
+          } else {
+            el.textContent = node.text;
+          }
+
+          el.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            if (editingId && editingId !== node.id) {
+              const activeInput = nodesLayer.querySelector(".mm-node-input");
+              if (activeInput) activeInput.blur();
+            }
+            if (selectedId !== node.id) {
+              selectedId = node.id;
+              render();
+            }
+          });
+
+          el.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            selectedId = node.id;
+            editingId = node.id;
+            render();
+          });
+
+          nodesLayer.appendChild(el);
+          nodeElements.set(node.id, el);
+          node.children.forEach((child) => createElements(child, level + 1));
+        }
+
+        nodesLayer.innerHTML = "";
+        createElements(root, 0);
+
+        // Measure actual rendered sizes
+        function measureSizes(node) {
+          const el = nodeElements.get(node.id);
+          node.w = el.offsetWidth;
+          node.h = el.offsetHeight;
+          if (node.children.length === 0) {
+            node.subtreeH = node.h;
+          } else {
+            let sum = 0;
+            node.children.forEach((child, idx) => {
+              measureSizes(child);
+              sum += child.subtreeH;
+              if (idx > 0) sum += V_GAP;
+            });
+            node.subtreeH = Math.max(node.h, sum);
+          }
+        }
+        measureSizes(root);
+
+        // Position nodes
+        function positionNode(node, x, topY) {
+          node.x = x;
+          node.y = topY + (node.subtreeH - node.h) / 2;
+
+          const el = nodeElements.get(node.id);
+          el.style.left = node.x + "px";
+          el.style.top = node.y + "px";
+
+          if (node.children.length > 0) {
+            let totalChildrenH = 0;
+            node.children.forEach((c, idx) => {
+              totalChildrenH += c.subtreeH + (idx > 0 ? V_GAP : 0);
+            });
+            let curY = topY + (node.subtreeH - totalChildrenH) / 2;
+            const childX = x + node.w + H_GAP;
+            node.children.forEach((child) => {
+              positionNode(child, childX, curY);
+              curY += child.subtreeH + V_GAP;
+            });
+          }
+        }
+        positionNode(root, 0, -root.subtreeH / 2);
+
+        // Render SVG Bezier edges
+        const paths = [];
+        function buildEdges(node, level) {
+          const x1 = node.x + node.w;
+          const y1 = node.y + node.h / 2;
+          node.children.forEach((child) => {
+            const x2 = child.x;
+            const y2 = child.y + child.h / 2;
+            const cx = (x1 + x2) / 2;
+            const stroke = level === 0 ? "#10B981" : "#CBD5E1";
+            const strokeWidth = level === 0 ? "2" : "1.5";
+            paths.push(
+              `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`
+            );
+            buildEdges(child, level + 1);
+          });
+        }
+        buildEdges(root, 0);
+        edgesLayer.innerHTML = paths.join("");
+      }
+
+      function render() {
+        measureAndLayout();
+        updateToolbarState();
+      }
+
+      function getTreeBounds() {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        function walk(node) {
+          minX = Math.min(minX, node.x);
+          minY = Math.min(minY, node.y);
+          maxX = Math.max(maxX, node.x + node.w);
+          maxY = Math.max(maxY, node.y + node.h);
+          node.children.forEach(walk);
+        }
+        walk(root);
+        return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+      }
+
+      function centerView() {
+        const rect = viewport.getBoundingClientRect();
+        const bounds = getTreeBounds();
+        const pad = 64;
+        const fitZoom = Math.min(
+          1,
+          (rect.width - pad * 2) / Math.max(bounds.width, 1),
+          (rect.height - pad * 2) / Math.max(bounds.height, 1)
+        );
+        zoom = Math.max(MIN_ZOOM, Math.min(1, fitZoom));
+        const cx = (bounds.minX + bounds.maxX) / 2;
+        const cy = (bounds.minY + bounds.maxY) / 2;
+        panX = rect.width / 2 - cx * zoom;
+        panY = rect.height / 2 - cy * zoom;
+        applyTransform();
+      }
+
+      function addChildNode() {
+        const found = findNodeAndParent(root, selectedId);
+        if (!found) return;
+        const newNode = makeNode("分支节点");
+        found.node.children.push(newNode);
+        selectedId = newNode.id;
+        editingId = newNode.id;
+        render();
+      }
+
+      function addSiblingNode() {
+        const found = findNodeAndParent(root, selectedId);
+        if (!found || !found.parent) return;
+        const siblings = found.parent.children;
+        const idx = siblings.findIndex((n) => n.id === found.node.id);
+        const newNode = makeNode("同级节点");
+        siblings.splice(idx + 1, 0, newNode);
+        selectedId = newNode.id;
+        editingId = newNode.id;
+        render();
+      }
+
+      function deleteSelectedNode() {
+        const found = findNodeAndParent(root, selectedId);
+        if (!found || !found.parent) return;
+        const siblings = found.parent.children;
+        const idx = siblings.findIndex((n) => n.id === found.node.id);
+        siblings.splice(idx, 1);
+        const nextSel = siblings[idx] || siblings[idx - 1] || found.parent;
+        selectedId = nextSel.id;
+        editingId = null;
+        render();
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function exportPng() {
+        const bounds = getTreeBounds();
+        const pad = 48;
+        const scale = 2;
+        const width = Math.ceil(bounds.width + pad * 2);
+        const height = Math.ceil(bounds.height + pad * 2);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+
+        const offsetX = pad - bounds.minX;
+        const offsetY = pad - bounds.minY;
+
+        // Draw edges
+        function drawEdges(node, level) {
+          const x1 = node.x + node.w + offsetX;
+          const y1 = node.y + node.h / 2 + offsetY;
+          node.children.forEach((child) => {
+            const x2 = child.x + offsetX;
+            const y2 = child.y + child.h / 2 + offsetY;
+            const cx = (x1 + x2) / 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.bezierCurveTo(cx, y1, cx, y2, x2, y2);
+            ctx.strokeStyle = level === 0 ? "#10B981" : "#CBD5E1";
+            ctx.lineWidth = level === 0 ? 2 : 1.5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            drawEdges(child, level + 1);
+          });
+        }
+        drawEdges(root, 0);
+
+        // Draw nodes
+        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+        function drawNodes(node, level) {
+          const x = node.x + offsetX;
+          const y = node.y + offsetY;
+          const isRoot = level === 0;
+          const radius = isRoot ? 12 : 10;
+
+          drawRoundedRect(ctx, x, y, node.w, node.h, radius);
+          ctx.fillStyle = isRoot ? "#0F172A" : "#FFFFFF";
+          ctx.fill();
+
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = isRoot ? "#0F172A" : (level === 1 ? "rgba(16, 185, 129, 0.45)" : "#D5DAE2");
+          ctx.stroke();
+
+          ctx.fillStyle = isRoot ? "#FFFFFF" : "#0F172A";
+          ctx.font = `${isRoot ? "600 15px" : (level === 1 ? "500 14px" : "400 14px")} ${fontFamily}`;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+          ctx.fillText(node.text, x + node.w / 2, y + node.h / 2);
+
+          node.children.forEach((child) => drawNodes(child, level + 1));
+        }
+        drawNodes(root, 0);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "mindmap.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, "image/png");
+      }
+
+      // Pan & zoom
+      viewport.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (editingId) {
+          const activeInput = nodesLayer.querySelector(".mm-node-input");
+          if (activeInput) activeInput.blur();
+        }
+        isPanning = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        panOriginX = panX;
+        panOriginY = panY;
+        viewport.classList.add("is-panning");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isPanning) return;
+        panX = panOriginX + (e.clientX - panStartX);
+        panY = panOriginY + (e.clientY - panStartY);
+        applyTransform();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isPanning) return;
+        isPanning = false;
+        viewport.classList.remove("is-panning");
+      });
+
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * factor));
+        const ratio = nextZoom / zoom;
+        panX = mx - (mx - panX) * ratio;
+        panY = my - (my - panY) * ratio;
+        zoom = nextZoom;
+        applyTransform();
+      }, { passive: false });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (editingId) return;
+        if (e.key === "Tab") {
+          e.preventDefault();
+          addChildNode();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          addSiblingNode();
+        } else if (e.key === "Delete" || e.key === "Backspace") {
+          e.preventDefault();
+          deleteSelectedNode();
+        }
+      });
+
+      btnAddChild.addEventListener("click", addChildNode);
+      btnAddSibling.addEventListener("click", addSiblingNode);
+      btnDelete.addEventListener("click", deleteSelectedNode);
+      btnCenter.addEventListener("click", centerView);
+      btnExport.addEventListener("click", exportPng);
+
+      window.addEventListener("resize", centerView);
+
+      render();
+      centerView();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

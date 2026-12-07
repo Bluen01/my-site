@@ -7,820 +7,2626 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
     :root {
-      --bg-canvas: #FFFFFF;
-      --bg-toolbar: #F7F8FA;
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7F8FA;
       --border: #EAECEF;
-      --border-strong: #D5DAE2;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #94A3B8;
-      --accent: #10B981;
-      --accent-soft: rgba(16, 185, 129, 0.12);
-      --btn-hover: #EEF1F5;
+      --border-strong: #D1D5DB;
+      --text: #1F2937;
+      --text-secondary: #6B7280;
+      --text-muted: #9CA3AF;
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --primary-soft: #ECFDF5;
+      --primary-border: #A7F3D0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --r-lg: 12px;
+      --r-md: 8px;
+      --r-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(31, 41, 55, 0.04);
+      --shadow-md: 0 6px 20px rgba(31, 41, 55, 0.07);
+      --shadow-lg: 0 18px 48px rgba(31, 41, 55, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      width: 100%;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
       height: 100%;
       overflow: hidden;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      user-select: none;
     }
 
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 通用按钮与控件 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-xs { height: 24px; padding: 0 8px; font-size: 11px; border-radius: 5px; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: var(--danger-soft); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .pill-primary { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+
     /* 顶部工具栏 */
-    .toolbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 54px;
-      z-index: 30;
-      background-color: var(--bg-toolbar);
+    .mm-toolbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--surface-subtle);
       border-bottom: 1px solid var(--border);
-      padding: 0 20px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      z-index: 30;
     }
-
-    .toolbar-left {
+    .mm-toolbar-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       min-width: 0;
       overflow-x: auto;
       scrollbar-width: none;
     }
-
-    .toolbar-left::-webkit-scrollbar {
-      display: none;
-    }
-
-    .brand-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
+    .mm-toolbar-group::-webkit-scrollbar { display: none; }
+    .mm-brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
       letter-spacing: -0.01em;
     }
-
-    .toolbar-divider {
+    .mm-toolbar-divider {
       width: 1px;
       height: 18px;
-      background-color: var(--border);
+      background: var(--border);
       flex-shrink: 0;
       margin: 0 2px;
     }
-
-    .tool-actions {
+    .mm-toolbar-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 12px;
       flex-shrink: 0;
     }
-
-    .tool-btn {
-      appearance: none;
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: #FFFFFF;
-      color: var(--text-secondary);
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-
-    .tool-btn:hover:not(:disabled) {
-      background-color: var(--btn-hover);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .tool-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .tool-btn svg {
-      flex-shrink: 0;
-    }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-shrink: 0;
-    }
-
-    .download-btn {
-      height: 32px;
-      padding: 0 15px;
-      border-radius: 999px;
-      background-color: var(--text-primary);
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 500;
-      text-decoration: none;
+    .mm-download-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #1F2937;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
       white-space: nowrap;
-      transition: background-color 0.16s ease, transform 0.16s ease;
+      transition: background-color 0.15s ease;
     }
-
-    .download-btn:hover {
-      background-color: #1E293B;
-    }
-
-    .back-link {
-      font-size: 13px;
+    .mm-download-btn:hover { background: #0F172A; }
+    .mm-back-link {
+      font-size: 12.5px;
       color: var(--text-secondary);
       text-decoration: none;
       white-space: nowrap;
-      transition: color 0.16s ease;
+      transition: color 0.15s ease;
     }
+    .mm-back-link:hover { color: var(--text); }
 
-    .back-link:hover {
-      color: var(--text-primary);
-    }
-
-    /* 无限画布 */
-    .canvas-viewport {
-      position: fixed;
-      top: 54px;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: var(--bg-canvas);
+    /* 自由点状无限画布视口 */
+    .mm-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
       overflow: hidden;
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+      background-size: 22px 22px;
       cursor: grab;
-      touch-action: none;
+      user-select: none;
     }
+    .mm-viewport.is-panning { cursor: grabbing; }
+    .mm-viewport.ctrl-mode, .mm-viewport.ctrl-mode * { cursor: default !important; }
 
-    .canvas-viewport.is-panning {
-      cursor: grabbing;
-    }
-
-    .canvas-world {
+    .mm-stage {
       position: absolute;
       top: 0;
       left: 0;
+      width: 1px;
+      height: 1px;
       transform-origin: 0 0;
-      will-change: transform;
     }
-
-    .edges-layer {
+    .mm-svg {
       position: absolute;
       top: 0;
       left: 0;
       overflow: visible;
       pointer-events: none;
+      z-index: 4;
     }
+    .mm-edge-handle {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 2;
+      cursor: crosshair;
+      pointer-events: auto;
+      transition: fill 0.12s ease, stroke 0.12s ease;
+    }
+    .mm-edge-handle:hover { fill: rgba(16, 185, 129, 0.22); stroke: #10B981; }
 
-    .nodes-layer {
+    /* Ctrl 框选虚线框 */
+    .mm-marquee {
       position: absolute;
-      top: 0;
-      left: 0;
+      border: 1.5px dashed #10B981;
+      background: rgba(16, 185, 129, 0.12);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 40;
+      display: none;
     }
 
-    /* 思维导图节点 */
+    /* 多选对齐与批量操作浮动工具栏 */
+    .mm-align-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 24px);
+    }
+    .mm-align-bar.visible { display: flex; }
+
+    /* 节点卡片 */
     .mm-node {
       position: absolute;
+      width: max-content;
       min-width: 72px;
-      max-width: 280px;
+      max-width: 340px;
+      height: auto;
+      box-sizing: border-box;
       padding: 8px 14px;
       border-radius: 10px;
-      background-color: #FFFFFF;
-      border: 1.5px solid var(--border-strong);
-      color: var(--text-primary);
-      font-size: 14px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: box-shadow 0.15s ease;
+      user-select: none;
+      z-index: 10;
       cursor: pointer;
-      box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .mm-node.has-custom-width { max-width: none; }
+    .mm-node.has-custom-size { overflow: hidden; }
+    .mm-node:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10); }
+    .mm-node.selected { box-shadow: 0 0 0 2.5px #10B981, 0 6px 18px rgba(16, 185, 129, 0.18); }
 
-    .mm-node:hover {
-      border-color: #94A3B8;
-    }
-
-    .mm-node.is-root {
-      background-color: var(--text-primary);
-      border-color: var(--text-primary);
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.28);
-    }
-
-    .mm-node.is-level-1 {
-      border-color: rgba(16, 185, 129, 0.45);
-      font-weight: 500;
-    }
-
-    .mm-node.is-selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft), 0 4px 12px -4px rgba(15, 23, 42, 0.10);
-    }
-
-    .mm-node.is-root.is-selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28), 0 8px 20px -8px rgba(15, 23, 42, 0.28);
-    }
-
-    .mm-node-input {
+    .mm-node-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 20px;
       width: 100%;
-      min-width: 96px;
+      min-width: 0;
+    }
+    .mm-node-text {
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: break-word;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .mm-node-inline-input {
+      width: 100%;
+      min-width: 88px;
       border: none;
       outline: none;
       background: transparent;
       color: inherit;
       font: inherit;
-      line-height: inherit;
+      line-height: 1.55;
+      resize: none;
+      overflow: hidden;
       padding: 0;
       margin: 0;
     }
 
-    /* 左下角克制本地提示 */
-    .local-notice {
+    /* 左右输入/输出接口圆点 (Ports) */
+    .mm-port {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      margin-top: -6px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      cursor: crosshair;
+      z-index: 6;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .mm-port:hover { transform: scale(1.32); border-color: #10B981; background: #ECFDF5; }
+    .mm-port-in { left: -7px; }
+    .mm-port-out { right: -7px; }
+
+    /* 节点尺寸调整柄 */
+    .mm-resize-e { position: absolute; top: 6px; right: -3px; bottom: 10px; width: 6px; cursor: ew-resize; z-index: 5; }
+    .mm-resize-s { position: absolute; left: 6px; right: 10px; bottom: -3px; height: 6px; cursor: ns-resize; z-index: 5; }
+    .mm-resize-se { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; cursor: nwse-resize; z-index: 7; }
+
+    /* 智能分组画框 (Smart Frame) */
+    .mm-frame {
+      position: absolute;
+      box-sizing: border-box;
+      border-radius: 14px;
+      border: 2px dashed rgba(59, 130, 246, 0.65);
+      background: rgba(59, 130, 246, 0.08);
+      z-index: 2;
+      user-select: none;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .mm-frame.drop-target { border-style: solid; box-shadow: 0 0 0 3px rgba(79, 107, 237, 0.24); }
+    .mm-frame-head {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 32px;
+      padding: 0 48px 0 12px;
+      border-radius: 12px 12px 0 0;
+      background: rgba(59, 130, 246, 0.15);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: move;
+      z-index: 3;
+    }
+    .mm-frame-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+    .mm-frame-badge {
+      font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85); color: #475569; white-space: nowrap; flex-shrink: 0; pointer-events: none;
+    }
+    .mm-frame-color-btn {
+      position: absolute; top: 5px; right: 6px; height: 22px; padding: 0 6px;
+      border-radius: 5px; border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.88); color: #475569; font-size: 11px; cursor: pointer; z-index: 6;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mm-frame-color-btn:hover { transform: scale(1.06); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); color: #1F2937; }
+    .mm-frame-resize-e { position: absolute; top: 32px; right: -4px; bottom: 12px; width: 8px; cursor: ew-resize; z-index: 6; }
+    .mm-frame-resize-s { position: absolute; left: 12px; right: 12px; bottom: -4px; height: 8px; cursor: ns-resize; z-index: 6; }
+    .mm-frame-resize-se { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; cursor: nwse-resize; z-index: 7; }
+
+    /* 节点 PS 级调色浮窗（全色域 + 作用域 + 渐淡范围） */
+    #node-color-popover {
       position: fixed;
-      left: 20px;
-      bottom: 16px;
-      z-index: 20;
-      max-width: calc(100vw - 40px);
-      font-size: 12px;
+      z-index: 460;
+      width: 348px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+    #node-color-popover.open { display: flex; }
+    .ncp-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ncp-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ncp-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .gamut-sv-wrap {
+      position: relative; width: 100%; height: 126px;
+      border-radius: 8px; overflow: hidden; cursor: crosshair;
+      border: 1px solid var(--border-strong);
+    }
+    .gamut-sv-canvas { width: 100%; height: 100%; display: block; }
+    .gamut-sv-thumb {
+      position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid #fff; box-shadow: 0 0 0 1.5px #0f172a;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .gamut-hue-slider {
+      width: 100%; height: 12px; border-radius: 999px; outline: none;
+      -webkit-appearance: none; appearance: none; cursor: pointer;
+      background: linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .gamut-hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid #0f172a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .color-swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+    .color-swatch {
+      height: 24px; border-radius: 5px; border: 1.5px solid rgba(15, 23, 42, 0.14);
+      cursor: pointer; transition: transform 0.1s ease;
+    }
+    .color-swatch:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--primary); }
+    .color-scope-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .color-scope-btn {
+      height: 28px; border: none; border-radius: 6px; background: transparent;
+      font-size: 11.5px; font-weight: 600; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .color-scope-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .fade-range-box {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .fade-range-box.disabled { opacity: 0.45; pointer-events: none; }
+    .fade-range-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    /* 独立画框调色浮窗 */
+    #frame-color-popover {
+      position: fixed; z-index: 465; width: 248px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+      padding: 12px; display: none; flex-direction: column; gap: 10px; user-select: none;
+    }
+    #frame-color-popover.open { display: flex; }
+    .fcp-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .fcp-hex-pill {
+      font-size: 11px; font-weight: 600; font-family: ui-monospace, monospace;
+      padding: 2px 7px; border-radius: 999px; background: var(--surface-subtle);
+      border: 1px solid var(--border); color: var(--text-secondary);
+    }
+    .fcp-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .fcp-swatch {
+      height: 28px; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16); cursor: pointer; transition: transform 0.12s ease;
+    }
+    .fcp-swatch:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--primary); }
+    .fcp-swatch.active { box-shadow: 0 0 0 2.5px #0f172a; }
+    .fcp-custom-btn {
+      position: relative; width: 100%; height: 30px; border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--text); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; overflow: hidden;
+    }
+    .fcp-custom-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .fcp-custom-btn input[type="color"] {
+      opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; border: none;
+    }
+
+    /* 右键菜单 & 弹窗 & Toast */
+    .ctx-menu {
+      position: fixed; z-index: 440; min-width: 192px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; box-shadow: var(--shadow-lg); padding: 5px;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .ctx-menu.open { display: flex; }
+    .ctx-item {
+      border: none; background: transparent; color: var(--text);
+      font-size: 12.5px; font-family: inherit; text-align: left;
+      padding: 7px 10px; border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .ctx-item:hover { background: var(--primary-soft); color: var(--primary); }
+    .ctx-item.danger { color: var(--danger); }
+    .ctx-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 480;
+      background: rgba(15, 23, 42, 0.42);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 400px; background: #FFFFFF;
+      border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+      border: 1px solid #EAECEF; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid #EAECEF;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 14px; font-weight: 700; color: #1F2937; }
+    .modal-close-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: none;
+      background: transparent; color: #6B7280; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .modal-close-btn:hover { background: #F3F4F6; color: #1F2937; }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-input {
+      width: 100%; height: 34px; padding: 0 10px;
+      border-radius: var(--r-sm); border: 1px solid var(--border-strong);
+      font: inherit; font-size: 13px; color: var(--text); outline: none;
+    }
+    .modal-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
+    .modal-foot {
+      padding: 10px 16px; border-top: 1px solid #EAECEF;
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    .toast {
+      position: fixed; bottom: 44px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #1F2937; color: #fff; padding: 8px 16px; border-radius: var(--r-md);
+      font-size: 12px; font-weight: 500; opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease; z-index: 600;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 画布左下角克制提示 */
+    .mm-local-notice {
+      position: fixed;
+      left: 16px;
+      bottom: 12px;
+      z-index: 25;
+      max-width: calc(100vw - 32px);
+      font-size: 11.5px;
       line-height: 1.5;
-      color: var(--text-muted);
+      color: #9CA3AF;
       pointer-events: none;
     }
 
     @media (max-width: 767px) {
-      .toolbar {
-        padding: 0 12px;
-        gap: 10px;
-      }
-
-      .brand-title {
-        display: none;
-      }
-
-      .toolbar-divider {
-        display: none;
-      }
-
-      .local-notice {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        font-size: 11px;
-      }
+      .mm-toolbar { padding: 0 10px; gap: 8px; }
+      .mm-brand-title, .mm-toolbar-divider, #mmZoomLabel { display: none; }
+      .mm-local-notice { left: 12px; right: 12px; bottom: 10px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
-  <header class="toolbar">
-    <div class="toolbar-left">
-      <span class="brand-title">思维导图工作台 · 网页体验版</span>
-      <span class="toolbar-divider" aria-hidden="true"></span>
-      <div class="tool-actions">
-        <button type="button" class="tool-btn" id="btnAddChild" title="添加子节点 (Tab)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>添加子节点</span>
-        </button>
-        <button type="button" class="tool-btn" id="btnAddSibling" title="添加同级节点 (Enter)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="7" height="6" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="6" rx="1.5"></rect>
-            <line x1="17" y1="9" x2="17" y2="15"></line>
-            <line x1="14" y1="12" x2="20" y2="12"></line>
-          </svg>
-          <span>添加同级节点</span>
-        </button>
-        <button type="button" class="tool-btn" id="btnDelete" title="删除节点 (Delete / Backspace)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-            <path d="M10 11v6"></path>
-            <path d="M14 11v6"></path>
-          </svg>
-          <span>删除节点</span>
-        </button>
-        <button type="button" class="tool-btn" id="btnCenter" title="居中视图">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M3 12h3M18 12h3M12 3v3M12 18v3"></path>
-          </svg>
-          <span>居中视图</span>
-        </button>
-        <button type="button" class="tool-btn" id="btnExport" title="导出 PNG 图片">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>导出 PNG 图片</span>
-        </button>
-      </div>
+  <header class="mm-toolbar">
+    <div class="mm-toolbar-group">
+      <span class="mm-brand-title">思维导图工作台 · 网页体验版</span>
+      <span class="mm-toolbar-divider" aria-hidden="true"></span>
+      <button type="button" class="btn btn-sm btn-primary" id="btnAddChild" title="添加子节点 (Tab)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>添加子节点</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnAddSibling" title="添加同级节点 (Enter)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><path d="M17 9v6M14 12h6"/></svg>
+        <span>添加同级</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnAddFrame" title="新建分组画框">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+        <span>新建画框</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnBranchColor" title="节点 / 分支配色">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg>
+        <span>分支配色</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnUndo" disabled title="撤销 (Ctrl+Z)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <span>撤销</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnRedo" disabled title="重做 (Ctrl+Y)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        <span>重做</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnAutoLayout" title="自动排布导图与画框">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="5" height="6" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M8 12h3.5M11.5 6.5v11M11.5 6.5H15M11.5 17.5H15"/></svg>
+        <span>自动排布</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnFitAll" title="居中显示全部">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/></svg>
+        <span>居中视图</span>
+      </button>
     </div>
 
-    <div class="toolbar-right">
-      <a class="download-btn" href="https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe">下载</a>
-      <a class="back-link" href="./index.html">返回首页</a>
+    <div class="mm-toolbar-right">
+      <span class="pill" id="mmZoomLabel">100%</span>
+      <a class="mm-download-btn" href="https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe">下载</a>
+      <a class="mm-back-link" href="./index.html">返回首页</a>
     </div>
   </header>
 
-  <main class="canvas-viewport" id="viewport">
-    <div class="canvas-world" id="world">
-      <svg class="edges-layer" id="edgesLayer"></svg>
-      <div class="nodes-layer" id="nodesLayer"></div>
+  <main class="mm-viewport" id="mmViewport">
+    <div class="mm-align-bar" id="mmAlignBar">
+      <span class="pill pill-primary" id="mmSelectedCount">已选 0</span>
+      <button type="button" class="btn btn-xs" data-align="left">左对齐</button>
+      <button type="button" class="btn btn-xs" data-align="centerX">水平居中</button>
+      <button type="button" class="btn btn-xs" data-align="top">顶对齐</button>
+      <button type="button" class="btn btn-xs" data-align="centerY">垂直居中</button>
+      <button type="button" class="btn btn-xs" data-align="distribute">等距分布</button>
+      <button type="button" class="btn btn-xs" data-align="color">批量改色</button>
+      <button type="button" class="btn btn-xs btn-primary" data-align="wrapFrame">画框包裹</button>
+      <button type="button" class="btn btn-xs btn-danger" data-align="delete">批量删除</button>
+      <button type="button" class="btn btn-xs" data-align="clear">取消选中</button>
+    </div>
+
+    <div class="mm-marquee" id="mmMarquee"></div>
+    <div class="mm-stage" id="mmStage">
+      <svg class="mm-svg" id="mmSvg"></svg>
     </div>
   </main>
 
-  <p class="local-notice">当前为纯本地即时体验版（不注册账号，刷新后内容不保留）；如需自动保存与多文件管理，可点击右上角下载桌面版</p>
+  <p class="mm-local-notice">当前为纯本地即时体验版（不注册账号，刷新后内容不保留）；如需自动保存、高清导出与多文件管理，可点击右上角下载桌面版</p>
+
+  <div class="ctx-menu" id="ctxMenu"></div>
+
+  <div id="frame-color-popover" role="dialog" aria-label="画框调色浮窗">
+    <div class="fcp-head">
+      <span>画框颜色</span>
+      <span class="fcp-hex-pill" id="fcpHexLabel">#3B82F6</span>
+    </div>
+    <div class="fcp-swatches" id="fcpSwatches"></div>
+    <div class="fcp-custom-btn" title="点击打开系统取色器">
+      <span>自定义颜色</span>
+      <input type="color" id="fcpCustomInput" value="#3B82F6" aria-label="自定义画框颜色">
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="renameModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">重命名分组画框</span>
+        <button type="button" class="modal-close-btn" id="btnRenameClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="modal-input" id="renameFrameInput" placeholder="输入画框名称">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" id="btnRenameCancel">取消</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnRenameSave">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    (() => {
-      const H_GAP = 56;
-      const V_GAP = 16;
-      const MIN_ZOOM = 0.35;
-      const MAX_ZOOM = 2.2;
+  (function () {
+    'use strict';
 
-      let idSeq = 1;
-      function makeNode(text, children = []) {
-        return {
-          id: "n" + idSeq++,
-          text,
-          children,
-          x: 0,
-          y: 0,
-          w: 0,
-          h: 0,
-          subtreeH: 0
-        };
+    const $ = (id) => document.getElementById(id);
+
+    const BRANCH_PALETTE = ['#4F6BED', '#2E8B75', '#C8822A', '#B5536F', '#7C5AC2', '#3B82B6', '#059669', '#D97706'];
+    const CUSTOM_COLOR_SWATCHES = [
+      '#FFFFFF', '#F8FAFC', '#1E293B', '#4F6BED', '#10B981', '#0EA5E9',
+      '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#64748B'
+    ];
+    const FRAME_PALETTE = ['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EC4899', '#EF4444', '#06B6D4', '#64748B'];
+
+    const el = {
+      mmViewport: $('mmViewport'),
+      mmStage: $('mmStage'),
+      mmSvg: $('mmSvg'),
+      mmMarquee: $('mmMarquee'),
+      mmAlignBar: $('mmAlignBar'),
+      mmSelectedCount: $('mmSelectedCount'),
+      mmZoomLabel: $('mmZoomLabel'),
+      btnAddChild: $('btnAddChild'),
+      btnAddSibling: $('btnAddSibling'),
+      btnAddFrame: $('btnAddFrame'),
+      btnBranchColor: $('btnBranchColor'),
+      btnUndo: $('btnUndo'),
+      btnRedo: $('btnRedo'),
+      btnAutoLayout: $('btnAutoLayout'),
+      btnFitAll: $('btnFitAll'),
+      ctxMenu: $('ctxMenu'),
+      fcpPopover: $('frame-color-popover'),
+      fcpHexLabel: $('fcpHexLabel'),
+      fcpSwatches: $('fcpSwatches'),
+      fcpCustomInput: $('fcpCustomInput'),
+      renameModal: $('renameModal'),
+      renameFrameInput: $('renameFrameInput'),
+      btnRenameClose: $('btnRenameClose'),
+      btnRenameCancel: $('btnRenameCancel'),
+      btnRenameSave: $('btnRenameSave'),
+      toast: $('toast')
+    };
+
+    function genId(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+    }
+
+    // ==================== 颜色工具 ====================
+    function hexToRgb(hex) {
+      const h = String(hex || '#10B981').replace('#', '');
+      const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0').slice(0, 6);
+      return {
+        r: parseInt(full.slice(0, 2), 16) || 0,
+        g: parseInt(full.slice(2, 4), 16) || 0,
+        b: parseInt(full.slice(4, 6), 16) || 0
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return '#' + clamp(r) + clamp(g) + clamp(b);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getRelativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    function mixWithWhite(hex, ratio) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r + (255 - r) * ratio, g + (255 - g) * ratio, b + (255 - b) * ratio);
+    }
+
+    function getDarkenedBorder(hex, factor) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(r * factor, g * factor, b * factor);
+    }
+
+    function hsvToHex(h, s, v) {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) { r1 = c; g1 = x; }
+      else if (h < 120) { r1 = x; g1 = c; }
+      else if (h < 180) { g1 = c; b1 = x; }
+      else if (h < 240) { g1 = x; b1 = c; }
+      else if (h < 300) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+      return rgbToHex((r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255);
+    }
+
+    function hexToHsv(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const r1 = r / 255, g1 = g / 255, b1 = b / 255;
+      const max = Math.max(r1, g1, b1), min = Math.min(r1, g1, b1);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r1) h = 60 * (((g1 - b1) / d) % 6);
+        else if (max === g1) h = 60 * ((b1 - r1) / d + 2);
+        else h = 60 * ((r1 - g1) / d + 4);
       }
+      if (h < 0) h += 360;
+      const s = max === 0 ? 0 : d / max;
+      return { h: Math.round(h), s, v: max };
+    }
 
-      const root = makeNode("思维导图工作台", [
-        makeNode("快速上手", [
-          makeNode("Tab 添加子节点"),
-          makeNode("Enter 添加同级节点"),
-          makeNode("双击节点修改文字")
-        ]),
-        makeNode("画布与导出", [
-          makeNode("拖拽画布自由平移"),
-          makeNode("滚轮缩放与居中视图"),
-          makeNode("一键导出高清 PNG")
-        ]),
-        makeNode("桌面版增强", [
-          makeNode("本地实时自动保存"),
-          makeNode("多文件工作区管理")
-        ])
-      ]);
-
-      let selectedId = root.id;
-      let editingId = null;
-
-      let panX = 0;
-      let panY = 0;
-      let zoom = 1;
-      let isPanning = false;
-      let panStartX = 0;
-      let panStartY = 0;
-      let panOriginX = 0;
-      let panOriginY = 0;
-
-      const viewport = document.getElementById("viewport");
-      const world = document.getElementById("world");
-      const edgesLayer = document.getElementById("edgesLayer");
-      const nodesLayer = document.getElementById("nodesLayer");
-
-      const btnAddChild = document.getElementById("btnAddChild");
-      const btnAddSibling = document.getElementById("btnAddSibling");
-      const btnDelete = document.getElementById("btnDelete");
-      const btnCenter = document.getElementById("btnCenter");
-      const btnExport = document.getElementById("btnExport");
-
-      function findNodeAndParent(node, targetId, parent = null) {
-        if (node.id === targetId) return { node, parent };
-        for (const child of node.children) {
-          const found = findNodeAndParent(child, targetId, node);
-          if (found) return found;
+    // ==================== 默认示例导图数据 ====================
+    const currentMap = {
+      view: { x: 100, y: 300, scale: 1 },
+      frames: [
+        {
+          id: 'frm_core',
+          title: '画框分组示例',
+          x: 520,
+          y: -140,
+          w: 420,
+          h: 220,
+          color: '#3B82F6'
         }
-        return null;
+      ],
+      nodes: [
+        { id: 'root', parentId: null, text: '思维导图工作台', x: 80, y: 120, customWidth: 0, customHeight: 0, isRoot: true, color: '#1E293B', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n1', parentId: 'root', text: '快捷键与编辑', x: 280, y: -40, customWidth: 0, customHeight: 0, color: '#4F6BED', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n1_1', parentId: 'n1', text: 'Tab 添加子节点 / Enter 同级', x: 460, y: -80, customWidth: 0, customHeight: 0, color: '', frameId: 'frm_core', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n1_2', parentId: 'n1', text: '双击节点直接编辑文字', x: 460, y: -20, customWidth: 0, customHeight: 0, color: '', frameId: 'frm_core', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n1_3', parentId: 'n1', text: '拖拽端口连线调整父级', x: 460, y: 40, customWidth: 0, customHeight: 0, color: '', frameId: 'frm_core', customColor: null, inheritColor: true, fadeRange: 45 },
+
+        { id: 'n2', parentId: 'root', text: '分支级联配色', x: 280, y: 140, customWidth: 0, customHeight: 0, color: '#10B981', customColor: '#10B981', inheritColor: true, fadeRange: 45 },
+        { id: 'n2_1', parentId: 'n2', text: 'PS 级调色盘实时预览', x: 460, y: 115, customWidth: 0, customHeight: 0, color: '', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n2_2', parentId: 'n2', text: '支持子级逐级渐淡范围', x: 460, y: 170, customWidth: 0, customHeight: 0, color: '', customColor: null, inheritColor: true, fadeRange: 45 },
+
+        { id: 'n3', parentId: 'root', text: '框选与批量操作', x: 280, y: 270, customWidth: 0, customHeight: 0, color: '#C8822A', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n3_1', parentId: 'n3', text: 'Ctrl + 左键框选多个节点', x: 460, y: 245, customWidth: 0, customHeight: 0, color: '', customColor: null, inheritColor: true, fadeRange: 45 },
+        { id: 'n3_2', parentId: 'n3', text: '批量移动、改色、对齐与加框', x: 460, y: 300, customWidth: 0, customHeight: 0, color: '', customColor: null, inheritColor: true, fadeRange: 45 }
+      ]
+    };
+
+    let mmSelectedIds = new Set(['root']);
+    let editingNodeId = null;
+    let mmDragging = null;
+    let mmEdgeSyncRaf = 0;
+    let mmSuppressCtx = false;
+
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_UNDO = 40;
+
+    function captureSnapshot() {
+      return JSON.stringify({
+        nodes: currentMap.nodes,
+        frames: currentMap.frames,
+        selected: [...mmSelectedIds]
+      });
+    }
+
+    function updateUndoRedoButtons() {
+      el.btnUndo.disabled = undoStack.length === 0;
+      el.btnRedo.disabled = redoStack.length === 0;
+    }
+
+    function pushUndoSnapshot(preSnap) {
+      undoStack.push(preSnap || captureSnapshot());
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function restoreSnapshot(snapStr) {
+      const data = JSON.parse(snapStr);
+      currentMap.nodes = data.nodes || [];
+      currentMap.frames = data.frames || [];
+      mmSelectedIds = new Set(data.selected || []);
+      editingNodeId = null;
+      renderMindmap();
+    }
+
+    function undoMindmap() {
+      if (!undoStack.length) return;
+      redoStack.push(captureSnapshot());
+      const prev = undoStack.pop();
+      restoreSnapshot(prev);
+      updateUndoRedoButtons();
+    }
+
+    function redoMindmap() {
+      if (!redoStack.length) return;
+      undoStack.push(captureSnapshot());
+      const next = redoStack.pop();
+      restoreSnapshot(next);
+      updateUndoRedoButtons();
+    }
+
+    // ==================== 节点与拓扑辅助 ====================
+    function getNodeById(id) {
+      return currentMap.nodes.find(n => n.id === id) || null;
+    }
+
+    function getFrameById(id) {
+      return currentMap.frames.find(f => f.id === id) || null;
+    }
+
+    function getChildren(parentId) {
+      return currentMap.nodes.filter(n => n.parentId === parentId);
+    }
+
+    function getNodeDepth(node) {
+      let d = 0, cur = node;
+      const seen = new Set();
+      while (cur && cur.parentId && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        cur = getNodeById(cur.parentId);
+        d++;
+      }
+      return d;
+    }
+
+    function isDescendant(ancestorId, candidateId) {
+      let cur = getNodeById(candidateId);
+      const seen = new Set();
+      while (cur && cur.parentId && !seen.has(cur.id)) {
+        if (cur.parentId === ancestorId) return true;
+        seen.add(cur.id);
+        cur = getNodeById(cur.parentId);
+      }
+      return false;
+    }
+
+    function getBranchColor(node) {
+      if (!node) return '#64748b';
+      if (node.isRoot) return '#1E293B';
+      if (!node.parentId) return '';
+      let cur = node, prev = node;
+      const seen = new Set();
+      while (cur && cur.parentId && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        prev = cur;
+        cur = getNodeById(cur.parentId);
+      }
+      if (cur && cur.isRoot) {
+        if (!prev.color) {
+          const l1 = getChildren(cur.id);
+          const idx = Math.max(0, l1.findIndex(x => x.id === prev.id));
+          prev.color = BRANCH_PALETTE[idx % BRANCH_PALETTE.length];
+        }
+        return prev.color;
+      }
+      return prev.color || BRANCH_PALETTE[0];
+    }
+
+    function findNearestInheritingAncestor(node) {
+      if (!node) return null;
+      const visited = new Set([node.id]);
+      let curParentId = node.parentId;
+      let dist = 1;
+      while (curParentId && !visited.has(curParentId)) {
+        visited.add(curParentId);
+        const anc = getNodeById(curParentId);
+        if (!anc) break;
+        if (anc.inheritColor !== false && anc.customColor) {
+          return { ancestor: anc, distance: dist };
+        }
+        curParentId = anc.parentId;
+        dist++;
+      }
+      return null;
+    }
+
+    function resolveNodeColor(node) {
+      const depth = getNodeDepth(node);
+      const branchColor = getBranchColor(node);
+
+      if (node.customColor) {
+        const bg = node.customColor;
+        const lum = getRelativeLuminance(bg);
+        const color = lum <= 155 ? '#FFFFFF' : '#1E293B';
+        const border = lum <= 155 ? bg : getDarkenedBorder(bg, 0.8);
+        return { bg, border, color, leftAccent: '', source: 'custom', baseColor: bg };
       }
 
-      function applyTransform() {
-        world.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      const inherited = findNearestInheritingAncestor(node);
+      if (inherited) {
+        const fadeRange = Number.isFinite(inherited.ancestor.fadeRange) ? inherited.ancestor.fadeRange : 45;
+        const ratio = Math.min(0.84, (inherited.distance * fadeRange) / 180);
+        const bg = mixWithWhite(inherited.ancestor.customColor, ratio);
+        const lum = getRelativeLuminance(bg);
+        const color = lum <= 155 ? '#FFFFFF' : '#1E293B';
+        const border = lum <= 155 ? bg : mixWithWhite(inherited.ancestor.customColor, Math.max(0.15, ratio * 0.52));
+        return { bg, border, color, leftAccent: '', source: 'inherited', baseColor: inherited.ancestor.customColor };
       }
 
-      function updateToolbarState() {
-        const isRoot = selectedId === root.id;
-        btnAddSibling.disabled = isRoot || !selectedId;
-        btnDelete.disabled = isRoot || !selectedId;
-        btnAddChild.disabled = !selectedId;
+      if (node.isRoot) {
+        return { bg: '#1E293B', border: '#0F172A', color: '#FFFFFF', leftAccent: '', source: 'default', baseColor: '#1E293B' };
       }
+      if (!branchColor) {
+        return { bg: '#FFFFFF', border: '#CBD5E1', color: '#0F172A', leftAccent: '', source: 'default', baseColor: '#CBD5E1' };
+      }
+      if (depth === 1) {
+        return { bg: branchColor, border: branchColor, color: '#FFFFFF', leftAccent: '', source: 'default', baseColor: branchColor };
+      }
+      if (depth === 2) {
+        return { bg: hexToRgba(branchColor, 0.13), border: hexToRgba(branchColor, 0.45), color: '#0F172A', leftAccent: '', source: 'default', baseColor: branchColor };
+      }
+      return { bg: '#FFFFFF', border: '#CBD5E1', color: '#0F172A', leftAccent: branchColor, source: 'default', baseColor: branchColor };
+    }
 
-      function measureAndLayout() {
-        const nodeElements = new Map();
+    function getEdgeStrokeColor(parent, child) {
+      if (child) {
+        const cr = resolveNodeColor(child);
+        if (cr.source === 'inherited') {
+          const lum = getRelativeLuminance(cr.bg);
+          return lum > 205 ? mixWithWhite(cr.baseColor, 0.45) : cr.bg;
+        }
+        if (cr.source === 'custom') return cr.bg;
+      }
+      if (parent && parent.customColor && parent.inheritColor !== false) return parent.customColor;
+      return getBranchColor(child) || '#94a3b8';
+    }
 
-        function createElements(node, level) {
-          const el = document.createElement("div");
-          el.className = "mm-node";
-          if (level === 0) el.classList.add("is-root");
-          else if (level === 1) el.classList.add("is-level-1");
-          if (node.id === selectedId) el.classList.add("is-selected");
-          el.dataset.id = node.id;
+    // ==================== 视口变换与几何 ====================
+    function screenToCanvas(clientX, clientY) {
+      const rect = el.mmViewport.getBoundingClientRect();
+      const v = currentMap.view;
+      return { x: (clientX - rect.left - v.x) / v.scale, y: (clientY - rect.top - v.y) / v.scale };
+    }
 
-          if (editingId === node.id) {
-            const input = document.createElement("input");
-            input.type = "text";
-            input.className = "mm-node-input";
-            input.value = node.text;
+    function applyMindmapTransform() {
+      const v = currentMap.view;
+      el.mmStage.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.scale})`;
+      el.mmZoomLabel.textContent = Math.round(v.scale * 100) + '%';
+    }
 
-            const commit = () => {
-              if (editingId !== node.id) return;
-              const val = input.value.trim();
-              if (val) node.text = val;
-              editingId = null;
-              render();
-            };
+    function getNodeRectInCanvas(node) {
+      const dom = el.mmStage.querySelector(`.mm-node[data-id="${node.id}"]`);
+      const w = (dom && dom.offsetWidth > 0) ? dom.offsetWidth : (node.customWidth || 120);
+      const h = (dom && dom.offsetHeight > 0) ? dom.offsetHeight : (node.customHeight || 40);
+      return { x: node.x, y: node.y, w, h };
+    }
 
-            const cancel = () => {
-              if (editingId !== node.id) return;
-              editingId = null;
-              render();
-            };
+    function findFrameAtPoint(cx, cy) {
+      for (let i = currentMap.frames.length - 1; i >= 0; i--) {
+        const f = currentMap.frames[i];
+        if (cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) return f;
+      }
+      return null;
+    }
 
-            input.addEventListener("keydown", (e) => {
-              e.stopPropagation();
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commit();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                cancel();
-              } else if (e.key === "Tab") {
-                e.preventDefault();
-                commit();
-              }
-            });
-            input.addEventListener("blur", commit);
-            input.addEventListener("mousedown", (e) => e.stopPropagation());
-            el.appendChild(input);
-            setTimeout(() => {
-              input.focus();
-              input.select();
-            }, 0);
-          } else {
-            el.textContent = node.text;
-          }
+    function setSafeMultilineText(container, text) {
+      container.textContent = '';
+      const lines = String(text || '').split('\n');
+      lines.forEach((line, idx) => {
+        if (idx > 0) container.appendChild(document.createElement('br'));
+        container.appendChild(document.createTextNode(line));
+      });
+    }
 
-          el.addEventListener("mousedown", (e) => {
-            e.stopPropagation();
-            if (editingId && editingId !== node.id) {
-              const activeInput = nodesLayer.querySelector(".mm-node-input");
-              if (activeInput) activeInput.blur();
+    function scheduleEdgeSync() {
+      if (mmEdgeSyncRaf) cancelAnimationFrame(mmEdgeSyncRaf);
+      mmEdgeSyncRaf = requestAnimationFrame(() => {
+        mmEdgeSyncRaf = 0;
+        renderMindmapEdges(null);
+      });
+    }
+
+    // ==================== 端口自动路由与贝塞尔连线 ====================
+    function computeMindmapRouting() {
+      const frameMap = new Map();
+      currentMap.frames.forEach(f => frameMap.set(f.id, f));
+      const validFrameId = (fid) => (fid && frameMap.has(fid)) ? fid : null;
+
+      const inMapByFrame = new Map();
+      const outMapByFrame = new Map();
+      const edges = [];
+
+      currentMap.nodes.forEach(node => {
+        if (!node.parentId) return;
+        const parent = getNodeById(node.parentId);
+        if (!parent) return;
+        const pr = getNodeRectInCanvas(parent);
+        const cr = getNodeRectInCanvas(node);
+        const pFid = validFrameId(parent.frameId);
+        const cFid = validFrameId(node.frameId);
+        const stroke = getEdgeStrokeColor(parent, node);
+        edges.push({ parent, child: node, pr, cr, pFid, cFid, stroke });
+
+        if (cFid && cFid !== pFid) {
+          if (!inMapByFrame.has(cFid)) inMapByFrame.set(cFid, new Map());
+          const m = inMapByFrame.get(cFid);
+          if (!m.has(parent.id)) m.set(parent.id, { parentId: parent.id, sortY: pr.y + pr.h / 2, color: stroke });
+        }
+        if (pFid && pFid !== cFid) {
+          if (!outMapByFrame.has(pFid)) outMapByFrame.set(pFid, new Map());
+          const m = outMapByFrame.get(pFid);
+          if (!m.has(parent.id)) m.set(parent.id, { parentId: parent.id, sortY: pr.y + pr.h / 2, color: stroke });
+        }
+      });
+
+      const framePorts = {};
+      currentMap.frames.forEach(f => {
+        const topY = f.y + 42;
+        const botY = Math.max(topY + 24, f.y + f.h - 14);
+        const span = botY - topY;
+        const inEntries = inMapByFrame.has(f.id) ? [...inMapByFrame.get(f.id).values()].sort((a, b) => a.sortY - b.sortY) : [];
+        const inLookup = new Map();
+        const inputs = inEntries.map((item, idx) => {
+          const pt = { key: item.parentId, x: f.x, y: Math.round(topY + (span * (idx + 1)) / (inEntries.length + 1)), color: f.color || item.color || '#3B82F6' };
+          inLookup.set(item.parentId, pt);
+          return pt;
+        });
+        const outEntries = outMapByFrame.has(f.id) ? [...outMapByFrame.get(f.id).values()].sort((a, b) => a.sortY - b.sortY) : [];
+        const outLookup = new Map();
+        const outputs = outEntries.map((item, idx) => {
+          const pt = { key: item.parentId, x: f.x + f.w, y: Math.round(topY + (span * (idx + 1)) / (outEntries.length + 1)), color: f.color || item.color || '#3B82F6' };
+          outLookup.set(item.parentId, pt);
+          return pt;
+        });
+        framePorts[f.id] = { inputs, outputs, inLookup, outLookup };
+      });
+
+      const segments = [];
+      const handles = [];
+      const drawnExtIn = new Set(), drawnIntOut = new Set(), drawnF2F = new Set();
+
+      edges.forEach(({ parent, child, pr, cr, pFid, cFid, stroke }) => {
+        const x1 = pr.x + pr.w, y1 = pr.y + pr.h / 2;
+        const x2 = cr.x, y2 = cr.y + cr.h / 2;
+        handles.push({ x1, y1, x2, y2, parentId: parent.id, childId: child.id });
+
+        if (pFid === cFid) {
+          segments.push({ x1, y1, x2, y2, color: stroke, isInternal: Boolean(pFid) });
+        } else if (!pFid && cFid) {
+          const inPort = framePorts[cFid].inLookup.get(parent.id);
+          const k = `${parent.id}->in:${cFid}`;
+          if (!drawnExtIn.has(k)) { drawnExtIn.add(k); segments.push({ x1, y1, x2: inPort.x, y2: inPort.y, color: stroke, isInternal: false }); }
+          segments.push({ x1: inPort.x, y1: inPort.y, x2, y2, color: stroke, isInternal: true });
+        } else if (pFid && !cFid) {
+          const outPort = framePorts[pFid].outLookup.get(parent.id);
+          const k = `${parent.id}->out:${pFid}`;
+          if (!drawnIntOut.has(k)) { drawnIntOut.add(k); segments.push({ x1, y1, x2: outPort.x, y2: outPort.y, color: stroke, isInternal: true }); }
+          segments.push({ x1: outPort.x, y1: outPort.y, x2, y2, color: stroke, isInternal: false });
+        } else {
+          const outPort = framePorts[pFid].outLookup.get(parent.id);
+          const inPort = framePorts[cFid].inLookup.get(parent.id);
+          const k1 = `${parent.id}->out:${pFid}`;
+          if (!drawnIntOut.has(k1)) { drawnIntOut.add(k1); segments.push({ x1, y1, x2: outPort.x, y2: outPort.y, color: stroke, isInternal: true }); }
+          const k2 = `${pFid}:${parent.id}->${cFid}`;
+          if (!drawnF2F.has(k2)) { drawnF2F.add(k2); segments.push({ x1: outPort.x, y1: outPort.y, x2: inPort.x, y2: inPort.y, color: stroke, isInternal: false }); }
+          segments.push({ x1: inPort.x, y1: inPort.y, x2, y2, color: stroke, isInternal: true });
+        }
+      });
+
+      return { segments, handles, framePorts };
+    }
+
+    function renderMindmapEdges(guideLine) {
+      el.mmSvg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+      const { segments, handles, framePorts } = computeMindmapRouting();
+
+      segments.forEach(seg => {
+        const dx = Math.max(seg.isInternal ? 24 : 40, Math.abs(seg.x2 - seg.x1) * 0.45);
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M ${seg.x1} ${seg.y1} C ${seg.x1 + dx} ${seg.y1}, ${seg.x2 - dx} ${seg.y2}, ${seg.x2} ${seg.y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', seg.color);
+        path.setAttribute('stroke-width', seg.isInternal ? '1.9' : '2.2');
+        if (seg.isInternal) path.setAttribute('stroke-opacity', '0.85');
+        path.setAttribute('stroke-linecap', 'round');
+        el.mmSvg.appendChild(path);
+      });
+
+      Object.keys(framePorts).forEach(fid => {
+        const fp = framePorts[fid];
+        [...fp.inputs, ...fp.outputs].forEach(pt => {
+          const dot = document.createElementNS(ns, 'circle');
+          dot.setAttribute('cx', String(pt.x));
+          dot.setAttribute('cy', String(pt.y));
+          dot.setAttribute('r', '5.5');
+          dot.setAttribute('fill', '#FFFFFF');
+          dot.setAttribute('stroke', pt.color || '#3B82F6');
+          dot.setAttribute('stroke-width', '2.2');
+          el.mmSvg.appendChild(dot);
+        });
+      });
+
+      handles.forEach(hd => {
+        [['in', hd.x2, hd.y2], ['out', hd.x1, hd.y1]].forEach(([end, cx, cy]) => {
+          const h = document.createElementNS(ns, 'circle');
+          h.setAttribute('cx', String(cx));
+          h.setAttribute('cy', String(cy));
+          h.setAttribute('r', '9');
+          h.setAttribute('class', 'mm-edge-handle');
+          h.dataset.edgeEnd = end;
+          h.dataset.childId = hd.childId;
+          h.dataset.parentId = hd.parentId;
+          el.mmSvg.appendChild(h);
+        });
+      });
+
+      if (guideLine) {
+        const { x1, y1, x2, y2 } = guideLine;
+        const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-dasharray', '6 5');
+        el.mmSvg.appendChild(path);
+      }
+    }
+
+    function updateAlignBar() {
+      el.mmSelectedCount.textContent = `已选 ${mmSelectedIds.size}`;
+      el.mmAlignBar.classList.toggle('visible', mmSelectedIds.size >= 2);
+    }
+
+    function updateToolbarSelectionState() {
+      const selNode = mmSelectedIds.size === 1 ? getNodeById([...mmSelectedIds][0]) : null;
+      const isRootOnly = selNode && selNode.isRoot;
+      el.btnAddChild.disabled = mmSelectedIds.size !== 1;
+      el.btnAddSibling.disabled = !selNode || isRootOnly;
+      el.btnBranchColor.disabled = mmSelectedIds.size === 0;
+    }
+
+    // ==================== 渲染画框与节点 ====================
+    function renderMindmap() {
+      applyMindmapTransform();
+      el.mmStage.querySelectorAll('.mm-frame, .mm-node').forEach(n => n.remove());
+
+      // 1. 分组画框
+      currentMap.frames.forEach(frame => {
+        const fc = frame.color || '#3B82F6';
+        const boundCount = currentMap.nodes.filter(n => n.frameId === frame.id).length;
+
+        const fEl = document.createElement('div');
+        fEl.className = 'mm-frame';
+        fEl.dataset.frameId = frame.id;
+        fEl.style.left = frame.x + 'px';
+        fEl.style.top = frame.y + 'px';
+        fEl.style.width = Math.max(200, frame.w) + 'px';
+        fEl.style.height = Math.max(140, frame.h) + 'px';
+        fEl.style.borderColor = fc;
+        fEl.style.background = hexToRgba(fc, 0.08);
+
+        const fHead = document.createElement('div');
+        fHead.className = 'mm-frame-head';
+        fHead.dataset.frameId = frame.id;
+        fHead.style.background = hexToRgba(fc, 0.14);
+        fHead.style.borderBottomColor = hexToRgba(fc, 0.28);
+        fHead.style.color = fc;
+
+        const fTitle = document.createElement('span');
+        fTitle.className = 'mm-frame-title';
+        fTitle.textContent = frame.title || '分组画框';
+        const fBadge = document.createElement('span');
+        fBadge.className = 'mm-frame-badge';
+        fBadge.textContent = `${boundCount} 节点`;
+        fHead.append(fTitle, fBadge);
+        fHead.addEventListener('dblclick', (e) => { e.stopPropagation(); openFrameRenameModal(frame); });
+        fEl.appendChild(fHead);
+
+        const colorBtn = document.createElement('button');
+        colorBtn.type = 'button';
+        colorBtn.className = 'mm-frame-color-btn';
+        colorBtn.title = '修改画框颜色';
+        colorBtn.textContent = '调色';
+        colorBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+        colorBtn.addEventListener('click', (e) => { e.stopPropagation(); openFrameColorPopover(frame, e.clientX, e.clientY); });
+        fEl.appendChild(colorBtn);
+
+        ['e', 's', 'se'].forEach(dir => {
+          const rh = document.createElement('div');
+          rh.className = 'mm-frame-resize-' + dir;
+          rh.dataset.frameResize = dir;
+          rh.dataset.frameId = frame.id;
+          fEl.appendChild(rh);
+        });
+        el.mmStage.appendChild(fEl);
+      });
+
+      // 2. 节点卡片
+      currentMap.nodes.forEach(node => {
+        const customW = (Number.isFinite(node.customWidth) && node.customWidth > 0) ? node.customWidth : 0;
+        const customH = (Number.isFinite(node.customHeight) && node.customHeight > 0) ? node.customHeight : 0;
+
+        const card = document.createElement('div');
+        card.className = 'mm-node'
+          + (mmSelectedIds.has(node.id) ? ' selected' : '')
+          + (customW > 0 ? ' has-custom-width' : '')
+          + (customH > 0 ? ' has-custom-size' : '');
+        card.dataset.id = node.id;
+        card.style.left = node.x + 'px';
+        card.style.top = node.y + 'px';
+        if (customW > 0) card.style.width = customW + 'px';
+        if (customH > 0) card.style.height = customH + 'px';
+
+        const resolved = resolveNodeColor(node);
+        card.style.backgroundColor = resolved.bg;
+        card.style.borderColor = resolved.border;
+        card.style.color = resolved.color;
+        if (resolved.leftAccent) {
+          card.style.borderLeft = `4px solid ${resolved.leftAccent}`;
+        } else {
+          card.style.borderLeftColor = resolved.border;
+          card.style.borderLeftWidth = '1.5px';
+        }
+
+        const head = document.createElement('div');
+        head.className = 'mm-node-head';
+
+        if (editingNodeId === node.id) {
+          const ta = document.createElement('textarea');
+          ta.className = 'mm-node-inline-input';
+          ta.rows = 1;
+          ta.value = node.text || '';
+
+          const autoResize = () => {
+            ta.style.height = 'auto';
+            ta.style.height = ta.scrollHeight + 'px';
+          };
+
+          const commitEdit = () => {
+            if (editingNodeId !== node.id) return;
+            const nextText = ta.value.trim();
+            if (nextText && nextText !== node.text) {
+              pushUndoSnapshot();
+              node.text = nextText;
             }
-            if (selectedId !== node.id) {
-              selectedId = node.id;
-              render();
+            editingNodeId = null;
+            renderMindmap();
+          };
+
+          const cancelEdit = () => {
+            if (editingNodeId !== node.id) return;
+            editingNodeId = null;
+            renderMindmap();
+          };
+
+          ta.addEventListener('input', () => { autoResize(); scheduleEdgeSync(); });
+          ta.addEventListener('mousedown', (e) => e.stopPropagation());
+          ta.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              commitEdit();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              cancelEdit();
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              commitEdit();
             }
           });
+          ta.addEventListener('blur', commitEdit);
+          head.appendChild(ta);
 
-          el.addEventListener("dblclick", (e) => {
-            e.stopPropagation();
-            selectedId = node.id;
-            editingId = node.id;
-            render();
-          });
-
-          nodesLayer.appendChild(el);
-          nodeElements.set(node.id, el);
-          node.children.forEach((child) => createElements(child, level + 1));
+          setTimeout(() => {
+            autoResize();
+            ta.focus();
+            ta.select();
+          }, 0);
+        } else {
+          const textEl = document.createElement('div');
+          textEl.className = 'mm-node-text';
+          setSafeMultilineText(textEl, node.text || '未命名节点');
+          head.appendChild(textEl);
         }
 
-        nodesLayer.innerHTML = "";
-        createElements(root, 0);
+        card.appendChild(head);
 
-        // Measure actual rendered sizes
-        function measureSizes(node) {
-          const el = nodeElements.get(node.id);
-          node.w = el.offsetWidth;
-          node.h = el.offsetHeight;
-          if (node.children.length === 0) {
-            node.subtreeH = node.h;
-          } else {
-            let sum = 0;
-            node.children.forEach((child, idx) => {
-              measureSizes(child);
-              sum += child.subtreeH;
-              if (idx > 0) sum += V_GAP;
-            });
-            node.subtreeH = Math.max(node.h, sum);
-          }
+        if (!node.isRoot) {
+          const portIn = document.createElement('div');
+          portIn.className = 'mm-port mm-port-in';
+          portIn.dataset.port = 'in';
+          portIn.dataset.nodeId = node.id;
+          card.appendChild(portIn);
         }
-        measureSizes(root);
+        const portOut = document.createElement('div');
+        portOut.className = 'mm-port mm-port-out';
+        portOut.dataset.port = 'out';
+        portOut.dataset.nodeId = node.id;
+        card.appendChild(portOut);
 
-        // Position nodes
-        function positionNode(node, x, topY) {
-          node.x = x;
-          node.y = topY + (node.subtreeH - node.h) / 2;
+        ['e', 's', 'se'].forEach(dir => {
+          const h = document.createElement('div');
+          h.className = 'mm-resize-' + dir;
+          h.dataset.resize = dir;
+          h.dataset.nodeId = node.id;
+          card.appendChild(h);
+        });
 
-          const el = nodeElements.get(node.id);
-          el.style.left = node.x + "px";
-          el.style.top = node.y + "px";
+        card.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          mmSelectedIds = new Set([node.id]);
+          editingNodeId = node.id;
+          renderMindmap();
+        });
 
-          if (node.children.length > 0) {
-            let totalChildrenH = 0;
-            node.children.forEach((c, idx) => {
-              totalChildrenH += c.subtreeH + (idx > 0 ? V_GAP : 0);
-            });
-            let curY = topY + (node.subtreeH - totalChildrenH) / 2;
-            const childX = x + node.w + H_GAP;
-            node.children.forEach((child) => {
-              positionNode(child, childX, curY);
-              curY += child.subtreeH + V_GAP;
-            });
-          }
+        el.mmStage.appendChild(card);
+      });
+
+      renderMindmapEdges(null);
+      scheduleEdgeSync();
+      updateAlignBar();
+      updateToolbarSelectionState();
+    }
+
+    // ==================== PS 级节点调色浮窗 ====================
+    let mmColorRafId = null;
+    function refreshMindmapColorsInPlace() {
+      currentMap.nodes.forEach(node => {
+        const card = el.mmStage.querySelector(`.mm-node[data-id="${node.id}"]`);
+        if (!card) return;
+        const resolved = resolveNodeColor(node);
+        card.style.backgroundColor = resolved.bg;
+        card.style.borderColor = resolved.border;
+        card.style.color = resolved.color;
+        if (resolved.leftAccent) {
+          card.style.borderLeft = `4px solid ${resolved.leftAccent}`;
+        } else {
+          card.style.borderLeftColor = resolved.border;
+          card.style.borderLeftWidth = '1.5px';
         }
-        positionNode(root, 0, -root.subtreeH / 2);
+      });
+      renderMindmapEdges(null);
+    }
 
-        // Render SVG Bezier edges
-        const paths = [];
-        function buildEdges(node, level) {
-          const x1 = node.x + node.w;
-          const y1 = node.y + node.h / 2;
-          node.children.forEach((child) => {
-            const x2 = child.x;
-            const y2 = child.y + child.h / 2;
-            const cx = (x1 + x2) / 2;
-            const stroke = level === 0 ? "#10B981" : "#CBD5E1";
-            const strokeWidth = level === 0 ? "2" : "1.5";
-            paths.push(
-              `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`
-            );
-            buildEdges(child, level + 1);
-          });
-        }
-        buildEdges(root, 0);
-        edgesLayer.innerHTML = paths.join("");
+    function scheduleFastColorRefresh() {
+      if (mmColorRafId !== null) return;
+      mmColorRafId = requestAnimationFrame(() => {
+        mmColorRafId = null;
+        refreshMindmapColorsInPlace();
+      });
+    }
+
+    let ncpSingleton = null;
+    let ncpSession = null;
+
+    function closeNodeColorPopover(rollback) {
+      if (!ncpSingleton || !ncpSingleton.root.classList.contains('open')) return;
+      if (rollback && ncpSession && ncpSession.snapshots) {
+        ncpSession.snapshots.forEach(s => {
+          s.node.customColor = s.customColor;
+          s.node.fadeRange = s.fadeRange;
+          s.node.inheritColor = s.inheritColor;
+          s.node.color = s.color;
+        });
+        refreshMindmapColorsInPlace();
+      }
+      ncpSingleton.root.classList.remove('open');
+      ncpSession = null;
+    }
+
+    function ensureNodeColorPopover() {
+      if (ncpSingleton) return ncpSingleton;
+      const root = document.createElement('div');
+      root.id = 'node-color-popover';
+
+      const head = document.createElement('div');
+      head.className = 'ncp-head';
+      const titleEl = document.createElement('span');
+      titleEl.textContent = '节点配色与继承作用域';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn btn-xs';
+      closeBtn.textContent = '关闭';
+      closeBtn.addEventListener('click', () => closeNodeColorPopover(true));
+      head.append(titleEl, closeBtn);
+
+      const body = document.createElement('div');
+      body.className = 'ncp-body';
+
+      const svWrap = document.createElement('div');
+      svWrap.className = 'gamut-sv-wrap';
+      const svCanvas = document.createElement('canvas');
+      svCanvas.className = 'gamut-sv-canvas';
+      svCanvas.width = 320;
+      svCanvas.height = 126;
+      const svThumb = document.createElement('div');
+      svThumb.className = 'gamut-sv-thumb';
+      svWrap.append(svCanvas, svThumb);
+
+      const hueSlider = document.createElement('input');
+      hueSlider.type = 'range';
+      hueSlider.min = '0';
+      hueSlider.max = '360';
+      hueSlider.className = 'gamut-hue-slider';
+
+      const pickerRow = document.createElement('div');
+      pickerRow.style.cssText = 'display:flex;align-items:center;gap:10px;';
+      const colorInput = document.createElement('input');
+      colorInput.type = 'color';
+      colorInput.style.cssText = 'width:44px;height:28px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:2px;';
+      const hexLabel = document.createElement('span');
+      hexLabel.className = 'pill';
+      pickerRow.append(colorInput, hexLabel);
+
+      const grid = document.createElement('div');
+      grid.className = 'color-swatch-grid';
+      CUSTOM_COLOR_SWATCHES.forEach(hex => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'color-swatch';
+        sw.style.background = hex;
+        sw.addEventListener('click', () => { if (ncpSession) ncpSingleton.setHexColor(hex, true); });
+        grid.appendChild(sw);
+      });
+
+      const scopeSeg = document.createElement('div');
+      scopeSeg.className = 'color-scope-seg';
+      const btnScopeSub = document.createElement('button');
+      btnScopeSub.type = 'button';
+      btnScopeSub.className = 'color-scope-btn active';
+      btnScopeSub.textContent = '影响子级（渐淡）';
+      const btnScopeSelf = document.createElement('button');
+      btnScopeSelf.type = 'button';
+      btnScopeSelf.className = 'color-scope-btn';
+      btnScopeSelf.textContent = '仅改当前节点';
+      scopeSeg.append(btnScopeSub, btnScopeSelf);
+
+      const fadeBox = document.createElement('div');
+      fadeBox.className = 'fade-range-box';
+      const fadeHead = document.createElement('div');
+      fadeHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:12px;';
+      const fadeTitle = document.createElement('span');
+      fadeTitle.style.fontWeight = '600';
+      fadeTitle.textContent = '后代逐级渐淡范围';
+      const fadeValPill = document.createElement('span');
+      fadeValPill.className = 'pill pill-primary';
+      fadeHead.append(fadeTitle, fadeValPill);
+
+      const fadeSlider = document.createElement('input');
+      fadeSlider.type = 'range';
+      fadeSlider.min = '0';
+      fadeSlider.max = '80';
+      fadeSlider.style.width = '100%';
+
+      const fadePresetsRow = document.createElement('div');
+      fadePresetsRow.className = 'fade-range-presets';
+      [
+        { label: '不渐淡 0%', val: 0 },
+        { label: '柔和 25%', val: 25 },
+        { label: '标准 45%', val: 45 },
+        { label: '大幅 70%', val: 70 }
+      ].forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-xs';
+        b.textContent = p.label;
+        b.addEventListener('click', () => {
+          if (!ncpSession) return;
+          ncpSession.curFade = p.val;
+          fadeSlider.value = String(p.val);
+          fadeValPill.textContent = p.val + '%';
+          applyPreviewToNodes();
+        });
+        fadePresetsRow.appendChild(b);
+      });
+      fadeBox.append(fadeHead, fadeSlider, fadePresetsRow);
+      body.append(svWrap, hueSlider, pickerRow, grid, scopeSeg, fadeBox);
+
+      const foot = document.createElement('div');
+      foot.className = 'ncp-foot';
+      const btnReset = document.createElement('button');
+      btnReset.type = 'button';
+      btnReset.className = 'btn btn-xs';
+      btnReset.textContent = '恢复继承';
+      btnReset.addEventListener('click', () => {
+        if (!ncpSession) return;
+        if (ncpSession.preSnapshot) pushUndoSnapshot(ncpSession.preSnapshot);
+        ncpSession.targetNodes.forEach(n => { n.customColor = null; n.color = ''; n.inheritColor = true; });
+        refreshMindmapColorsInPlace();
+        closeNodeColorPopover(false);
+        showToast('已恢复继承父级颜色');
+      });
+
+      const rightActs = document.createElement('div');
+      rightActs.style.cssText = 'display:flex;gap:6px;';
+      const btnCancel = document.createElement('button');
+      btnCancel.type = 'button';
+      btnCancel.className = 'btn btn-xs';
+      btnCancel.textContent = '取消';
+      btnCancel.addEventListener('click', () => closeNodeColorPopover(true));
+      const btnSave = document.createElement('button');
+      btnSave.type = 'button';
+      btnSave.className = 'btn btn-xs btn-primary';
+      btnSave.textContent = '应用颜色';
+      btnSave.addEventListener('click', () => {
+        if (!ncpSession) return;
+        if (ncpSession.preSnapshot) pushUndoSnapshot(ncpSession.preSnapshot);
+        applyPreviewToNodes();
+        closeNodeColorPopover(false);
+        showToast('已更新节点配色');
+      });
+      rightActs.append(btnCancel, btnSave);
+      foot.append(btnReset, rightActs);
+
+      root.append(head, body, foot);
+      document.body.appendChild(root);
+
+      function syncScopeUI() {
+        if (!ncpSession) return;
+        btnScopeSub.classList.toggle('active', ncpSession.curInherit === true);
+        btnScopeSelf.classList.toggle('active', ncpSession.curInherit === false);
+        fadeBox.classList.toggle('disabled', ncpSession.curInherit === false);
       }
 
-      function render() {
-        measureAndLayout();
-        updateToolbarState();
+      btnScopeSub.addEventListener('click', () => {
+        if (!ncpSession) return;
+        ncpSession.curInherit = true;
+        syncScopeUI();
+        applyPreviewToNodes();
+      });
+      btnScopeSelf.addEventListener('click', () => {
+        if (!ncpSession) return;
+        ncpSession.curInherit = false;
+        syncScopeUI();
+        applyPreviewToNodes();
+      });
+
+      function drawSvCanvas() {
+        if (!ncpSession) return;
+        const ctx = svCanvas.getContext('2d');
+        const w = svCanvas.width, h = svCanvas.height;
+        ctx.fillStyle = `hsl(${ncpSession.hsv.h}, 100%, 50%)`;
+        ctx.fillRect(0, 0, w, h);
+        const wg = ctx.createLinearGradient(0, 0, w, 0);
+        wg.addColorStop(0, '#ffffff');
+        wg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = wg;
+        ctx.fillRect(0, 0, w, h);
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, 'rgba(0,0,0,0)');
+        bg.addColorStop(1, '#000000');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+        svThumb.style.left = (ncpSession.hsv.s * 100) + '%';
+        svThumb.style.top = ((1 - ncpSession.hsv.v) * 100) + '%';
       }
 
-      function getTreeBounds() {
+      function applyPreviewToNodes() {
+        if (!ncpSession) return;
+        ncpSession.targetNodes.forEach(n => {
+          n.customColor = ncpSession.curHex;
+          n.fadeRange = ncpSession.curFade;
+          n.inheritColor = ncpSession.curInherit;
+        });
+        scheduleFastColorRefresh();
+      }
+
+      function setHexColor(hex, syncHsv) {
+        if (!ncpSession) return;
+        ncpSession.curHex = hex;
+        if (syncHsv) ncpSession.hsv = hexToHsv(hex);
+        colorInput.value = hex;
+        hexLabel.textContent = hex.toUpperCase();
+        hueSlider.value = String(ncpSession.hsv.h);
+        drawSvCanvas();
+        applyPreviewToNodes();
+      }
+
+      let svDragging = false;
+      function updateSvFromEvent(ev) {
+        if (!ncpSession) return;
+        const rect = svWrap.getBoundingClientRect();
+        ncpSession.hsv.s = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        ncpSession.hsv.v = 1 - Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+        setHexColor(hsvToHex(ncpSession.hsv.h, ncpSession.hsv.s, ncpSession.hsv.v), false);
+      }
+      svWrap.addEventListener('mousedown', (ev) => { svDragging = true; updateSvFromEvent(ev); });
+      window.addEventListener('mousemove', (ev) => { if (svDragging) updateSvFromEvent(ev); });
+      window.addEventListener('mouseup', () => { svDragging = false; });
+
+      hueSlider.addEventListener('input', () => {
+        if (!ncpSession) return;
+        ncpSession.hsv.h = Number(hueSlider.value);
+        setHexColor(hsvToHex(ncpSession.hsv.h, ncpSession.hsv.s, ncpSession.hsv.v), false);
+      });
+      colorInput.addEventListener('input', () => {
+        if (ncpSession) setHexColor(colorInput.value, true);
+      });
+      fadeSlider.addEventListener('input', () => {
+        if (!ncpSession) return;
+        ncpSession.curFade = Number(fadeSlider.value);
+        fadeValPill.textContent = ncpSession.curFade + '%';
+        applyPreviewToNodes();
+      });
+
+      document.addEventListener('mousedown', (ev) => {
+        if (!root.classList.contains('open')) return;
+        if (root.contains(ev.target) || ev.target.closest('#btnBranchColor') || ev.target.closest('.mm-align-bar') || ev.target.closest('.ctx-menu')) return;
+        closeNodeColorPopover(true);
+      });
+
+      ncpSingleton = { root, titleEl, fadeSlider, fadeValPill, syncScopeUI, setHexColor, applyPreviewToNodes };
+      return ncpSingleton;
+    }
+
+    function openCustomColorModal(targetNodes, anchorX, anchorY) {
+      const nodes = Array.isArray(targetNodes) ? targetNodes.filter(Boolean) : [targetNodes].filter(Boolean);
+      if (!nodes.length) return;
+      const ncp = ensureNodeColorPopover();
+      const primary = nodes[0];
+      const resolved = resolveNodeColor(primary);
+      const initHex = primary.customColor || (resolved.baseColor && resolved.baseColor.startsWith('#') ? resolved.baseColor : '#10B981');
+      const initFade = Number.isFinite(primary.fadeRange) ? primary.fadeRange : 45;
+      const initInherit = primary.inheritColor !== false;
+
+      ncpSession = {
+        targetNodes: nodes,
+        snapshots: nodes.map(n => ({
+          node: n,
+          customColor: n.customColor || null,
+          fadeRange: Number.isFinite(n.fadeRange) ? n.fadeRange : 45,
+          inheritColor: n.inheritColor !== false,
+          color: n.color || ''
+        })),
+        preSnapshot: captureSnapshot(),
+        curHex: initHex,
+        hsv: hexToHsv(initHex),
+        curFade: initFade,
+        curInherit: initInherit
+      };
+
+      ncp.titleEl.textContent = nodes.length > 1 ? `批量节点配色 (${nodes.length}个)` : '节点配色与继承作用域';
+      ncp.fadeSlider.value = String(initFade);
+      ncp.fadeValPill.textContent = initFade + '%';
+      ncp.syncScopeUI();
+      ncp.root.classList.add('open');
+
+      const pad = 12;
+      const popW = ncp.root.offsetWidth || 348;
+      const popH = ncp.root.offsetHeight || 420;
+      const ax = Number.isFinite(anchorX) ? anchorX : Math.round((window.innerWidth - popW) / 2);
+      const ay = Number.isFinite(anchorY) ? anchorY : 80;
+      ncp.root.style.left = Math.max(pad, Math.min(ax, window.innerWidth - popW - pad)) + 'px';
+      ncp.root.style.top = Math.max(pad, Math.min(ay, window.innerHeight - popH - pad)) + 'px';
+      ncp.setHexColor(initHex, true);
+    }
+
+    // ==================== 画框调色与重命名 ====================
+    let activeFcpFrame = null;
+    function closeFrameColorPopover() {
+      el.fcpPopover.classList.remove('open');
+      activeFcpFrame = null;
+    }
+
+    function applyFrameColor(frame, hex) {
+      if (!frame) return;
+      frame.color = hex;
+      el.fcpHexLabel.textContent = hex.toUpperCase();
+      el.fcpCustomInput.value = hex;
+      el.fcpSwatches.querySelectorAll('.fcp-swatch').forEach(sw => {
+        sw.classList.toggle('active', (sw.dataset.hex || '').toLowerCase() === hex.toLowerCase());
+      });
+      const fDom = el.mmStage.querySelector(`.mm-frame[data-frame-id="${frame.id}"]`);
+      if (fDom) {
+        fDom.style.borderColor = hex;
+        fDom.style.background = hexToRgba(hex, 0.08);
+        const head = fDom.querySelector('.mm-frame-head');
+        if (head) {
+          head.style.background = hexToRgba(hex, 0.14);
+          head.style.borderBottomColor = hexToRgba(hex, 0.28);
+          head.style.color = hex;
+        }
+      }
+      renderMindmapEdges(null);
+    }
+
+    FRAME_PALETTE.forEach(hex => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'fcp-swatch';
+      sw.dataset.hex = hex;
+      sw.style.background = hex;
+      sw.addEventListener('click', () => {
+        if (!activeFcpFrame) return;
+        pushUndoSnapshot();
+        applyFrameColor(activeFcpFrame, hex);
+      });
+      el.fcpSwatches.appendChild(sw);
+    });
+
+    el.fcpCustomInput.addEventListener('input', () => {
+      if (!activeFcpFrame) return;
+      applyFrameColor(activeFcpFrame, el.fcpCustomInput.value);
+    });
+
+    function openFrameColorPopover(frame, clientX, clientY) {
+      activeFcpFrame = frame;
+      const cur = frame.color || '#3B82F6';
+      el.fcpHexLabel.textContent = cur.toUpperCase();
+      el.fcpCustomInput.value = cur;
+      el.fcpSwatches.querySelectorAll('.fcp-swatch').forEach(sw => {
+        sw.classList.toggle('active', (sw.dataset.hex || '').toLowerCase() === cur.toLowerCase());
+      });
+      el.fcpPopover.classList.add('open');
+      const popW = el.fcpPopover.offsetWidth || 248;
+      const popH = el.fcpPopover.offsetHeight || 180;
+      el.fcpPopover.style.left = Math.max(12, Math.min(clientX + 8, window.innerWidth - popW - 12)) + 'px';
+      el.fcpPopover.style.top = Math.max(12, Math.min(clientY + 8, window.innerHeight - popH - 12)) + 'px';
+    }
+
+    document.addEventListener('mousedown', (ev) => {
+      if (el.fcpPopover.classList.contains('open') && !el.fcpPopover.contains(ev.target) && !ev.target.closest('.mm-frame-color-btn')) {
+        closeFrameColorPopover();
+      }
+    });
+
+    let renamingFrame = null;
+    function openFrameRenameModal(frame) {
+      renamingFrame = frame;
+      el.renameFrameInput.value = frame.title || '分组画框';
+      el.renameModal.classList.add('open');
+      setTimeout(() => { el.renameFrameInput.focus(); el.renameFrameInput.select(); }, 0);
+    }
+
+    function closeFrameRenameModal() {
+      el.renameModal.classList.remove('open');
+      renamingFrame = null;
+    }
+
+    function saveFrameRename() {
+      if (!renamingFrame) return;
+      const val = el.renameFrameInput.value.trim();
+      if (val && val !== renamingFrame.title) {
+        pushUndoSnapshot();
+        renamingFrame.title = val;
+        renderMindmap();
+      }
+      closeFrameRenameModal();
+    }
+
+    el.btnRenameClose.addEventListener('click', closeFrameRenameModal);
+    el.btnRenameCancel.addEventListener('click', closeFrameRenameModal);
+    el.btnRenameSave.addEventListener('click', saveFrameRename);
+    el.renameFrameInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') saveFrameRename();
+      else if (e.key === 'Escape') closeFrameRenameModal();
+    });
+
+    // ==================== 节点增删与画框操作 ====================
+    function addChildNode() {
+      if (mmSelectedIds.size !== 1) return;
+      const parent = getNodeById([...mmSelectedIds][0]);
+      if (!parent) return;
+      pushUndoSnapshot();
+
+      const pr = getNodeRectInCanvas(parent);
+      const siblings = getChildren(parent.id);
+      const offsetY = siblings.length === 0 ? 0 : (siblings.length * 54);
+      const nd = {
+        id: genId('nd'),
+        parentId: parent.id,
+        text: '分支节点',
+        x: Math.round(pr.x + pr.w + 64),
+        y: Math.round(pr.y + offsetY),
+        customWidth: 0,
+        customHeight: 0,
+        frameId: parent.frameId || null,
+        color: '',
+        customColor: null,
+        inheritColor: true,
+        fadeRange: 45
+      };
+      currentMap.nodes.push(nd);
+      mmSelectedIds = new Set([nd.id]);
+      editingNodeId = nd.id;
+      renderMindmap();
+    }
+
+    function addSiblingNode() {
+      if (mmSelectedIds.size !== 1) return;
+      const cur = getNodeById([...mmSelectedIds][0]);
+      if (!cur || cur.isRoot || !cur.parentId) return;
+      const parent = getNodeById(cur.parentId);
+      if (!parent) return;
+      pushUndoSnapshot();
+
+      const cr = getNodeRectInCanvas(cur);
+      const nd = {
+        id: genId('nd'),
+        parentId: parent.id,
+        text: '同级节点',
+        x: Math.round(cr.x),
+        y: Math.round(cr.y + cr.h + 20),
+        customWidth: 0,
+        customHeight: 0,
+        frameId: cur.frameId || null,
+        color: '',
+        customColor: null,
+        inheritColor: true,
+        fadeRange: 45
+      };
+      const curIdx = currentMap.nodes.findIndex(n => n.id === cur.id);
+      currentMap.nodes.splice(curIdx + 1, 0, nd);
+      mmSelectedIds = new Set([nd.id]);
+      editingNodeId = nd.id;
+      renderMindmap();
+    }
+
+    function deleteMindmapNodes(ids) {
+      const toRemove = new Set();
+      function collect(id) {
+        const nd = getNodeById(id);
+        if (!nd || nd.isRoot || toRemove.has(id)) return;
+        toRemove.add(id);
+        getChildren(id).forEach(ch => collect(ch.id));
+      }
+      ids.forEach(collect);
+      if (!toRemove.size) return;
+
+      pushUndoSnapshot();
+      currentMap.nodes = currentMap.nodes.filter(n => !toRemove.has(n.id));
+      mmSelectedIds = new Set([...mmSelectedIds].filter(id => !toRemove.has(id)));
+      if (mmSelectedIds.size === 0 && currentMap.nodes.length) {
+        const root = currentMap.nodes.find(n => n.isRoot) || currentMap.nodes[0];
+        if (root) mmSelectedIds.add(root.id);
+      }
+      renderMindmap();
+    }
+
+    function createSmartFrameFromNodes(nodes, pt) {
+      pushUndoSnapshot();
+      const targetNodes = (nodes || []).filter(Boolean);
+      let x, y, w, h;
+      if (targetNodes.length) {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        function walk(node) {
-          minX = Math.min(minX, node.x);
-          minY = Math.min(minY, node.y);
-          maxX = Math.max(maxX, node.x + node.w);
-          maxY = Math.max(maxY, node.y + node.h);
-          node.children.forEach(walk);
+        targetNodes.forEach(n => {
+          const r = getNodeRectInCanvas(n);
+          minX = Math.min(minX, r.x);
+          minY = Math.min(minY, r.y);
+          maxX = Math.max(maxX, r.x + r.w);
+          maxY = Math.max(maxY, r.y + r.h);
+        });
+        x = Math.round(minX - 24);
+        y = Math.round(minY - 46);
+        w = Math.max(220, Math.round(maxX - minX + 48));
+        h = Math.max(140, Math.round(maxY - minY + 70));
+      } else {
+        const center = pt || screenToCanvas(window.innerWidth / 2, window.innerHeight / 2);
+        x = Math.round(center.x - 140);
+        y = Math.round(center.y - 90);
+        w = 280;
+        h = 180;
+      }
+      const frame = {
+        id: genId('frm'),
+        title: '分组画框',
+        x, y, w, h,
+        color: FRAME_PALETTE[currentMap.frames.length % FRAME_PALETTE.length]
+      };
+      currentMap.frames.push(frame);
+      targetNodes.forEach(n => { n.frameId = frame.id; });
+      renderMindmap();
+      showToast('已创建分组画框');
+    }
+
+    function deleteSmartFrame(frame) {
+      pushUndoSnapshot();
+      currentMap.nodes.forEach(n => { if (n.frameId === frame.id) n.frameId = null; });
+      currentMap.frames = currentMap.frames.filter(f => f.id !== frame.id);
+      renderMindmap();
+      showToast('已删除画框（保留内部节点）');
+    }
+
+    // ==================== 居中与自动排布 ====================
+    function getMindmapContentBounds(padding) {
+      const p = padding || 48;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      currentMap.nodes.forEach(n => {
+        const r = getNodeRectInCanvas(n);
+        minX = Math.min(minX, r.x);
+        minY = Math.min(minY, r.y);
+        maxX = Math.max(maxX, r.x + r.w);
+        maxY = Math.max(maxY, r.y + r.h);
+      });
+      currentMap.frames.forEach(f => {
+        minX = Math.min(minX, f.x);
+        minY = Math.min(minY, f.y);
+        maxX = Math.max(maxX, f.x + f.w);
+        maxY = Math.max(maxY, f.y + f.h);
+      });
+      if (!Number.isFinite(minX)) return { x: 0, y: 0, w: 960, h: 600 };
+      return {
+        x: Math.round(minX - p),
+        y: Math.round(minY - p),
+        w: Math.max(200, Math.round(maxX - minX + p * 2)),
+        h: Math.max(160, Math.round(maxY - minY + p * 2))
+      };
+    }
+
+    function fitAllNodesToView() {
+      if (!currentMap.nodes.length) return;
+      const vw = el.mmViewport.clientWidth, vh = el.mmViewport.clientHeight;
+      if (!vw || !vh) return;
+      const b = getMindmapContentBounds(56);
+      const zoom = Math.min(1.05, Math.max(0.28, +Math.min(Math.max(80, vw - 40) / b.w, Math.max(80, vh - 40) / b.h).toFixed(3)));
+      currentMap.view.scale = zoom;
+      currentMap.view.x = Math.round(vw / 2 - (b.x + b.w / 2) * zoom);
+      currentMap.view.y = Math.round(vh / 2 - (b.y + b.h / 2) * zoom);
+      applyMindmapTransform();
+      renderMindmapEdges(null);
+    }
+
+    function autoLayoutMindmap() {
+      if (!currentMap.nodes.length) return;
+      const root = currentMap.nodes.find(n => n.isRoot) || currentMap.nodes[0];
+      if (!root) return;
+
+      pushUndoSnapshot();
+      const allNodes = currentMap.nodes;
+      const allFrames = currentMap.frames;
+      const gapX = 76, gapY = 22;
+      const innerGapX = 58, innerGapY = 18;
+      const padSide = 22, padTop = 46, padBottom = 22;
+
+      const macroFrames = new Map();
+      const nodeToMacroFrameId = new Map();
+
+      allFrames.forEach(frame => {
+        const boundNodes = allNodes.filter(n => n.frameId === frame.id);
+        if (!boundNodes.length) return;
+
+        const boundSet = new Set(boundNodes.map(n => n.id));
+        const localPos = new Map();
+        const visitedInner = new Set();
+
+        function layoutInner(nd, x, startY) {
+          if (visitedInner.has(nd.id)) return 0;
+          visitedInner.add(nd.id);
+          const nr = getNodeRectInCanvas(nd);
+          const chs = boundNodes.filter(c => c.parentId === nd.id && !visitedInner.has(c.id));
+          if (!chs.length) {
+            localPos.set(nd.id, { x, y: startY });
+            return nr.h;
+          }
+          let curY = startY;
+          chs.forEach((ch, idx) => {
+            const subH = layoutInner(ch, x + nr.w + innerGapX, curY);
+            curY += subH + (idx < chs.length - 1 ? innerGapY : 0);
+          });
+          const totalH = Math.max(nr.h, curY - startY);
+          localPos.set(nd.id, { x, y: startY + (totalH - nr.h) / 2 });
+          return totalH;
         }
-        walk(root);
-        return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
+
+        const innerRoots = boundNodes.filter(n => !n.parentId || !boundSet.has(n.parentId));
+        let stackY = 0;
+        innerRoots.forEach((ir, idx) => {
+          const h = layoutInner(ir, 0, stackY);
+          stackY += h + (idx < innerRoots.length - 1 ? innerGapY : 0);
+        });
+        boundNodes.forEach(n => {
+          if (!visitedInner.has(n.id)) {
+            const h = layoutInner(n, 0, stackY);
+            stackY += h + innerGapY;
+          }
+        });
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        boundNodes.forEach(n => {
+          const lp = localPos.get(n.id) || { x: 0, y: 0 };
+          const nr = getNodeRectInCanvas(n);
+          minX = Math.min(minX, lp.x);
+          minY = Math.min(minY, lp.y);
+          maxX = Math.max(maxX, lp.x + nr.w);
+          maxY = Math.max(maxY, lp.y + nr.h);
+        });
+
+        frame.w = Math.max(200, Math.round((maxX - minX) + padSide * 2));
+        frame.h = Math.max(140, Math.round((maxY - minY) + padTop + padBottom));
+
+        const relOffsets = new Map();
+        boundNodes.forEach(n => {
+          const lp = localPos.get(n.id) || { x: minX, y: minY };
+          relOffsets.set(n.id, {
+            relX: Math.round(lp.x - minX + padSide),
+            relY: Math.round(lp.y - minY + padTop)
+          });
+          nodeToMacroFrameId.set(n.id, frame.id);
+        });
+
+        macroFrames.set(frame.id, { frame, boundNodes, relOffsets });
+      });
+
+      const unitOfNode = (nid) => nodeToMacroFrameId.has(nid) ? ('frame:' + nodeToMacroFrameId.get(nid)) : ('node:' + nid);
+      const units = new Map();
+
+      allNodes.forEach(n => {
+        if (nodeToMacroFrameId.has(n.id)) return;
+        const nr = getNodeRectInCanvas(n);
+        units.set('node:' + n.id, { id: 'node:' + n.id, type: 'node', node: n, w: nr.w, h: nr.h, parentUnitId: null, children: [] });
+      });
+      macroFrames.forEach((mf, fid) => {
+        units.set('frame:' + fid, { id: 'frame:' + fid, type: 'frame', frame: mf.frame, mf, w: mf.frame.w, h: mf.frame.h, parentUnitId: null, children: [] });
+      });
+
+      const rootUnitId = unitOfNode(root.id);
+      function wouldCreateMacroCycle(childUid, parentUid) {
+        let cur = parentUid;
+        const seen = new Set();
+        while (cur && !seen.has(cur)) {
+          if (cur === childUid) return true;
+          seen.add(cur);
+          const u = units.get(cur);
+          cur = u ? u.parentUnitId : null;
+        }
+        return false;
       }
 
-      function centerView() {
-        const rect = viewport.getBoundingClientRect();
-        const bounds = getTreeBounds();
-        const pad = 64;
-        const fitZoom = Math.min(
-          1,
-          (rect.width - pad * 2) / Math.max(bounds.width, 1),
-          (rect.height - pad * 2) / Math.max(bounds.height, 1)
-        );
-        zoom = Math.max(MIN_ZOOM, Math.min(1, fitZoom));
-        const cx = (bounds.minX + bounds.maxX) / 2;
-        const cy = (bounds.minY + bounds.maxY) / 2;
-        panX = rect.width / 2 - cx * zoom;
-        panY = rect.height / 2 - cy * zoom;
-        applyTransform();
+      units.forEach(u => {
+        if (u.id === rootUnitId) return;
+        let pUid = null;
+        if (u.type === 'node') {
+          if (u.node.parentId && getNodeById(u.node.parentId)) pUid = unitOfNode(u.node.parentId);
+        } else {
+          const boundSet = new Set(u.mf.boundNodes.map(n => n.id));
+          for (let i = 0; i < u.mf.boundNodes.length; i++) {
+            const bn = u.mf.boundNodes[i];
+            if (bn.parentId && !boundSet.has(bn.parentId) && getNodeById(bn.parentId)) {
+              pUid = unitOfNode(bn.parentId);
+              break;
+            }
+          }
+        }
+        if (pUid && pUid !== u.id && units.has(pUid) && !wouldCreateMacroCycle(u.id, pUid)) {
+          u.parentUnitId = pUid;
+          units.get(pUid).children.push(u.id);
+        }
+      });
+
+      const placedMacro = new Set();
+      const macroPos = new Map();
+      function layoutMacro(uid, x, startY) {
+        if (placedMacro.has(uid)) return 0;
+        placedMacro.add(uid);
+        const u = units.get(uid);
+        if (!u) return 0;
+        const chs = u.children.filter(cid => !placedMacro.has(cid));
+        if (!chs.length) {
+          macroPos.set(uid, { x, y: startY });
+          return u.h;
+        }
+        let curY = startY;
+        chs.forEach((cid, idx) => {
+          const subH = layoutMacro(cid, x + u.w + gapX, curY);
+          curY += subH + (idx < chs.length - 1 ? gapY : 0);
+        });
+        const totalH = Math.max(u.h, curY - startY);
+        macroPos.set(uid, { x, y: startY + (totalH - u.h) / 2 });
+        return totalH;
       }
 
-      function addChildNode() {
-        const found = findNodeAndParent(root, selectedId);
-        if (!found) return;
-        const newNode = makeNode("分支节点");
-        found.node.children.push(newNode);
-        selectedId = newNode.id;
-        editingId = newNode.id;
-        render();
-      }
+      let cursorY = 80 + layoutMacro(rootUnitId, 80, 80) + 40;
+      units.forEach(u => {
+        if (!placedMacro.has(u.id)) {
+          cursorY += layoutMacro(u.id, 80, cursorY) + 30;
+        }
+      });
 
-      function addSiblingNode() {
-        const found = findNodeAndParent(root, selectedId);
-        if (!found || !found.parent) return;
-        const siblings = found.parent.children;
-        const idx = siblings.findIndex((n) => n.id === found.node.id);
-        const newNode = makeNode("同级节点");
-        siblings.splice(idx + 1, 0, newNode);
-        selectedId = newNode.id;
-        editingId = newNode.id;
-        render();
-      }
-
-      function deleteSelectedNode() {
-        const found = findNodeAndParent(root, selectedId);
-        if (!found || !found.parent) return;
-        const siblings = found.parent.children;
-        const idx = siblings.findIndex((n) => n.id === found.node.id);
-        siblings.splice(idx, 1);
-        const nextSel = siblings[idx] || siblings[idx - 1] || found.parent;
-        selectedId = nextSel.id;
-        editingId = null;
-        render();
-      }
-
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-      }
-
-      function exportPng() {
-        const bounds = getTreeBounds();
-        const pad = 48;
-        const scale = 2;
-        const width = Math.ceil(bounds.width + pad * 2);
-        const height = Math.ceil(bounds.height + pad * 2);
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width * scale;
-        canvas.height = height * scale;
-        const ctx = canvas.getContext("2d");
-        ctx.scale(scale, scale);
-
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, width, height);
-
-        const offsetX = pad - bounds.minX;
-        const offsetY = pad - bounds.minY;
-
-        // Draw edges
-        function drawEdges(node, level) {
-          const x1 = node.x + node.w + offsetX;
-          const y1 = node.y + node.h / 2 + offsetY;
-          node.children.forEach((child) => {
-            const x2 = child.x + offsetX;
-            const y2 = child.y + child.h / 2 + offsetY;
-            const cx = (x1 + x2) / 2;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.bezierCurveTo(cx, y1, cx, y2, x2, y2);
-            ctx.strokeStyle = level === 0 ? "#10B981" : "#CBD5E1";
-            ctx.lineWidth = level === 0 ? 2 : 1.5;
-            ctx.lineCap = "round";
-            ctx.stroke();
-            drawEdges(child, level + 1);
+      macroPos.forEach((pos, uid) => {
+        const u = units.get(uid);
+        if (!u) return;
+        if (u.type === 'node') {
+          u.node.x = Math.round(pos.x);
+          u.node.y = Math.round(pos.y);
+        } else {
+          u.frame.x = Math.round(pos.x);
+          u.frame.y = Math.round(pos.y);
+          u.mf.boundNodes.forEach(n => {
+            const off = u.mf.relOffsets.get(n.id);
+            if (off) {
+              n.x = u.frame.x + off.relX;
+              n.y = u.frame.y + off.relY;
+            }
           });
         }
-        drawEdges(root, 0);
+      });
 
-        // Draw nodes
-        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
-        function drawNodes(node, level) {
-          const x = node.x + offsetX;
-          const y = node.y + offsetY;
-          const isRoot = level === 0;
-          const radius = isRoot ? 12 : 10;
+      renderMindmap();
+      fitAllNodesToView();
+    }
 
-          drawRoundedRect(ctx, x, y, node.w, node.h, radius);
-          ctx.fillStyle = isRoot ? "#0F172A" : "#FFFFFF";
-          ctx.fill();
+    // ==================== 右键快捷菜单 ====================
+    function closeCtxMenu() {
+      el.ctxMenu.classList.remove('open');
+      el.ctxMenu.innerHTML = '';
+    }
 
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = isRoot ? "#0F172A" : (level === 1 ? "rgba(16, 185, 129, 0.45)" : "#D5DAE2");
-          ctx.stroke();
+    function showCtxMenu(x, y, items) {
+      el.ctxMenu.innerHTML = '';
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ctx-item' + (item.danger ? ' danger' : '');
+        btn.textContent = item.label;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeCtxMenu();
+          item.onClick(ev);
+        });
+        el.ctxMenu.appendChild(btn);
+      });
+      el.ctxMenu.classList.add('open');
+      const mw = el.ctxMenu.offsetWidth || 192;
+      const mh = el.ctxMenu.offsetHeight || 160;
+      el.ctxMenu.style.left = Math.max(8, Math.min(x, window.innerWidth - mw - 8)) + 'px';
+      el.ctxMenu.style.top = Math.max(8, Math.min(y, window.innerHeight - mh - 8)) + 'px';
+    }
 
-          ctx.fillStyle = isRoot ? "#FFFFFF" : "#0F172A";
-          ctx.font = `${isRoot ? "600 15px" : (level === 1 ? "500 14px" : "400 14px")} ${fontFamily}`;
-          ctx.textBaseline = "middle";
-          ctx.textAlign = "center";
-          ctx.fillText(node.text, x + node.w / 2, y + node.h / 2);
+    document.addEventListener('mousedown', (e) => {
+      if (el.ctxMenu.classList.contains('open') && !el.ctxMenu.contains(e.target)) closeCtxMenu();
+    });
 
-          node.children.forEach((child) => drawNodes(child, level + 1));
-        }
-        drawNodes(root, 0);
+    // ==================== 画布交互：框选、拖拽、缩放、端口连线 ====================
+    el.mmViewport.addEventListener('mousedown', (e) => {
+      closeCtxMenu();
 
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "mindmap.png";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, "image/png");
+      const portEl = e.target.closest('.mm-port');
+      if (portEl && e.button === 0) {
+        e.stopPropagation();
+        const nd = getNodeById(portEl.dataset.nodeId);
+        if (!nd) return;
+        const nr = getNodeRectInCanvas(nd);
+        const portType = portEl.dataset.port;
+        mmDragging = {
+          mode: 'port',
+          nodeId: nd.id,
+          portType,
+          startX: portType === 'out' ? nr.x + nr.w : nr.x,
+          startY: nr.y + nr.h / 2
+        };
+        return;
       }
 
-      // Pan & zoom
-      viewport.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        if (editingId) {
-          const activeInput = nodesLayer.querySelector(".mm-node-input");
-          if (activeInput) activeInput.blur();
-        }
-        isPanning = true;
-        panStartX = e.clientX;
-        panStartY = e.clientY;
-        panOriginX = panX;
-        panOriginY = panY;
-        viewport.classList.add("is-panning");
-      });
+      const resizeEl = e.target.closest('[data-resize]');
+      if (resizeEl && e.button === 0) {
+        e.stopPropagation();
+        const nd = getNodeById(resizeEl.dataset.nodeId);
+        if (!nd) return;
+        const nr = getNodeRectInCanvas(nd);
+        mmDragging = {
+          mode: 'resize',
+          nodeId: nd.id,
+          dir: resizeEl.dataset.resize,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          origW: nr.w,
+          origH: nr.h,
+          preSnapshot: captureSnapshot()
+        };
+        return;
+      }
 
-      window.addEventListener("mousemove", (e) => {
-        if (!isPanning) return;
-        panX = panOriginX + (e.clientX - panStartX);
-        panY = panOriginY + (e.clientY - panStartY);
-        applyTransform();
-      });
+      const fResizeEl = e.target.closest('[data-frame-resize]');
+      if (fResizeEl && e.button === 0) {
+        e.stopPropagation();
+        const frame = getFrameById(fResizeEl.dataset.frameId);
+        if (!frame) return;
+        mmDragging = {
+          mode: 'frame-resize',
+          frameId: frame.id,
+          dir: fResizeEl.dataset.frameResize,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          origW: frame.w,
+          origH: frame.h,
+          preSnapshot: captureSnapshot()
+        };
+        return;
+      }
 
-      window.addEventListener("mouseup", () => {
-        if (!isPanning) return;
-        isPanning = false;
-        viewport.classList.remove("is-panning");
-      });
-
-      viewport.addEventListener("wheel", (e) => {
+      if (e.ctrlKey && e.button === 0) {
         e.preventDefault();
-        const rect = viewport.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        const factor = e.deltaY < 0 ? 1.08 : 0.92;
-        const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * factor));
-        const ratio = nextZoom / zoom;
-        panX = mx - (mx - panX) * ratio;
-        panY = my - (my - panY) * ratio;
-        zoom = nextZoom;
-        applyTransform();
-      }, { passive: false });
+        const rect = el.mmViewport.getBoundingClientRect();
+        mmDragging = { mode: 'marquee', startX: e.clientX - rect.left, startY: e.clientY - rect.top, moved: false };
+        el.mmMarquee.style.display = 'block';
+        el.mmMarquee.style.left = mmDragging.startX + 'px';
+        el.mmMarquee.style.top = mmDragging.startY + 'px';
+        el.mmMarquee.style.width = '0px';
+        el.mmMarquee.style.height = '0px';
+        return;
+      }
 
-      // Keyboard shortcuts
-      document.addEventListener("keydown", (e) => {
-        if (editingId) return;
-        if (e.key === "Tab") {
-          e.preventDefault();
-          addChildNode();
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          addSiblingNode();
-        } else if (e.key === "Delete" || e.key === "Backspace") {
-          e.preventDefault();
-          deleteSelectedNode();
+      const nodeEl = e.target.closest('.mm-node');
+      if (nodeEl && e.button === 2) {
+        const nid = nodeEl.dataset.id;
+        if (!mmSelectedIds.has(nid)) {
+          mmSelectedIds = new Set([nid]);
+          el.mmStage.querySelectorAll('.mm-node').forEach(x => x.classList.toggle('selected', x.dataset.id === nid));
+          updateAlignBar();
+          updateToolbarSelectionState();
         }
-      });
+        return;
+      }
 
-      btnAddChild.addEventListener("click", addChildNode);
-      btnAddSibling.addEventListener("click", addSiblingNode);
-      btnDelete.addEventListener("click", deleteSelectedNode);
-      btnCenter.addEventListener("click", centerView);
-      btnExport.addEventListener("click", exportPng);
+      if (nodeEl && e.button === 0) {
+        const nid = nodeEl.dataset.id;
+        if (!mmSelectedIds.has(nid)) {
+          mmSelectedIds = new Set([nid]);
+          el.mmStage.querySelectorAll('.mm-node').forEach(x => x.classList.toggle('selected', mmSelectedIds.has(x.dataset.id)));
+          updateAlignBar();
+          updateToolbarSelectionState();
+        }
+        const origins = {};
+        mmSelectedIds.forEach(id => { const nd = getNodeById(id); if (nd) origins[id] = { x: nd.x, y: nd.y }; });
+        mmDragging = { mode: 'nodes', startClientX: e.clientX, startClientY: e.clientY, origins, preSnapshot: captureSnapshot(), moved: false };
+        return;
+      }
 
-      window.addEventListener("resize", centerView);
+      const fHeadEl = e.target.closest('.mm-frame-head');
+      if (fHeadEl && e.button === 0) {
+        e.stopPropagation();
+        const frame = getFrameById(fHeadEl.dataset.frameId);
+        if (!frame) return;
+        const childOrigins = {};
+        currentMap.nodes.forEach(nd => { if (nd.frameId === frame.id) childOrigins[nd.id] = { x: nd.x, y: nd.y }; });
+        mmDragging = { mode: 'frame', frameId: frame.id, startClientX: e.clientX, startClientY: e.clientY, origX: frame.x, origY: frame.y, childOrigins, preSnapshot: captureSnapshot(), moved: false };
+        return;
+      }
 
-      render();
-      centerView();
-    })();
+      if (!e.ctrlKey && (e.button === 0 || e.button === 1)) {
+        if (e.button === 1) e.preventDefault();
+        mmSelectedIds.clear();
+        el.mmStage.querySelectorAll('.mm-node.selected').forEach(x => x.classList.remove('selected'));
+        updateAlignBar();
+        updateToolbarSelectionState();
+        el.mmViewport.classList.add('is-panning');
+        mmDragging = { mode: 'pan', startClientX: e.clientX, startClientY: e.clientY, origX: currentMap.view.x, origY: currentMap.view.y };
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!mmDragging) return;
+      const v = currentMap.view;
+
+      if (mmDragging.mode === 'pan') {
+        v.x = mmDragging.origX + (e.clientX - mmDragging.startClientX);
+        v.y = mmDragging.origY + (e.clientY - mmDragging.startClientY);
+        applyMindmapTransform();
+      } else if (mmDragging.mode === 'nodes') {
+        const dx = (e.clientX - mmDragging.startClientX) / v.scale;
+        const dy = (e.clientY - mmDragging.startClientY) / v.scale;
+        if (Math.hypot(e.clientX - mmDragging.startClientX, e.clientY - mmDragging.startClientY) > 3) mmDragging.moved = true;
+        const hitFids = new Set();
+        Object.keys(mmDragging.origins).forEach(id => {
+          const nd = getNodeById(id);
+          if (!nd) return;
+          nd.x = Math.round(mmDragging.origins[id].x + dx);
+          nd.y = Math.round(mmDragging.origins[id].y + dy);
+          const dom = el.mmStage.querySelector(`.mm-node[data-id="${id}"]`);
+          if (dom) { dom.style.left = nd.x + 'px'; dom.style.top = nd.y + 'px'; }
+          const nr = getNodeRectInCanvas(nd);
+          const hit = findFrameAtPoint(nr.x + nr.w / 2, nr.y + nr.h / 2);
+          if (hit) hitFids.add(hit.id);
+        });
+        el.mmStage.querySelectorAll('.mm-frame').forEach(fEl => fEl.classList.toggle('drop-target', hitFids.has(fEl.dataset.frameId)));
+        renderMindmapEdges(null);
+      } else if (mmDragging.mode === 'frame') {
+        const f = getFrameById(mmDragging.frameId);
+        if (!f) return;
+        const dx = (e.clientX - mmDragging.startClientX) / v.scale;
+        const dy = (e.clientY - mmDragging.startClientY) / v.scale;
+        if (Math.hypot(e.clientX - mmDragging.startClientX, e.clientY - mmDragging.startClientY) > 3) mmDragging.moved = true;
+        f.x = Math.round(mmDragging.origX + dx);
+        f.y = Math.round(mmDragging.origY + dy);
+        const fDom = el.mmStage.querySelector(`.mm-frame[data-frame-id="${f.id}"]`);
+        if (fDom) { fDom.style.left = f.x + 'px'; fDom.style.top = f.y + 'px'; }
+        Object.keys(mmDragging.childOrigins).forEach(id => {
+          const nd = getNodeById(id);
+          if (!nd) return;
+          nd.x = Math.round(mmDragging.childOrigins[id].x + dx);
+          nd.y = Math.round(mmDragging.childOrigins[id].y + dy);
+          const nDom = el.mmStage.querySelector(`.mm-node[data-id="${id}"]`);
+          if (nDom) { nDom.style.left = nd.x + 'px'; nDom.style.top = nd.y + 'px'; }
+        });
+        renderMindmapEdges(null);
+      } else if (mmDragging.mode === 'frame-resize') {
+        const f = getFrameById(mmDragging.frameId);
+        if (!f) return;
+        const dx = (e.clientX - mmDragging.startClientX) / v.scale;
+        const dy = (e.clientY - mmDragging.startClientY) / v.scale;
+        const fDom = el.mmStage.querySelector(`.mm-frame[data-frame-id="${f.id}"]`);
+        if (mmDragging.dir === 'e' || mmDragging.dir === 'se') { f.w = Math.max(200, Math.round(mmDragging.origW + dx)); if (fDom) fDom.style.width = f.w + 'px'; }
+        if (mmDragging.dir === 's' || mmDragging.dir === 'se') { f.h = Math.max(140, Math.round(mmDragging.origH + dy)); if (fDom) fDom.style.height = f.h + 'px'; }
+        renderMindmapEdges(null);
+      } else if (mmDragging.mode === 'resize') {
+        const nd = getNodeById(mmDragging.nodeId);
+        if (!nd) return;
+        const dx = (e.clientX - mmDragging.startClientX) / v.scale;
+        const dy = (e.clientY - mmDragging.startClientY) / v.scale;
+        const dom = el.mmStage.querySelector(`.mm-node[data-id="${nd.id}"]`);
+        if (mmDragging.dir === 'e' || mmDragging.dir === 'se') {
+          nd.customWidth = Math.max(72, Math.round(mmDragging.origW + dx));
+          if (dom) { dom.classList.add('has-custom-width'); dom.style.width = nd.customWidth + 'px'; }
+        }
+        if (mmDragging.dir === 's' || mmDragging.dir === 'se') {
+          nd.customHeight = Math.max(42, Math.round(mmDragging.origH + dy));
+          if (dom) { dom.classList.add('has-custom-size'); dom.style.height = nd.customHeight + 'px'; }
+        }
+        scheduleEdgeSync();
+      } else if (mmDragging.mode === 'port') {
+        const pt = screenToCanvas(e.clientX, e.clientY);
+        if (mmDragging.portType === 'out') renderMindmapEdges({ x1: mmDragging.startX, y1: mmDragging.startY, x2: pt.x, y2: pt.y });
+        else renderMindmapEdges({ x1: pt.x, y1: pt.y, x2: mmDragging.startX, y2: mmDragging.startY });
+      } else if (mmDragging.mode === 'marquee') {
+        const rect = el.mmViewport.getBoundingClientRect();
+        const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+        const w = Math.abs(cx - mmDragging.startX), h = Math.abs(cy - mmDragging.startY);
+        if (w > 4 || h > 4) mmDragging.moved = true;
+        el.mmMarquee.style.left = Math.min(mmDragging.startX, cx) + 'px';
+        el.mmMarquee.style.top = Math.min(mmDragging.startY, cy) + 'px';
+        el.mmMarquee.style.width = w + 'px';
+        el.mmMarquee.style.height = h + 'px';
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!mmDragging) return;
+      const drag = mmDragging;
+      mmDragging = null;
+      el.mmViewport.classList.remove('is-panning');
+      el.mmStage.querySelectorAll('.mm-frame.drop-target').forEach(f => f.classList.remove('drop-target'));
+
+      if (drag.mode === 'nodes' && drag.moved) {
+        if (drag.preSnapshot) pushUndoSnapshot(drag.preSnapshot);
+        let frameChanged = false;
+        Object.keys(drag.origins).forEach(id => {
+          const nd = getNodeById(id);
+          if (!nd) return;
+          const nr = getNodeRectInCanvas(nd);
+          const hit = findFrameAtPoint(nr.x + nr.w / 2, nr.y + nr.h / 2);
+          const nextFid = hit ? hit.id : null;
+          if ((nd.frameId || null) !== nextFid) { nd.frameId = nextFid; frameChanged = true; }
+        });
+        if (frameChanged) renderMindmap();
+        else scheduleEdgeSync();
+      } else if ((drag.mode === 'frame' && drag.moved) || drag.mode === 'frame-resize' || drag.mode === 'resize') {
+        if (drag.preSnapshot) pushUndoSnapshot(drag.preSnapshot);
+        scheduleEdgeSync();
+      } else if (drag.mode === 'port') {
+        const targetNodeEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.mm-node');
+        const srcNode = getNodeById(drag.nodeId);
+        if (srcNode && targetNodeEl && targetNodeEl.dataset.id !== srcNode.id) {
+          const tgtNode = getNodeById(targetNodeEl.dataset.id);
+          if (tgtNode) {
+            const parent = drag.portType === 'out' ? srcNode : tgtNode;
+            const child = drag.portType === 'out' ? tgtNode : srcNode;
+            if (!child.isRoot && !isDescendant(child.id, parent.id)) {
+              pushUndoSnapshot();
+              child.parentId = parent.id;
+              renderMindmap();
+              showToast('已重新建立节点连线');
+              return;
+            }
+          }
+        }
+        renderMindmapEdges(null);
+      } else if (drag.mode === 'marquee') {
+        el.mmMarquee.style.display = 'none';
+        if (drag.moved) {
+          const rect = el.mmViewport.getBoundingClientRect();
+          const endX = e.clientX - rect.left, endY = e.clientY - rect.top;
+          const p1 = screenToCanvas(rect.left + Math.min(drag.startX, endX), rect.top + Math.min(drag.startY, endY));
+          const p2 = screenToCanvas(rect.left + Math.max(drag.startX, endX), rect.top + Math.max(drag.startY, endY));
+          mmSelectedIds = new Set();
+          currentMap.nodes.forEach(n => {
+            const nr = getNodeRectInCanvas(n);
+            if (!(nr.x + nr.w < p1.x || nr.x > p2.x || nr.y + nr.h < p1.y || nr.y > p2.y)) {
+              mmSelectedIds.add(n.id);
+            }
+          });
+          el.mmStage.querySelectorAll('.mm-node').forEach(x => x.classList.toggle('selected', mmSelectedIds.has(x.dataset.id)));
+          updateAlignBar();
+          updateToolbarSelectionState();
+        }
+      }
+    });
+
+    el.mmViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = el.mmViewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.08 : 0.92;
+      const nextZoom = Math.min(2.2, Math.max(0.28, +(currentMap.view.scale * factor).toFixed(3)));
+      const ratio = nextZoom / currentMap.view.scale;
+      currentMap.view.x = mx - (mx - currentMap.view.x) * ratio;
+      currentMap.view.y = my - (my - currentMap.view.y) * ratio;
+      currentMap.view.scale = nextZoom;
+      applyMindmapTransform();
+    }, { passive: false });
+
+    // 右键菜单
+    el.mmViewport.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (mmSuppressCtx) { mmSuppressCtx = false; return; }
+
+      const nodeEl = e.target.closest('.mm-node');
+      if (nodeEl) {
+        const node = getNodeById(nodeEl.dataset.id);
+        if (!node) return;
+        if (!mmSelectedIds.has(node.id)) {
+          mmSelectedIds = new Set([node.id]);
+          el.mmStage.querySelectorAll('.mm-node').forEach(x => x.classList.toggle('selected', x.dataset.id === node.id));
+          updateAlignBar();
+          updateToolbarSelectionState();
+        }
+        const targets = [...mmSelectedIds].map(getNodeById).filter(Boolean);
+        const items = [
+          { label: '编辑文字', onClick: () => { editingNodeId = node.id; renderMindmap(); } },
+          { label: '添加子节点', onClick: () => { mmSelectedIds = new Set([node.id]); addChildNode(); } },
+          { label: targets.length > 1 ? `批量自定义颜色 (${targets.length})` : '自定义颜色与作用域', onClick: () => openCustomColorModal(targets, e.clientX, e.clientY) }
+        ];
+        if (!node.isRoot && node.parentId) {
+          items.push({ label: '断开父级连线', onClick: () => { pushUndoSnapshot(); node.parentId = null; node.color = ''; renderMindmap(); } });
+        }
+        items.push({ label: targets.length > 1 ? `用新画框包裹选中节点 (${targets.length})` : '用新画框包裹选中节点', onClick: () => createSmartFrameFromNodes(targets, null) });
+        currentMap.frames.forEach(f => {
+          items.push({
+            label: `绑定到画框：${f.title || '分组画框'}`,
+            onClick: () => { pushUndoSnapshot(); targets.forEach(n => { n.frameId = f.id; }); renderMindmap(); showToast(`已绑定到「${f.title}」`); }
+          });
+        });
+        if (targets.some(n => Boolean(n.frameId))) {
+          items.push({
+            label: '解除画框绑定',
+            onClick: () => { pushUndoSnapshot(); targets.forEach(n => { n.frameId = null; }); renderMindmap(); showToast('已解除画框绑定'); }
+          });
+        }
+        if (!node.isRoot || targets.some(n => !n.isRoot)) {
+          items.push({
+            label: targets.length > 1 ? `批量删除 (${targets.filter(n => !n.isRoot).length})` : '删除节点',
+            danger: true,
+            onClick: () => deleteMindmapNodes(targets.map(n => n.id))
+          });
+        }
+        showCtxMenu(e.clientX, e.clientY, items);
+        return;
+      }
+
+      const fEl = e.target.closest('.mm-frame');
+      if (fEl) {
+        const frame = getFrameById(fEl.dataset.frameId);
+        if (!frame) return;
+        showCtxMenu(e.clientX, e.clientY, [
+          { label: '重命名画框', onClick: () => openFrameRenameModal(frame) },
+          { label: '修改画框颜色', onClick: () => openFrameColorPopover(frame, e.clientX, e.clientY) },
+          { label: '解除框内全部绑定', onClick: () => { pushUndoSnapshot(); currentMap.nodes.forEach(n => { if (n.frameId === frame.id) n.frameId = null; }); renderMindmap(); showToast('已解除框内全部绑定'); } },
+          { label: '删除画框（保留内部节点）', danger: true, onClick: () => deleteSmartFrame(frame) }
+        ]);
+        return;
+      }
+
+      const pt = screenToCanvas(e.clientX, e.clientY);
+      showCtxMenu(e.clientX, e.clientY, [
+        {
+          label: '在此处新建节点',
+          onClick: () => {
+            pushUndoSnapshot();
+            const hitF = findFrameAtPoint(pt.x, pt.y);
+            const nd = { id: genId('nd'), parentId: null, text: '新节点', x: Math.round(pt.x - 45), y: Math.round(pt.y - 20), customWidth: 0, customHeight: 0, frameId: hitF ? hitF.id : null, color: '', customColor: null, inheritColor: true, fadeRange: 45 };
+            currentMap.nodes.push(nd);
+            mmSelectedIds = new Set([nd.id]);
+            editingNodeId = nd.id;
+            renderMindmap();
+          }
+        },
+        { label: '在此处新建画框', onClick: () => createSmartFrameFromNodes(null, pt) },
+        { label: '自动排布', onClick: autoLayoutMindmap },
+        { label: '居中视图', onClick: fitAllNodesToView }
+      ]);
+    });
+
+    // 多选对齐与批量操作浮动栏
+    el.mmAlignBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-align]');
+      if (!btn) return;
+      const mode = btn.dataset.align;
+      if (mode === 'clear') { mmSelectedIds.clear(); renderMindmap(); return; }
+      const nodes = [...mmSelectedIds].map(getNodeById).filter(Boolean);
+      if (mode === 'color') { openCustomColorModal(nodes); return; }
+      if (mode === 'wrapFrame') { createSmartFrameFromNodes(nodes, null); return; }
+      if (mode === 'delete') { deleteMindmapNodes(nodes.map(n => n.id)); return; }
+      if (nodes.length < 2) return;
+      pushUndoSnapshot();
+      const rects = nodes.map(n => ({ n, r: getNodeRectInCanvas(n) }));
+      if (mode === 'left') { const m = Math.min(...rects.map(x => x.r.x)); rects.forEach(x => x.n.x = Math.round(m)); }
+      else if (mode === 'centerX') { const a = rects.reduce((s, x) => s + x.r.x + x.r.w / 2, 0) / rects.length; rects.forEach(x => x.n.x = Math.round(a - x.r.w / 2)); }
+      else if (mode === 'top') { const m = Math.min(...rects.map(x => x.r.y)); rects.forEach(x => x.n.y = Math.round(m)); }
+      else if (mode === 'centerY') { const a = rects.reduce((s, x) => s + x.r.y + x.r.h / 2, 0) / rects.length; rects.forEach(x => x.n.y = Math.round(a - x.r.h / 2)); }
+      else if (mode === 'distribute') {
+        rects.sort((a, b) => a.r.y - b.r.y);
+        const first = rects[0].r.y, step = (rects[rects.length - 1].r.y - first) / (rects.length - 1);
+        rects.forEach((x, idx) => x.n.y = Math.round(first + step * idx));
+      }
+      renderMindmap();
+    });
+
+    // 键盘快捷键
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Control' || e.ctrlKey) el.mmViewport.classList.add('ctrl-mode');
+      if (editingNodeId || el.renameModal.classList.contains('open')) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undoMindmap();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        redoMindmap();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        addChildNode();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addSiblingNode();
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && mmSelectedIds.size > 0) {
+        e.preventDefault();
+        deleteMindmapNodes([...mmSelectedIds]);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Control' || !e.ctrlKey) el.mmViewport.classList.remove('ctrl-mode');
+    });
+    window.addEventListener('blur', () => el.mmViewport.classList.remove('ctrl-mode'));
+
+    // 顶部工具栏按钮绑定
+    el.btnAddChild.addEventListener('click', addChildNode);
+    el.btnAddSibling.addEventListener('click', addSiblingNode);
+    el.btnAddFrame.addEventListener('click', () => {
+      const targets = [...mmSelectedIds].map(getNodeById).filter(Boolean);
+      createSmartFrameFromNodes(targets, null);
+    });
+    el.btnBranchColor.addEventListener('click', (e) => {
+      const targets = [...mmSelectedIds].map(getNodeById).filter(Boolean);
+      if (targets.length) openCustomColorModal(targets, e.clientX, e.clientY + 14);
+    });
+    el.btnUndo.addEventListener('click', undoMindmap);
+    el.btnRedo.addEventListener('click', redoMindmap);
+    el.btnAutoLayout.addEventListener('click', autoLayoutMindmap);
+    el.btnFitAll.addEventListener('click', fitAllNodesToView);
+
+    window.addEventListener('resize', fitAllNodesToView);
+
+    // 初始排布与居中渲染
+    renderMindmap();
+    autoLayoutMindmap();
+    undoStack.length = 0;
+    redoStack.length = 0;
+    updateUndoRedoButtons();
+  })();
   </script>
   <script>
     (() => {

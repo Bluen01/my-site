@@ -852,13 +852,15 @@
 
     .carousel-dot {
       position: relative;
-      height: 8px;
-      width: 8px;
-      border-radius: 999px;
+      height: 6px;
+      width: 6px;
+      border-radius: 9999px;
       border: none;
       background-color: #CBD5E1;
       cursor: pointer;
       overflow: hidden;
+      isolation: isolate;
+      clip-path: inset(0 round 9999px);
       padding: 0;
       transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     }
@@ -874,11 +876,14 @@
 
     .carousel-dot-fill {
       position: absolute;
-      inset: 0;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
       background-color: var(--text-primary);
-      border-radius: 999px;
-      transform-origin: left center;
-      transform: scaleX(0);
+      border-radius: 9999px;
+      border: none;
+      box-shadow: none;
     }
 
     /* 极简版权页脚 */
@@ -1930,7 +1935,7 @@
         dotButtons.forEach((btn, idx) => {
           const active = idx === realIdx;
           btn.classList.toggle("is-active", active);
-          dotFills[idx].style.transform = "scaleX(0)";
+          dotFills[idx].style.width = "0%";
         });
       }
 
@@ -1979,7 +1984,7 @@
         if (targetRealIndex === activeRealIndex) {
           elapsed = 0;
           segmentFills[activeRealIndex].style.transform = "scaleX(0)";
-          dotFills[activeRealIndex].style.transform = "scaleX(0)";
+          dotFills[activeRealIndex].style.width = "0%";
           return;
         }
         slideToTrackIndex(targetRealIndex + 1, targetRealIndex);
@@ -2035,9 +2040,8 @@
         if (!isPaused && !document.hidden && !isTransitioning) {
           elapsed += dt;
           const progress = Math.min(elapsed / AUTO_PLAY_MS, 1);
-          const scaleStr = `scaleX(${progress})`;
-          segmentFills[activeRealIndex].style.transform = scaleStr;
-          dotFills[activeRealIndex].style.transform = scaleStr;
+          segmentFills[activeRealIndex].style.transform = `scaleX(${progress})`;
+          dotFills[activeRealIndex].style.width = `${progress * 100}%`;
 
           if (elapsed >= AUTO_PLAY_MS) {
             elapsed = 0;

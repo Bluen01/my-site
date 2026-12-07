@@ -424,12 +424,68 @@
     .media-single {
       width: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 10px;
     }
 
     .media-single .shot-img {
       max-height: 300px;
+    }
+
+    .feature-row-full {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 40px;
+      box-shadow: 0 10px 32px -22px rgba(15, 23, 42, 0.08);
+    }
+
+    .feature-spec-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-spec-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-spec-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .feature-spec-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .feature-spec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .feature-spec-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 2px 10px;
     }
 
     .media-pair {
@@ -448,8 +504,18 @@
       min-width: 0;
     }
 
-    .media-pair-item .shot-img {
-      max-height: 250px;
+    .media-shot-box {
+      width: 100%;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-shot-box .shot-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
 
     .media-caption {
@@ -762,7 +828,8 @@
       }
 
       .hero-card,
-      .feature-row {
+      .feature-row,
+      .feature-row-full {
         padding: 24px 18px;
         border-radius: 22px;
         gap: 22px;
@@ -776,7 +843,8 @@
         height: 240px;
       }
 
-      .media-pair {
+      .media-pair,
+      .feature-spec-grid {
         grid-template-columns: 1fr;
       }
 
@@ -858,15 +926,9 @@
               </ul>
             </div>
             <div class="feature-media">
-              <div class="media-pair">
-                <div class="media-pair-item">
-                  <img class="shot-img" src="./assets/idlemeter/payday.png" alt="时间与发薪设置界面" data-zoomable data-caption="时间与发薪设置：上下班时间、月薪与发薪日配置">
-                  <span class="media-caption">时间与发薪设置</span>
-                </div>
-                <div class="media-pair-item">
-                  <img class="shot-img" src="./assets/idlemeter/rest-calendar.png" alt="自定义休息日历界面" data-zoomable data-caption="自定义休息日历：支持单休、大小周与按月点选">
-                  <span class="media-caption">自定义休息日历</span>
-                </div>
+              <div class="media-single">
+                <img class="shot-img" src="./assets/idlemeter/rest-calendar.png" alt="自定义休息日历界面" data-zoomable data-caption="自定义休息日历：支持单休、大小周与按月点选">
+                <span class="media-caption">自定义休息日历</span>
               </div>
             </div>
           </article>
@@ -886,6 +948,7 @@
             <div class="feature-media">
               <div class="media-single">
                 <img class="shot-img" src="./assets/idlemeter/receipt.png" alt="今日结算热敏小票预览" data-zoomable data-caption="今日结算单：热敏小票风统计、印章条形码与多币种换算">
+                <span class="media-caption">今日结算与热敏小票</span>
               </div>
             </div>
           </article>
@@ -905,11 +968,15 @@
             <div class="feature-media">
               <div class="media-pair">
                 <div class="media-pair-item">
-                  <img class="shot-img" src="./assets/idlemeter/calendar.png" alt="节假日倒计时日历" data-zoomable data-caption="节假日历：法定节假日与调休补班倒计时">
+                  <div class="media-shot-box">
+                    <img class="shot-img" src="./assets/idlemeter/calendar.png" alt="节假日倒计时日历" data-zoomable data-caption="节假日历：法定节假日与调休补班倒计时">
+                  </div>
                   <span class="media-caption">节假日倒计时日历</span>
                 </div>
                 <div class="media-pair-item">
-                  <img class="shot-img" src="./assets/idlemeter/alarm.png" alt="桌面闹钟提醒" data-zoomable data-caption="闹钟提醒：支持多种重复周期与滚轮时间选择">
+                  <div class="media-shot-box">
+                    <img class="shot-img" src="./assets/idlemeter/alarm.png" alt="桌面闹钟提醒" data-zoomable data-caption="闹钟提醒：支持多种重复周期与滚轮时间选择">
+                  </div>
                   <span class="media-caption">桌面闹钟提醒</span>
                 </div>
               </div>
@@ -917,20 +984,29 @@
           </article>
 
           <!-- 模块 4 -->
-          <article class="feature-row is-reversed">
-            <div class="feature-copy">
-              <span class="feature-kicker">04 · 外观与常驻</span>
-              <h3 class="feature-heading">双主题美学与零打扰托盘常驻</h3>
-              <p class="feature-text">提供「白色简约」与「暗黑高级」双主题，以及「翡翠绿」与「琥珀橙」双点缀色实时动态切换；支持开机自启与关闭窗口自动隐藏至系统托盘常驻，所有配置与统计数据均存储在本地目录。</p>
-              <ul class="feature-points">
-                <li>白色简约 / 暗黑高级双主题 + 翡翠绿 / 琥珀橙双点缀色</li>
-                <li>支持开机自启与关闭后最小化到系统托盘</li>
-                <li>无任何广告弹窗或后台联网推广</li>
-              </ul>
-            </div>
-            <div class="feature-media">
-              <div class="media-single">
-                <img class="shot-img" src="./assets/idlemeter/settings.png" alt="设置面板预览" data-zoomable data-caption="设置面板：双主题切换、点缀色与托盘行为配置">
+          <article class="feature-row-full">
+            <span class="feature-kicker">04 · 外观与常驻</span>
+            <h3 class="feature-heading">双主题美学与零打扰托盘常驻</h3>
+            <p class="feature-text" style="margin-bottom: 0;">所有配置与统计数据均存储在本地目录，兼顾视觉质感与低占用常驻体验。</p>
+            <div class="feature-spec-grid">
+              <div class="feature-spec-card">
+                <h4 class="feature-spec-title">双主题与双点缀色联动</h4>
+                <p class="feature-spec-desc">支持「白色简约 / 暗黑高级」双主题风格与「翡翠绿 / 琥珀橙」双点缀色实时切换，动态同步窗口、进度条与托盘图标。</p>
+                <div class="feature-spec-tags">
+                  <span class="feature-spec-tag">白色简约</span>
+                  <span class="feature-spec-tag">暗黑高级</span>
+                  <span class="feature-spec-tag">翡翠绿</span>
+                  <span class="feature-spec-tag">琥珀橙</span>
+                </div>
+              </div>
+              <div class="feature-spec-card">
+                <h4 class="feature-spec-title">零打扰托盘常驻</h4>
+                <p class="feature-spec-desc">支持开机自启与关闭窗口后自动隐藏至系统托盘，无广告弹窗与后台推广，不打断日常专注工作。</p>
+                <div class="feature-spec-tags">
+                  <span class="feature-spec-tag">开机自启</span>
+                  <span class="feature-spec-tag">系统托盘常驻</span>
+                  <span class="feature-spec-tag">纯本地保存</span>
+                </div>
               </div>
             </div>
           </article>

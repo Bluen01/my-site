@@ -597,6 +597,117 @@
       gap: 6px;
     }
 
+    /* 自定义字体组合下拉框 */
+    .font-combo {
+      position: relative;
+      width: 100%;
+    }
+
+    .font-combo-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .font-combo-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 30px 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .font-combo-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .font-combo-arrow {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.14s ease, transform 0.16s ease;
+    }
+
+    .font-combo-arrow:hover {
+      color: var(--text-primary);
+    }
+
+    .font-combo.is-open .font-combo-arrow svg {
+      transform: rotate(180deg);
+    }
+
+    .font-combo-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.16), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+      z-index: 80;
+      display: none;
+    }
+
+    .font-combo.is-open .font-combo-menu {
+      display: block;
+    }
+
+    .font-combo-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.12s ease;
+    }
+
+    .font-combo-option:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .font-combo-option.is-active {
+      background-color: var(--emerald-soft);
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .font-combo-empty {
+      padding: 12px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .size-stepper-row {
       display: flex;
       align-items: center;
@@ -911,11 +1022,28 @@
 
           <!-- 字体与备选字体 -->
           <div class="field-block">
-            <span class="field-label">主字体（支持筛选与导入）</span>
-            <input type="text" class="form-input" id="inpFontSearch" placeholder="输入关键词筛选字体...">
-            <select class="form-select" id="selPrimaryFont"></select>
+            <span class="field-label">主字体（点击展开全部 · 输入关键词筛选）</span>
+            <div class="font-combo" id="primaryFontCombo">
+              <div class="font-combo-control">
+                <input type="text" class="font-combo-input" placeholder="点击选择或输入关键词筛选..." autocomplete="off">
+                <button type="button" class="font-combo-arrow" aria-label="展开主字体列表">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+              <div class="font-combo-menu"></div>
+            </div>
+
             <span class="field-label" style="margin-top:2px;">备选回退字体（生僻字兜底）</span>
-            <select class="form-select" id="selFallbackFont"></select>
+            <div class="font-combo" id="fallbackFontCombo">
+              <div class="font-combo-control">
+                <input type="text" class="font-combo-input" placeholder="点击选择或输入关键词筛选..." autocomplete="off">
+                <button type="button" class="font-combo-arrow" aria-label="展开备选字体列表">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+              <div class="font-combo-menu"></div>
+            </div>
+
             <div class="font-tools-row">
               <button type="button" class="btn btn-xs" id="btnReadLocalFonts">读取本机字体</button>
               <button type="button" class="btn btn-xs" id="btnLoadFontFile">导入本地字体文件</button>
@@ -1086,9 +1214,8 @@
       btnLoadSample: $('btnLoadSample'),
       selectionTipBar: $('selectionTipBar'),
       chkApplyAll: $('chkApplyAll'),
-      inpFontSearch: $('inpFontSearch'),
-      selPrimaryFont: $('selPrimaryFont'),
-      selFallbackFont: $('selFallbackFont'),
+      primaryFontCombo: $('primaryFontCombo'),
+      fallbackFontCombo: $('fallbackFontCombo'),
       btnReadLocalFonts: $('btnReadLocalFonts'),
       btnLoadFontFile: $('btnLoadFontFile'),
       localFontCount: $('localFontCount'),
@@ -1182,39 +1309,132 @@
       };
     }
 
-    // ==================== 字体列表与本机字体/字体文件 ====================
+    // ==================== 自定义字体组合框与本机字体/字体文件 ====================
+    const allCombos = [];
+    function createFontCombo(rootEl, initialFamily, onSelect) {
+      const input = rootEl.querySelector('.font-combo-input');
+      const arrow = rootEl.querySelector('.font-combo-arrow');
+      const menu = rootEl.querySelector('.font-combo-menu');
+      let currentValue = initialFamily || 'Microsoft YaHei';
+
+      function renderList(keyword = '') {
+        const kw = String(keyword || '').trim().toLowerCase();
+        const list = kw
+          ? state.fonts.filter((f) => f.label.toLowerCase().includes(kw) || f.family.toLowerCase().includes(kw))
+          : state.fonts;
+
+        menu.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'font-combo-empty';
+          empty.textContent = '未找到匹配的字体';
+          menu.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach((f) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'font-combo-option' + (f.family === currentValue ? ' is-active' : '');
+          btn.style.fontFamily = `${quoteFont(f.family)}, sans-serif`;
+          btn.textContent = f.label;
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            setValue(f.family);
+            close();
+            if (onSelect) onSelect(f.family);
+          });
+          frag.appendChild(btn);
+        });
+        menu.appendChild(frag);
+      }
+
+      function setValue(family) {
+        currentValue = family || 'Microsoft YaHei';
+        input.value = formatFontLabel(currentValue);
+        renderList('');
+      }
+
+      function open(showAll = true) {
+        allCombos.forEach((c) => {
+          if (c !== api) c.close();
+        });
+        if (showAll) renderList('');
+        rootEl.classList.add('is-open');
+        const activeOpt = menu.querySelector('.font-combo-option.is-active');
+        if (activeOpt) {
+          activeOpt.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function close() {
+        rootEl.classList.remove('is-open');
+        input.value = formatFontLabel(currentValue);
+      }
+
+      input.addEventListener('click', (e) => {
+        e.stopPropagation();
+        open(true);
+        input.select();
+      });
+
+      arrow.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (rootEl.classList.contains('is-open')) {
+          close();
+        } else {
+          open(true);
+          input.focus();
+          input.select();
+        }
+      });
+
+      input.addEventListener('input', () => {
+        if (!rootEl.classList.contains('is-open')) {
+          rootEl.classList.add('is-open');
+        }
+        renderList(input.value);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          close();
+          input.blur();
+        }
+      });
+
+      const api = {
+        getValue: () => currentValue,
+        setValue,
+        renderList,
+        open,
+        close,
+        contains: (target) => rootEl.contains(target)
+      };
+      allCombos.push(api);
+      setValue(currentValue);
+      return api;
+    }
+
+    document.addEventListener('mousedown', (e) => {
+      allCombos.forEach((c) => {
+        if (!c.contains(e.target)) c.close();
+      });
+    });
+
+    const primaryCombo = createFontCombo(el.primaryFontCombo, 'Microsoft YaHei', (fam) => {
+      applyStyleUpdate((f) => { f.primaryFont = fam; });
+    });
+
+    const fallbackCombo = createFontCombo(el.fallbackFontCombo, 'Microsoft YaHei', (fam) => {
+      applyStyleUpdate((f) => { f.fallbackFont = fam; });
+    });
+
     function renderFontSelects() {
-      const kw = el.inpFontSearch.value.trim().toLowerCase();
-      const filtered = kw
-        ? state.fonts.filter((f) => f.label.toLowerCase().includes(kw) || f.family.toLowerCase().includes(kw))
-        : state.fonts;
-
-      const curPrimary = el.selPrimaryFont.value || (state.fonts[0] && state.fonts[0].family) || 'Microsoft YaHei';
-      const curFallback = el.selFallbackFont.value || (state.fonts[0] && state.fonts[0].family) || 'Microsoft YaHei';
-
-      el.selPrimaryFont.innerHTML = '';
-      el.selFallbackFont.innerHTML = '';
-
-      (filtered.length ? filtered : state.fonts).forEach((f) => {
-        const opt1 = document.createElement('option');
-        opt1.value = f.family;
-        opt1.textContent = f.label;
-        el.selPrimaryFont.appendChild(opt1);
-      });
-
-      state.fonts.forEach((f) => {
-        const opt2 = document.createElement('option');
-        opt2.value = f.family;
-        opt2.textContent = f.label;
-        el.selFallbackFont.appendChild(opt2);
-      });
-
-      if ([...el.selPrimaryFont.options].some((o) => o.value === curPrimary)) {
-        el.selPrimaryFont.value = curPrimary;
-      }
-      if ([...el.selFallbackFont.options].some((o) => o.value === curFallback)) {
-        el.selFallbackFont.value = curFallback;
-      }
+      primaryCombo.renderList('');
+      fallbackCombo.renderList('');
     }
 
     async function readLocalFonts() {
@@ -1226,7 +1446,6 @@
         const list = await window.queryLocalFonts();
         const existing = new Set(state.fonts.map((f) => f.family.toLowerCase()));
         const localFamilies = new Set();
-        let added = 0;
         list.forEach((fontData) => {
           const fam = String(fontData.family || '').trim();
           if (!fam) return;
@@ -1234,7 +1453,6 @@
           if (!existing.has(fam.toLowerCase())) {
             existing.add(fam.toLowerCase());
             state.fonts.push({ label: formatFontLabel(fam), family: fam });
-            added++;
           }
         });
 
@@ -1249,6 +1467,7 @@
         const totalLocal = localFamilies.size || state.fonts.length;
         el.localFontCount.textContent = `已加载 ${totalLocal} 款本机字体`;
         el.localFontCount.style.display = 'block';
+        primaryCombo.open(true);
         showToast(`已加载 ${totalLocal} 款本机字体`);
       } catch {
         showToast('未获得读取本机字体权限，可使用「导入本地字体文件」');
@@ -1267,9 +1486,8 @@
         if (!state.fonts.some((f) => f.family === family)) {
           state.fonts.unshift({ label: `${family} (已导入)`, family });
         }
-        el.inpFontSearch.value = '';
         renderFontSelects();
-        el.selPrimaryFont.value = family;
+        primaryCombo.setValue(family);
         applyStyleUpdate((f) => { f.primaryFont = family; });
         showToast(`已加载字体：${family}`);
       } catch {
@@ -1333,8 +1551,8 @@
       const sel = getSelectedField();
       if (sel) {
         el.selectionTipBar.textContent = `当前选中字段：${sel.column}`;
-        el.selPrimaryFont.value = sel.primaryFont;
-        el.selFallbackFont.value = sel.fallbackFont;
+        primaryCombo.setValue(sel.primaryFont);
+        fallbackCombo.setValue(sel.fallbackFont);
         el.rngFontSize.value = String(sel.fontSize);
         el.inpFontSize.value = String(sel.fontSize);
         el.inpColorNative.value = sel.color;
@@ -1415,8 +1633,8 @@
           column: col,
           x: Math.round(natW * 0.25),
           y: Math.round(Math.min(natH - 80, natH * 0.30 + offset)),
-          primaryFont: el.selPrimaryFont.value || 'Microsoft YaHei',
-          fallbackFont: el.selFallbackFont.value || 'Microsoft YaHei',
+          primaryFont: primaryCombo.getValue() || 'Microsoft YaHei',
+          fallbackFont: fallbackCombo.getValue() || 'Microsoft YaHei',
           fontSize: Number(el.inpFontSize.value) || 48,
           color: el.inpColorNative.value || '#111827'
         });
@@ -1835,15 +2053,6 @@
     el.chkExcludeHeader.addEventListener('change', rebuildTableFromMatrix);
     el.btnLoadSample.addEventListener('click', loadSampleProject);
 
-    el.inpFontSearch.addEventListener('input', renderFontSelects);
-    el.selPrimaryFont.addEventListener('change', () => {
-      const val = el.selPrimaryFont.value;
-      applyStyleUpdate((f) => { f.primaryFont = val; });
-    });
-    el.selFallbackFont.addEventListener('change', () => {
-      const val = el.selFallbackFont.value;
-      applyStyleUpdate((f) => { f.fallbackFont = val; });
-    });
     el.btnReadLocalFonts.addEventListener('click', readLocalFonts);
     el.btnLoadFontFile.addEventListener('click', () => el.hiddenFontInput.click());
     el.hiddenFontInput.addEventListener('change', () => {

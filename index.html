@@ -1609,12 +1609,12 @@
 
       const actionsHtml = tool.webUrl
         ? `
-          <a class="btn btn-primary" href="${tool.webUrl}">进入</a>
-          <a class="btn btn-secondary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">下载</a>
+          <a class="btn btn-primary" href="${tool.webUrl}">网页版</a>
+          <a class="btn btn-secondary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">桌面版</a>
           <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
         `
         : `
-          <a class="btn btn-primary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">下载</a>
+          <a class="btn btn-primary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">桌面版</a>
           <button type="button" class="btn btn-secondary" data-role="copy">复制链接</button>
           <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
         `;
@@ -1691,7 +1691,7 @@
 
         versionEl.textContent = state.version;
         downloadBtn.href = state.downloadUrl;
-        downloadBtn.textContent = "下载";
+        downloadBtn.textContent = "桌面版";
 
         if (state.isDirect) {
           downloadBtn.removeAttribute("target");

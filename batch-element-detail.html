@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>图片批量添加元素 · 文件夹批量叠加与 PS 级精准定位</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --shadow-card: 0 24px 60px -24px rgba(15, 23, 42, 0.10), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 18px 40px -18px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏（与全站一致） */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 40px 0 12px;
+    }
+
+    /* 首屏双栏区 */
+    .hero-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 46px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: 9999px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .hero-source-link {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-source-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 右侧双栏工作台极简 UI 示意图 */
+    .ui-stage {
+      background: linear-gradient(145deg, #F8FAFC 0%, #ECFDF5 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .be-window {
+      width: 100%;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 16px;
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.32fr 0.88fr;
+      min-height: 274px;
+    }
+
+    /* 左侧画布区 */
+    .be-canvas {
+      position: relative;
+      background-color: #F1F5F9;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid #EAECEF;
+    }
+
+    .be-poster {
+      position: relative;
+      width: 170px;
+      height: 210px;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+      box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.14);
+      padding: 14px 12px;
+      overflow: hidden;
+    }
+
+    .be-poster-line1 {
+      width: 66%;
+      height: 8px;
+      border-radius: 4px;
+      background-color: #E2E8F0;
+      margin-bottom: 7px;
+    }
+
+    .be-poster-line2 {
+      width: 44%;
+      height: 6px;
+      border-radius: 3px;
+      background-color: #F1F5F9;
+    }
+
+    /* 翡翠绿参考线 */
+    .be-guide-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 52px;
+      width: 1px;
+      border-left: 1px dashed #10B981;
+      opacity: 0.75;
+    }
+
+    .be-guide-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 50px;
+      height: 1px;
+      border-top: 1px dashed #10B981;
+      opacity: 0.75;
+    }
+
+    /* PS 级 8 控制点定界框 */
+    .be-element-box {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      width: 68px;
+      height: 68px;
+      border: 1.5px solid #10B981;
+      background-color: rgba(16, 185, 129, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .be-qr-mock {
+      width: 46px;
+      height: 46px;
+      border-radius: 4px;
+      border: 1.5px solid #0F172A;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background-color: #FFFFFF;
+    }
+
+    .be-qr-cell {
+      border: 1.5px solid #0F172A;
+      border-radius: 2px;
+    }
+
+    .be-qr-cell.is-dot {
+      border: none;
+      background-color: #10B981;
+    }
+
+    .be-handle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background-color: #FFFFFF;
+      border: 1.5px solid #10B981;
+      border-radius: 1px;
+    }
+
+    .be-handle.nw { left: -3.5px; top: -3.5px; }
+    .be-handle.n  { left: 50%; top: -3.5px; margin-left: -3px; }
+    .be-handle.ne { right: -3.5px; top: -3.5px; }
+    .be-handle.e  { right: -3.5px; top: 50%; margin-top: -3px; }
+    .be-handle.se { right: -3.5px; bottom: -3.5px; }
+    .be-handle.s  { left: 50%; bottom: -3.5px; margin-left: -3px; }
+    .be-handle.sw { left: -3.5px; bottom: -3.5px; }
+    .be-handle.w  { left: -3.5px; top: 50%; margin-top: -3px; }
+
+    /* 右侧控制栏 */
+    .be-sidebar {
+      background-color: #F8FAFC;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .be-card {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .be-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+
+    .be-pill-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .be-mini-pill {
+      flex: 1;
+      font-size: 10px;
+      text-align: center;
+      padding: 4px 4px;
+      border-radius: 6px;
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .be-mini-pill.is-active {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .be-slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .be-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .be-track-fill {
+      height: 100%;
+      background-color: var(--emerald);
+      border-radius: 9999px;
+    }
+
+    .be-export-btn {
+      height: 32px;
+      border-radius: 8px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 通用区块 */
+    .section-block {
+      margin-top: 38px;
+    }
+
+    .block-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    /* 使用场景 3 栏卡片 */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .scene-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scene-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.10);
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.8px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    /* 核心特性 2x2 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+    }
+
+    /* 极简页脚 */
+    footer {
+      padding: 48px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: #94A3B8;
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 960px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 34px 28px;
+        gap: 30px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 22px 0 8px;
+      }
+
+      .hero-card {
+        padding: 24px 18px;
+        border-radius: 22px;
+        gap: 24px;
+      }
+
+      .hero-title {
+        font-size: 30px;
+      }
+
+      .ui-stage {
+        padding: 14px;
+      }
+
+      .be-window {
+        grid-template-columns: 1fr;
+      }
+
+      .be-canvas {
+        border-right: none;
+        border-bottom: 1px solid #EAECEF;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scene-card,
+      .feature-card {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="/about.html">关于</a>
+      </nav>
+      <a class="nav-contact-btn" href="/contact.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 首屏双栏区 -->
+      <section class="hero-card" aria-labelledby="hero-title">
+        <div>
+          <span class="hero-badge" id="versionBadge">免费桌面工具 · v1.0.0 · Windows 10/11</span>
+          <h1 class="hero-title" id="hero-title">图片批量添加元素</h1>
+          <p class="hero-subtitle">文件夹批量叠加与 PS 级精准定位</p>
+          <p class="hero-desc">导入文件夹自动识别首图模板，支持多元素叠加、PS 级定界框缩放与参考线磁吸对齐，一键多线程批量合成出图</p>
+          <div class="hero-actions">
+            <a class="btn-hero-primary" id="downloadBtn" href="https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe">下载桌面版</a>
+            <a class="hero-source-link" href="https://github.com/Bluen01/BatchElement" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+          </div>
+          <p class="hero-note">支持 Windows 10/11 · 若浏览器拦截请点击“保留”即可运行</p>
+        </div>
+
+        <div class="ui-stage" aria-hidden="true">
+          <div class="be-window">
+            <div class="be-canvas">
+              <div class="be-poster">
+                <div class="be-poster-line1"></div>
+                <div class="be-poster-line2"></div>
+                <div class="be-guide-v"></div>
+                <div class="be-guide-h"></div>
+                <div class="be-element-box">
+                  <div class="be-qr-mock">
+                    <span class="be-qr-cell"></span>
+                    <span class="be-qr-cell"></span>
+                    <span class="be-qr-cell"></span>
+                    <span class="be-qr-cell is-dot"></span>
+                  </div>
+                  <span class="be-handle nw"></span>
+                  <span class="be-handle n"></span>
+                  <span class="be-handle ne"></span>
+                  <span class="be-handle e"></span>
+                  <span class="be-handle se"></span>
+                  <span class="be-handle s"></span>
+                  <span class="be-handle sw"></span>
+                  <span class="be-handle w"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="be-sidebar">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="be-card">
+                  <div class="be-card-title">素材导入</div>
+                  <div class="be-pill-row">
+                    <span class="be-mini-pill is-active">海报目录</span>
+                    <span class="be-mini-pill">添加元素</span>
+                  </div>
+                </div>
+                <div class="be-card">
+                  <div class="be-card-title">元素设置与预览</div>
+                  <div class="be-slider-row">
+                    <span>缩放</span>
+                    <div class="be-track"><div class="be-track-fill" style="width:68%;"></div></div>
+                  </div>
+                  <div class="be-slider-row">
+                    <span>透明</span>
+                    <div class="be-track"><div class="be-track-fill" style="width:92%;"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="be-export-btn">导出图片</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 使用场景模块 -->
+      <section class="section-block" aria-labelledby="scenes-heading">
+        <h2 class="block-title" id="scenes-heading">常见使用场景</h2>
+        <div class="scenes-grid">
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <path d="M14 14h3v3h-3zM20 14v7M14 20h6"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">海报与宣传图批量贴二维码</h3>
+            <p class="card-desc">选中整文件夹物料图，拖入二维码并对齐参考线位置，一键为数百张海报统一加上引流码。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <h3 class="card-title">品牌 Logo 与活动角标套版</h3>
+            <p class="card-desc">支持同时叠加多个透明 PNG 元素并自由调整上下图层顺序，快速完成统一视觉规范输出。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">作品集与素材批量打水印</h3>
+            <p class="card-desc">自由调节元素不透明度与缩放比例，支持画布滚轮放大微调与 Ctrl+Z 撤销，防盗水印批量生成不费力。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 核心特性模块 -->
+      <section class="section-block" aria-labelledby="features-heading">
+        <h2 class="block-title" id="features-heading">核心特性</h2>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 class="card-title">文件夹扫描与首图模板加载</h3>
+            <p class="card-desc">选择文件夹自动扫描全目录图片并加载首张模板图，所见即所得排版后即可一键多线程批量合成全目录图片。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">多元素叠加与 PS 级定界框</h3>
+            <p class="card-desc">支持同时叠加多个元素图层，配备 PS 级 8 控制点定界框，默认等比缩放、按住 Shift 即可自由拉伸变形。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">参考线与边缘中心磁吸对齐</h3>
+            <p class="card-desc">支持自定义水平与垂直参考线，拖动元素靠近参考线、画布边缘或中心线时自动磁吸对齐，告别肉眼微调。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">滚轮缩放、中键平移与撤销</h3>
+            <p class="card-desc">支持画布滚轮缩放、鼠标中键拖拽平移、Ctrl+Z 撤销历史操作，以及单个元素的一键位置与比例还原。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const fallbackUrl = "https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe";
+      fetch("https://api.github.com/repos/Bluen01/BatchElement/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          const badge = document.getElementById("versionBadge");
+          if (badge && data.tag_name) {
+            badge.textContent = `免费桌面工具 · ${data.tag_name} · Windows 10/11`;
+          }
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+          const exeAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
+          const btn = document.getElementById("downloadBtn");
+          if (btn) {
+            btn.href = (exeAsset && exeAsset.browser_download_url) ? exeAsset.browser_download_url : fallbackUrl;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

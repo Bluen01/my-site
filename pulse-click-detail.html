@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PulseClick · 屏幕触发点击器</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --shadow-card: 0 24px 60px -24px rgba(15, 23, 42, 0.10), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 18px 40px -18px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏（与全站一致） */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 40px 0 12px;
+    }
+
+    /* 首屏双栏区 */
+    .hero-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 46px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: 9999px;
+      background-color: var(--btn-primary-bg);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .hero-source-link {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-source-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--text-primary);
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 右侧 PulseClick 纯 HTML/CSS 极简 UI 示意图 */
+    .ui-stage {
+      background: linear-gradient(145deg, #F8FAFC 0%, #ECFDF5 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      border-radius: 22px;
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pc-window {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .pc-status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 9999px;
+      padding: 2px 9px;
+    }
+
+    .pc-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pc-metric-box {
+      background-color: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .pc-metric-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .pc-metric-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pc-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .pc-seg-item {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      border-radius: 7px;
+    }
+
+    .pc-seg-item.is-active {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.10);
+    }
+
+    .pc-start-btn {
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -8px rgba(16, 185, 129, 0.55);
+    }
+
+    /* 通用区块 */
+    .section-block {
+      margin-top: 38px;
+    }
+
+    .block-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    /* 使用场景 3 栏卡片 */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .scene-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scene-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.10);
+    }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.8px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    /* 核心特性 2x2 */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+    }
+
+    /* 极简页脚 */
+    footer {
+      padding: 48px 0 calc(64px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: #94A3B8;
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 960px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 34px 28px;
+        gap: 30px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 22px 0 8px;
+      }
+
+      .hero-card {
+        padding: 24px 18px;
+        border-radius: 22px;
+        gap: 24px;
+      }
+
+      .hero-title {
+        font-size: 32px;
+      }
+
+      .ui-stage {
+        padding: 18px 14px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scene-card,
+      .feature-card {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+            <span>小工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">PulseClick</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="/about.html">关于</a>
+      </nav>
+      <a class="nav-contact-btn" href="/contact.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 首屏双栏区 -->
+      <section class="hero-card" aria-labelledby="hero-title">
+        <div>
+          <span class="hero-badge" id="versionBadge">免费桌面工具 · v1.0.2 · Windows 10/11</span>
+          <h1 class="hero-title" id="hero-title">PulseClick</h1>
+          <p class="hero-subtitle">屏幕触发点击器</p>
+          <p class="hero-desc">框选屏幕任意区域，实时监测画面变化、指定颜色或画面静止状态，毫秒级触发点击并无感归位鼠标光标</p>
+          <div class="hero-actions">
+            <a class="btn-hero-primary" id="downloadBtn" href="https://github.com/Bluen01/PulseClick/releases/latest/download/PulseClick.exe">下载桌面版</a>
+            <a class="hero-source-link" href="https://github.com/Bluen01/PulseClick" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
+          </div>
+          <p class="hero-note">支持 Windows 10/11 · 若浏览器拦截请点击“保留”即可运行</p>
+        </div>
+
+        <div class="ui-stage" aria-hidden="true">
+          <div class="pc-window">
+            <div class="pc-head">
+              <div class="pc-brand">
+                <span class="pc-dot"></span>
+                <span>PulseClick</span>
+              </div>
+              <span class="pc-status-pill">已就绪 · F8</span>
+            </div>
+
+            <div class="pc-metrics">
+              <div class="pc-metric-box">
+                <div class="pc-metric-label">累计触发</div>
+                <div class="pc-metric-val">128 次</div>
+              </div>
+              <div class="pc-metric-box">
+                <div class="pc-metric-label">监控区域</div>
+                <div class="pc-metric-val">91×81</div>
+              </div>
+              <div class="pc-metric-box">
+                <div class="pc-metric-label">点击坐标</div>
+                <div class="pc-metric-val">299, 376</div>
+              </div>
+            </div>
+
+            <div class="pc-seg">
+              <span class="pc-seg-item is-active">画面变化</span>
+              <span class="pc-seg-item">指定颜色</span>
+              <span class="pc-seg-item">画面静止</span>
+            </div>
+
+            <div class="pc-start-btn">开始监控 (F8)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 使用场景模块 -->
+      <section class="section-block" aria-labelledby="scenes-heading">
+        <h2 class="block-title" id="scenes-heading">常见使用场景</h2>
+        <div class="scenes-grid">
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">大模型与资源下载断线续传</h3>
+            <p class="card-desc">监测下载进度区域出现报错图标或长时间静止不动时，自动点击「重试」或「继续」，挂机下载无需人工盯屏。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3 class="card-title">渲染导出与长任务自动确认</h3>
+            <p class="card-desc">框选进度条或状态指示灯，待目标颜色亮起或弹窗出现后自动触发下一步操作，无缝衔接后续流程。</p>
+          </article>
+
+          <article class="scene-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">固定弹窗与排队状态快速响应</h3>
+            <p class="card-desc">针对固定位置的确认弹窗或按钮状态变化实现毫秒级触发，点击后光标瞬间归位，不打断正常办公。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 核心特性模块 -->
+      <section class="section-block" aria-labelledby="features-heading">
+        <h2 class="block-title" id="features-heading">核心特性</h2>
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3 class="card-title">三大智能检测模式</h3>
+            <p class="card-desc">支持画面变化检测、指定颜色吸管取色触发以及画面静止超时触发，灵活应对不同桌面自动化场景。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">鼠标光标毫秒级无感归位</h3>
+            <p class="card-desc">自动完成目标坐标点击后立即将鼠标光标瞬间归位至原位置，尽量减少对当前手头输入与操作的干扰。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">F8 紧急停止与防连点保护</h3>
+            <p class="card-desc">内置全局 F8 紧急停止热键，搭配冷却间隔限制与防连点机制，避免同一画面状态重复误触。</p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="card-title">高分屏适配与托盘常驻</h3>
+            <p class="card-desc">精准适配 Windows 高分屏 DPI 缩放坐标，支持最小化到系统托盘常驻与本地配置自动保存。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const fallbackUrl = "https://github.com/Bluen01/PulseClick/releases/latest/download/PulseClick.exe";
+      fetch("https://api.github.com/repos/Bluen01/PulseClick/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          const badge = document.getElementById("versionBadge");
+          if (badge && data.tag_name) {
+            badge.textContent = `免费桌面工具 · ${data.tag_name} · Windows 10/11`;
+          }
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+          const exeAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
+          const btn = document.getElementById("downloadBtn");
+          if (btn) {
+            btn.href = (exeAsset && exeAsset.browser_download_url) ? exeAsset.browser_download_url : fallbackUrl;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

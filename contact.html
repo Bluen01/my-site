@@ -339,233 +339,130 @@
       cursor: not-allowed;
     }
 
-    /* 创作者社交入口与扫码弹窗 */
-    .social-section {
+    /* 极简纯文字社交入口与向上弹出悬浮窗 */
+    .social-links-bar {
       margin-top: 24px;
-    }
-
-    .social-heading {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .social-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .social-trigger-btn {
-      appearance: none;
-      width: 100%;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 16px;
-      font-family: inherit;
-      cursor: pointer;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-    }
-
-    .social-trigger-btn:hover {
-      border-color: #10B981;
-      box-shadow: 0 10px 24px -16px rgba(16, 185, 129, 0.35);
-      transform: translateY(-1px);
-    }
-
-    .social-trigger-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .social-trigger-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background-color: #F8FAFC;
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .social-trigger-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      min-width: 0;
-    }
-
-    .social-trigger-name {
+      gap: 10px;
       font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      line-height: 1.3;
+      color: #CBD5E1;
     }
 
-    .social-trigger-id {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .social-trigger-arrow {
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    /* 极简扫码弹窗 */
-    .qr-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background-color: rgba(15, 23, 42, 0.32);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
+    .social-item {
+      position: relative;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+    }
+
+    .social-text-link {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6B7280;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .social-text-link:hover,
+    .social-item.is-open .social-text-link {
+      color: #10B981;
+    }
+
+    .social-sep {
+      color: #CBD5E1;
+      user-select: none;
+    }
+
+    .qr-popover {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) translateY(6px);
+      width: 212px;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      text-align: center;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
     }
 
-    .qr-modal-backdrop.is-open {
+    .social-item.is-open .qr-popover {
       opacity: 1;
       visibility: visible;
+      transform: translateX(-50%) translateY(0);
       pointer-events: auto;
     }
 
-    .qr-modal-card {
-      position: relative;
-      width: 100%;
-      max-width: 316px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px 24px;
-      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.18), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
-      text-align: center;
-      transform: translateY(6px) scale(0.98);
-      transition: transform 0.2s ease;
-    }
-
-    .qr-modal-backdrop.is-open .qr-modal-card {
-      transform: translateY(0) scale(1);
-    }
-
-    .qr-modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: transparent;
-      color: #94A3B8;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .qr-modal-close:hover,
-    .qr-modal-close:focus-visible {
-      background-color: #F1F5F9;
-      color: var(--text-secondary);
-      outline: none;
-    }
-
-    .qr-modal-platform {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 12px;
-    }
-
-    .qr-modal-img-wrap {
-      width: 200px;
-      height: 200px;
-      margin: 0 auto 16px;
-      padding: 8px;
-      border-radius: 14px;
+    .qr-popover-img-wrap {
+      width: 164px;
+      height: 164px;
+      margin: 0 auto 10px;
+      padding: 6px;
+      border-radius: 10px;
       background-color: #FFFFFF;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(15, 23, 42, 0.06);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .qr-modal-img {
+    .qr-popover-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
     }
 
-    .qr-modal-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 10px;
-    }
-
-    .qr-modal-account {
+    .qr-popover-account {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 5px 6px 5px 12px;
+      gap: 6px;
+      padding: 4px 5px 4px 10px;
       background-color: #F8FAFC;
       border: 1px solid var(--border);
       border-radius: 9999px;
     }
 
-    .qr-modal-id {
-      font-size: 13px;
+    .qr-popover-id {
+      font-size: 12px;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
     }
 
-    .qr-modal-copy {
+    .qr-popover-copy {
       appearance: none;
       border: none;
       background-color: #E2E8F0;
       color: #334155;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
-      padding: 4px 11px;
+      padding: 3px 9px;
       border-radius: 9999px;
       cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    .qr-modal-copy:hover {
+    .qr-popover-copy:hover {
       background-color: #CBD5E1;
       color: var(--text-primary);
     }
 
-    .qr-modal-copy.is-copied {
+    .qr-popover-copy.is-copied {
       background-color: #ECFDF5;
       color: #059669;
     }
@@ -619,10 +516,6 @@
 
       .form-textarea {
         min-height: 140px;
-      }
-
-      .social-grid {
-        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -720,46 +613,35 @@
         </form>
       </section>
 
-      <section class="social-section" aria-label="创作者社交账号">
-        <p class="social-heading">关注或联系创作者</p>
-        <div class="social-grid">
-          <button type="button" class="social-trigger-btn" data-social="xhs">
-            <span class="social-trigger-left">
-              <span class="social-trigger-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                  <path d="M14 14h3v3h-3zM20 14v7M14 20h6"></path>
-                </svg>
-              </span>
-              <span class="social-trigger-meta">
-                <span class="social-trigger-name">小红书</span>
-                <span class="social-trigger-id">账号：9475456989</span>
-              </span>
-            </span>
-            <span class="social-trigger-arrow">扫码</span>
-          </button>
-
-          <button type="button" class="social-trigger-btn" data-social="douyin">
-            <span class="social-trigger-left">
-              <span class="social-trigger-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                  <path d="M14 14h3v3h-3zM20 14v7M14 20h6"></path>
-                </svg>
-              </span>
-              <span class="social-trigger-meta">
-                <span class="social-trigger-name">抖音</span>
-                <span class="social-trigger-id">账号：62035535736</span>
-              </span>
-            </span>
-            <span class="social-trigger-arrow">扫码</span>
-          </button>
+      <div class="social-links-bar" aria-label="创作者社交账号">
+        <div class="social-item" data-popover-item>
+          <button type="button" class="social-text-link" data-popover-trigger aria-expanded="false">小红书</button>
+          <div class="qr-popover" role="dialog" aria-label="小红书二维码">
+            <div class="qr-popover-img-wrap">
+              <img class="qr-popover-img" src="./assets/qr-xhs.png" alt="小红书二维码 - 蜉蝣微生物">
+            </div>
+            <div class="qr-popover-account">
+              <span class="qr-popover-id">9475456989</span>
+              <button type="button" class="qr-popover-copy" data-copy-id="9475456989">复制账号</button>
+            </div>
+          </div>
         </div>
-      </section>
+
+        <span class="social-sep" aria-hidden="true">·</span>
+
+        <div class="social-item" data-popover-item>
+          <button type="button" class="social-text-link" data-popover-trigger aria-expanded="false">抖音</button>
+          <div class="qr-popover" role="dialog" aria-label="抖音二维码">
+            <div class="qr-popover-img-wrap">
+              <img class="qr-popover-img" src="./assets/qr-douyin.png" alt="抖音二维码 - 蜉蝣微生物">
+            </div>
+            <div class="qr-popover-account">
+              <span class="qr-popover-id">62035535736</span>
+              <button type="button" class="qr-popover-copy" data-copy-id="62035535736">复制账号</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -768,26 +650,6 @@
       <p class="footer-copy">&copy; 2026 Bluen01</p>
     </div>
   </footer>
-
-  <div class="qr-modal-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
-    <div class="qr-modal-card">
-      <button type="button" class="qr-modal-close" id="qrModalClose" aria-label="关闭弹窗">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-      <p class="qr-modal-platform" id="qrModalPlatform"></p>
-      <div class="qr-modal-img-wrap">
-        <img class="qr-modal-img" id="qrModalImg" src="" alt="">
-      </div>
-      <p class="qr-modal-name" id="qrModalTitle">蜉蝣微生物</p>
-      <div class="qr-modal-account">
-        <span class="qr-modal-id" id="qrModalId"></span>
-        <button type="button" class="qr-modal-copy" id="qrModalCopy">一键复制账号</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const API_ENDPOINT = "https://api.bluen01.ccwu.cc/api/contact";
@@ -913,79 +775,59 @@
       document.body.removeChild(textarea);
     }
 
-    const SOCIAL_PROFILES = {
-      xhs: {
-        platform: "小红书",
-        qr: "./assets/qr-xhs.png",
-        name: "蜉蝣微生物",
-        accountId: "9475456989"
-      },
-      douyin: {
-        platform: "抖音",
-        qr: "./assets/qr-douyin.png",
-        name: "蜉蝣微生物",
-        accountId: "62035535736"
-      }
-    };
+    const popoverItems = [...document.querySelectorAll("[data-popover-item]")];
 
-    const qrBackdrop = document.getElementById("qrModalBackdrop");
-    const qrCloseBtn = document.getElementById("qrModalClose");
-    const qrPlatformEl = document.getElementById("qrModalPlatform");
-    const qrImgEl = document.getElementById("qrModalImg");
-    const qrNameEl = document.getElementById("qrModalTitle");
-    const qrIdEl = document.getElementById("qrModalId");
-    const qrCopyBtn = document.getElementById("qrModalCopy");
-
-    let currentAccountId = "";
-    let copyTimer = null;
-
-    function openSocialModal(key) {
-      const profile = SOCIAL_PROFILES[key];
-      if (!profile) return;
-      currentAccountId = profile.accountId;
-      qrPlatformEl.textContent = profile.platform;
-      qrImgEl.src = profile.qr;
-      qrImgEl.alt = `${profile.platform}二维码 - ${profile.name}`;
-      qrNameEl.textContent = profile.name;
-      qrIdEl.textContent = profile.accountId;
-      clearTimeout(copyTimer);
-      qrCopyBtn.textContent = "一键复制账号";
-      qrCopyBtn.classList.remove("is-copied");
-      qrBackdrop.classList.add("is-open");
-      qrBackdrop.setAttribute("aria-hidden", "false");
+    function closeAllPopovers(exceptItem = null) {
+      popoverItems.forEach((item) => {
+        if (item !== exceptItem) {
+          item.classList.remove("is-open");
+          const btn = item.querySelector("[data-popover-trigger]");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+      });
     }
 
-    function closeSocialModal() {
-      qrBackdrop.classList.remove("is-open");
-      qrBackdrop.setAttribute("aria-hidden", "true");
-    }
-
-    document.querySelectorAll("[data-social]").forEach((btn) => {
-      btn.addEventListener("click", () => openSocialModal(btn.dataset.social));
+    popoverItems.forEach((item) => {
+      const trigger = item.querySelector("[data-popover-trigger]");
+      if (!trigger) return;
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !item.classList.contains("is-open");
+        closeAllPopovers(willOpen ? item : null);
+        item.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
     });
 
-    qrCloseBtn.addEventListener("click", closeSocialModal);
-    qrBackdrop.addEventListener("click", (event) => {
-      if (event.target === qrBackdrop) closeSocialModal();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && qrBackdrop.classList.contains("is-open")) closeSocialModal();
-    });
-
-    qrCopyBtn.addEventListener("click", async () => {
-      if (!currentAccountId) return;
-      try {
-        await copyAccountText(currentAccountId);
-        qrCopyBtn.textContent = "已复制";
-        qrCopyBtn.classList.add("is-copied");
-      } catch {
-        qrCopyBtn.textContent = "复制失败";
+    document.addEventListener("click", (e) => {
+      if (!popoverItems.some((item) => item.contains(e.target))) {
+        closeAllPopovers();
       }
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        qrCopyBtn.textContent = "一键复制账号";
-        qrCopyBtn.classList.remove("is-copied");
-      }, 2000);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllPopovers();
+    });
+
+    document.querySelectorAll("[data-copy-id]").forEach((btn) => {
+      let timer = null;
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const accountId = btn.dataset.copyId;
+        if (!accountId) return;
+        try {
+          await copyAccountText(accountId);
+          btn.textContent = "已复制";
+          btn.classList.add("is-copied");
+        } catch {
+          btn.textContent = "复制失败";
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.textContent = "复制账号";
+          btn.classList.remove("is-copied");
+        }, 2000);
+      });
     });
   </script>
   <script>

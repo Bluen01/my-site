@@ -280,6 +280,28 @@
       transform: translateY(-1px);
     }
 
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: #D1D5DB;
+      background-color: #F9FAFB;
+      transform: translateY(-1px);
+    }
+
     .hero-source-link {
       font-size: 13.5px;
       color: var(--text-muted);
@@ -734,7 +756,8 @@
           <p class="hero-subtitle">文件夹批量叠加与 PS 级精准定位</p>
           <p class="hero-desc">导入文件夹自动识别首图模板，支持多元素叠加、PS 级定界框缩放与参考线磁吸对齐，一键多线程批量合成出图</p>
           <div class="hero-actions">
-            <a class="btn-hero-primary" id="downloadBtn" href="https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe">下载桌面版</a>
+            <a class="btn-hero-primary" href="./batch-element.html">进入网页版</a>
+            <a class="btn-hero-secondary" id="downloadBtn" href="https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe">下载桌面版</a>
             <a class="hero-source-link" href="https://github.com/Bluen01/BatchElement" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
           </div>
           <p class="hero-note">支持 Windows 10/11 · 若浏览器拦截请点击“保留”即可运行</p>

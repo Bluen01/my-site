@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>图片批量添加元素 · 网页版</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --canvas-bg: #EAECEF;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 18px 44px -22px rgba(15, 23, 42, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 顶部统一导航栏 */
+    header {
+      height: 56px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 40;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-download-btn:hover {
+      background-color: #1E293B;
+    }
+
+    .nav-contact-link {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+
+    .nav-contact-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* 主体：左右双栏工作台 */
+    .app-main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 348px;
+    }
+
+    /* 左侧工作区 */
+    .left-workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--canvas-bg);
+    }
+
+    .canvas-toolbar {
+      height: 46px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .canvas-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--emerald);
+      color: var(--emerald-hover);
+      background-color: var(--emerald-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.is-active {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-hover);
+      font-weight: 600;
+    }
+
+    .btn-xs {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #FECACA;
+      background-color: var(--danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .zoom-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      min-width: 52px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 中央画布区 */
+    .canvas-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background-color: var(--canvas-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .canvas-viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    .canvas-viewport.is-dragover {
+      box-shadow: inset 0 0 0 3px var(--emerald);
+    }
+
+    .main-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .empty-drop-card {
+      position: absolute;
+      width: calc(100% - 48px);
+      max-width: 480px;
+      background-color: rgba(255, 255, 255, 0.94);
+      border: 2px dashed #CBD5E1;
+      border-radius: 18px;
+      padding: 40px 28px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .empty-drop-card:hover {
+      border-color: var(--emerald);
+      background-color: var(--emerald-soft);
+    }
+
+    .empty-drop-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      border-radius: 12px;
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-hover);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-drop-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-drop-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 右侧控制面板 */
+    .right-sidebar {
+      background-color: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-val {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .selection-bar {
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .selection-bar.is-selected {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-hover);
+    }
+
+    .layer-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-input {
+      flex: 1;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .stepper-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .num-input {
+      width: 52px;
+      height: 26px;
+      text-align: center;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .coord-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 6px 3px 9px;
+    }
+
+    .coord-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      width: 16px;
+    }
+
+    .coord-input {
+      width: 100%;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .align-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    /* 底部操作区 */
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-wrap.is-active {
+      display: flex;
+    }
+
+    .progress-text {
+      font-size: 11.5px;
+      color: var(--emerald-hover);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--emerald);
+      border-radius: 9999px;
+      transition: width 0.12s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      body {
+        overflow: auto;
+        height: auto;
+      }
+
+      header {
+        padding: 0 12px;
+      }
+
+      .nav-contact-link {
+        display: none;
+      }
+
+      .app-main {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-viewport {
+        min-height: 380px;
+      }
+
+      .right-sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部统一导航栏 -->
+  <header>
+    <nav class="nav-links" aria-label="主导航">
+      <a class="nav-link" href="/">首页</a>
+      <div class="nav-dropdown" id="toolsDropdown">
+        <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+          <span>工具</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="nav-dropdown-menu" role="menu">
+          <a class="nav-dropdown-item" href="./mindmap.html" role="menuitem">
+            <span class="nav-dropdown-item-title">思维导图工作台</span>
+            <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+          </a>
+          <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+            <span class="nav-dropdown-item-title">IdleMeter</span>
+            <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+          </a>
+          <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+            <span class="nav-dropdown-item-title">图片批量填字工具</span>
+            <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+          </a>
+          <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+            <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+            <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+          </a>
+          <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+            <span class="nav-dropdown-item-title">图片批量添加元素</span>
+            <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+          </a>
+        </div>
+      </div>
+      <a class="nav-link" href="/about.html">关于</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-download-btn" href="https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe">下载桌面版</a>
+      <a class="nav-contact-link" href="/contact.html">联系开发者</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 左侧工作区 -->
+    <section class="left-workspace">
+      <div class="canvas-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="btnAddHGuide">+ 水平参考线</button>
+          <button type="button" class="btn" id="btnAddVGuide">+ 垂直参考线</button>
+          <button type="button" class="btn is-active" id="btnToggleSnap">磁吸对齐</button>
+          <button type="button" class="btn" id="btnClearGuides">清空参考线</button>
+          <button type="button" class="btn" id="btnUndo" disabled title="撤销 (Ctrl+Z)">撤销</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="zoom-pill" id="zoomLabel">100%</span>
+          <button type="button" class="btn" id="btnFitView">适应画布</button>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <canvas class="main-canvas" id="mainCanvas"></canvas>
+        <div class="empty-drop-card" id="emptyDropCard" role="button" tabindex="0">
+          <div class="empty-drop-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div class="empty-drop-title">点击选择底图文件夹，或拖入图片 / 文件夹</div>
+          <p class="empty-drop-sub">支持 PNG / JPG / BMP / WEBP · 首张图片自动作为样本模板</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧控制面板 -->
+    <aside class="right-sidebar">
+      <div class="sidebar-scroll">
+        <!-- 1. 素材导入 -->
+        <section class="ctrl-card">
+          <div class="ctrl-card-title">1. 素材导入</div>
+          <div class="btn-pair">
+            <button type="button" class="btn" id="btnImportFolder">导入底图</button>
+            <button type="button" class="btn" id="btnAddElements">添加元素</button>
+          </div>
+          <div class="status-list">
+            <div class="status-item">
+              <span>底图队列</span>
+              <span class="status-val" id="baseStatusVal">未加载</span>
+            </div>
+            <div class="status-item">
+              <span>叠加元素</span>
+              <span class="status-val" id="elemStatusVal">0 个图层</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 元素设置与预览 -->
+        <section class="ctrl-card">
+          <div class="ctrl-card-title">2. 元素设置与预览</div>
+          <div class="selection-bar" id="selectionBar">请在画布中点击选择元素</div>
+
+          <div class="layer-actions">
+            <button type="button" class="btn btn-xs" id="btnLayerUp" disabled>上移一层</button>
+            <button type="button" class="btn btn-xs" id="btnLayerDown" disabled>下移一层</button>
+            <button type="button" class="btn btn-xs btn-danger" id="btnDeleteElem" disabled>删除</button>
+            <button type="button" class="btn btn-xs" id="btnResetElem" disabled>还原</button>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row">
+              <span>缩放比例</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" class="range-input" id="rngScale" min="5" max="300" value="100" disabled>
+              <div class="stepper-box">
+                <button type="button" class="btn btn-xs" id="btnScaleMinus" disabled>-</button>
+                <input type="number" class="num-input" id="inpScale" min="1" max="500" value="100" disabled>
+                <span style="font-size:11px;color:var(--text-muted);">%</span>
+                <button type="button" class="btn btn-xs" id="btnScalePlus" disabled>+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row">
+              <span>不透明度</span>
+              <span id="opacityValLabel">100%</span>
+            </div>
+            <input type="range" class="range-input" id="rngOpacity" min="10" max="100" value="100" disabled>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span>位置与尺寸 (px)</span></div>
+            <div class="coord-grid">
+              <div class="coord-item">
+                <span class="coord-tag">X</span>
+                <input type="number" class="coord-input" id="inpX" value="0" disabled>
+              </div>
+              <div class="coord-item">
+                <span class="coord-tag">Y</span>
+                <input type="number" class="coord-input" id="inpY" value="0" disabled>
+              </div>
+              <div class="coord-item">
+                <span class="coord-tag">W</span>
+                <input type="number" class="coord-input" id="inpW" min="4" value="0" disabled>
+              </div>
+              <div class="coord-item">
+                <span class="coord-tag">H</span>
+                <input type="number" class="coord-input" id="inpH" min="4" value="0" disabled>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span>快捷对齐</span></div>
+            <div class="align-grid">
+              <button type="button" class="btn btn-xs" id="btnAlignCenter" disabled>居中</button>
+              <button type="button" class="btn btn-xs" id="btnAlignBL" disabled>左下</button>
+              <button type="button" class="btn btn-xs" id="btnAlignBR" disabled>右下</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 底部操作区 -->
+      <div class="sidebar-footer">
+        <div class="progress-wrap" id="progressWrap">
+          <span class="progress-text" id="progressText">准备导出...</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="btn-pair">
+          <button type="button" class="btn" id="btnClearAll">清空画布</button>
+          <button type="button" class="btn btn-primary" id="btnExportZip" disabled>导出图片</button>
+        </div>
+        <button type="button" class="btn btn-xs" id="btnExportDir" style="display:none;width:100%;" disabled>直接保存到文件夹</button>
+      </div>
+    </aside>
+  </main>
+
+  <input type="file" id="hiddenFolderInput" webkitdirectory directory multiple hidden>
+  <input type="file" id="hiddenElemInput" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden>
+  <div class="toast" id="toast"></div>
+
+  <script src="./assets/vendor/jszip.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // 顶部下拉菜单
+    const dropdown = document.getElementById('toolsDropdown');
+    const trigger = document.getElementById('toolsDropdownBtn');
+    if (dropdown && trigger) {
+      function setOpen(open) {
+        dropdown.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!dropdown.classList.contains('is-open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const IMG_RE = /\.(png|jpe?g|bmp|webp)$/i;
+    const HANDLE_NAMES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+    const SNAP_THRESHOLD_PX = 6;
+    const MAX_UNDO = 30;
+
+    const state = {
+      baseFiles: [],
+      templateImg: null,
+      templateW: 0,
+      templateH: 0,
+      elements: [],
+      selectedId: null,
+      guides: [],
+      snapEnabled: true,
+      activeSnapLines: [],
+      view: { x: 0, y: 0, scale: 1 },
+      spaceDown: false,
+      exporting: false,
+      undoStack: []
+    };
+
+    const el = {
+      viewport: $('canvasViewport'),
+      canvas: $('mainCanvas'),
+      emptyCard: $('emptyDropCard'),
+      btnAddHGuide: $('btnAddHGuide'),
+      btnAddVGuide: $('btnAddVGuide'),
+      btnToggleSnap: $('btnToggleSnap'),
+      btnClearGuides: $('btnClearGuides'),
+      btnUndo: $('btnUndo'),
+      zoomLabel: $('zoomLabel'),
+      btnFitView: $('btnFitView'),
+      btnImportFolder: $('btnImportFolder'),
+      btnAddElements: $('btnAddElements'),
+      baseStatusVal: $('baseStatusVal'),
+      elemStatusVal: $('elemStatusVal'),
+      selectionBar: $('selectionBar'),
+      btnLayerUp: $('btnLayerUp'),
+      btnLayerDown: $('btnLayerDown'),
+      btnDeleteElem: $('btnDeleteElem'),
+      btnResetElem: $('btnResetElem'),
+      rngScale: $('rngScale'),
+      btnScaleMinus: $('btnScaleMinus'),
+      inpScale: $('inpScale'),
+      btnScalePlus: $('btnScalePlus'),
+      rngOpacity: $('rngOpacity'),
+      opacityValLabel: $('opacityValLabel'),
+      inpX: $('inpX'),
+      inpY: $('inpY'),
+      inpW: $('inpW'),
+      inpH: $('inpH'),
+      btnAlignCenter: $('btnAlignCenter'),
+      btnAlignBL: $('btnAlignBL'),
+      btnAlignBR: $('btnAlignBR'),
+      progressWrap: $('progressWrap'),
+      progressText: $('progressText'),
+      progressFill: $('progressFill'),
+      btnClearAll: $('btnClearAll'),
+      btnExportZip: $('btnExportZip'),
+      btnExportDir: $('btnExportDir'),
+      hiddenFolderInput: $('hiddenFolderInput'),
+      hiddenElemInput: $('hiddenElemInput'),
+      toast: $('toast')
+    };
+
+    if (typeof window.showDirectoryPicker === 'function') {
+      el.btnExportDir.style.display = 'inline-flex';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+    }
+
+    function genId() {
+      return 'el_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getSelectedElement() {
+      return state.elements.find((item) => item.id === state.selectedId) || null;
+    }
+
+    // ==================== Undo 栈 (30 步) ====================
+    function captureSnapshot() {
+      return JSON.stringify({
+        elements: state.elements.map((e) => ({
+          id: e.id,
+          name: e.name,
+          x: e.x,
+          y: e.y,
+          w: e.w,
+          h: e.h,
+          opacity: e.opacity,
+          initX: e.initX,
+          initY: e.initY,
+          initW: e.initW,
+          initH: e.initH,
+          natW: e.natW,
+          natH: e.natH
+        })),
+        selectedId: state.selectedId,
+        guides: state.guides.map((g) => ({ ...g }))
+      });
+    }
+
+    function pushUndo(preSnap) {
+      state.undoStack.push(preSnap || captureSnapshot());
+      if (state.undoStack.length > MAX_UNDO) state.undoStack.shift();
+      el.btnUndo.disabled = state.undoStack.length === 0;
+    }
+
+    function performUndo() {
+      if (!state.undoStack.length) return;
+      const snap = JSON.parse(state.undoStack.pop());
+      const imgById = new Map(state.elements.map((e) => [e.id, e.img]));
+      state.elements = snap.elements
+        .filter((s) => imgById.has(s.id))
+        .map((s) => ({ ...s, img: imgById.get(s.id) }));
+      state.selectedId = snap.selectedId;
+      state.guides = snap.guides || [];
+      el.btnUndo.disabled = state.undoStack.length === 0;
+      syncUI();
+      drawCanvas();
+    }
+
+    // ==================== 视图与坐标变换 ====================
+    function screenToCanvas(sx, sy) {
+      return {
+        x: (sx - state.view.x) / state.view.scale,
+        y: (sy - state.view.y) / state.view.scale
+      };
+    }
+
+    function canvasToScreen(cx, cy) {
+      return {
+        x: cx * state.view.scale + state.view.x,
+        y: cy * state.view.scale + state.view.y
+      };
+    }
+
+    function fitCanvasToView() {
+      if (!state.templateImg) return;
+      const vw = el.viewport.clientWidth;
+      const vh = el.viewport.clientHeight;
+      if (!vw || !vh) return;
+      const pad = 44;
+      const scale = Math.max(0.1, Math.min(1, (vw - pad * 2) / state.templateW, (vh - pad * 2) / state.templateH));
+      state.view.scale = scale;
+      state.view.x = (vw - state.templateW * scale) / 2;
+      state.view.y = (vh - state.templateH * scale) / 2;
+      el.zoomLabel.textContent = Math.round(scale * 100) + '%';
+      drawCanvas();
+    }
+
+    // ==================== 磁吸计算 ====================
+    function computeSnapForBox(x, y, w, h, resizeDir = null) {
+      if (!state.snapEnabled || !state.templateImg) {
+        state.activeSnapLines = [];
+        return { x, y, w, h };
+      }
+
+      const th = SNAP_THRESHOLD_PX / state.view.scale;
+      const vTargets = [0, state.templateW / 2, state.templateW];
+      const hTargets = [0, state.templateH / 2, state.templateH];
+      state.guides.forEach((g) => {
+        if (g.type === 'v') vTargets.push(g.pos);
+        else hTargets.push(g.pos);
+      });
+
+      const snapLines = [];
+      let nx = x, ny = y, nw = w, nh = h;
+
+      if (!resizeDir) {
+        // 移动：吸附左/中/右与上/中/下
+        let bestDx = Infinity, snapXVal = null;
+        [0, w / 2, w].forEach((offset) => {
+          vTargets.forEach((t) => {
+            const d = t - (x + offset);
+            if (Math.abs(d) < th && Math.abs(d) < Math.abs(bestDx)) {
+              bestDx = d;
+              snapXVal = t;
+            }
+          });
+        });
+        if (snapXVal !== null) {
+          nx += bestDx;
+          snapLines.push({ type: 'v', pos: snapXVal });
+        }
+
+        let bestDy = Infinity, snapYVal = null;
+        [0, h / 2, h].forEach((offset) => {
+          hTargets.forEach((t) => {
+            const d = t - (y + offset);
+            if (Math.abs(d) < th && Math.abs(d) < Math.abs(bestDy)) {
+              bestDy = d;
+              snapYVal = t;
+            }
+          });
+        });
+        if (snapYVal !== null) {
+          ny += bestDy;
+          snapLines.push({ type: 'h', pos: snapYVal });
+        }
+      } else {
+        // 缩放边缘吸附
+        if (resizeDir.includes('e')) {
+          vTargets.forEach((t) => {
+            if (Math.abs(t - (x + w)) < th) {
+              nw = Math.max(8, t - x);
+              snapLines.push({ type: 'v', pos: t });
+            }
+          });
+        }
+        if (resizeDir.includes('w')) {
+          vTargets.forEach((t) => {
+            if (Math.abs(t - x) < th) {
+              const right = x + w;
+              nx = Math.min(right - 8, t);
+              nw = right - nx;
+              snapLines.push({ type: 'v', pos: t });
+            }
+          });
+        }
+        if (resizeDir.includes('s')) {
+          hTargets.forEach((t) => {
+            if (Math.abs(t - (y + h)) < th) {
+              nh = Math.max(8, t - y);
+              snapLines.push({ type: 'h', pos: t });
+            }
+          });
+        }
+        if (resizeDir.includes('n')) {
+          hTargets.forEach((t) => {
+            if (Math.abs(t - y) < th) {
+              const bottom = y + h;
+              ny = Math.min(bottom - 8, t);
+              nh = bottom - ny;
+              snapLines.push({ type: 'h', pos: t });
+            }
+          });
+        }
+      }
+
+      state.activeSnapLines = snapLines;
+      return { x: nx, y: ny, w: nw, h: nh };
+    }
+
+    // ==================== Canvas 绘制 ====================
+    function getHandlePositions(elem) {
+      const { x, y, w, h } = elem;
+      return {
+        nw: { x, y },
+        n: { x: x + w / 2, y },
+        ne: { x: x + w, y },
+        e: { x: x + w, y: y + h / 2 },
+        se: { x: x + w, y: y + h },
+        s: { x: x + w / 2, y: y + h },
+        sw: { x, y: y + h },
+        w: { x, y: y + h / 2 }
+      };
+    }
+
+    function drawCanvas() {
+      const vw = el.viewport.clientWidth;
+      const vh = el.viewport.clientHeight;
+      if (!vw || !vh) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.canvas.width = Math.round(vw * dpr);
+      el.canvas.height = Math.round(vh * dpr);
+
+      const ctx = el.canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
+
+      if (!state.templateImg) return;
+
+      const s = state.view.scale;
+      const ox = state.view.x;
+      const oy = state.view.y;
+
+      // 底图阴影与底图
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(ox, oy, state.templateW * s, state.templateH * s);
+      ctx.restore();
+
+      ctx.drawImage(state.templateImg, ox, oy, state.templateW * s, state.templateH * s);
+
+      // 叠加元素
+      state.elements.forEach((elem) => {
+        ctx.save();
+        ctx.globalAlpha = elem.opacity;
+        ctx.drawImage(elem.img, ox + elem.x * s, oy + elem.y * s, elem.w * s, elem.h * s);
+        ctx.restore();
+      });
+
+      // 用户参考线
+      state.guides.forEach((g) => {
+        ctx.save();
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        if (g.type === 'h') {
+          const sy = oy + g.pos * s;
+          ctx.moveTo(0, sy);
+          ctx.lineTo(vw, sy);
+        } else {
+          const sx = ox + g.pos * s;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, vh);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 磁吸辅助线
+      state.activeSnapLines.forEach((line) => {
+        ctx.save();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        if (line.type === 'h') {
+          const sy = oy + line.pos * s;
+          ctx.moveTo(ox - 20, sy);
+          ctx.lineTo(ox + state.templateW * s + 20, sy);
+        } else {
+          const sx = ox + line.pos * s;
+          ctx.moveTo(sx, oy - 20);
+          ctx.lineTo(sx, oy + state.templateH * s + 20);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 选中元素的 PS 级 8 控制点定界框
+      const sel = getSelectedElement();
+      if (sel) {
+        const bx = ox + sel.x * s;
+        const by = oy + sel.y * s;
+        const bw = sel.w * s;
+        const bh = sel.h * s;
+
+        ctx.save();
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        const handles = getHandlePositions(sel);
+        HANDLE_NAMES.forEach((name) => {
+          const pt = canvasToScreen(handles[name].x, handles[name].y);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#10B981';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(pt.x - 4, pt.y - 4, 8, 8);
+          ctx.strokeRect(pt.x - 4, pt.y - 4, 8, 8);
+        });
+        ctx.restore();
+      }
+    }
+
+    // ==================== UI 状态同步 ====================
+    function syncUI() {
+      el.emptyCard.style.display = state.templateImg ? 'none' : 'block';
+      el.baseStatusVal.textContent = state.baseFiles.length
+        ? `已加载（共 ${state.baseFiles.length} 张）`
+        : '未加载';
+      el.elemStatusVal.textContent = `${state.elements.length} 个图层`;
+      el.zoomLabel.textContent = Math.round(state.view.scale * 100) + '%';
+      el.btnUndo.disabled = state.undoStack.length === 0;
+
+      const sel = getSelectedElement();
+      const idx = sel ? state.elements.findIndex((e) => e.id === sel.id) : -1;
+      const hasSel = Boolean(sel);
+
+      if (sel) {
+        el.selectionBar.textContent = `已选：${sel.name}`;
+        el.selectionBar.classList.add('is-selected');
+      } else {
+        el.selectionBar.textContent = '请在画布中点击选择元素';
+        el.selectionBar.classList.remove('is-selected');
+      }
+
+      el.btnLayerUp.disabled = !hasSel || idx >= state.elements.length - 1;
+      el.btnLayerDown.disabled = !hasSel || idx <= 0;
+      el.btnDeleteElem.disabled = !hasSel;
+      el.btnResetElem.disabled = !hasSel;
+
+      [
+        el.rngScale, el.btnScaleMinus, el.inpScale, el.btnScalePlus,
+        el.rngOpacity, el.inpX, el.inpY, el.inpW, el.inpH,
+        el.btnAlignCenter, el.btnAlignBL, el.btnAlignBR
+      ].forEach((ctrl) => { ctrl.disabled = !hasSel; });
+
+      if (sel) {
+        const pct = Math.max(1, Math.round((sel.w / sel.initW) * 100));
+        el.rngScale.value = String(Math.min(300, pct));
+        el.inpScale.value = String(pct);
+        const opPct = Math.round(sel.opacity * 100);
+        el.rngOpacity.value = String(opPct);
+        el.opacityValLabel.textContent = `${opPct}%`;
+        el.inpX.value = String(Math.round(sel.x));
+        el.inpY.value = String(Math.round(sel.y));
+        el.inpW.value = String(Math.round(sel.w));
+        el.inpH.value = String(Math.round(sel.h));
+      }
+
+      const canExport = Boolean(state.templateImg) && state.baseFiles.length > 0 && state.elements.length > 0 && !state.exporting;
+      el.btnExportZip.disabled = !canExport;
+      el.btnExportDir.disabled = !canExport;
+    }
+
+    // ==================== 文件与文件夹加载 ====================
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('load failed'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function loadBaseImageFiles(fileList) {
+      const valid = [...fileList]
+        .filter((f) => IMG_RE.test(f.name) || f.type.startsWith('image/'))
+        .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true }));
+
+      if (!valid.length) {
+        showToast('未检测到 PNG / JPG / BMP / WEBP 图片');
+        return;
+      }
+
+      try {
+        const firstImg = await loadImageElement(valid[0]);
+        state.baseFiles = valid;
+        state.templateImg = firstImg;
+        state.templateW = firstImg.naturalWidth;
+        state.templateH = firstImg.naturalHeight;
+        state.undoStack = [];
+        fitCanvasToView();
+        syncUI();
+        showToast(`已加载底图文件夹（共 ${valid.length} 张）`);
+      } catch {
+        showToast('首张模板图片读取失败');
+      }
+    }
+
+    async function addOverlayElementFiles(fileList) {
+      if (!state.templateImg) {
+        showToast('请先导入底图文件夹');
+        return;
+      }
+      const valid = [...fileList].filter((f) => IMG_RE.test(f.name) || f.type.startsWith('image/'));
+      if (!valid.length) return;
+
+      pushUndo();
+      for (const file of valid) {
+        try {
+          const img = await loadImageElement(file);
+          const natW = img.naturalWidth;
+          const natH = img.naturalHeight;
+          const maxInit = Math.min(state.templateW, state.templateH) * 0.28;
+          const ratio = Math.min(1, maxInit / Math.max(natW, natH, 1));
+          const w = Math.max(16, Math.round(natW * ratio));
+          const h = Math.max(16, Math.round(natH * ratio));
+          const x = Math.round((state.templateW - w) / 2);
+          const y = Math.round((state.templateH - h) / 2);
+
+          const elem = {
+            id: genId(),
+            name: file.name,
+            img,
+            x, y, w, h,
+            opacity: 1,
+            initX: x, initY: y, initW: w, initH: h,
+            natW, natH
+          };
+          state.elements.push(elem);
+          state.selectedId = elem.id;
+        } catch {
+          // 跳过异常文件
+        }
+      }
+      syncUI();
+      drawCanvas();
+      showToast(`已添加 ${valid.length} 个叠加元素`);
+    }
+
+    async function collectFilesFromEntry(entry) {
+      if (entry.isFile) {
+        return new Promise((resolve) => {
+          entry.file((f) => resolve([f]), () => resolve([]));
+        });
+      }
+      if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const entries = [];
+        await new Promise((resolve) => {
+          function readBatch() {
+            reader.readEntries((batch) => {
+              if (!batch.length) {
+                resolve();
+              } else {
+                entries.push(...batch);
+                readBatch();
+              }
+            }, () => resolve());
+          }
+          readBatch();
+        });
+        const nested = await Promise.all(entries.map(collectFilesFromEntry));
+        return nested.flat();
+      }
+      return [];
+    }
+
+    // ==================== 画布鼠标交互 ====================
+    let dragOp = null;
+
+    function hitTestHandle(sx, sy, elem) {
+      const handles = getHandlePositions(elem);
+      for (const name of HANDLE_NAMES) {
+        const pt = canvasToScreen(handles[name].x, handles[name].y);
+        if (Math.abs(sx - pt.x) <= 7 && Math.abs(sy - pt.y) <= 7) {
+          return name;
+        }
+      }
+      return null;
+    }
+
+    function hitTestGuide(sx, sy) {
+      for (let i = state.guides.length - 1; i >= 0; i--) {
+        const g = state.guides[i];
+        if (g.type === 'h') {
+          const gy = state.view.y + g.pos * state.view.scale;
+          if (Math.abs(sy - gy) <= 6) return i;
+        } else {
+          const gx = state.view.x + g.pos * state.view.scale;
+          if (Math.abs(sx - gx) <= 6) return i;
+        }
+      }
+      return -1;
+    }
+
+    el.canvas.addEventListener('mousedown', (e) => {
+      if (!state.templateImg) return;
+      const rect = el.canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (e.button === 1 || (e.button === 0 && state.spaceDown)) {
+        e.preventDefault();
+        el.viewport.classList.add('is-panning');
+        dragOp = {
+          mode: 'pan',
+          startX: e.clientX,
+          startY: e.clientY,
+          origVX: state.view.x,
+          origVY: state.view.y
+        };
+        return;
+      }
+
+      if (e.button !== 0) return;
+
+      // 1. 优先命中选中元素的 8 个控制点
+      const sel = getSelectedElement();
+      if (sel) {
+        const handle = hitTestHandle(sx, sy, sel);
+        if (handle) {
+          dragOp = {
+            mode: 'resize',
+            elemId: sel.id,
+            dir: handle,
+            origX: sel.x,
+            origY: sel.y,
+            origW: sel.w,
+            origH: sel.h,
+            aspect: sel.natW / Math.max(1, sel.natH),
+            preSnap: captureSnapshot(),
+            moved: false
+          };
+          return;
+        }
+      }
+
+      // 2. 命中元素主体
+      const pt = screenToCanvas(sx, sy);
+      for (let i = state.elements.length - 1; i >= 0; i--) {
+        const elem = state.elements[i];
+        if (pt.x >= elem.x && pt.x <= elem.x + elem.w && pt.y >= elem.y && pt.y <= elem.y + elem.h) {
+          state.selectedId = elem.id;
+          syncUI();
+          drawCanvas();
+          dragOp = {
+            mode: 'move',
+            elemId: elem.id,
+            startCX: pt.x,
+            startCY: pt.y,
+            origX: elem.x,
+            origY: elem.y,
+            preSnap: captureSnapshot(),
+            moved: false
+          };
+          return;
+        }
+      }
+
+      // 3. 命中参考线
+      const guideIdx = hitTestGuide(sx, sy);
+      if (guideIdx >= 0) {
+        dragOp = {
+          mode: 'guide',
+          idx: guideIdx,
+          preSnap: captureSnapshot(),
+          moved: false
+        };
+        return;
+      }
+
+      // 4. 点击空白取消选中
+      state.selectedId = null;
+      syncUI();
+      drawCanvas();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragOp) return;
+      const rect = el.canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (dragOp.mode === 'pan') {
+        state.view.x = dragOp.origVX + (e.clientX - dragOp.startX);
+        state.view.y = dragOp.origVY + (e.clientY - dragOp.startY);
+        drawCanvas();
+        return;
+      }
+
+      if (dragOp.mode === 'guide') {
+        const g = state.guides[dragOp.idx];
+        if (!g) return;
+        const pt = screenToCanvas(sx, sy);
+        g.pos = Math.round(g.type === 'h' ? pt.y : pt.x);
+        dragOp.moved = true;
+        drawCanvas();
+        return;
+      }
+
+      const elem = state.elements.find((item) => item.id === dragOp.elemId);
+      if (!elem) return;
+      const pt = screenToCanvas(sx, sy);
+
+      if (dragOp.mode === 'move') {
+        const rawX = dragOp.origX + (pt.x - dragOp.startCX);
+        const rawY = dragOp.origY + (pt.y - dragOp.startCY);
+        const snapped = computeSnapForBox(rawX, rawY, elem.w, elem.h, null);
+        elem.x = snapped.x;
+        elem.y = snapped.y;
+        dragOp.moved = true;
+        syncUI();
+        drawCanvas();
+      } else if (dragOp.mode === 'resize') {
+        const dir = dragOp.dir;
+        let nx = dragOp.origX, ny = dragOp.origY, nw = dragOp.origW, nh = dragOp.origH;
+        const right = dragOp.origX + dragOp.origW;
+        const bottom = dragOp.origY + dragOp.origH;
+
+        if (dir.includes('e')) nw = Math.max(8, pt.x - dragOp.origX);
+        if (dir.includes('s')) nh = Math.max(8, pt.y - dragOp.origY);
+        if (dir.includes('w')) {
+          nx = Math.min(right - 8, pt.x);
+          nw = right - nx;
+        }
+        if (dir.includes('n')) {
+          ny = Math.min(bottom - 8, pt.y);
+          nh = bottom - ny;
+        }
+
+        // 默认等比例缩放，按住 Shift 键自由拉伸
+        if (!e.shiftKey) {
+          const aspect = dragOp.aspect;
+          if (dir === 'n' || dir === 's') {
+            nw = Math.max(8, nh * aspect);
+            nx = dragOp.origX + (dragOp.origW - nw) / 2;
+          } else if (dir === 'e' || dir === 'w') {
+            nh = Math.max(8, nw / aspect);
+            ny = dragOp.origY + (dragOp.origH - nh) / 2;
+          } else {
+            const byW = nw / aspect;
+            nh = Math.max(8, byW);
+            if (dir.includes('n')) ny = bottom - nh;
+            if (dir.includes('w')) nx = right - nw;
+          }
+        }
+
+        const snapped = computeSnapForBox(nx, ny, nw, nh, dir);
+        elem.x = snapped.x;
+        elem.y = snapped.y;
+        elem.w = snapped.w;
+        elem.h = snapped.h;
+        dragOp.moved = true;
+        syncUI();
+        drawCanvas();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragOp) return;
+      if ((dragOp.mode === 'move' || dragOp.mode === 'resize' || dragOp.mode === 'guide') && dragOp.moved && dragOp.preSnap) {
+        pushUndo(dragOp.preSnap);
+      }
+      dragOp = null;
+      state.activeSnapLines = [];
+      el.viewport.classList.remove('is-panning');
+      drawCanvas();
+    });
+
+    el.viewport.addEventListener('wheel', (e) => {
+      if (!state.templateImg) return;
+      e.preventDefault();
+      const rect = el.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const nextScale = Math.min(5, Math.max(0.1, state.view.scale * factor));
+      const ratio = nextScale / state.view.scale;
+      state.view.x = mx - (mx - state.view.x) * ratio;
+      state.view.y = my - (my - state.view.y) * ratio;
+      state.view.scale = nextScale;
+      el.zoomLabel.textContent = Math.round(nextScale * 100) + '%';
+      drawCanvas();
+    }, { passive: false });
+
+    // 拖拽文件/文件夹到画布
+    el.viewport.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.viewport.classList.add('is-dragover');
+    });
+    el.viewport.addEventListener('dragleave', () => el.viewport.classList.remove('is-dragover'));
+    el.viewport.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      el.viewport.classList.remove('is-dragover');
+      const items = e.dataTransfer.items;
+      let files = [];
+      let hasDir = false;
+      if (items && items.length) {
+        const entries = [...items]
+          .map((it) => (typeof it.webkitGetAsEntry === 'function' ? it.webkitGetAsEntry() : null))
+          .filter(Boolean);
+        if (entries.length) {
+          hasDir = entries.some((en) => en.isDirectory);
+          const nested = await Promise.all(entries.map(collectFilesFromEntry));
+          files = nested.flat();
+        }
+      }
+      if (!files.length && e.dataTransfer.files) {
+        files = [...e.dataTransfer.files];
+      }
+      if (!files.length) return;
+      if (hasDir || !state.templateImg) {
+        await loadBaseImageFiles(files);
+      } else {
+        await addOverlayElementFiles(files);
+      }
+    });
+
+    // ==================== 导出高清合成图片 ====================
+    async function renderSingleComposite(baseFile) {
+      const baseImg = await loadImageElement(baseFile);
+      const w = baseImg.naturalWidth;
+      const h = baseImg.naturalHeight;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext('2d');
+
+      const extMatch = baseFile.name.match(/\.(png|jpe?g|bmp|webp)$/i);
+      const ext = extMatch ? ('.' + extMatch[1].toLowerCase()) : '.png';
+      const mime = (ext === '.jpg' || ext === '.jpeg') ? 'image/jpeg' : (ext === '.webp' ? 'image/webp' : 'image/png');
+
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.drawImage(baseImg, 0, 0, w, h);
+
+      // 异形尺寸按相对比例自动适配坐标与大小
+      const rx = w / Math.max(1, state.templateW);
+      const ry = h / Math.max(1, state.templateH);
+
+      state.elements.forEach((elem) => {
+        ctx.save();
+        ctx.globalAlpha = elem.opacity;
+        ctx.drawImage(elem.img, elem.x * rx, elem.y * ry, elem.w * rx, elem.h * ry);
+        ctx.restore();
+      });
+
+      const blob = await new Promise((resolve) => off.toBlob(resolve, mime, 0.96));
+      return { blob, filename: baseFile.name.replace(/\.(bmp)$/i, '.png') };
+    }
+
+    async function exportBatchZip() {
+      if (!state.baseFiles.length || !state.elements.length || state.exporting) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('本地打包组件未加载');
+        return;
+      }
+
+      state.exporting = true;
+      syncUI();
+      el.progressWrap.classList.add('is-active');
+      const zip = new JSZip();
+      const used = new Set();
+      const total = state.baseFiles.length;
+
+      try {
+        for (let i = 0; i < total; i++) {
+          el.progressText.textContent = `正在处理 ${i + 1} / ${total} 张...`;
+          el.progressFill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+
+          const { blob, filename } = await renderSingleComposite(state.baseFiles[i]);
+          if (!blob) continue;
+
+          let outName = filename;
+          if (used.has(outName.toLowerCase())) {
+            const dot = outName.lastIndexOf('.');
+            const stem = dot >= 0 ? outName.slice(0, dot) : outName;
+            const ext = dot >= 0 ? outName.slice(dot) : '.png';
+            let c = 1;
+            while (used.has(`${stem}_${c}${ext}`.toLowerCase())) c++;
+            outName = `${stem}_${c}${ext}`;
+          }
+          used.add(outName.toLowerCase());
+          zip.file(outName, blob);
+        }
+
+        el.progressText.textContent = '正在打包 .zip...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `BatchElement_${total}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`成功打包导出 ${total} 张图片`);
+      } catch {
+        showToast('批量导出失败，请重试');
+      } finally {
+        state.exporting = false;
+        el.progressWrap.classList.remove('is-active');
+        syncUI();
+      }
+    }
+
+    async function exportToDirectory() {
+      if (!state.baseFiles.length || !state.elements.length || state.exporting) return;
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        state.exporting = true;
+        syncUI();
+        el.progressWrap.classList.add('is-active');
+        const total = state.baseFiles.length;
+
+        for (let i = 0; i < total; i++) {
+          el.progressText.textContent = `正在写入 ${i + 1} / ${total} 张...`;
+          el.progressFill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+          const { blob, filename } = await renderSingleComposite(state.baseFiles[i]);
+          if (!blob) continue;
+          const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        }
+        showToast(`已保存 ${total} 张图片到所选文件夹`);
+      } catch {
+        // 用户取消或权限不足
+      } finally {
+        state.exporting = false;
+        el.progressWrap.classList.remove('is-active');
+        syncUI();
+      }
+    }
+
+    // ==================== 控件绑定 ====================
+    el.emptyCard.addEventListener('click', () => el.hiddenFolderInput.click());
+    el.btnImportFolder.addEventListener('click', () => el.hiddenFolderInput.click());
+    el.btnAddElements.addEventListener('click', () => el.hiddenElemInput.click());
+
+    el.hiddenFolderInput.addEventListener('change', () => {
+      if (el.hiddenFolderInput.files && el.hiddenFolderInput.files.length) {
+        loadBaseImageFiles(el.hiddenFolderInput.files);
+      }
+      el.hiddenFolderInput.value = '';
+    });
+
+    el.hiddenElemInput.addEventListener('change', () => {
+      if (el.hiddenElemInput.files && el.hiddenElemInput.files.length) {
+        addOverlayElementFiles(el.hiddenElemInput.files);
+      }
+      el.hiddenElemInput.value = '';
+    });
+
+    el.btnAddHGuide.addEventListener('click', () => {
+      if (!state.templateImg) return;
+      pushUndo();
+      state.guides.push({ type: 'h', pos: Math.round(state.templateH / 2) });
+      drawCanvas();
+      syncUI();
+    });
+
+    el.btnAddVGuide.addEventListener('click', () => {
+      if (!state.templateImg) return;
+      pushUndo();
+      state.guides.push({ type: 'v', pos: Math.round(state.templateW / 2) });
+      drawCanvas();
+      syncUI();
+    });
+
+    el.btnToggleSnap.addEventListener('click', () => {
+      state.snapEnabled = !state.snapEnabled;
+      el.btnToggleSnap.classList.toggle('is-active', state.snapEnabled);
+    });
+
+    el.btnClearGuides.addEventListener('click', () => {
+      if (!state.guides.length) return;
+      pushUndo();
+      state.guides = [];
+      drawCanvas();
+      syncUI();
+    });
+
+    el.btnUndo.addEventListener('click', performUndo);
+    el.btnFitView.addEventListener('click', fitCanvasToView);
+
+    el.btnLayerUp.addEventListener('click', () => {
+      const idx = state.elements.findIndex((e) => e.id === state.selectedId);
+      if (idx < 0 || idx >= state.elements.length - 1) return;
+      pushUndo();
+      const tmp = state.elements[idx];
+      state.elements[idx] = state.elements[idx + 1];
+      state.elements[idx + 1] = tmp;
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnLayerDown.addEventListener('click', () => {
+      const idx = state.elements.findIndex((e) => e.id === state.selectedId);
+      if (idx <= 0) return;
+      pushUndo();
+      const tmp = state.elements[idx];
+      state.elements[idx] = state.elements[idx - 1];
+      state.elements[idx - 1] = tmp;
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnDeleteElem.addEventListener('click', () => {
+      if (!state.selectedId) return;
+      pushUndo();
+      state.elements = state.elements.filter((e) => e.id !== state.selectedId);
+      state.selectedId = state.elements.length ? state.elements[state.elements.length - 1].id : null;
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnResetElem.addEventListener('click', () => {
+      const sel = getSelectedElement();
+      if (!sel) return;
+      pushUndo();
+      sel.x = sel.initX;
+      sel.y = sel.initY;
+      sel.w = sel.initW;
+      sel.h = sel.initH;
+      sel.opacity = 1;
+      syncUI();
+      drawCanvas();
+      showToast('已还原元素初始位置与比例');
+    });
+
+    function setElemScalePercent(pct) {
+      const sel = getSelectedElement();
+      if (!sel) return;
+      const clamped = Math.max(1, Math.min(500, Math.round(Number(pct) || 100)));
+      const newW = Math.max(8, Math.round(sel.initW * (clamped / 100)));
+      const newH = Math.max(8, Math.round(sel.initH * (clamped / 100)));
+      sel.x += (sel.w - newW) / 2;
+      sel.y += (sel.h - newH) / 2;
+      sel.w = newW;
+      sel.h = newH;
+      syncUI();
+      drawCanvas();
+    }
+
+    el.rngScale.addEventListener('input', () => setElemScalePercent(el.rngScale.value));
+    el.inpScale.addEventListener('change', () => { pushUndo(); setElemScalePercent(el.inpScale.value); });
+    el.btnScaleMinus.addEventListener('click', () => { pushUndo(); setElemScalePercent((Number(el.inpScale.value) || 100) - 5); });
+    el.btnScalePlus.addEventListener('click', () => { pushUndo(); setElemScalePercent((Number(el.inpScale.value) || 100) + 5); });
+
+    el.rngOpacity.addEventListener('input', () => {
+      const sel = getSelectedElement();
+      if (!sel) return;
+      sel.opacity = Math.max(0.1, Math.min(1, Number(el.rngOpacity.value) / 100));
+      syncUI();
+      drawCanvas();
+    });
+
+    [
+      [el.inpX, 'x'],
+      [el.inpY, 'y'],
+      [el.inpW, 'w'],
+      [el.inpH, 'h']
+    ].forEach(([input, prop]) => {
+      input.addEventListener('change', () => {
+        const sel = getSelectedElement();
+        if (!sel) return;
+        pushUndo();
+        const val = Number(input.value) || 0;
+        sel[prop] = (prop === 'w' || prop === 'h') ? Math.max(4, val) : val;
+        syncUI();
+        drawCanvas();
+      });
+    });
+
+    el.btnAlignCenter.addEventListener('click', () => {
+      const sel = getSelectedElement();
+      if (!sel || !state.templateImg) return;
+      pushUndo();
+      sel.x = Math.round((state.templateW - sel.w) / 2);
+      sel.y = Math.round((state.templateH - sel.h) / 2);
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnAlignBL.addEventListener('click', () => {
+      const sel = getSelectedElement();
+      if (!sel || !state.templateImg) return;
+      pushUndo();
+      const pad = Math.round(Math.min(state.templateW, state.templateH) * 0.04);
+      sel.x = pad;
+      sel.y = Math.round(state.templateH - sel.h - pad);
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnAlignBR.addEventListener('click', () => {
+      const sel = getSelectedElement();
+      if (!sel || !state.templateImg) return;
+      pushUndo();
+      const pad = Math.round(Math.min(state.templateW, state.templateH) * 0.04);
+      sel.x = Math.round(state.templateW - sel.w - pad);
+      sel.y = Math.round(state.templateH - sel.h - pad);
+      syncUI();
+      drawCanvas();
+    });
+
+    el.btnClearAll.addEventListener('click', () => {
+      state.baseFiles = [];
+      state.templateImg = null;
+      state.templateW = 0;
+      state.templateH = 0;
+      state.elements = [];
+      state.selectedId = null;
+      state.guides = [];
+      state.undoStack = [];
+      syncUI();
+      drawCanvas();
+      showToast('已清空画布');
+    });
+
+    el.btnExportZip.addEventListener('click', exportBatchZip);
+    el.btnExportDir.addEventListener('click', exportToDirectory);
+
+    // 快捷键：Ctrl+Z 撤销、Space 平移、方向键微调
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        state.spaceDown = true;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        performUndo();
+        return;
+      }
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const sel = getSelectedElement();
+      if (!sel) return;
+      const step = e.shiftKey ? 10 : 1;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); sel.x -= step; syncUI(); drawCanvas(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); sel.x += step; syncUI(); drawCanvas(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel.y -= step; syncUI(); drawCanvas(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); sel.y += step; syncUI(); drawCanvas(); }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') state.spaceDown = false;
+    });
+
+    window.addEventListener('resize', drawCanvas);
+
+    syncUI();
+    drawCanvas();
+  })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

@@ -524,6 +524,27 @@
         min-height: 140px;
       }
     }
+
+    @media (max-width: 640px) {
+      .category-group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .category-option {
+        display: flex;
+      }
+
+      .category-pill {
+        width: 100%;
+        padding: 8px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+        text-align: center;
+        justify-content: center;
+      }
+    }
   </style>
 </head>
 <body>

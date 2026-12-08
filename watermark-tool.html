@@ -129,10 +129,12 @@
     .mode-panel.is-active { display: block; }
 
     .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
-    .controls-col { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .controls-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    #panelStamp .controls-col { justify-content: flex-start; gap: 14px; }
     .preview-col { display: flex; flex-direction: column; justify-content: space-between; }
 
-    .ctrl-block { padding-bottom: 16px; margin-bottom: 0; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block { padding-bottom: 14px; margin-bottom: 0; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block.is-grow { flex: 1; display: flex; flex-direction: column; }
     .ctrl-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
     .ctrl-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
 
@@ -149,7 +151,7 @@
     }
     .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
     .textarea-shell {
-      width: 100%; height: 112px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      width: 100%; flex: 1; min-height: 145px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; display: flex; flex-direction: column; justify-content: center;
       cursor: text; overflow-y: auto; transition: border-color 0.16s ease, background-color 0.16s ease;
     }
@@ -186,18 +188,18 @@
     .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
 
     .color-pills {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px;
     }
     .color-pill {
       appearance: none; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       border: 1.5px solid #E2E8F0; background-color: #FFFFFF; color: var(--text-secondary);
-      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 10px; border-radius: 999px;
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 11px; border-radius: 999px;
       cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
     }
     .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
     .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); flex-shrink: 0; }
     .color-gamut-btn {
-      appearance: none; width: 50px; height: 34px; padding: 0; border-radius: 999px;
+      appearance: none; width: 48px; height: 34px; padding: 0; border-radius: 999px;
       border: 1.5px solid #E2E8F0; background-color: #FFFFFF;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
       transition: all 0.16s ease;
@@ -567,7 +569,7 @@
         <div class="mode-panel" id="panelStamp">
           <div class="workbench">
             <div class="controls-col">
-              <div class="ctrl-block">
+              <div class="ctrl-block is-grow">
                 <div class="label-with-tools">
                   <label class="ctrl-label" for="stampTextInput">1. 署名 / 工作室 / 版权文字</label>
                   <div class="align-toolbar" aria-label="文字对齐方式">
@@ -1071,7 +1073,8 @@
         stampTextareaShell.style.justifyContent =
           stampState.vAlign === "top" ? "flex-start" : (stampState.vAlign === "bottom" ? "flex-end" : "center");
         stampTextInput.style.height = "auto";
-        stampTextInput.style.height = `${Math.min(90, Math.max(21, stampTextInput.scrollHeight))}px`;
+        const maxInnerH = Math.max(120, (stampTextareaShell.clientHeight || 145) - 24);
+        stampTextInput.style.height = `${Math.min(maxInnerH, Math.max(21, stampTextInput.scrollHeight))}px`;
       }
 
       stampTextareaShell.addEventListener("click", (e) => {

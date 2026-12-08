@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>证件照制作与换底色 - 纯本地免费一寸二寸照片裁剪排版工具</title>
-  <meta name="description" content="纯浏览器本地证件照制作与换底色工具，支持一寸、大一寸、二寸、小二寸及教资考公网报尺寸裁剪，本地AI人像分割换底色与边缘去色吸管精修，一键导出单张电子照或6寸相纸排版图。" />
+  <meta name="description" content="纯浏览器本地证件照制作与换底色工具，支持一寸、大一寸、二寸、小二寸及教资考公网报尺寸裁剪，本地AI人像分割换底色与边缘杂色净化精修，一键导出单张电子照或6寸相纸排版图。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +22,7 @@
       --emerald: #10B981;
       --emerald-hover: #059669;
       --shadow-card: 0 20px 44px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+      --shadow-pop: 0 22px 48px -12px rgba(15, 23, 42, 0.18), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -100,6 +101,7 @@
     }
 
     .panel-card, .preview-card {
+      position: relative;
       background-color: #FFFFFF;
       border: 1px solid var(--border-card);
       border-radius: 20px;
@@ -153,19 +155,72 @@
     .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
     .swatch { width: 13px; height: 13px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); flex-shrink: 0; }
 
-    /* PS 风格自定义调色面板 */
-    .custom-color-panel {
-      display: none;
-      background-color: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-      gap: 10px;
-      flex-direction: column;
+    .seg-status {
+      display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
+      background-color: #F8FAFC; border: 1px solid #EAECEF; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); margin-bottom: 12px;
     }
-    .custom-color-panel.is-open { display: flex; }
-    .sv-box { position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    .seg-status.is-ready { background-color: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.22); color: #065F46; }
+    .seg-dot { width: 7px; height: 7px; border-radius: 9999px; background-color: #10B981; flex-shrink: 0; }
+    .seg-status.is-loading .seg-dot { animation: segPulse 0.8s ease-in-out infinite alternate; }
+    @keyframes segPulse { from { opacity: 0.35; } to { opacity: 1; } }
+
+    .slider-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
+
+    /* 紧凑触发按钮行（不撑高左侧主卡片） */
+    .despill-trigger-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-despill-trigger {
+      appearance: none; width: 100%; height: 38px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-primary);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .btn-despill-trigger:hover { border-color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+    .despill-trigger-left { display: inline-flex; align-items: center; gap: 7px; }
+    .despill-status-pill {
+      display: none; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+      color: #059669; background-color: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 9999px;
+    }
+    .despill-status-pill.is-on { display: inline-flex; }
+    .despill-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: #10B981; }
+
+    /* 独立悬浮小窗（固定在左侧上方，绝不遮挡右侧证件照预览） */
+    .floating-popover {
+      display: none;
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      z-index: 70;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-pop);
+      flex-direction: column;
+      gap: 12px;
+    }
+    .floating-popover.is-open { display: flex; }
+
+    .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .pop-close {
+      appearance: none; border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px;
+      border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px; line-height: 1;
+    }
+    .pop-close:hover { background: #E2E8F0; color: #0F172A; }
+
+    .sv-box { position: relative; width: 100%; height: 132px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
     #svCanvas { width: 100%; height: 100%; display: block; }
     .sv-cursor {
       position: absolute; width: 12px; height: 12px; border-radius: 9999px;
@@ -182,66 +237,51 @@
     }
     .hex-input {
       width: 88px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
-      background-color: #FFFFFF; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+      background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
     }
-    .hex-input:focus { border-color: var(--emerald); }
+    .hex-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+    .quick-swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .quick-swatch-btn {
+      appearance: none; width: 24px; height: 24px; border-radius: 9999px; border: 1.5px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .quick-swatch-btn:hover { transform: scale(1.1); }
 
-    .seg-status {
-      display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
-      background-color: #F8FAFC; border: 1px solid #EAECEF; font-size: 12px; font-weight: 500;
-      color: var(--text-secondary); margin-bottom: 12px;
+    .pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
+    .btn-pop-ghost {
+      appearance: none; height: 34px; padding: 0 14px; border-radius: 9999px; border: 1px solid #E2E8F0;
+      background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
     }
-    .seg-status.is-ready { background-color: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.22); color: #065F46; }
-    .seg-dot { width: 7px; height: 7px; border-radius: 9999px; background-color: #10B981; flex-shrink: 0; }
-    .seg-status.is-loading .seg-dot { animation: segPulse 0.8s ease-in-out infinite alternate; }
-    @keyframes segPulse { from { opacity: 0.35; } to { opacity: 1; } }
+    .btn-pop-ghost:hover { background-color: #F8FAFC; color: var(--text-primary); }
+    .btn-pop-done {
+      appearance: none; height: 34px; padding: 0 18px; border-radius: 9999px; border: none;
+      background-color: #0F172A; color: #FFFFFF; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-pop-done:hover { background-color: #1E293B; }
 
-    .slider-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
-
-    /* 边缘去色吸管区 */
-    .despill-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background-color: #F8FAFC;
-      border: 1px solid #EAECEF;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .eyedropper-sample-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background-color: #F8FAFC; border: 1px solid #EAECEF; font-size: 12px; color: var(--text-secondary);
     }
-    .despill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .btn-eyedropper {
-      appearance: none; display: inline-flex; align-items: center; gap: 6px;
-      height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
-      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
-    }
-    .btn-eyedropper:hover { border-color: #10B981; color: #059669; }
-    .btn-eyedropper.is-active { background-color: #10B981; border-color: #10B981; color: #FFFFFF; }
-    .despill-sample { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
-    .btn-reset-sm {
-      appearance: none; border: none; background: transparent; color: var(--text-muted); font-family: inherit;
-      font-size: 12px; cursor: pointer; padding: 3px 6px; border-radius: 6px;
-    }
-    .btn-reset-sm:hover { background-color: #E2E8F0; color: var(--text-primary); }
+    .eyedropper-sample-bar.is-visible { display: flex; }
 
     /* 右侧固定高度舞台 + 导出区 */
     .preview-top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
     }
     .preview-hint { font-size: 12px; font-weight: 600; color: #475569; }
-    .stage-tools { display: inline-flex; align-items: center; gap: 8px; }
+    .stage-tools { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .view-badge {
-      display: none; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
-      color: #059669; background-color: rgba(16, 185, 129, 0.10); padding: 3px 10px; border-radius: 9999px;
+      display: none; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+      color: #059669; background-color: rgba(16, 185, 129, 0.10); padding: 3px 9px; border-radius: 9999px;
     }
     .view-badge.is-visible { display: inline-flex; }
     .btn-mini-pill {
       appearance: none; border: 1px solid #CBD5E1; background-color: #FFFFFF; color: var(--text-primary);
-      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px; cursor: pointer;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; transition: all 0.16s ease;
     }
+    .btn-mini-pill:hover { border-color: #94A3B8; background-color: #F8FAFC; }
     .btn-mini-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; }
 
     .preview-stage {
@@ -284,7 +324,6 @@
     #photoCanvas { width: 100%; height: 100%; display: block; object-fit: contain; }
     .guide-overlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
 
-    /* 吸管跟随放大镜圆环 */
     .eyedropper-loupe {
       position: fixed; z-index: 90; pointer-events: none; display: none;
       width: 44px; height: 44px; border-radius: 9999px;
@@ -300,12 +339,7 @@
     .toggle-guide { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
     .toggle-guide input { accent-color: #10B981; }
 
-    /* 右侧底部导出模块 */
-    .export-section {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid #F1F5F9;
-    }
+    .export-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #F1F5F9; }
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .btn-primary-em, .btn-secondary-dark {
       appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; font-family: inherit;
@@ -346,6 +380,7 @@
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .panel-card, .preview-card { padding: 18px 16px; }
       .export-grid { grid-template-columns: 1fr; }
+      .floating-popover { left: 10px; right: 10px; bottom: 10px; }
     }
   </style>
 </head>
@@ -486,18 +521,6 @@
                 <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义颜色</button>
               </div>
 
-              <!-- PS 风格自定义调色面板 -->
-              <div class="custom-color-panel" id="customColorPanel">
-                <div class="sv-box" id="svBox">
-                  <canvas id="svCanvas" width="260" height="126"></canvas>
-                  <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
-                </div>
-                <div class="hue-hex-row">
-                  <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
-                  <input type="text" class="hex-input" id="hexInput" value="#3B82F6" maxlength="7" aria-label="HEX色值" />
-                </div>
-              </div>
-
               <div class="seg-status" id="segStatus" style="display:none;">
                 <span class="seg-dot" aria-hidden="true"></span>
                 <span id="segStatusText">正在加载本地 AI 人像分割模型...</span>
@@ -518,28 +541,81 @@
                 <input type="range" class="range-input" id="featherRange" min="0" max="5" step="1" value="2" />
               </div>
 
-              <!-- 边缘去色吸管 -->
-              <div class="despill-box">
-                <div class="despill-top">
-                  <button type="button" class="btn-eyedropper" id="eyedropperBtn">
+              <!-- 一行紧凑触发按钮（独立悬浮精修窗） -->
+              <div class="despill-trigger-row">
+                <button type="button" class="btn-despill-trigger" id="despillPopoverBtn">
+                  <span class="despill-trigger-left">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="m2 22 1-1h3l9-9"></path>
                       <path d="M3 21v-3l9-9"></path>
                       <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
                     </svg>
-                    <span>吸取边缘残留色</span>
-                  </button>
-                  <div class="despill-sample">
-                    <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
-                    <span id="despillColorLabel">未吸取杂色</span>
-                    <button type="button" class="btn-reset-sm" id="despillResetBtn">重置</button>
-                  </div>
-                </div>
-                <div class="slider-row" style="margin-bottom:0;">
-                  <div class="slider-head"><span>边缘去色净化强度</span><span id="despillLabel">65%</span></div>
-                  <input type="range" class="range-input" id="despillRange" min="0" max="100" value="65" />
-                </div>
+                    <span>边缘杂色净化（去蓝边 / 吸管）</span>
+                  </span>
+                  <span class="despill-status-pill is-on" id="despillActiveBadge"><span class="despill-dot"></span>已启用</span>
+                </button>
               </div>
+            </div>
+          </div>
+
+          <!-- 独立悬浮小窗 1：PS 风格自定义背景调色 -->
+          <div class="floating-popover" id="customColorPopover" role="dialog" aria-label="自定义背景颜色">
+            <div class="pop-head">
+              <span class="pop-title">自定义背景颜色</span>
+              <button type="button" class="pop-close" id="closeColorPopBtn" aria-label="关闭">&times;</button>
+            </div>
+            <div class="sv-box" id="svBox">
+              <canvas id="svCanvas" width="260" height="132"></canvas>
+              <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
+            </div>
+            <div class="hue-hex-row">
+              <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
+              <input type="text" class="hex-input" id="hexInput" value="#3B82F6" maxlength="7" aria-label="HEX色值" />
+            </div>
+            <div class="quick-swatches">
+              <span style="font-size:12px;color:#64748B;">常用底色：</span>
+              <button type="button" class="quick-swatch-btn" data-swatch="#438EDB" style="background:#438EDB;" title="标准证件蓝"></button>
+              <button type="button" class="quick-swatch-btn" data-swatch="#1E3A8A" style="background:#1E3A8A;" title="深海蓝"></button>
+              <button type="button" class="quick-swatch-btn" data-swatch="#D9383A" style="background:#D9383A;" title="证件红"></button>
+              <button type="button" class="quick-swatch-btn" data-swatch="#FFFFFF" style="background:#FFFFFF;" title="纯白"></button>
+              <button type="button" class="quick-swatch-btn" data-swatch="#E2E8F0" style="background:#E2E8F0;" title="浅灰"></button>
+            </div>
+          </div>
+
+          <!-- 独立悬浮小窗 2：边缘杂色净化（非遮挡式，绝不挡住右侧预览） -->
+          <div class="floating-popover" id="despillPopover" role="dialog" aria-label="边缘杂色净化精修">
+            <div class="pop-head">
+              <span class="pop-title">边缘杂色净化（肤色保护已开启）</span>
+              <button type="button" class="pop-close" id="closeDespillPopBtn" aria-label="关闭">&times;</button>
+            </div>
+
+            <div class="pill-grid" id="despillModeGroup">
+              <button type="button" class="opt-pill is-active" data-dmode="blue">压低蓝色/青色边</button>
+              <button type="button" class="opt-pill" data-dmode="red">压低红色/品红边</button>
+              <button type="button" class="opt-pill" data-dmode="eyedropper" id="eyedropperModeBtn">吸管吸取杂色</button>
+            </div>
+
+            <div class="eyedropper-sample-bar" id="eyedropperSampleBar">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
+                <span id="despillColorLabel">请在右侧画布边缘点击吸取残留杂色</span>
+              </span>
+              <button type="button" class="btn-reset-sm" id="eyedropperRepickBtn">重新吸取</button>
+            </div>
+
+            <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-head"><span>边缘作用范围（仅轮廓外圈）</span><span id="edgeRadiusLabel">4 px</span></div>
+              <input type="range" class="range-input" id="edgeRadiusRange" min="1" max="12" step="1" value="4" />
+            </div>
+
+            <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-head"><span>杂色去饱和度（转中性灰黑）</span><span id="despillLabel">65%</span></div>
+              <input type="range" class="range-input" id="despillRange" min="0" max="100" step="1" value="65" />
+            </div>
+
+            <div class="pop-foot">
+              <button type="button" class="btn-pop-ghost" id="despillDefaultBtn">恢复默认</button>
+              <button type="button" class="btn-pop-done" id="despillDoneBtn">完成关闭</button>
             </div>
           </div>
         </section>
@@ -554,7 +630,14 @@
                   <span id="viewZoomText">视图 100%</span>
                   <button type="button" class="btn-mini-pill" id="resetViewBtn">还原 100%</button>
                 </span>
-                <button type="button" class="btn-mini-pill is-active" id="dragModeBtn" title="切换拖拽模式">构图移动</button>
+                <button type="button" class="btn-mini-pill" id="resetAllBtn" title="复位人像缩放、居中位置与视图倍率">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  <span>复位</span>
+                </button>
+                <button type="button" class="btn-mini-pill" id="dragModeBtn" title="切换拖拽模式">构图移动</button>
               </div>
             </div>
 
@@ -609,7 +692,7 @@
         <div class="faq-grid">
           <article class="faq-card">
             <h3 class="faq-q">在家对着白墙拍证件照需要注意什么？</h3>
-            <p class="faq-a">建议站在光线均匀的纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过本地 AI 人像分割自动换底，并配合「边缘收缩微调」「边缘柔和羽化」与「边缘去色吸管」精修发丝边缘。</p>
+            <p class="faq-a">建议站在光线均匀的纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过本地 AI 人像分割自动换底，并配合「边缘收缩微调」「边缘柔和羽化」与「边缘杂色净化」精修发丝边缘。</p>
           </article>
           <article class="faq-card">
             <h3 class="faq-q">6 寸相纸排版图怎么打印冲印？</h3>
@@ -647,10 +730,12 @@
         viewZoom: 1,
         viewX: 0,
         viewY: 0,
-        dragMode: "crop", // 'crop' | 'view'
-        eyedropperActive: false,
-        despillColor: null, // [r, g, b] | null
+        dragMode: "crop",
+        despillMode: "blue", // 'blue' | 'red' | 'eyedropper'
+        despillEdgePx: 4,
         despillStrength: 65,
+        despillColor: null,
+        eyedropperActive: false,
         rawImg: null,
         rawCanvas: null,
         rawPixels: null,
@@ -687,11 +772,13 @@
       const viewZoomBadge = document.getElementById("viewZoomBadge");
       const viewZoomText = document.getElementById("viewZoomText");
       const resetViewBtn = document.getElementById("resetViewBtn");
+      const resetAllBtn = document.getElementById("resetAllBtn");
       const dragModeBtn = document.getElementById("dragModeBtn");
 
       const customColorToggleBtn = document.getElementById("customColorToggleBtn");
       const customColorSwatch = document.getElementById("customColorSwatch");
-      const customColorPanel = document.getElementById("customColorPanel");
+      const customColorPopover = document.getElementById("customColorPopover");
+      const closeColorPopBtn = document.getElementById("closeColorPopBtn");
       const svBox = document.getElementById("svBox");
       const svCanvas = document.getElementById("svCanvas");
       const svCtx = svCanvas.getContext("2d");
@@ -699,13 +786,22 @@
       const hueRange = document.getElementById("hueRange");
       const hexInput = document.getElementById("hexInput");
 
-      const eyedropperBtn = document.getElementById("eyedropperBtn");
+      const despillPopoverBtn = document.getElementById("despillPopoverBtn");
+      const despillActiveBadge = document.getElementById("despillActiveBadge");
+      const despillPopover = document.getElementById("despillPopover");
+      const closeDespillPopBtn = document.getElementById("closeDespillPopBtn");
+      const despillModeGroup = document.getElementById("despillModeGroup");
+      const eyedropperSampleBar = document.getElementById("eyedropperSampleBar");
+      const eyedropperRepickBtn = document.getElementById("eyedropperRepickBtn");
       const eyedropperLoupe = document.getElementById("eyedropperLoupe");
       const despillSwatch = document.getElementById("despillSwatch");
       const despillColorLabel = document.getElementById("despillColorLabel");
-      const despillResetBtn = document.getElementById("despillResetBtn");
+      const edgeRadiusRange = document.getElementById("edgeRadiusRange");
+      const edgeRadiusLabel = document.getElementById("edgeRadiusLabel");
       const despillRange = document.getElementById("despillRange");
       const despillLabel = document.getElementById("despillLabel");
+      const despillDefaultBtn = document.getElementById("despillDefaultBtn");
+      const despillDoneBtn = document.getElementById("despillDoneBtn");
 
       function setStatus(mode, text) {
         if (!segStatus || !segStatusText) return;
@@ -729,24 +825,60 @@
         return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
       }
 
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (max === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        return [h, s, l];
+      }
+
+      function hslToRgb(h, s, l) {
+        if (s === 0) {
+          const v = Math.round(l * 255);
+          return [v, v, v];
+        }
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        const hk = h / 360;
+        return [
+          Math.round(hue2rgb(p, q, hk + 1 / 3) * 255),
+          Math.round(hue2rgb(p, q, hk) * 255),
+          Math.round(hue2rgb(p, q, hk - 1 / 3) * 255)
+        ];
+      }
+
       function hsvToRgb(h, s, v) {
         const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
         return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
       }
 
-      // PS 调色板渲染
+      // PS 调色板悬浮窗
       let curHue = 217, curSat = 0.76, curVal = 0.96;
       function drawSvPalette() {
         const w = svCanvas.width, h = svCanvas.height;
         svCtx.fillStyle = `hsl(${curHue}, 100%, 50%)`;
         svCtx.fillRect(0, 0, w, h);
-
         const whiteGrad = svCtx.createLinearGradient(0, 0, w, 0);
         whiteGrad.addColorStop(0, "rgba(255,255,255,1)");
         whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
         svCtx.fillStyle = whiteGrad;
         svCtx.fillRect(0, 0, w, h);
-
         const blackGrad = svCtx.createLinearGradient(0, 0, 0, h);
         blackGrad.addColorStop(0, "rgba(0,0,0,0)");
         blackGrad.addColorStop(1, "rgba(0,0,0,1)");
@@ -794,12 +926,107 @@
 
       hexInput.addEventListener("input", () => {
         const v = hexInput.value.trim();
-        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
-          applyCustomHex(v.toUpperCase());
-        }
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) applyCustomHex(v.toUpperCase());
       });
 
+      customColorPopover.querySelectorAll(".quick-swatch-btn").forEach((sw) => {
+        sw.addEventListener("click", () => applyCustomHex(sw.dataset.swatch));
+      });
+
+      closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
       drawSvPalette();
+
+      // 边缘杂色净化悬浮窗控制
+      function updateDespillBadge() {
+        const active = state.despillStrength > 0 && (state.despillMode !== "eyedropper" || Boolean(state.despillColor));
+        despillActiveBadge.classList.toggle("is-on", active);
+      }
+
+      function setEyedropperActive(on) {
+        state.eyedropperActive = on;
+        previewStage.classList.toggle("is-eyedropper", on);
+        if (!on) eyedropperLoupe.classList.remove("is-visible");
+      }
+
+      despillPopoverBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        customColorPopover.classList.remove("is-open");
+        despillPopover.classList.toggle("is-open");
+      });
+
+      closeDespillPopBtn.addEventListener("click", () => {
+        setEyedropperActive(false);
+        despillPopover.classList.remove("is-open");
+      });
+
+      despillDoneBtn.addEventListener("click", () => {
+        setEyedropperActive(false);
+        despillPopover.classList.remove("is-open");
+      });
+
+      despillModeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        despillModeGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.despillMode = btn.dataset.dmode;
+        if (state.despillMode === "eyedropper") {
+          eyedropperSampleBar.classList.add("is-visible");
+          setEyedropperActive(true);
+        } else {
+          eyedropperSampleBar.classList.remove("is-visible");
+          setEyedropperActive(false);
+        }
+        updateDespillBadge();
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      eyedropperRepickBtn.addEventListener("click", () => {
+        setEyedropperActive(true);
+      });
+
+      edgeRadiusRange.addEventListener("input", () => {
+        state.despillEdgePx = Number(edgeRadiusRange.value);
+        edgeRadiusLabel.textContent = `${state.despillEdgePx} px`;
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      despillRange.addEventListener("input", () => {
+        state.despillStrength = Number(despillRange.value);
+        despillLabel.textContent = `${state.despillStrength}%`;
+        updateDespillBadge();
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      despillDefaultBtn.addEventListener("click", () => {
+        state.despillMode = "blue";
+        state.despillEdgePx = 4;
+        state.despillStrength = 65;
+        state.despillColor = null;
+        edgeRadiusRange.value = "4";
+        edgeRadiusLabel.textContent = "4 px";
+        despillRange.value = "65";
+        despillLabel.textContent = "65%";
+        despillSwatch.style.background = "transparent";
+        despillColorLabel.textContent = "请在右侧画布边缘点击吸取残留杂色";
+        eyedropperSampleBar.classList.remove("is-visible");
+        setEyedropperActive(false);
+        despillModeGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b.dataset.dmode === "blue"));
+        updateDespillBadge();
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      // 点击外部自动关闭悬浮窗（使用吸管时不关闭）
+      document.addEventListener("click", (e) => {
+        if (customColorPopover.classList.contains("is-open") &&
+            !customColorPopover.contains(e.target) &&
+            !customColorToggleBtn.contains(e.target)) {
+          customColorPopover.classList.remove("is-open");
+        }
+      });
 
       // 自适应固定舞台尺寸内的裁剪框比例
       function updateCropBoxAspect() {
@@ -824,11 +1051,24 @@
         viewZoomBadge.classList.toggle("is-visible", state.viewZoom > 1.01);
       }
 
-      resetViewBtn.addEventListener("click", () => {
+      function resetViewOnly() {
         state.viewZoom = 1;
         state.viewX = 0;
         state.viewY = 0;
         updateViewTransform();
+      }
+
+      resetViewBtn.addEventListener("click", resetViewOnly);
+
+      // 一键复位：人像缩放 100%、居中 (0,0)、视图倍率 100%
+      resetAllBtn.addEventListener("click", () => {
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        zoomRange.value = "100";
+        zoomLabel.textContent = "100%";
+        resetViewOnly();
+        renderCanvas();
       });
 
       dragModeBtn.addEventListener("click", () => {
@@ -1017,7 +1257,7 @@
         return out;
       }
 
-      // 高精度人像合成 + 过渡带去色溢 + 边缘去色吸管全局净化
+      // 高精度人像合成 + 边缘定向去饱和（含肤色 Hue 5°~45° 保护）
       function buildProcessedImage() {
         if (!state.rawImg || !state.rawCanvas) { state.processedCanvas = null; return; }
         if (state.bg === "original" || !state.rawAlpha) { state.processedCanvas = state.rawCanvas; return; }
@@ -1033,24 +1273,20 @@
         let alpha = morphAlpha(state.rawAlpha, sw, sh, state.shrink);
         alpha = blurAlpha(alpha, sw, sh, state.feather);
 
-        // 若启用了边缘去色吸管，计算内外 3px 轮廓过渡环
+        const useDespill = state.despillStrength > 0 && (state.despillMode !== "eyedropper" || Boolean(state.despillColor));
         let edgeDilated = null, edgeEroded = null;
-        if (state.despillColor && state.despillStrength > 0) {
-          edgeDilated = morphAlpha(alpha, sw, sh, 3);
-          edgeEroded = morphAlpha(alpha, sw, sh, -3);
+        if (useDespill) {
+          edgeDilated = morphAlpha(alpha, sw, sh, state.despillEdgePx);
+          edgeEroded = morphAlpha(alpha, sw, sh, -state.despillEdgePx);
         }
 
         const [tr, tg, tb] = hexToRgb(state.bg);
-        const [sr, sg, sb] = state.bgColorDetected;
-        const isBlueBg = sb > sr + 18 && sb > sg + 12;
-        const isRedBg = sr > sg + 18 && sr > sb + 18;
-        const hasEye = Boolean(state.despillColor && state.despillStrength > 0);
+        const despillStr = state.despillStrength / 100;
         const [er, eg, eb] = state.despillColor || [0, 0, 0];
-        const eyeStr = state.despillStrength / 100;
 
         for (let i = 0; i < alpha.length; i++) {
           const i4 = i * 4;
-          let a = alpha[i];
+          const a = alpha[i];
 
           if (a <= 0.01) {
             out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
@@ -1058,35 +1294,45 @@
           }
 
           let r = pix[i4], g = pix[i4 + 1], b = pix[i4 + 2];
-          const inEdgeRing = hasEye && ((edgeDilated[i] - edgeEroded[i]) > 0.08 || (a > 0.02 && a < 0.98));
 
-          if (a >= 0.99 && !inEdgeRing) {
+          // 仅在最外圈指定像素宽度的边缘环内生效，核心内部权重严格为 0
+          const isEdgeRing = useDespill && ((edgeDilated[i] - edgeEroded[i]) > 0.06 || (a > 0.02 && a < 0.98)) && edgeEroded[i] < 0.96;
+
+          if (a >= 0.99 && !isEdgeRing) {
             out[i4] = r; out[i4 + 1] = g; out[i4 + 2] = b; out[i4 + 3] = 255;
             continue;
           }
 
-          // 自动去色溢
-          if (a > 0.15 && a < 0.85) {
-            const strength = (1 - a) * 0.85;
-            if (isBlueBg && b > Math.max(r, g)) {
-              const targetB = Math.max(r, g);
-              b = b * (1 - strength) + targetB * strength;
-            } else if (isRedBg && r > Math.max(g, b)) {
-              const targetR = Math.max(g, b);
-              r = r * (1 - strength) + targetR * strength;
-            }
-          }
+          if (isEdgeRing) {
+            const [hue, sat, lum] = rgbToHsl(r, g, b);
+            // 内置肤色保护：排除暖调肤色色相区间 (Hue 5° ~ 45°)
+            const isSkin = hue >= 5 && hue <= 45 && sat > 0.12;
+            if (!isSkin && sat > 0.06) {
+              let matchWeight = 0;
+              if (state.despillMode === "blue") {
+                if (hue >= 165 && hue <= 270) {
+                  // 越接近标准青/蓝，匹配权重越高
+                  const distCenter = Math.abs(hue - 215) / 55;
+                  matchWeight = Math.max(0.25, 1 - distCenter * 0.65);
+                }
+              } else if (state.despillMode === "red") {
+                if (hue < 5 || hue >= 320) {
+                  matchWeight = 0.95;
+                }
+              } else if (state.despillMode === "eyedropper" && state.despillColor) {
+                const dist = Math.hypot(r - er, g - eg, b - eb);
+                if (dist < 115) {
+                  matchWeight = 1 - dist / 115;
+                }
+              }
 
-          // 边缘去色吸管：仅在轮廓过渡环内全局识别并剥离目标杂色
-          if (inEdgeRing) {
-            const dist = Math.hypot(r - er, g - eg, b - eb);
-            if (dist < 105) {
-              const sim = (1 - dist / 105) * eyeStr;
-              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-              r = r * (1 - sim * 0.7) + luma * (sim * 0.7);
-              g = g * (1 - sim * 0.7) + luma * (sim * 0.7);
-              b = b * (1 - sim * 0.7) + luma * (sim * 0.7);
-              a = Math.max(0, a * (1 - sim * 0.85));
+              if (matchWeight > 0) {
+                const drop = despillStr * matchWeight;
+                const newSat = sat * (1 - drop);
+                // 压低边缘光晕亮度使其自然转化为中性灰或深黑
+                const newLum = lum * (1 - drop * 0.22);
+                [r, g, b] = hslToRgb(hue, newSat, newLum);
+              }
             }
           }
 
@@ -1155,10 +1401,11 @@
         if (!btn) return;
         document.querySelectorAll("#bgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         if (btn.dataset.bg === "custom") {
-          customColorPanel.classList.add("is-open");
+          despillPopover.classList.remove("is-open");
+          customColorPopover.classList.add("is-open");
           state.bg = state.customHex;
         } else {
-          customColorPanel.classList.remove("is-open");
+          customColorPopover.classList.remove("is-open");
           state.bg = btn.dataset.bg;
         }
         await prepareSegmentationIfNeeded();
@@ -1186,31 +1433,6 @@
         renderCanvas();
       });
 
-      // 边缘去色吸管控制
-      eyedropperBtn.addEventListener("click", () => {
-        state.eyedropperActive = !state.eyedropperActive;
-        eyedropperBtn.classList.toggle("is-active", state.eyedropperActive);
-        previewStage.classList.toggle("is-eyedropper", state.eyedropperActive);
-        if (!state.eyedropperActive) eyedropperLoupe.classList.remove("is-visible");
-      });
-
-      despillRange.addEventListener("input", () => {
-        state.despillStrength = Number(despillRange.value);
-        despillLabel.textContent = `${state.despillStrength}%`;
-        if (state.despillColor) {
-          buildProcessedImage();
-          renderCanvas();
-        }
-      });
-
-      despillResetBtn.addEventListener("click", () => {
-        state.despillColor = null;
-        despillSwatch.style.background = "transparent";
-        despillColorLabel.textContent = "未吸取杂色";
-        buildProcessedImage();
-        renderCanvas();
-      });
-
       function sampleCanvasPixelAt(clientX, clientY) {
         const rect = photoCanvas.getBoundingClientRect();
         if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
@@ -1223,10 +1445,7 @@
       previewStage.addEventListener("pointermove", (e) => {
         if (!state.eyedropperActive) return;
         const rgb = sampleCanvasPixelAt(e.clientX, e.clientY);
-        if (!rgb) {
-          eyedropperLoupe.classList.remove("is-visible");
-          return;
-        }
+        if (!rgb) { eyedropperLoupe.classList.remove("is-visible"); return; }
         eyedropperLoupe.style.left = `${e.clientX}px`;
         eyedropperLoupe.style.top = `${e.clientY}px`;
         eyedropperLoupe.style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
@@ -1275,23 +1494,15 @@
         e.target.value = "";
       });
 
-      // 滚轮视图放大 100%~400% + 空格/视图平移 + 构图移动
       let spaceDown = false;
-      window.addEventListener("keydown", (e) => {
-        if (e.code === "Space" && e.target.tagName !== "INPUT") spaceDown = true;
-      });
-      window.addEventListener("keyup", (e) => {
-        if (e.code === "Space") spaceDown = false;
-      });
+      window.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "INPUT") spaceDown = true; });
+      window.addEventListener("keyup", (e) => { if (e.code === "Space") spaceDown = false; });
 
       previewStage.addEventListener("wheel", (e) => {
         e.preventDefault();
         const next = Math.min(4.0, Math.max(1.0, state.viewZoom + (e.deltaY < 0 ? 0.2 : -0.2)));
         state.viewZoom = Number(next.toFixed(2));
-        if (state.viewZoom <= 1.0) {
-          state.viewX = 0;
-          state.viewY = 0;
-        }
+        if (state.viewZoom <= 1.0) { state.viewX = 0; state.viewY = 0; }
         updateViewTransform();
       }, { passive: false });
 
@@ -1303,11 +1514,9 @@
             state.despillColor = rgb;
             const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
             despillSwatch.style.background = hex;
-            despillColorLabel.textContent = hex;
-            state.eyedropperActive = false;
-            eyedropperBtn.classList.remove("is-active");
-            previewStage.classList.remove("is-eyedropper");
-            eyedropperLoupe.classList.remove("is-visible");
+            despillColorLabel.textContent = `已吸取 ${hex}`;
+            setEyedropperActive(false);
+            updateDespillBadge();
             buildProcessedImage();
             renderCanvas();
           }
@@ -1406,6 +1615,7 @@
       });
 
       window.addEventListener("resize", updateCropBoxAspect);
+      updateDespillBadge();
       renderCanvas();
       updateViewTransform();
     })();

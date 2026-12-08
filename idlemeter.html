@@ -1095,6 +1095,33 @@
       }
     }
   
+    /* 支持 ▾ 单列紧凑下拉菜单 */
+    .nav-dropdown-menu.is-support {
+      min-width: 196px;
+      grid-template-columns: 1fr;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .nav-support-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+    .nav-support-item:hover { background-color: #F8FAFC; }
+    .nav-support-icon {
+      width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; color: #64748B;
+    }
+    .nav-support-icon.is-emerald { color: #10B981; }
+    .nav-support-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .nav-support-title { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.35; }
+    .nav-support-sub { font-size: 11px; color: #64748B; line-height: 1.35; white-space: nowrap; }
     /* mobile-nav-direct-tools */
     @media (max-width: 768px) {
       .nav { height: 54px; gap: 8px; }
@@ -1194,7 +1221,40 @@
             </div>
           </div>
         </div>
-        <a class="nav-link" href="./help.html">帮助</a>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./support.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+            <a class="nav-support-item" href="./support.html" role="menuitem">
+              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">请开发者喝咖啡</span>
+                <span class="nav-support-sub">支持站点持续维护</span>
+              </span>
+            </a>
+          </div>
+        </div>
       </nav>
       <div class="nav-actions">
         <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
@@ -1598,6 +1658,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208g"></script>
+  <script src="./assets/site-search.js?v=20261208h"></script>
 </body>
 </html>

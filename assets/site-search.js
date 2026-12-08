@@ -109,6 +109,13 @@
       desc: "批量为图片叠加二维码、Logo 与水印元素并统一导出",
       url: "./batch-element-detail.html",
       keywords: "图片批量添加元素 批量加水印 批量加Logo 二维码 叠加元素"
+    },
+    {
+      name: "请开发者喝杯咖啡",
+      category: "网页端",
+      desc: "支持站内永久免费、无广告的本地效率工具持续维护与更新",
+      url: "./support.html",
+      keywords: "支持 赞赏 打赏 请喝咖啡 请开发者喝咖啡 捐赠 咖啡"
     }
   ];
 

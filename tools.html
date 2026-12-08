@@ -642,6 +642,16 @@
         padding: 0 16px;
       }
 
+      .nav-links {
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
       .nav {
         height: 54px;
       }
@@ -709,6 +719,7 @@
             </a>
           </div>
         </div>
+        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
         <a class="nav-link" href="./help.html">帮助</a>
       </nav>
       <a class="nav-contact-btn" href="./about.html">
@@ -861,6 +872,28 @@
           </div>
           <div class="tool-foot">
             <span class="tool-mode">网页版 / 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+
+        <!-- 6. 图片压缩/转PDF -->
+        <a class="tool-card" href="./image-compress-pdf.html" data-category="图片批处理">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-im">
+                <div class="thumb-im-head"><span>压缩至 200 KB 以内</span><span>-78%</span></div>
+                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 78%;"></div></div>
+                <div class="thumb-im-head"><span>多图合并转 PDF</span><span>A4 / 自适应</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+            <h2 class="tool-title">图片压缩 / 转 PDF</h2>
+            <p class="tool-sub">指定 KB 批量缩小体积、多图排序合并转 PDF</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">网页版</span>
             <span class="tool-free-badge">免费</span>
           </div>
         </a>

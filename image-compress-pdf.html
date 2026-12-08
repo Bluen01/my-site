@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>图片批量压缩缩小KB & 多图合并转PDF - 纯本地免费在线工具</title>
+  <meta name="description" content="纯浏览器本地免费工具，支持手机缩小图片KB、证件照压缩200KB以内、指定目标体积批量图片压缩，以及多张照片排序旋转合并生成标准PDF文件，所有处理均在本地完成。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-card: #E5E7EB;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --shadow-card: 0 20px 44px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-link.is-active {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 9999px;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 244px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 28px 0 24px;
+    }
+
+    /* 顶部隐私说明横幅 */
+    .privacy-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background-color: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .privacy-icon {
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    /* 主工具卡片 */
+    .tool-shell {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .mode-header {
+      padding: 20px 24px 18px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mode-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .mode-tabs {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background-color: #F1F5F9;
+      border: 1px solid #EAECEF;
+      border-radius: 9999px;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-tab.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22);
+    }
+
+    .mode-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .mode-panel.is-active {
+      display: block;
+    }
+
+    /* 目标体积控制区 */
+    .control-box {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kb-presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kb-pill {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .kb-pill:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .kb-pill.is-active {
+      background-color: #10B981;
+      border-color: #10B981;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .kb-custom-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kb-custom-row.is-visible {
+      display: flex;
+    }
+
+    .input-kb {
+      width: 130px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .input-kb:focus {
+      border-color: var(--emerald);
+    }
+
+    .btn-dark-sm {
+      appearance: none;
+      height: 38px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-dark-sm:hover {
+      background-color: #1E293B;
+    }
+
+    /* 上传区 */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 16px;
+      background-color: #F8FAFC;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.is-dragover {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-icon {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #10B981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drop-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .drop-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 列表顶栏与列表项 */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0 12px;
+    }
+
+    .list-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-emerald {
+      appearance: none;
+      height: 38px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 9999px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-emerald:hover {
+      background-color: var(--emerald-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-emerald:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      appearance: none;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      background-color: #FFFFFF;
+    }
+
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #EAECEF;
+      background-color: #F8FAFC;
+      flex-shrink: 0;
+    }
+
+    .file-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge-em {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .badge-page {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .row-ops {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+
+    /* 模式二 PDF 排版设置 */
+    .pdf-settings {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pdf-layout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pdf-radio-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      background-color: #F8FAFC;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .pdf-radio-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pdf-radio-card.is-selected {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+
+    .pdf-radio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pdf-radio-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .pdf-export-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .pdf-name-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background-color: #F8FAFC;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .pdf-name-input:focus {
+      border-color: var(--emerald);
+      background-color: #FFFFFF;
+    }
+
+    .btn-pdf-go {
+      height: 42px;
+      padding: 0 24px;
+    }
+
+    /* 底部简洁常见问题 */
+    .faq-section {
+      margin-top: 36px;
+    }
+
+    .faq-head {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .faq-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .faq-card.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .faq-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding: 24px 0 34px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .nav {
+        height: 54px;
+        gap: 8px;
+      }
+
+      .nav-links {
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-link {
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+
+      main {
+        padding: 18px 0 16px;
+      }
+
+      .mode-header {
+        padding: 16px;
+      }
+
+      .mode-tabs {
+        width: 100%;
+      }
+
+      .mode-tab {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+
+      .mode-panel {
+        padding: 16px;
+      }
+
+      .file-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .row-ops {
+        justify-content: flex-end;
+      }
+
+      .pdf-layout-grid,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-card.is-wide {
+        grid-column: auto;
+      }
+
+      .btn-pdf-go {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link is-active" href="./image-compress-pdf.html" aria-current="page">图片压缩/转PDF</a>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 顶部隐私说明横幅 -->
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>纯浏览器本地运算，所有图片仅在当前设备内存中处理，不上传任何服务器</span>
+      </div>
+
+      <section class="tool-shell" aria-label="图片批量压缩与转PDF工具">
+        <div class="mode-header">
+          <h1 class="mode-title">图片压缩与转 PDF 工作台</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换功能模式">
+            <button type="button" class="mode-tab is-active" data-mode="compress" role="tab" aria-selected="true">图片压缩 / 缩小 KB</button>
+            <button type="button" class="mode-tab" data-mode="pdf" role="tab" aria-selected="false">图片合并转 PDF</button>
+          </div>
+        </div>
+
+        <!-- 模式一：指定 KB 批量图片压缩 -->
+        <div class="mode-panel is-active" id="panelCompress">
+          <div class="control-box">
+            <div class="control-top">
+              <span class="control-label">目标压缩体积</span>
+              <div class="kb-presets" role="group" aria-label="选择目标体积">
+                <button type="button" class="kb-pill is-active" data-kb="200">200 KB 以内</button>
+                <button type="button" class="kb-pill" data-kb="500">500 KB 以内</button>
+                <button type="button" class="kb-pill" data-kb="1024">1 MB 以内</button>
+                <button type="button" class="kb-pill" data-kb="custom">自定义大小</button>
+              </div>
+            </div>
+            <div class="kb-custom-row" id="kbCustomRow">
+              <label for="customKbInput" class="control-label" style="font-weight:500;">目标上限 (KB)：</label>
+              <input type="number" class="input-kb" id="customKbInput" min="10" max="20480" value="300" />
+              <button type="button" class="btn-dark-sm" id="recompressBtn">应用并重新压缩</button>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="compressDropZone">
+            <input type="file" id="compressFileInput" accept="image/*" multiple aria-label="选择需要压缩的图片" />
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="drop-title">点击选择多张图片，或拖拽图片到此处</div>
+            <div class="drop-sub">兼容手机相册批量多选 · 支持 JPG / PNG / WebP · 智能二分法控体积</div>
+          </div>
+
+          <div class="list-toolbar" id="compressToolbar" style="display:none;">
+            <span class="list-count" id="compressCount">已处理 0 张图片</span>
+            <div class="list-actions">
+              <button type="button" class="btn-outline" id="compressClearBtn">清空列表</button>
+              <button type="button" class="btn-emerald" id="compressZipBtn">全部打包下载 (.zip)</button>
+            </div>
+          </div>
+
+          <div class="file-list" id="compressList"></div>
+        </div>
+
+        <!-- 模式二：多张图片合并转 PDF -->
+        <div class="mode-panel" id="panelPdf">
+          <div class="drop-zone" id="pdfDropZone">
+            <input type="file" id="pdfFileInput" accept="image/*" multiple aria-label="选择需要合并为PDF的图片" />
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <div class="drop-title">点击选择多张照片，或拖拽到此处合并为 PDF</div>
+            <div class="drop-sub">支持调整页面上下顺序与旋转 90° · 纯本地生成标准 PDF</div>
+          </div>
+
+          <div class="list-toolbar" id="pdfToolbar" style="display:none;">
+            <span class="list-count" id="pdfCount">共 0 页</span>
+            <div class="list-actions">
+              <button type="button" class="btn-outline" id="pdfClearBtn">清空列表</button>
+            </div>
+          </div>
+
+          <div class="file-list" id="pdfList"></div>
+
+          <div class="pdf-settings" id="pdfSettings" style="display:none;">
+            <div class="pdf-layout-grid" role="radiogroup" aria-label="PDF页面尺寸">
+              <label class="pdf-radio-card is-selected">
+                <input type="radio" name="pdfPageMode" value="fit" checked />
+                <span class="pdf-radio-title">自适应原图尺寸（无白边）</span>
+                <span class="pdf-radio-desc">每页严格匹配图片宽高比，适合截图、长图、聊天记录与电子票据。</span>
+              </label>
+              <label class="pdf-radio-card">
+                <input type="radio" name="pdfPageMode" value="a4" />
+                <span class="pdf-radio-title">标准 A4 纸张（自动居中）</span>
+                <span class="pdf-radio-desc">统一输出标准 A4 竖版页面，图片等比居中留白，适合打印与正式材料。</span>
+              </label>
+            </div>
+
+            <div class="pdf-export-bar">
+              <div class="pdf-name-wrap">
+                <label for="pdfFilenameInput" class="control-label" style="white-space:nowrap;">文件名：</label>
+                <input type="text" class="pdf-name-input" id="pdfFilenameInput" />
+              </div>
+              <button type="button" class="btn-emerald btn-pdf-go" id="generatePdfBtn">生成并下载 PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部常见问题说明 -->
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 class="faq-head" id="faq-heading">常见问题</h2>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <h3 class="faq-q">手机相册照片太大怎么缩小到 200KB 以内？</h3>
+            <p class="faq-a">切换到「图片压缩 / 缩小 KB」模式，保持默认「200 KB 以内」目标，直接从手机相册多选照片即可。本地算法会自动二分调节画质并按需微调分辨率，确保导出文件不超过 200KB。</p>
+          </article>
+          <article class="faq-card">
+            <h3 class="faq-q">如何把多张证件或发票照片合成一个 PDF 文件？</h3>
+            <p class="faq-a">切换到「图片合并转 PDF」模式，一次选入多张照片后，通过每行右侧的上移、下移与旋转 90° 按钮排好顺序，选择「自适应原图尺寸」或「标准 A4 纸张」，点击「生成并下载 PDF」即可。</p>
+          </article>
+          <article class="faq-card is-wide">
+            <h3 class="faq-q">处理后的图片会保存到云端吗？</h3>
+            <p class="faq-a">不会。所有压缩、旋转、ZIP 打包与 PDF 封装全部通过浏览器原生 Canvas 与二进制组装在本地内存中完成，不向任何服务器上传或留存您的图片文件。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // 模式切换
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      const panelCompress = document.getElementById("panelCompress");
+      const panelPdf = document.getElementById("panelPdf");
+
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const mode = tab.dataset.mode;
+          modeTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          panelCompress.classList.toggle("is-active", mode === "compress");
+          panelPdf.classList.toggle("is-active", mode === "pdf");
+        });
+      });
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function readImageElement(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("图片读取失败"));
+          };
+          img.src = url;
+        });
+      }
+
+      function canvasToJpegBlob(canvas, quality) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
+        });
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      // ================== 模式一：指定 KB 批量图片压缩 ==================
+      let targetKb = 200;
+      const compressItems = [];
+
+      const kbPills = document.querySelectorAll(".kb-pill");
+      const kbCustomRow = document.getElementById("kbCustomRow");
+      const customKbInput = document.getElementById("customKbInput");
+      const recompressBtn = document.getElementById("recompressBtn");
+      const compressDropZone = document.getElementById("compressDropZone");
+      const compressFileInput = document.getElementById("compressFileInput");
+      const compressToolbar = document.getElementById("compressToolbar");
+      const compressCount = document.getElementById("compressCount");
+      const compressList = document.getElementById("compressList");
+      const compressClearBtn = document.getElementById("compressClearBtn");
+      const compressZipBtn = document.getElementById("compressZipBtn");
+
+      async function compressToTargetKb(file, kbLimit) {
+        const targetBytes = Math.max(10, kbLimit) * 1024;
+        const img = await readImageElement(file);
+
+        // 生成缩略图 URL
+        const thumbUrl = URL.createObjectURL(file);
+
+        if (file.size <= targetBytes) {
+          return {
+            name: file.name,
+            origSize: file.size,
+            outSize: file.size,
+            outBlob: file,
+            thumbUrl,
+            alreadyOk: true
+          };
+        }
+
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        function renderScaled(width, height) {
+          canvas.width = Math.max(1, Math.round(width));
+          canvas.height = Math.max(1, Math.round(height));
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+
+        let bestBlob = null;
+        for (let step = 0; step < 8; step++) {
+          renderScaled(w, h);
+
+          // 先测最低画质 0.15 是否满足
+          const lowBlob = await canvasToJpegBlob(canvas, 0.15);
+          if (lowBlob && lowBlob.size <= targetBytes) {
+            let lo = 0.15;
+            let hi = 0.92;
+            bestBlob = lowBlob;
+            for (let iter = 0; iter < 7; iter++) {
+              const mid = (lo + hi) / 2;
+              const probe = await canvasToJpegBlob(canvas, mid);
+              if (probe && probe.size <= targetBytes) {
+                bestBlob = probe;
+                lo = mid;
+              } else {
+                hi = mid;
+              }
+            }
+            break;
+          }
+
+          bestBlob = lowBlob;
+          if (w <= 120 && h <= 120) break;
+          w *= 0.85;
+          h *= 0.85;
+        }
+
+        const baseName = file.name.replace(/\.[^.]+$/, "");
+        return {
+          name: `${baseName}_compressed.jpg`,
+          origSize: file.size,
+          outSize: bestBlob ? bestBlob.size : file.size,
+          outBlob: bestBlob || file,
+          thumbUrl,
+          alreadyOk: false
+        };
+      }
+
+      function renderCompressList() {
+        compressList.innerHTML = "";
+        const hasItems = compressItems.length > 0;
+        compressToolbar.style.display = hasItems ? "flex" : "none";
+        compressCount.textContent = `已处理 ${compressItems.length} 张图片`;
+
+        compressItems.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "file-row";
+
+          const left = document.createElement("div");
+          left.className = "file-left";
+
+          const thumb = document.createElement("img");
+          thumb.className = "file-thumb";
+          thumb.src = item.thumbUrl;
+          thumb.alt = item.name;
+
+          const info = document.createElement("div");
+          info.className = "file-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "file-name";
+          nameEl.textContent = item.name;
+
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+
+          const sizeSpan = document.createElement("span");
+          sizeSpan.textContent = `${formatSize(item.origSize)} → ${formatSize(item.outSize)}`;
+
+          const badge = document.createElement("span");
+          badge.className = "badge-em";
+          if (item.alreadyOk) {
+            badge.textContent = "已符合目标大小";
+          } else {
+            const pct = Math.max(1, Math.round((1 - item.outSize / item.origSize) * 100));
+            badge.textContent = `-${pct}%`;
+          }
+
+          meta.appendChild(sizeSpan);
+          meta.appendChild(badge);
+          info.appendChild(nameEl);
+          info.appendChild(meta);
+          left.appendChild(thumb);
+          left.appendChild(info);
+
+          const ops = document.createElement("div");
+          ops.className = "row-ops";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn-dark-sm";
+          saveBtn.textContent = "保存图片";
+          saveBtn.addEventListener("click", () => {
+            triggerDownload(item.outBlob, item.name);
+          });
+
+          ops.appendChild(saveBtn);
+          row.appendChild(left);
+          row.appendChild(ops);
+          compressList.appendChild(row);
+        });
+      }
+
+      async function handleCompressFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        if (files.length === 0) return;
+
+        for (const f of files) {
+          try {
+            const res = await compressToTargetKb(f, targetKb);
+            res.sourceFile = f;
+            compressItems.push(res);
+          } catch {}
+        }
+        renderCompressList();
+      }
+
+      async function recompressAll() {
+        if (compressItems.length === 0) return;
+        for (let i = 0; i < compressItems.length; i++) {
+          const old = compressItems[i];
+          if (!old.sourceFile) continue;
+          const res = await compressToTargetKb(old.sourceFile, targetKb);
+          res.sourceFile = old.sourceFile;
+          URL.revokeObjectURL(old.thumbUrl);
+          compressItems[i] = res;
+        }
+        renderCompressList();
+      }
+
+      kbPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          kbPills.forEach((p) => p.classList.toggle("is-active", p === pill));
+          const val = pill.dataset.kb;
+          if (val === "custom") {
+            kbCustomRow.classList.add("is-visible");
+            const num = parseInt(customKbInput.value, 10);
+            if (num >= 10) targetKb = num;
+          } else {
+            kbCustomRow.classList.remove("is-visible");
+            targetKb = parseInt(val, 10);
+            recompressAll();
+          }
+        });
+      });
+
+      recompressBtn.addEventListener("click", () => {
+        const num = parseInt(customKbInput.value, 10);
+        targetKb = Number.isFinite(num) && num >= 10 ? num : 200;
+        customKbInput.value = String(targetKb);
+        recompressAll();
+      });
+
+      compressFileInput.addEventListener("change", (e) => {
+        handleCompressFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      compressDropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        compressDropZone.classList.add("is-dragover");
+      });
+      compressDropZone.addEventListener("dragleave", () => {
+        compressDropZone.classList.remove("is-dragover");
+      });
+      compressDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        compressDropZone.classList.remove("is-dragover");
+        handleCompressFiles(e.dataTransfer.files);
+      });
+
+      compressClearBtn.addEventListener("click", () => {
+        compressItems.forEach((it) => URL.revokeObjectURL(it.thumbUrl));
+        compressItems.length = 0;
+        renderCompressList();
+      });
+
+      // 纯原生 STORE 模式 ZIP 打包（零外部依赖）
+      const CRC32_TABLE = (() => {
+        const tbl = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          tbl[i] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      async function buildStoreZip(entries) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = encoder.encode(entry.name);
+          const dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const localHeader = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(localHeader);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          new Uint8Array(localHeader, 30).set(nameBytes);
+
+          localParts.push(new Uint8Array(localHeader), dataBytes);
+
+          const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(centralHeader);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(centralHeader, 46).set(nameBytes);
+
+          centralParts.push(new Uint8Array(centralHeader));
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+      }
+
+      compressZipBtn.addEventListener("click", async () => {
+        if (compressItems.length === 0) return;
+        compressZipBtn.disabled = true;
+        compressZipBtn.textContent = "正在打包...";
+        try {
+          const used = new Map();
+          const entries = compressItems.map((it) => {
+            const count = (used.get(it.name) || 0) + 1;
+            used.set(it.name, count);
+            const finalName = count === 1 ? it.name : it.name.replace(/(\.[^.]+)?$/, `_${count}$1`);
+            return { name: finalName, blob: it.outBlob };
+          });
+          const zipBlob = await buildStoreZip(entries);
+          triggerDownload(zipBlob, `批量压缩图片_${targetKb}KB.zip`);
+        } finally {
+          compressZipBtn.disabled = false;
+          compressZipBtn.textContent = "全部打包下载 (.zip)";
+        }
+      });
+
+      // ================== 模式二：多张图片合并转 PDF ==================
+      const pdfItems = [];
+      const pdfDropZone = document.getElementById("pdfDropZone");
+      const pdfFileInput = document.getElementById("pdfFileInput");
+      const pdfToolbar = document.getElementById("pdfToolbar");
+      const pdfCount = document.getElementById("pdfCount");
+      const pdfList = document.getElementById("pdfList");
+      const pdfClearBtn = document.getElementById("pdfClearBtn");
+      const pdfSettings = document.getElementById("pdfSettings");
+      const pdfFilenameInput = document.getElementById("pdfFilenameInput");
+      const generatePdfBtn = document.getElementById("generatePdfBtn");
+      const pdfRadioCards = document.querySelectorAll(".pdf-radio-card");
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      pdfFilenameInput.value = `合并文档_${dateStr}.pdf`;
+
+      pdfRadioCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          pdfRadioCards.forEach((c) => c.classList.toggle("is-selected", c === card));
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio) radio.checked = true;
+        });
+      });
+
+      function createSvgIcon(pathMarkup) {
+        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathMarkup}</svg>`;
+      }
+
+      function renderPdfList() {
+        pdfList.innerHTML = "";
+        const has = pdfItems.length > 0;
+        pdfToolbar.style.display = has ? "flex" : "none";
+        pdfSettings.style.display = has ? "flex" : "none";
+        pdfCount.textContent = `共 ${pdfItems.length} 页`;
+
+        pdfItems.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "file-row";
+
+          const left = document.createElement("div");
+          left.className = "file-left";
+
+          const pageBadge = document.createElement("span");
+          pageBadge.className = "badge-page";
+          pageBadge.textContent = `第 ${idx + 1} 页`;
+
+          const thumb = document.createElement("img");
+          thumb.className = "file-thumb";
+          thumb.src = item.thumbUrl;
+          thumb.alt = item.name;
+          thumb.style.transform = `rotate(${item.rotation}deg)`;
+
+          const info = document.createElement("div");
+          info.className = "file-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "file-name";
+          nameEl.textContent = item.name;
+
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+          meta.textContent = `${item.width} × ${item.height} px · 旋转 ${item.rotation}°`;
+
+          info.appendChild(nameEl);
+          info.appendChild(meta);
+          left.appendChild(pageBadge);
+          left.appendChild(thumb);
+          left.appendChild(info);
+
+          const ops = document.createElement("div");
+          ops.className = "row-ops";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "icon-btn";
+          upBtn.title = "上移";
+          upBtn.setAttribute("aria-label", "上移");
+          upBtn.innerHTML = createSvgIcon('<polyline points="18 15 12 9 6 15"></polyline>');
+          upBtn.addEventListener("click", () => {
+            if (idx === 0) return;
+            [pdfItems[idx - 1], pdfItems[idx]] = [pdfItems[idx], pdfItems[idx - 1]];
+            renderPdfList();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "icon-btn";
+          downBtn.title = "下移";
+          downBtn.setAttribute("aria-label", "下移");
+          downBtn.innerHTML = createSvgIcon('<polyline points="6 9 12 15 18 9"></polyline>');
+          downBtn.addEventListener("click", () => {
+            if (idx === pdfItems.length - 1) return;
+            [pdfItems[idx + 1], pdfItems[idx]] = [pdfItems[idx], pdfItems[idx + 1]];
+            renderPdfList();
+          });
+
+          const rotBtn = document.createElement("button");
+          rotBtn.type = "button";
+          rotBtn.className = "icon-btn";
+          rotBtn.title = "旋转 90°";
+          rotBtn.setAttribute("aria-label", "旋转 90°");
+          rotBtn.innerHTML = createSvgIcon('<polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>');
+          rotBtn.addEventListener("click", () => {
+            item.rotation = (item.rotation + 90) % 360;
+            renderPdfList();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-btn";
+          delBtn.title = "删除";
+          delBtn.setAttribute("aria-label", "删除");
+          delBtn.innerHTML = createSvgIcon('<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>');
+          delBtn.addEventListener("click", () => {
+            URL.revokeObjectURL(item.thumbUrl);
+            pdfItems.splice(idx, 1);
+            renderPdfList();
+          });
+
+          ops.appendChild(upBtn);
+          ops.appendChild(downBtn);
+          ops.appendChild(rotBtn);
+          ops.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(ops);
+          pdfList.appendChild(row);
+        });
+      }
+
+      async function handlePdfFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        if (files.length === 0) return;
+
+        for (const f of files) {
+          try {
+            const img = await readImageElement(f);
+            pdfItems.push({
+              file: f,
+              name: f.name,
+              width: img.naturalWidth || img.width,
+              height: img.naturalHeight || img.height,
+              rotation: 0,
+              thumbUrl: URL.createObjectURL(f)
+            });
+          } catch {}
+        }
+        renderPdfList();
+      }
+
+      pdfFileInput.addEventListener("change", (e) => {
+        handlePdfFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      pdfDropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        pdfDropZone.classList.add("is-dragover");
+      });
+      pdfDropZone.addEventListener("dragleave", () => {
+        pdfDropZone.classList.remove("is-dragover");
+      });
+      pdfDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        pdfDropZone.classList.remove("is-dragover");
+        handlePdfFiles(e.dataTransfer.files);
+      });
+
+      pdfClearBtn.addEventListener("click", () => {
+        pdfItems.forEach((it) => URL.revokeObjectURL(it.thumbUrl));
+        pdfItems.length = 0;
+        renderPdfList();
+      });
+
+      async function renderRotatedJpegBytes(item) {
+        const img = await readImageElement(item.file);
+        const rot = item.rotation % 360;
+        const swap = rot === 90 || rot === 270;
+        const origW = img.naturalWidth || img.width;
+        const origH = img.naturalHeight || img.height;
+
+        // 限制单边最大 2400px 兼顾清晰度与体积
+        const maxSide = 2400;
+        const scale = Math.min(1, maxSide / Math.max(origW, origH));
+        const dw = Math.max(1, Math.round(origW * scale));
+        const dh = Math.max(1, Math.round(origH * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = swap ? dh : dw;
+        canvas.height = swap ? dw : dh;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+
+        const blob = await canvasToJpegBlob(canvas, 0.90);
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        return { bytes, width: canvas.width, height: canvas.height };
+      }
+
+      // 纯原生 JS 生成标准 PDF 1.4 二进制 Blob
+      async function buildPdfBlob(items, pageMode) {
+        const encoder = new TextEncoder();
+        const chunks = [];
+        const offsets = [0];
+        let byteLen = 0;
+
+        function pushBytes(u8) {
+          chunks.push(u8);
+          byteLen += u8.length;
+        }
+        function pushStr(str) {
+          pushBytes(encoder.encode(str));
+        }
+
+        pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+
+        const pageCount = items.length;
+        // 对象编号规划：
+        // 1: Catalog, 2: Pages
+        // 每页 i (0..N-1): pageId = 3 + i*3, contentId = 4 + i*3, imgId = 5 + i*3
+        const pageKids = [];
+        for (let i = 0; i < pageCount; i++) {
+          pageKids.push(`${3 + i * 3} 0 R`);
+        }
+
+        // Obj 1: Catalog
+        offsets[1] = byteLen;
+        pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+        // Obj 2: Pages
+        offsets[2] = byteLen;
+        pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${pageKids.join(" ")} ] /Count ${pageCount} >>\nendobj\n`);
+
+        for (let i = 0; i < pageCount; i++) {
+          const { bytes, width, height } = await renderRotatedJpegBytes(items[i]);
+
+          let pageW, pageH, drawW, drawH, drawX, drawY;
+          if (pageMode === "a4") {
+            pageW = 595.28;
+            pageH = 841.89;
+            const margin = 24;
+            const maxW = pageW - margin * 2;
+            const maxH = pageH - margin * 2;
+            const ratio = Math.min(maxW / width, maxH / height);
+            drawW = width * ratio;
+            drawH = height * ratio;
+            drawX = (pageW - drawW) / 2;
+            drawY = (pageH - drawH) / 2;
+          } else {
+            // 自适应原图尺寸（72pt基准下等比映射，避免超大坐标）
+            const ptScale = 72 / 96;
+            pageW = Number((width * ptScale).toFixed(2));
+            pageH = Number((height * ptScale).toFixed(2));
+            drawW = pageW;
+            drawH = pageH;
+            drawX = 0;
+            drawY = 0;
+          }
+
+          const pageId = 3 + i * 3;
+          const contentId = 4 + i * 3;
+          const imgId = 5 + i * 3;
+          const imgName = `Im${i + 1}`;
+
+          // Page Obj
+          offsets[pageId] = byteLen;
+          pushStr(
+            `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
+            `/Resources << /XObject << /${imgName} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`
+          );
+
+          // Content Stream Obj
+          const streamStr = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/${imgName} Do\nQ\n`;
+          offsets[contentId] = byteLen;
+          pushStr(`${contentId} 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`);
+
+          // Image XObject
+          offsets[imgId] = byteLen;
+          pushStr(
+            `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} ` +
+            `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`
+          );
+          pushBytes(bytes);
+          pushStr("\nendstream\nendobj\n");
+        }
+
+        const xrefStart = byteLen;
+        const totalObjs = 2 + pageCount * 3 + 1;
+        pushStr(`xref\n0 ${totalObjs}\n`);
+        pushStr("0000000000 65535 f \n");
+        for (let id = 1; id < totalObjs; id++) {
+          pushStr(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
+        }
+        pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        return new Blob(chunks, { type: "application/pdf" });
+      }
+
+      generatePdfBtn.addEventListener("click", async () => {
+        if (pdfItems.length === 0) return;
+        generatePdfBtn.disabled = true;
+        generatePdfBtn.textContent = "正在生成 PDF...";
+        try {
+          const modeEl = document.querySelector('input[name="pdfPageMode"]:checked');
+          const mode = modeEl ? modeEl.value : "fit";
+          const pdfBlob = await buildPdfBlob(pdfItems, mode);
+          let fname = pdfFilenameInput.value.trim() || `合并文档_${dateStr}.pdf`;
+          if (!fname.toLowerCase().endsWith(".pdf")) fname += ".pdf";
+          triggerDownload(pdfBlob, fname);
+        } finally {
+          generatePdfBtn.disabled = false;
+          generatePdfBtn.textContent = "生成并下载 PDF";
+        }
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

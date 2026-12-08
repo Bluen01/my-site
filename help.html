@@ -902,6 +902,16 @@
         padding: 0 16px;
       }
 
+      .nav-links {
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
       .nav {
         height: 54px;
       }
@@ -1012,6 +1022,7 @@
             </a>
           </div>
         </div>
+        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
         <a class="nav-link is-active" href="./help.html" aria-current="page">帮助</a>
       </nav>
       <a class="nav-contact-btn" href="./about.html">

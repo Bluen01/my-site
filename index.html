@@ -1015,6 +1015,16 @@
         padding: 0 16px;
       }
 
+      .nav-links {
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
       .nav {
         height: 54px;
       }
@@ -1366,6 +1376,7 @@
             </a>
           </div>
         </div>
+        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
         <a class="nav-link" href="./help.html">帮助</a>
       </nav>
       <a class="nav-contact-btn" href="./about.html">
@@ -1446,6 +1457,17 @@
         webUrl: "./idlemeter.html",
         theme: "emerald", // 视觉卡片采用纯净白底与翡翠绿(#10B981)清新进度卡片风格
         coverImage: ""
+      },
+      {
+        repo: null,
+        name: "图片压缩 / 转PDF",
+        subtitle: "指定 KB 压缩 · 多图合并转 PDF",
+        desc: "纯浏览器本地运行，支持证件照与照片智能控体积压缩至指定 KB（如 200KB），并支持多图排序旋转一键合并为标准 PDF。",
+        tags: ["指定KB压缩", "多图转PDF", "纯本地运算"],
+        detailUrl: "./image-compress-pdf.html",
+        webUrl: "./image-compress-pdf.html",
+        theme: "compress",
+        coverImage: ""
       }
     ];
 
@@ -1454,9 +1476,9 @@
     const INSTALL_NOTE = "支持 Windows 10/11 · 若浏览器拦截请点击‘保留’即可运行";
 
     const releaseState = TOOLS.map((tool) => ({
-      version: "检测版本中…",
+      version: tool.repo ? "检测版本中…" : "纯本地网页版",
       sizeText: "",
-      downloadUrl: `https://github.com/${tool.repo}/releases/latest`,
+      downloadUrl: tool.repo ? `https://github.com/${tool.repo}/releases/latest` : tool.detailUrl,
       isDirect: false
     }));
 
@@ -1707,6 +1729,7 @@
     }
 
     async function syncRelease(tool, index) {
+      if (!tool.repo) return;
       const fallbackUrl = `https://github.com/${tool.repo}/releases/latest`;
       const apiUrl = `https://api.github.com/repos/${tool.repo}/releases/latest`;
 

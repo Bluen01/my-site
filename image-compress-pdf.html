@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>图片批量压缩缩小KB & 多图合并转PDF - 纯本地免费在线工具</title>
-  <meta name="description" content="纯浏览器本地免费工具，支持手机缩小图片KB、证件照压缩200KB以内、指定目标体积批量图片压缩，以及多张照片排序旋转合并生成标准PDF文件，所有处理均在本地完成。" />
+  <title>图片 / GIF 压缩 &amp; 转 PDF - 纯本地免费在线工具</title>
+  <meta name="description" content="纯浏览器本地免费工具，支持批量缩小图片KB、GIF动图本地抽帧压缩与微信表情包瘦身、多图排序合并生成标准PDF文件，所有处理均在本地完成零上传。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -284,10 +284,10 @@
     }
 
     .mode-tabs {
-      display: inline-grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
       background-color: #F1F5F9;
       border: 1px solid #EAECEF;
       border-radius: 9999px;
@@ -299,9 +299,9 @@
       background: transparent;
       color: #475569;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 18px;
+      padding: 8px 15px;
       border-radius: 9999px;
       cursor: pointer;
       white-space: nowrap;
@@ -755,6 +755,306 @@
       padding: 0 24px;
     }
 
+    /* ================== GIF 动图压缩双栏工作台 ================== */
+    .gif-toast {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #065F46;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .gif-toast.is-visible { display: flex; }
+
+    .gif-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .gif-controls-col,
+    .gif-preview-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+    .gif-ctrl-card {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gif-drop-compact {
+      position: relative;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .gif-drop-compact:hover,
+    .gif-drop-compact.is-dragover {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.04);
+    }
+    .gif-drop-compact input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .gif-drop-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gif-drop-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .gif-drop-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gif-drop-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gif-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gif-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gif-group-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .gif-group-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .gif-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .gif-pill {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .gif-pill:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+    .gif-pill.is-active {
+      background-color: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .gif-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 恒定翡翠绿滑块（全状态无高亮） */
+    .gif-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 71%), #E2E8F0 var(--range-pct, 71%));
+      outline: none;
+      cursor: pointer;
+      margin: 4px 0;
+    }
+    .gif-range:hover, .gif-range:active, .gif-range:focus, .gif-range:focus-visible {
+      outline: none; box-shadow: none; filter: none;
+    }
+    .gif-range::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .gif-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4.5px; cursor: pointer;
+      box-shadow: none; filter: none;
+    }
+    .gif-range:hover::-webkit-slider-thumb, .gif-range:active::-webkit-slider-thumb, .gif-range:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .gif-range::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .gif-range::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .gif-range::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    /* 右侧 GIF 实时预览舞台 */
+    .gif-preview-stage {
+      position: relative;
+      height: 332px;
+      min-height: 332px;
+      border-radius: 16px;
+      border: 1px solid #DCE3EC;
+      background-color: #F1F5F9;
+      background-image:
+        linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
+        linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      padding: 46px 18px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gif-stage-badges {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .gif-stats-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.95);
+      border: 1px solid #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    }
+    .gif-stats-pct {
+      color: #10B981;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+    .gif-wechat-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(236, 253, 245, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 3.5px 9px;
+      border-radius: 9999px;
+    }
+    .gif-wechat-badge.is-visible { display: inline-flex; }
+    .gif-preview-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.18);
+      background-color: #FFFFFF;
+    }
+    .gif-stage-foot {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #475569;
+      background-color: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+    .gif-loading-mask {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background-color: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+    }
+    .gif-loading-mask.is-active { display: flex; }
+
+    .gif-export-row {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 10px;
+    }
+    .gif-export-row .btn-emerald,
+    .gif-export-row .btn-outline {
+      height: 42px;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .gif-workbench { grid-template-columns: 1fr; }
+      .gif-preview-stage { height: 280px; min-height: 280px; }
+    }
+
     /* 底部简洁常见问题 */
     .faq-section {
       margin-top: 36px;
@@ -850,11 +1150,18 @@
 
       .mode-tabs {
         width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .mode-tab {
-        padding: 9px 10px;
-        font-size: 13px;
+        padding: 8px 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .gif-export-row {
+        grid-template-columns: 1fr;
       }
 
       .mode-panel {
@@ -941,8 +1248,8 @@
             <div class="nav-dropdown-group">
               <div class="nav-dropdown-group-title">网页端在线工具</div>
               <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
-                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
+                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
               </a>
               <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
                 <span class="nav-dropdown-item-title">文字图文与壁纸</span>
@@ -1010,11 +1317,12 @@
         <span>纯浏览器本地运算，所有图片仅在当前设备内存中处理，不上传任何服务器</span>
       </div>
 
-      <section class="tool-shell" aria-label="图片批量压缩与转PDF工具">
+      <section class="tool-shell" aria-label="图片与GIF压缩及转PDF工具">
         <div class="mode-header">
-          <h1 class="mode-title">图片压缩与转 PDF 工作台</h1>
+          <h1 class="mode-title">图片 / GIF 压缩 &amp; 转 PDF</h1>
           <div class="mode-tabs" role="tablist" aria-label="切换功能模式">
             <button type="button" class="mode-tab is-active" data-mode="compress" role="tab" aria-selected="true">图片压缩 / 缩小 KB</button>
+            <button type="button" class="mode-tab" data-mode="gif" role="tab" aria-selected="false">GIF 动图压缩</button>
             <button type="button" class="mode-tab" data-mode="pdf" role="tab" aria-selected="false">图片合并转 PDF</button>
           </div>
         </div>
@@ -1062,7 +1370,109 @@
           <div class="file-list" id="compressList"></div>
         </div>
 
-        <!-- 模式二：多张图片合并转 PDF -->
+        <!-- 模式二：100% 本地 GIF 动图压缩 -->
+        <div class="mode-panel" id="panelGif">
+          <div class="gif-toast" id="gifAutoSwitchToast" role="status">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="gifAutoSwitchText">检测到 GIF 动图，已自动切换至「GIF 动图压缩」模式保留动画</span>
+          </div>
+
+          <div class="gif-workbench">
+            <!-- 左侧参数控制区 -->
+            <div class="gif-controls-col">
+              <div class="gif-ctrl-card">
+                <label class="gif-drop-compact" id="gifDropZone">
+                  <input type="file" id="gifFileInput" accept="image/gif,.gif" aria-label="选择需要压缩的 GIF 动图" />
+                  <span class="gif-drop-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                      <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                    </svg>
+                  </span>
+                  <span class="gif-drop-meta">
+                    <span class="gif-drop-title" id="gifFileTitle">点击选择或拖入本地 GIF 动图</span>
+                    <span class="gif-drop-sub" id="gifFileSub">当前加载内置动态示例 GIF，支持直接调节参数体验</span>
+                  </span>
+                </label>
+
+                <!-- 快捷预设 -->
+                <div class="gif-group">
+                  <div class="gif-group-head">
+                    <span class="gif-group-label">快捷预设</span>
+                  </div>
+                  <div class="gif-pill-row" id="gifPresetGroup" role="group" aria-label="GIF 压缩快捷预设">
+                    <button type="button" class="gif-pill is-active" data-preset="balanced">均衡压缩</button>
+                    <button type="button" class="gif-pill" data-preset="wechat">微信表情包 (&lt;1MB)</button>
+                    <button type="button" class="gif-pill" data-preset="extreme">极限瘦身</button>
+                  </div>
+                </div>
+
+                <!-- 尺寸缩放 -->
+                <div class="gif-group">
+                  <div class="gif-group-head">
+                    <span class="gif-group-label">尺寸缩放</span>
+                    <span class="gif-group-val" id="gifScaleText">80%</span>
+                  </div>
+                  <input type="range" class="gif-range" id="gifScaleRange" min="30" max="100" step="1" value="80" aria-label="GIF 尺寸缩放比例" />
+                </div>
+
+                <!-- 抽帧降频 -->
+                <div class="gif-group">
+                  <div class="gif-group-head">
+                    <span class="gif-group-label">抽帧降频</span>
+                    <span class="gif-hint">自动累加帧延迟，保持原速播放</span>
+                  </div>
+                  <div class="gif-pill-row" id="gifFrameStepGroup" role="group" aria-label="抽帧降频">
+                    <button type="button" class="gif-pill is-active" data-step="1">保留全帧</button>
+                    <button type="button" class="gif-pill" data-step="2">隔帧抽 1 (1/2)</button>
+                    <button type="button" class="gif-pill" data-step="3">三帧留 1 (1/3)</button>
+                  </div>
+                </div>
+
+                <!-- 色彩数量 -->
+                <div class="gif-group">
+                  <div class="gif-group-head">
+                    <span class="gif-group-label">色彩数量</span>
+                  </div>
+                  <div class="gif-pill-row" id="gifColorsGroup" role="group" aria-label="调色板色彩数量">
+                    <button type="button" class="gif-pill" data-colors="256">256色 (高画质)</button>
+                    <button type="button" class="gif-pill is-active" data-colors="128">128色 (推荐)</button>
+                    <button type="button" class="gif-pill" data-colors="64">64色 (轻量)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧实时预览舞台与导出 -->
+            <div class="gif-preview-col">
+              <div class="gif-preview-stage" id="gifPreviewStage">
+                <div class="gif-stage-badges">
+                  <span class="gif-stats-badge" id="gifStatsBadge">正在生成示例动图...</span>
+                  <span class="gif-wechat-badge" id="gifWechatBadge">符合微信表情包 &lt;1MB 规范</span>
+                </div>
+                <img class="gif-preview-img" id="gifPreviewImg" alt="压缩后的 GIF 实时循环预览" />
+                <div class="gif-stage-foot" id="gifStageFoot">本地逐帧重编码 · 零服务器上传</div>
+                <div class="gif-loading-mask" id="gifLoadingMask">正在本地逐帧压缩中...</div>
+              </div>
+
+              <div class="gif-export-row">
+                <button type="button" class="btn-emerald" id="gifDownloadBtn" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>下载压缩后的 GIF</span>
+                </button>
+                <button type="button" class="btn-outline" id="gifReselectBtn">重新选择动图</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式三：多张图片合并转 PDF -->
         <div class="mode-panel" id="panelPdf">
           <div class="drop-zone" id="pdfDropZone">
             <input type="file" id="pdfFileInput" accept="image/*" multiple aria-label="选择需要合并为PDF的图片" />
@@ -1139,23 +1549,32 @@
     </div>
   </footer>
 
+  <script src="./assets/gif-codec.js?v=20261208f"></script>
   <script>
     (() => {
       // 模式切换
       const modeTabs = document.querySelectorAll(".mode-tab");
       const panelCompress = document.getElementById("panelCompress");
+      const panelGif = document.getElementById("panelGif");
       const panelPdf = document.getElementById("panelPdf");
+
+      function switchMode(mode) {
+        modeTabs.forEach((t) => {
+          const active = t.dataset.mode === mode;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        panelCompress.classList.toggle("is-active", mode === "compress");
+        panelGif.classList.toggle("is-active", mode === "gif");
+        panelPdf.classList.toggle("is-active", mode === "pdf");
+        if (mode === "gif" && typeof ensureGifDemoLoaded === "function") {
+          ensureGifDemoLoaded();
+        }
+      }
 
       modeTabs.forEach((tab) => {
         tab.addEventListener("click", () => {
-          const mode = tab.dataset.mode;
-          modeTabs.forEach((t) => {
-            const active = t === tab;
-            t.classList.toggle("is-active", active);
-            t.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          panelCompress.classList.toggle("is-active", mode === "compress");
-          panelPdf.classList.toggle("is-active", mode === "pdf");
+          switchMode(tab.dataset.mode);
         });
       });
 
@@ -1351,10 +1770,20 @@
       }
 
       async function handleCompressFiles(fileList) {
-        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
-        if (files.length === 0) return;
+        const allFiles = Array.from(fileList || []).filter((f) => f.type.startsWith("image/") || /\.gif$/i.test(f.name));
+        if (allFiles.length === 0) return;
 
-        for (const f of files) {
+        const gifFile = allFiles.find((f) => f.type === "image/gif" || /\.gif$/i.test(f.name));
+        const staticFiles = allFiles.filter((f) => !(f.type === "image/gif" || /\.gif$/i.test(f.name)));
+
+        if (gifFile) {
+          switchMode("gif");
+          showGifAutoToast(`检测到 GIF 动图「${gifFile.name}」，已自动切换至「GIF 动图压缩」模式保留动画`);
+          loadGifFile(gifFile);
+        }
+
+        if (staticFiles.length === 0) return;
+        for (const f of staticFiles) {
           try {
             const res = await compressToTargetKb(f, targetKb);
             res.sourceFile = f;
@@ -1853,6 +2282,404 @@
           generatePdfBtn.textContent = "生成并下载 PDF";
         }
       });
+
+      // ================== 模式二：100% 本地 GIF 动图压缩 ==================
+      const gifState = {
+        preset: "balanced", // "balanced" | "wechat" | "extreme"
+        scalePct: 80,
+        frameStep: 1,       // 1 | 2 | 3
+        maxColors: 128,     // 256 | 128 | 64
+        maxLongSide: 0,     // 微信表情包预设限制长边 <= 280px
+        sourceName: "demo-animation.gif",
+        origBytes: 0,
+        origWidth: 0,
+        origHeight: 0,
+        frames: [],         // [{ rgba, width, height, delayMs }]
+        outBlob: null,
+        outUrl: "",
+        demoLoaded: false,
+        runId: 0
+      };
+
+      const gifDropZone = document.getElementById("gifDropZone");
+      const gifFileInput = document.getElementById("gifFileInput");
+      const gifFileTitle = document.getElementById("gifFileTitle");
+      const gifFileSub = document.getElementById("gifFileSub");
+      const gifScaleRange = document.getElementById("gifScaleRange");
+      const gifScaleText = document.getElementById("gifScaleText");
+      const gifStatsBadge = document.getElementById("gifStatsBadge");
+      const gifWechatBadge = document.getElementById("gifWechatBadge");
+      const gifPreviewImg = document.getElementById("gifPreviewImg");
+      const gifStageFoot = document.getElementById("gifStageFoot");
+      const gifLoadingMask = document.getElementById("gifLoadingMask");
+      const gifDownloadBtn = document.getElementById("gifDownloadBtn");
+      const gifReselectBtn = document.getElementById("gifReselectBtn");
+      const gifAutoSwitchToast = document.getElementById("gifAutoSwitchToast");
+      const gifAutoSwitchText = document.getElementById("gifAutoSwitchText");
+      let gifDebounceTimer = null;
+      let gifToastTimer = null;
+
+      function showGifAutoToast(msg) {
+        gifAutoSwitchText.textContent = msg;
+        gifAutoSwitchToast.classList.add("is-visible");
+        clearTimeout(gifToastTimer);
+        gifToastTimer = setTimeout(() => {
+          gifAutoSwitchToast.classList.remove("is-visible");
+        }, 4500);
+      }
+
+      function syncGifRangeTrack() {
+        const min = Number(gifScaleRange.min || 30);
+        const max = Number(gifScaleRange.max || 100);
+        const val = Number(gifScaleRange.value || 80);
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        gifScaleRange.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+      }
+
+      function computeGifTargetDims(longSideCap = gifState.maxLongSide) {
+        if (!gifState.origWidth || !gifState.origHeight) return { w: 0, h: 0 };
+        let w = Math.max(16, Math.round(gifState.origWidth * (gifState.scalePct / 100)));
+        let h = Math.max(16, Math.round(gifState.origHeight * (gifState.scalePct / 100)));
+        if (longSideCap > 0 && Math.max(w, h) > longSideCap) {
+          const r = longSideCap / Math.max(w, h);
+          w = Math.max(16, Math.round(w * r));
+          h = Math.max(16, Math.round(h * r));
+        }
+        return { w, h };
+      }
+
+      function updateGifScaleReadout() {
+        const { w, h } = computeGifTargetDims();
+        gifScaleText.textContent = w && h ? `${gifState.scalePct}% · ${w} × ${h} px` : `${gifState.scalePct}%`;
+        syncGifRangeTrack();
+      }
+
+      function syncGifControlPills() {
+        document.querySelectorAll("#gifPresetGroup button").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.preset === gifState.preset);
+        });
+        document.querySelectorAll("#gifFrameStepGroup button").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.step) === gifState.frameStep);
+        });
+        document.querySelectorAll("#gifColorsGroup button").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.colors) === gifState.maxColors);
+        });
+        gifScaleRange.value = String(gifState.scalePct);
+        updateGifScaleReadout();
+      }
+
+      // 构建内置轻量化动态几何示例 GIF（18 帧，零外部资源）
+      async function buildDemoGifBuffer() {
+        const w = 360;
+        const h = 240;
+        const count = 18;
+        const delayMs = 70;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        const frames = [];
+
+        for (let i = 0; i < count; i++) {
+          const t = (i / count) * Math.PI * 2;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+
+          // 极简柔和背景网格
+          ctx.strokeStyle = "#F1F5F9";
+          ctx.lineWidth = 1;
+          for (let x = 24; x < w; x += 24) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 24; y < h; y += 24) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+
+          // 旋转翡翠绿圆环
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(118, 120, 52, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#10B981";
+          ctx.lineWidth = 8;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(118, 120, 52, t, t + Math.PI * 1.15);
+          ctx.stroke();
+
+          // 轨道小球
+          const bx = 118 + Math.cos(t) * 52;
+          const by = 120 + Math.sin(t) * 52;
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(bx, by, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 右侧律动柱状条
+          for (let k = 0; k < 5; k++) {
+            const barH = 26 + Math.round((Math.sin(t + k * 0.85) * 0.5 + 0.5) * 58);
+            const rx = 204 + k * 24;
+            const ry = 166 - barH;
+            ctx.fillStyle = k % 2 === 0 ? "#10B981" : "#34D399";
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(rx, ry, 14, barH, 7) : ctx.fillRect(rx, ry, 14, barH);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "700 13px Inter, PingFang SC, sans-serif";
+          ctx.fillText("LOCAL GIF ENGINE", 204, 192);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          frames.push({
+            rgba: new Uint8ClampedArray(imgData.data),
+            width: w,
+            height: h,
+            delayMs
+          });
+        }
+
+        const blob = window.LocalGifCodec.encodeGif(frames, w, h, { maxColors: 256 });
+        return {
+          blob,
+          width: w,
+          height: h,
+          frames
+        };
+      }
+
+      async function ensureGifDemoLoaded() {
+        if (gifState.demoLoaded || gifState.frames.length > 0) return;
+        gifState.demoLoaded = true;
+        gifLoadingMask.classList.add("is-active");
+        try {
+          const demo = await buildDemoGifBuffer();
+          gifState.sourceName = "demo-animation.gif";
+          gifState.origBytes = demo.blob.size;
+          gifState.origWidth = demo.width;
+          gifState.origHeight = demo.height;
+          gifState.frames = demo.frames;
+          gifFileTitle.textContent = "点击选择或拖入本地 GIF 动图";
+          gifFileSub.textContent = `当前使用内置示例 GIF (${demo.width}×${demo.height} · ${demo.frames.length} 帧 · ${formatSize(demo.blob.size)})`;
+          syncGifControlPills();
+          await runGifCompression();
+        } finally {
+          gifLoadingMask.classList.remove("is-active");
+        }
+      }
+
+      async function loadGifFile(file) {
+        if (!file) return;
+        gifLoadingMask.classList.add("is-active");
+        gifLoadingMask.textContent = "正在本地逐帧解析 GIF...";
+        try {
+          const buf = await file.arrayBuffer();
+          const decoded = await window.LocalGifCodec.decodeGif(buf);
+          gifState.demoLoaded = true;
+          gifState.sourceName = file.name;
+          gifState.origBytes = file.size;
+          gifState.origWidth = decoded.width;
+          gifState.origHeight = decoded.height;
+          gifState.frames = decoded.frames;
+          gifFileTitle.textContent = file.name;
+          gifFileSub.textContent = `${decoded.width}×${decoded.height} · 共 ${decoded.frames.length} 帧 · 原始 ${formatSize(file.size)}`;
+          syncGifControlPills();
+          await runGifCompression();
+        } catch (err) {
+          gifStatsBadge.textContent = "GIF 解析失败，请确认文件未损坏";
+        } finally {
+          gifLoadingMask.textContent = "正在本地逐帧压缩中...";
+          gifLoadingMask.classList.remove("is-active");
+        }
+      }
+
+      function encodeSampledFrames(targetW, targetH, step, maxColors) {
+        const srcCanvas = document.createElement("canvas");
+        srcCanvas.width = gifState.origWidth;
+        srcCanvas.height = gifState.origHeight;
+        const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+
+        const dstCanvas = document.createElement("canvas");
+        dstCanvas.width = targetW;
+        dstCanvas.height = targetH;
+        const dctx = dstCanvas.getContext("2d", { willReadFrequently: true });
+        dctx.imageSmoothingEnabled = true;
+        dctx.imageSmoothingQuality = "high";
+
+        const sampled = [];
+        let totalDurationMs = 0;
+
+        // 抽帧时严格累加被跳过帧的延迟时间，确保压缩后播放速度与原图完全一致
+        for (let i = 0; i < gifState.frames.length; i += step) {
+          let accDelay = 0;
+          for (let j = i; j < Math.min(i + step, gifState.frames.length); j++) {
+            accDelay += gifState.frames[j].delayMs;
+          }
+          totalDurationMs += accDelay;
+
+          const f = gifState.frames[i];
+          const srcImgData = new ImageData(f.rgba, f.width, f.height);
+          sctx.putImageData(srcImgData, 0, 0);
+          dctx.clearRect(0, 0, targetW, targetH);
+          dctx.drawImage(srcCanvas, 0, 0, targetW, targetH);
+          const outData = dctx.getImageData(0, 0, targetW, targetH);
+          sampled.push({
+            rgba: new Uint8ClampedArray(outData.data),
+            width: targetW,
+            height: targetH,
+            delayMs: accDelay
+          });
+        }
+
+        const blob = window.LocalGifCodec.encodeGif(sampled, targetW, targetH, { maxColors });
+        return { blob, frameCount: sampled.length, totalDurationMs, w: targetW, h: targetH };
+      }
+
+      async function runGifCompression() {
+        if (!gifState.frames.length) return;
+        const myRunId = ++gifState.runId;
+        gifLoadingMask.textContent = "正在本地逐帧压缩中...";
+        gifLoadingMask.classList.add("is-active");
+        gifDownloadBtn.disabled = true;
+
+        // 让出主线程一帧，确保加载状态立刻渲染
+        await new Promise((r) => setTimeout(r, 20));
+        if (myRunId !== gifState.runId) return;
+
+        try {
+          let { w, h } = computeGifTargetDims(gifState.maxLongSide);
+          let step = gifState.frameStep;
+          let colors = gifState.maxColors;
+          let res = encodeSampledFrames(w, h, step, colors);
+
+          // 微信表情包 (<1MB) 预设自动兜底确保 < 1MB
+          if (gifState.preset === "wechat" && res.blob.size >= 1024 * 1024) {
+            const fallbacks = [
+              { cap: 240, step: Math.max(2, step), colors: 128 },
+              { cap: 240, step: Math.max(2, step), colors: 64 },
+              { cap: 200, step: 3, colors: 64 }
+            ];
+            for (const fb of fallbacks) {
+              if (res.blob.size < 1024 * 1024) break;
+              const dims = computeGifTargetDims(fb.cap);
+              res = encodeSampledFrames(dims.w, dims.h, fb.step, fb.colors);
+            }
+          }
+
+          if (myRunId !== gifState.runId) return;
+
+          if (gifState.outUrl) URL.revokeObjectURL(gifState.outUrl);
+          gifState.outBlob = res.blob;
+          gifState.outUrl = URL.createObjectURL(res.blob);
+          gifPreviewImg.src = gifState.outUrl;
+
+          const deltaPct = gifState.origBytes > 0
+            ? Math.round((1 - res.blob.size / gifState.origBytes) * 100)
+            : 0;
+          const pctStr = deltaPct >= 0 ? `(-${deltaPct}%)` : `(+${Math.abs(deltaPct)}%)`;
+          gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct">${pctStr}</span>`;
+
+          const showWechatOk = gifState.preset === "wechat" && res.blob.size < 1024 * 1024;
+          gifWechatBadge.classList.toggle("is-visible", showWechatOk);
+
+          const secStr = (res.totalDurationMs / 1000).toFixed(2);
+          gifStageFoot.textContent = `${res.w}×${res.h} px · 输出 ${res.frameCount} 帧 · 总时长 ${secStr}s · 原速保持`;
+          gifScaleText.textContent = `${gifState.scalePct}% · ${res.w} × ${res.h} px`;
+          gifDownloadBtn.disabled = false;
+        } finally {
+          if (myRunId === gifState.runId) {
+            gifLoadingMask.classList.remove("is-active");
+          }
+        }
+      }
+
+      function scheduleGifRecompress() {
+        updateGifScaleReadout();
+        clearTimeout(gifDebounceTimer);
+        gifDebounceTimer = setTimeout(() => {
+          runGifCompression();
+        }, 160);
+      }
+
+      // 预设切换
+      document.getElementById("gifPresetGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const preset = btn.dataset.preset;
+        gifState.preset = preset;
+        if (preset === "balanced") {
+          gifState.scalePct = 80;
+          gifState.frameStep = 1;
+          gifState.maxColors = 128;
+          gifState.maxLongSide = 0;
+        } else if (preset === "wechat") {
+          gifState.scalePct = 80;
+          gifState.frameStep = 2;
+          gifState.maxColors = 128;
+          gifState.maxLongSide = 280;
+        } else if (preset === "extreme") {
+          gifState.scalePct = 55;
+          gifState.frameStep = 3;
+          gifState.maxColors = 64;
+          gifState.maxLongSide = 0;
+        }
+        syncGifControlPills();
+        scheduleGifRecompress();
+      });
+
+      gifScaleRange.addEventListener("input", () => {
+        gifState.scalePct = Number(gifScaleRange.value);
+        if (gifState.preset !== "wechat") gifState.maxLongSide = 0;
+        scheduleGifRecompress();
+      });
+
+      document.getElementById("gifFrameStepGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        gifState.frameStep = Number(btn.dataset.step);
+        syncGifControlPills();
+        scheduleGifRecompress();
+      });
+
+      document.getElementById("gifColorsGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        gifState.maxColors = Number(btn.dataset.colors);
+        syncGifControlPills();
+        scheduleGifRecompress();
+      });
+
+      gifFileInput.addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (f) loadGifFile(f);
+        e.target.value = "";
+      });
+      gifReselectBtn.addEventListener("click", () => gifFileInput.click());
+
+      gifDropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        gifDropZone.classList.add("is-dragover");
+      });
+      gifDropZone.addEventListener("dragleave", () => {
+        gifDropZone.classList.remove("is-dragover");
+      });
+      gifDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        gifDropZone.classList.remove("is-dragover");
+        const f = e.dataTransfer && e.dataTransfer.files[0];
+        if (f) loadGifFile(f);
+      });
+
+      gifDownloadBtn.addEventListener("click", () => {
+        if (!gifState.outBlob) return;
+        const base = gifState.sourceName.replace(/\.gif$/i, "");
+        const tag = gifState.preset === "wechat" ? "_wechat" : "_compressed";
+        triggerDownload(gifState.outBlob, `${base}${tag}.gif`);
+      });
+
+      syncGifRangeTrack();
     })();
   </script>
   <script>
@@ -1876,6 +2703,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208e"></script>
+  <script src="./assets/site-search.js?v=20261208f"></script>
 </body>
 </html>

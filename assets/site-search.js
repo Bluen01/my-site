@@ -52,11 +52,11 @@
       popular: true
     },
     {
-      name: "图片压缩 / 转 PDF",
+      name: "图片 / GIF 压缩 & 转 PDF",
       category: "网页端",
-      desc: "指定 KB 批量缩小图片体积，支持多图排序合并生成 PDF",
+      desc: "纯本地批量压缩图片、GIF 动图抽帧瘦身及多图合并转 PDF，零上传秒处理",
       url: "./image-compress-pdf.html",
-      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩",
+      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩 GIF压缩 动图压缩 表情包压缩 抽帧",
       popular: true
     },
     {

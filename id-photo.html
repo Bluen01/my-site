@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>证件照制作与换底色 - 纯本地免费一寸二寸照片裁剪排版工具</title>
-  <meta name="description" content="纯浏览器本地证件照制作与换底色工具，支持一寸、大一寸、二寸、小二寸及教资考公网报尺寸裁剪，智能纯本地换蓝底红底白底，一键导出单张电子照或6寸相纸排版图。" />
+  <meta name="description" content="纯浏览器本地证件照制作与换底色工具，支持一寸、大一寸、二寸、小二寸及教资考公网报尺寸裁剪，本地AI人像分割换底色与边缘去色吸管精修，一键导出单张电子照或6寸相纸排版图。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,12 +38,9 @@
     .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: sticky; top: 0; z-index: 40;
       background-color: rgba(248, 250, 252, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -57,7 +54,6 @@
     .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
     .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
     .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
-    .nav-dropdown.is-active .nav-dropdown-trigger { background: rgba(15, 23, 42, 0.07); color: #0F172A; font-weight: 600; }
     .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
     .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
 
@@ -95,35 +91,39 @@
     }
     .privacy-icon { color: #10B981; flex-shrink: 0; }
 
+    /* 左右双栏等高对齐 */
     .workbench {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
       gap: 24px;
-      align-items: start;
+      align-items: stretch;
     }
 
-    .panel-card {
+    .panel-card, .preview-card {
       background-color: #FFFFFF;
       border: 1px solid var(--border-card);
       border-radius: 20px;
       padding: 24px;
       box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 18px; }
-    .step-block { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #F1F5F9; }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
+    .step-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; }
     .step-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
-    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .step-num {
       width: 22px; height: 22px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
       font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .step-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
 
-    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 7px; }
     .opt-pill {
       appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
-      font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 7px 12px; border-radius: 9999px;
+      font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 6px 12px; border-radius: 9999px;
       cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
     }
     .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
@@ -131,44 +131,184 @@
 
     .custom-dim-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .dim-input {
-      width: 92px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+      width: 88px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; font-family: inherit; font-size: 13px; color: var(--text-primary); outline: none;
     }
     .dim-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
 
+    .upload-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .upload-btn-wrap {
       position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      height: 40px; padding: 0 18px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
-      font-size: 13.5px; font-weight: 600; cursor: pointer; overflow: hidden; margin-bottom: 14px;
+      height: 38px; padding: 0 16px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
+      font-size: 13px; font-weight: 600; cursor: pointer; overflow: hidden;
     }
     .upload-btn-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-    .color-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .color-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
     .color-pill {
-      appearance: none; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #E2E8F0;
+      appearance: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #E2E8F0;
       background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500;
-      padding: 6px 12px; border-radius: 9999px; cursor: pointer; transition: all 0.16s ease;
+      padding: 5px 11px; border-radius: 9999px; cursor: pointer; transition: all 0.16s ease;
     }
     .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
-    .swatch { width: 14px; height: 14px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.15); flex-shrink: 0; }
+    .swatch { width: 13px; height: 13px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); flex-shrink: 0; }
 
-    .slider-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
-    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
+    /* PS 风格自定义调色面板 */
+    .custom-color-panel {
+      display: none;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .custom-color-panel.is-open { display: flex; }
+    .sv-box { position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    #svCanvas { width: 100%; height: 100%; display: block; }
+    .sv-cursor {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px #0F172A; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-hex-row { display: flex; align-items: center; gap: 10px; }
+    .hue-slider {
+      flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .hue-slider::-webkit-slider-thumb {
+      appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer;
+    }
+    .hex-input {
+      width: 88px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background-color: #FFFFFF; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+    }
+    .hex-input:focus { border-color: var(--emerald); }
 
     .seg-status {
-      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+      display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
       background-color: #F8FAFC; border: 1px solid #EAECEF; font-size: 12px; font-weight: 500;
-      color: var(--text-secondary); margin-bottom: 14px;
+      color: var(--text-secondary); margin-bottom: 12px;
     }
     .seg-status.is-ready { background-color: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.22); color: #065F46; }
     .seg-dot { width: 7px; height: 7px; border-radius: 9999px; background-color: #10B981; flex-shrink: 0; }
     .seg-status.is-loading .seg-dot { animation: segPulse 0.8s ease-in-out infinite alternate; }
     @keyframes segPulse { from { opacity: 0.35; } to { opacity: 1; } }
 
+    .slider-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
+
+    /* 边缘去色吸管区 */
+    .despill-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .despill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .btn-eyedropper {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
+    }
+    .btn-eyedropper:hover { border-color: #10B981; color: #059669; }
+    .btn-eyedropper.is-active { background-color: #10B981; border-color: #10B981; color: #FFFFFF; }
+    .despill-sample { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .btn-reset-sm {
+      appearance: none; border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 12px; cursor: pointer; padding: 3px 6px; border-radius: 6px;
+    }
+    .btn-reset-sm:hover { background-color: #E2E8F0; color: var(--text-primary); }
+
+    /* 右侧固定高度舞台 + 导出区 */
+    .preview-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .preview-hint { font-size: 12px; font-weight: 600; color: #475569; }
+    .stage-tools { display: inline-flex; align-items: center; gap: 8px; }
+    .view-badge {
+      display: none; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+      color: #059669; background-color: rgba(16, 185, 129, 0.10); padding: 3px 10px; border-radius: 9999px;
+    }
+    .view-badge.is-visible { display: inline-flex; }
+    .btn-mini-pill {
+      appearance: none; border: 1px solid #CBD5E1; background-color: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px; cursor: pointer;
+    }
+    .btn-mini-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+
+    .preview-stage {
+      position: relative;
+      height: 420px;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      user-select: none;
+      touch-action: none;
+    }
+    .preview-stage.is-eyedropper { cursor: crosshair; }
+
+    .view-transform-layer {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%; transform-origin: center center;
+    }
+
+    .crop-box-wrap {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 16px 32px -16px rgba(15, 23, 42, 0.24);
+      background-color: #FFFFFF;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crop-box-wrap:active { cursor: grabbing; }
+    .preview-stage.is-eyedropper .crop-box-wrap { cursor: crosshair; }
+
+    #photoCanvas { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .guide-overlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+
+    /* 吸管跟随放大镜圆环 */
+    .eyedropper-loupe {
+      position: fixed; z-index: 90; pointer-events: none; display: none;
+      width: 44px; height: 44px; border-radius: 9999px;
+      border: 3px solid #FFFFFF; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28), inset 0 0 0 1px rgba(15, 23, 42, 0.2);
+      transform: translate(-50%, -130%);
+    }
+    .eyedropper-loupe.is-visible { display: block; }
+
+    .stage-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; font-size: 12px; color: #64748B; flex-wrap: wrap;
+    }
+    .toggle-guide { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .toggle-guide input { accent-color: #10B981; }
+
+    /* 右侧底部导出模块 */
+    .export-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #F1F5F9;
+    }
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .btn-primary-em, .btn-secondary-dark {
-      appearance: none; height: 42px; padding: 0 16px; border-radius: 9999px; font-family: inherit;
+      appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; font-family: inherit;
       font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
       justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.18s ease; border: none;
     }
@@ -176,32 +316,10 @@
     .btn-primary-em:hover { background-color: var(--emerald-hover); transform: translateY(-1px); }
     .btn-secondary-dark { background-color: #0F172A; color: #FFFFFF; }
     .btn-secondary-dark:hover { background-color: #1E293B; transform: translateY(-1px); }
-
     .format-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
     .link-helper { color: #059669; font-weight: 600; text-decoration: none; }
     .link-helper:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-    /* 右侧交互裁剪画布 */
-    .preview-col { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
-    .preview-stage {
-      background-color: #E8EDF3; border: 1px solid #DCE3EC; border-radius: 20px; padding: 22px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    .preview-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: #475569; }
-    .crop-box-wrap {
-      position: relative; width: 100%; max-width: 320px; border-radius: 10px; overflow: hidden;
-      box-shadow: 0 18px 36px -16px rgba(15, 23, 42, 0.22); background-color: #FFFFFF; touch-action: none; cursor: grab;
-    }
-    .crop-box-wrap:active { cursor: grabbing; }
-    #photoCanvas { width: 100%; height: auto; display: block; }
-    .guide-overlay {
-      position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%;
-    }
-
-    .toggle-guide { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #475569; cursor: pointer; user-select: none; }
-    .toggle-guide input { accent-color: #10B981; }
-
-    /* 底部常见问题 */
     .faq-section { margin-top: 38px; }
     .faq-head { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
     .faq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -214,7 +332,7 @@
 
     @media (max-width: 960px) {
       .workbench { grid-template-columns: 1fr; }
-      .preview-col { position: static; }
+      .preview-stage { height: 360px; }
       .faq-grid { grid-template-columns: 1fr; }
     }
 
@@ -226,7 +344,7 @@
       .nav-link { padding: 5px 10px; font-size: 13px; }
       .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
-      .panel-card { padding: 18px 16px; }
+      .panel-card, .preview-card { padding: 18px 16px; }
       .export-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -313,79 +431,157 @@
       </div>
 
       <div class="workbench">
+        <!-- 左侧：配置面板 -->
         <section class="panel-card" aria-label="证件照制作配置">
-          <h1 class="page-title">证件照制作与换底色</h1>
+          <div>
+            <h1 class="page-title">证件照制作与换底色</h1>
 
-          <!-- 第一步：规格尺寸 -->
-          <div class="step-block">
-            <div class="step-head">
-              <span class="step-num">1</span>
-              <h2 class="step-title">选择证件照规格尺寸</h2>
+            <!-- 第一步：规格尺寸 -->
+            <div class="step-block">
+              <div class="step-head">
+                <span class="step-num">1</span>
+                <h2 class="step-title">选择证件照规格尺寸</h2>
+              </div>
+              <div class="pill-grid" id="specGroup">
+                <button type="button" class="opt-pill is-active" data-w="295" data-h="413">一寸 295×413px</button>
+                <button type="button" class="opt-pill" data-w="390" data-h="567">大一寸 390×567px</button>
+                <button type="button" class="opt-pill" data-w="413" data-h="579">二寸 413×579px</button>
+                <button type="button" class="opt-pill" data-w="413" data-h="531">小二寸 413×531px</button>
+                <button type="button" class="opt-pill" data-w="413" data-h="626">教资/考公网报 413×626px</button>
+              </div>
+              <div class="custom-dim-row">
+                <span style="font-size:12.5px;color:#64748B;">自定义尺寸：</span>
+                <input type="number" class="dim-input" id="customWInput" min="100" max="2000" value="295" aria-label="宽度像素" />
+                <span style="color:#94A3B8;">×</span>
+                <input type="number" class="dim-input" id="customHInput" min="100" max="2000" value="413" aria-label="高度像素" />
+                <span style="font-size:12px;color:#64748B;">px</span>
+              </div>
             </div>
-            <div class="pill-grid" id="specGroup">
-              <button type="button" class="opt-pill is-active" data-w="295" data-h="413">一寸 295×413px</button>
-              <button type="button" class="opt-pill" data-w="390" data-h="567">大一寸 390×567px</button>
-              <button type="button" class="opt-pill" data-w="413" data-h="579">二寸 413×579px</button>
-              <button type="button" class="opt-pill" data-w="413" data-h="531">小二寸 413×531px</button>
-              <button type="button" class="opt-pill" data-w="413" data-h="626">教资/考公网报 413×626px</button>
+
+            <!-- 第二步：上传构图与纯本地换底色 -->
+            <div class="step-block">
+              <div class="step-head">
+                <span class="step-num">2</span>
+                <h2 class="step-title">人像构图与纯本地换底色</h2>
+              </div>
+
+              <div class="upload-row">
+                <label class="upload-btn-wrap">
+                  <input type="file" id="photoFileInput" accept="image/*" />
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>上传人像照片</span>
+                </label>
+              </div>
+
+              <div class="color-pills" id="bgGroup">
+                <button type="button" class="color-pill is-active" data-bg="original"><span class="swatch" style="background:linear-gradient(135deg,#E2E8F0,#CBD5E1);"></span>保留原背景</button>
+                <button type="button" class="color-pill" data-bg="#438EDB"><span class="swatch" style="background:#438EDB;"></span>标准证件蓝</button>
+                <button type="button" class="color-pill" data-bg="#D9383A"><span class="swatch" style="background:#D9383A;"></span>证件红</button>
+                <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白底</button>
+                <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>浅灰底</button>
+                <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义颜色</button>
+              </div>
+
+              <!-- PS 风格自定义调色面板 -->
+              <div class="custom-color-panel" id="customColorPanel">
+                <div class="sv-box" id="svBox">
+                  <canvas id="svCanvas" width="260" height="126"></canvas>
+                  <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
+                </div>
+                <div class="hue-hex-row">
+                  <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
+                  <input type="text" class="hex-input" id="hexInput" value="#3B82F6" maxlength="7" aria-label="HEX色值" />
+                </div>
+              </div>
+
+              <div class="seg-status" id="segStatus" style="display:none;">
+                <span class="seg-dot" aria-hidden="true"></span>
+                <span id="segStatusText">正在加载本地 AI 人像分割模型...</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>人像构图缩放</span><span id="zoomLabel">100%</span></div>
+                <input type="range" class="range-input" id="zoomRange" min="40" max="260" value="100" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>边缘收缩微调（消除残留边线）</span><span id="shrinkLabel">0 px</span></div>
+                <input type="range" class="range-input" id="shrinkRange" min="-5" max="5" step="1" value="0" />
+              </div>
+
+              <div class="slider-row" style="margin-bottom:0;">
+                <div class="slider-head"><span>边缘柔和羽化（抗锯齿平滑）</span><span id="featherLabel">2 px</span></div>
+                <input type="range" class="range-input" id="featherRange" min="0" max="5" step="1" value="2" />
+              </div>
+
+              <!-- 边缘去色吸管 -->
+              <div class="despill-box">
+                <div class="despill-top">
+                  <button type="button" class="btn-eyedropper" id="eyedropperBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m2 22 1-1h3l9-9"></path>
+                      <path d="M3 21v-3l9-9"></path>
+                      <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
+                    </svg>
+                    <span>吸取边缘残留色</span>
+                  </button>
+                  <div class="despill-sample">
+                    <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
+                    <span id="despillColorLabel">未吸取杂色</span>
+                    <button type="button" class="btn-reset-sm" id="despillResetBtn">重置</button>
+                  </div>
+                </div>
+                <div class="slider-row" style="margin-bottom:0;">
+                  <div class="slider-head"><span>边缘去色净化强度</span><span id="despillLabel">65%</span></div>
+                  <input type="range" class="range-input" id="despillRange" min="0" max="100" value="65" />
+                </div>
+              </div>
             </div>
-            <div class="custom-dim-row">
-              <span style="font-size:12.5px;color:#64748B;">自定义尺寸：</span>
-              <input type="number" class="dim-input" id="customWInput" min="100" max="2000" value="295" aria-label="宽度像素" />
-              <span style="color:#94A3B8;">×</span>
-              <input type="number" class="dim-input" id="customHInput" min="100" max="2000" value="413" aria-label="高度像素" />
-              <span style="font-size:12px;color:#64748B;">px</span>
+          </div>
+        </section>
+
+        <!-- 右侧：固定舞台预览 + 导出区 -->
+        <aside class="preview-card" aria-label="证件照实时裁剪预览与导出">
+          <div>
+            <div class="preview-top-bar">
+              <span class="preview-hint" id="specBadge">295 × 413 px</span>
+              <div class="stage-tools">
+                <span class="view-badge" id="viewZoomBadge">
+                  <span id="viewZoomText">视图 100%</span>
+                  <button type="button" class="btn-mini-pill" id="resetViewBtn">还原 100%</button>
+                </span>
+                <button type="button" class="btn-mini-pill is-active" id="dragModeBtn" title="切换拖拽模式">构图移动</button>
+              </div>
+            </div>
+
+            <div class="preview-stage" id="previewStage">
+              <div class="view-transform-layer" id="viewTransformLayer">
+                <div class="crop-box-wrap" id="cropBoxWrap">
+                  <canvas id="photoCanvas" width="295" height="413"></canvas>
+                  <svg class="guide-overlay" id="guideOverlay" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="12" y1="12" x2="88" y2="12" stroke="rgba(16, 185, 129, 0.72)" stroke-width="0.8" stroke-dasharray="3 2" />
+                    <line x1="18" y1="54" x2="82" y2="54" stroke="rgba(16, 185, 129, 0.72)" stroke-width="0.8" stroke-dasharray="3 2" />
+                    <path d="M12 136 Q22 104 38 100 L44 96 L56 96 L62 100 Q78 104 88 136" fill="none" stroke="rgba(16, 185, 129, 0.65)" stroke-width="0.9" stroke-dasharray="3 2" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-foot">
+              <span>滚轮放大 100%~400% 检查边缘 · 空格+拖拽平移</span>
+              <label class="toggle-guide">
+                <input type="checkbox" id="guideToggle" checked />
+                <span>人像辅助线</span>
+              </label>
             </div>
           </div>
 
-          <!-- 第二步：上传构图与纯本地换底色 -->
-          <div class="step-block">
-            <div class="step-head">
-              <span class="step-num">2</span>
-              <h2 class="step-title">人像构图与纯本地换底色</h2>
-            </div>
-
-            <label class="upload-btn-wrap">
-              <input type="file" id="photoFileInput" accept="image/*" />
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span>上传人像照片</span>
-            </label>
-
-            <div class="color-pills" id="bgGroup">
-              <button type="button" class="color-pill is-active" data-bg="original"><span class="swatch" style="background:linear-gradient(135deg,#E2E8F0,#CBD5E1);"></span>保留原背景</button>
-              <button type="button" class="color-pill" data-bg="#438EDB"><span class="swatch" style="background:#438EDB;"></span>标准证件蓝</button>
-              <button type="button" class="color-pill" data-bg="#D9383A"><span class="swatch" style="background:#D9383A;"></span>证件红</button>
-              <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白底</button>
-              <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>浅灰底</button>
-            </div>
-
-            <div class="seg-status" id="segStatus" style="display:none;">
-              <span class="seg-dot" aria-hidden="true"></span>
-              <span id="segStatusText">正在加载本地 AI 人像分割模型...</span>
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-head"><span>人像缩放比例</span><span id="zoomLabel">100%</span></div>
-              <input type="range" class="range-input" id="zoomRange" min="40" max="260" value="100" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-head"><span>边缘收缩微调（消除残留边线）</span><span id="shrinkLabel">0 px</span></div>
-              <input type="range" class="range-input" id="shrinkRange" min="-5" max="5" step="1" value="0" />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-head"><span>边缘柔和羽化（抗锯齿平滑）</span><span id="featherLabel">2 px</span></div>
-              <input type="range" class="range-input" id="featherRange" min="0" max="5" step="1" value="2" />
-            </div>
-          </div>
-
-          <!-- 第三步：双模式导出 -->
-          <div class="step-block">
+          <!-- 第三步：导出电子照与 6 寸冲印排版 -->
+          <div class="export-section">
             <div class="step-head">
               <span class="step-num">3</span>
               <h2 class="step-title">导出电子照与 6 寸冲印排版</h2>
@@ -405,31 +601,6 @@
               <a class="link-helper" href="./image-compress-pdf.html">需要限制 200KB 以内？前往图片压缩工具 &rarr;</a>
             </div>
           </div>
-        </section>
-
-        <!-- 右侧裁剪预览框 -->
-        <aside class="preview-col" aria-label="证件照实时裁剪预览">
-          <div class="preview-stage">
-            <div class="preview-meta">
-              <span>拖拽人像移动位置 · 滚轮缩放</span>
-              <span id="specBadge">295 × 413 px</span>
-            </div>
-            <div class="crop-box-wrap" id="cropBoxWrap">
-              <canvas id="photoCanvas" width="295" height="413"></canvas>
-              <svg class="guide-overlay" id="guideOverlay" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-                <!-- 头顶留白线 -->
-                <line x1="12" y1="12" x2="88" y2="12" stroke="rgba(16, 185, 129, 0.72)" stroke-width="0.8" stroke-dasharray="3 2" />
-                <!-- 眼平线 -->
-                <line x1="18" y1="54" x2="82" y2="54" stroke="rgba(16, 185, 129, 0.72)" stroke-width="0.8" stroke-dasharray="3 2" />
-                <!-- 双肩线 -->
-                <path d="M12 136 Q22 104 38 100 L44 96 L56 96 L62 100 Q78 104 88 136" fill="none" stroke="rgba(16, 185, 129, 0.65)" stroke-width="0.9" stroke-dasharray="3 2" />
-              </svg>
-            </div>
-            <label class="toggle-guide">
-              <input type="checkbox" id="guideToggle" checked />
-              <span>显示人像构图辅助线（导出自动隐藏）</span>
-            </label>
-          </div>
         </aside>
       </div>
 
@@ -438,7 +609,7 @@
         <div class="faq-grid">
           <article class="faq-card">
             <h3 class="faq-q">在家对着白墙拍证件照需要注意什么？</h3>
-            <p class="faq-a">建议站在光线均匀的纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过本地 AI 人像分割自动换底，并配合「边缘收缩微调」和「边缘柔和羽化」滑块精修发丝边缘。</p>
+            <p class="faq-a">建议站在光线均匀的纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过本地 AI 人像分割自动换底，并配合「边缘收缩微调」「边缘柔和羽化」与「边缘去色吸管」精修发丝边缘。</p>
           </article>
           <article class="faq-card">
             <h3 class="faq-q">6 寸相纸排版图怎么打印冲印？</h3>
@@ -446,12 +617,14 @@
           </article>
           <article class="faq-card">
             <h3 class="faq-q">上传的人脸照片会泄露或上传服务器吗？</h3>
-            <p class="faq-a">不会。照片读取、边缘泛洪换底色、裁剪和相纸排版全部由浏览器在本地设备内存中执行，不会发送至任何云端服务器，关闭页面即清理内存。</p>
+            <p class="faq-a">不会。照片读取、本地 AI 分割、边缘去色、裁剪和相纸排版全部由浏览器在本地设备内存中执行，不会发送至任何云端服务器，关闭页面即清理内存。</p>
           </article>
         </div>
       </section>
     </div>
   </main>
+
+  <div class="eyedropper-loupe" id="eyedropperLoupe" aria-hidden="true"></div>
 
   <footer>
     <div class="container">
@@ -465,11 +638,19 @@
         w: 295,
         h: 413,
         bg: "original",
+        customHex: "#3B82F6",
         shrink: 0,
         feather: 2,
         zoom: 1,
         offsetX: 0,
         offsetY: 0,
+        viewZoom: 1,
+        viewX: 0,
+        viewY: 0,
+        dragMode: "crop", // 'crop' | 'view'
+        eyedropperActive: false,
+        despillColor: null, // [r, g, b] | null
+        despillStrength: 65,
         rawImg: null,
         rawCanvas: null,
         rawPixels: null,
@@ -483,6 +664,8 @@
 
       const photoCanvas = document.getElementById("photoCanvas");
       const ctx = photoCanvas.getContext("2d");
+      const previewStage = document.getElementById("previewStage");
+      const viewTransformLayer = document.getElementById("viewTransformLayer");
       const cropBoxWrap = document.getElementById("cropBoxWrap");
       const guideOverlay = document.getElementById("guideOverlay");
       const guideToggle = document.getElementById("guideToggle");
@@ -501,12 +684,32 @@
       const exportSingleBtn = document.getElementById("exportSingleBtn");
       const exportSheetBtn = document.getElementById("exportSheetBtn");
 
+      const viewZoomBadge = document.getElementById("viewZoomBadge");
+      const viewZoomText = document.getElementById("viewZoomText");
+      const resetViewBtn = document.getElementById("resetViewBtn");
+      const dragModeBtn = document.getElementById("dragModeBtn");
+
+      const customColorToggleBtn = document.getElementById("customColorToggleBtn");
+      const customColorSwatch = document.getElementById("customColorSwatch");
+      const customColorPanel = document.getElementById("customColorPanel");
+      const svBox = document.getElementById("svBox");
+      const svCanvas = document.getElementById("svCanvas");
+      const svCtx = svCanvas.getContext("2d");
+      const svCursor = document.getElementById("svCursor");
+      const hueRange = document.getElementById("hueRange");
+      const hexInput = document.getElementById("hexInput");
+
+      const eyedropperBtn = document.getElementById("eyedropperBtn");
+      const eyedropperLoupe = document.getElementById("eyedropperLoupe");
+      const despillSwatch = document.getElementById("despillSwatch");
+      const despillColorLabel = document.getElementById("despillColorLabel");
+      const despillResetBtn = document.getElementById("despillResetBtn");
+      const despillRange = document.getElementById("despillRange");
+      const despillLabel = document.getElementById("despillLabel");
+
       function setStatus(mode, text) {
         if (!segStatus || !segStatusText) return;
-        if (!mode) {
-          segStatus.style.display = "none";
-          return;
-        }
+        if (!mode) { segStatus.style.display = "none"; return; }
         segStatus.style.display = "flex";
         segStatus.classList.toggle("is-loading", mode === "loading");
         segStatus.classList.toggle("is-ready", mode === "ready");
@@ -522,6 +725,119 @@
         ];
       }
 
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+
+      function hsvToRgb(h, s, v) {
+        const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+        return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+      }
+
+      // PS 调色板渲染
+      let curHue = 217, curSat = 0.76, curVal = 0.96;
+      function drawSvPalette() {
+        const w = svCanvas.width, h = svCanvas.height;
+        svCtx.fillStyle = `hsl(${curHue}, 100%, 50%)`;
+        svCtx.fillRect(0, 0, w, h);
+
+        const whiteGrad = svCtx.createLinearGradient(0, 0, w, 0);
+        whiteGrad.addColorStop(0, "rgba(255,255,255,1)");
+        whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = whiteGrad;
+        svCtx.fillRect(0, 0, w, h);
+
+        const blackGrad = svCtx.createLinearGradient(0, 0, 0, h);
+        blackGrad.addColorStop(0, "rgba(0,0,0,0)");
+        blackGrad.addColorStop(1, "rgba(0,0,0,1)");
+        svCtx.fillStyle = blackGrad;
+        svCtx.fillRect(0, 0, w, h);
+      }
+
+      async function applyCustomHex(hex) {
+        state.customHex = hex;
+        customColorSwatch.style.background = hex;
+        hexInput.value = hex;
+        if (customColorToggleBtn.classList.contains("is-active")) {
+          state.bg = hex;
+          await prepareSegmentationIfNeeded();
+          buildProcessedImage();
+          renderCanvas();
+        }
+      }
+
+      function updateFromSv(clientX, clientY) {
+        const rect = svBox.getBoundingClientRect();
+        curSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        curVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+        svCursor.style.left = `${curSat * 100}%`;
+        svCursor.style.top = `${(1 - curVal) * 100}%`;
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        applyCustomHex(rgbToHex(r, g, b));
+      }
+
+      let svDragging = false;
+      svBox.addEventListener("pointerdown", (e) => {
+        svDragging = true;
+        svBox.setPointerCapture(e.pointerId);
+        updateFromSv(e.clientX, e.clientY);
+      });
+      svBox.addEventListener("pointermove", (e) => { if (svDragging) updateFromSv(e.clientX, e.clientY); });
+      svBox.addEventListener("pointerup", () => { svDragging = false; });
+
+      hueRange.addEventListener("input", () => {
+        curHue = Number(hueRange.value);
+        drawSvPalette();
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        applyCustomHex(rgbToHex(r, g, b));
+      });
+
+      hexInput.addEventListener("input", () => {
+        const v = hexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          applyCustomHex(v.toUpperCase());
+        }
+      });
+
+      drawSvPalette();
+
+      // 自适应固定舞台尺寸内的裁剪框比例
+      function updateCropBoxAspect() {
+        const stageRect = previewStage.getBoundingClientRect();
+        const maxW = Math.max(120, stageRect.width - 36);
+        const maxH = Math.max(120, stageRect.height - 36);
+        const ratio = state.w / state.h;
+        let boxW = maxW;
+        let boxH = boxW / ratio;
+        if (boxH > maxH) {
+          boxH = maxH;
+          boxW = boxH * ratio;
+        }
+        cropBoxWrap.style.width = `${Math.round(boxW)}px`;
+        cropBoxWrap.style.height = `${Math.round(boxH)}px`;
+      }
+
+      function updateViewTransform() {
+        viewTransformLayer.style.transform = `translate(${state.viewX}px, ${state.viewY}px) scale(${state.viewZoom})`;
+        const pct = Math.round(state.viewZoom * 100);
+        viewZoomText.textContent = `视图 ${pct}%`;
+        viewZoomBadge.classList.toggle("is-visible", state.viewZoom > 1.01);
+      }
+
+      resetViewBtn.addEventListener("click", () => {
+        state.viewZoom = 1;
+        state.viewX = 0;
+        state.viewY = 0;
+        updateViewTransform();
+      });
+
+      dragModeBtn.addEventListener("click", () => {
+        state.dragMode = state.dragMode === "crop" ? "view" : "crop";
+        dragModeBtn.textContent = state.dragMode === "crop" ? "构图移动" : "视图平移";
+        dragModeBtn.classList.toggle("is-active", state.dragMode === "view");
+      });
+
+      // MediaPipe 初始化
       async function ensureSegmenter() {
         if (state.segmenter) return state.segmenter;
         if (state.useFallback) return null;
@@ -534,23 +850,13 @@
             const vision = await mp.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
             try {
               state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
-                baseOptions: {
-                  modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite",
-                  delegate: "GPU"
-                },
-                runningMode: "IMAGE",
-                outputCategoryMask: false,
-                outputConfidenceMasks: true
+                baseOptions: { modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite", delegate: "GPU" },
+                runningMode: "IMAGE", outputCategoryMask: false, outputConfidenceMasks: true
               });
             } catch {
               state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
-                baseOptions: {
-                  modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite",
-                  delegate: "CPU"
-                },
-                runningMode: "IMAGE",
-                outputCategoryMask: false,
-                outputConfidenceMasks: true
+                baseOptions: { modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite", delegate: "CPU" },
+                runningMode: "IMAGE", outputCategoryMask: false, outputConfidenceMasks: true
               });
             }
             return state.segmenter;
@@ -563,11 +869,9 @@
         return state.segPromise;
       }
 
-      // 改进版边缘采样颜色抠图兜底（仅当不支持 WASM/WebGL 时使用）
       function computeFallbackAlpha(pixels, sw, sh) {
         const alpha = new Float32Array(sw * sh);
         alpha.fill(1.0);
-
         const samples = [0, (sw - 1) * 4, ((sh - 1) * sw) * 4, ((sh - 1) * sw + sw - 1) * 4, Math.floor(sw / 2) * 4];
         let sr = 0, sg = 0, sb = 0;
         samples.forEach((idx) => { sr += pixels[idx]; sg += pixels[idx + 1]; sb += pixels[idx + 2]; });
@@ -579,7 +883,6 @@
         const visited = new Uint8Array(sw * sh);
         const queue = new Int32Array(sw * sh);
         let head = 0, tail = 0;
-
         function pushSeed(x, y) {
           const idx = y * sw + x;
           if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; }
@@ -610,17 +913,13 @@
 
       async function prepareSegmentationIfNeeded() {
         if (!state.rawImg || !state.rawCanvas) return;
-        if (state.bg === "original") {
-          setStatus(null, "");
-          return;
-        }
+        if (state.bg === "original") { setStatus(null, ""); return; }
         if (state.rawAlpha) {
           setStatus("ready", state.useFallback ? "已切换为边缘色彩兼容模式" : "本地 AI 人像分割已完成");
           return;
         }
 
-        const sw = state.rawCanvas.width;
-        const sh = state.rawCanvas.height;
+        const sw = state.rawCanvas.width, sh = state.rawCanvas.height;
         const segmenter = await ensureSegmenter();
 
         if (segmenter) {
@@ -630,8 +929,6 @@
             if (maskObj) {
               const rawArr = maskObj.getAsFloat32Array();
               const copy = new Float32Array(rawArr.length);
-
-              // 检查四角与中心均值，确保前景人像恒为 1.0
               const c0 = rawArr[0], c1 = rawArr[sw - 1], c2 = rawArr[(sh - 1) * sw], c3 = rawArr[sw * sh - 1];
               const cornerAvg = (c0 + c1 + c2 + c3) / 4;
               const centerAvg = rawArr[Math.floor(sh / 2) * sw + Math.floor(sw / 2)];
@@ -648,25 +945,20 @@
                   bgCount++;
                 }
               }
-              if (bgCount > 0) {
-                state.bgColorDetected = [bgR / bgCount, bgG / bgCount, bgB / bgCount];
-              }
+              if (bgCount > 0) state.bgColorDetected = [bgR / bgCount, bgG / bgCount, bgB / bgCount];
               state.rawAlpha = copy;
               result.close();
               setStatus("ready", "本地 AI 人像分割已完成");
               return;
             }
             if (result) result.close();
-          } catch {
-            state.useFallback = true;
-          }
+          } catch { state.useFallback = true; }
         }
 
         state.rawAlpha = computeFallbackAlpha(state.rawPixels, sw, sh);
         setStatus("ready", "已切换为边缘色彩兼容模式");
       }
 
-      // 可分离形态学腐蚀/膨胀（边缘收缩微调）
       function morphAlpha(src, sw, sh, radius) {
         if (radius === 0) return new Float32Array(src);
         const r = Math.abs(radius);
@@ -700,13 +992,11 @@
         return out;
       }
 
-      // 可分离盒式平滑（边缘柔和羽化抗锯齿）
       function blurAlpha(src, sw, sh, radius) {
         if (radius <= 0) return src;
         const r = Math.round(radius);
         const tmp = new Float32Array(sw * sh);
         const out = new Float32Array(sw * sh);
-
         for (let y = 0; y < sh; y++) {
           const row = y * sw;
           for (let x = 0; x < sw; x++) {
@@ -727,22 +1017,14 @@
         return out;
       }
 
-      // 高精度人像合成与过渡带去色溢（Color Spill Suppression）
+      // 高精度人像合成 + 过渡带去色溢 + 边缘去色吸管全局净化
       function buildProcessedImage() {
-        if (!state.rawImg || !state.rawCanvas) {
-          state.processedCanvas = null;
-          return;
-        }
-        if (state.bg === "original" || !state.rawAlpha) {
-          state.processedCanvas = state.rawCanvas;
-          return;
-        }
+        if (!state.rawImg || !state.rawCanvas) { state.processedCanvas = null; return; }
+        if (state.bg === "original" || !state.rawAlpha) { state.processedCanvas = state.rawCanvas; return; }
 
-        const sw = state.rawCanvas.width;
-        const sh = state.rawCanvas.height;
+        const sw = state.rawCanvas.width, sh = state.rawCanvas.height;
         const off = document.createElement("canvas");
-        off.width = sw;
-        off.height = sh;
+        off.width = sw; off.height = sh;
         const octx = off.getContext("2d");
         const outImg = octx.createImageData(sw, sh);
         const out = outImg.data;
@@ -751,26 +1033,39 @@
         let alpha = morphAlpha(state.rawAlpha, sw, sh, state.shrink);
         alpha = blurAlpha(alpha, sw, sh, state.feather);
 
+        // 若启用了边缘去色吸管，计算内外 3px 轮廓过渡环
+        let edgeDilated = null, edgeEroded = null;
+        if (state.despillColor && state.despillStrength > 0) {
+          edgeDilated = morphAlpha(alpha, sw, sh, 3);
+          edgeEroded = morphAlpha(alpha, sw, sh, -3);
+        }
+
         const [tr, tg, tb] = hexToRgb(state.bg);
         const [sr, sg, sb] = state.bgColorDetected;
         const isBlueBg = sb > sr + 18 && sb > sg + 12;
         const isRedBg = sr > sg + 18 && sr > sb + 18;
+        const hasEye = Boolean(state.despillColor && state.despillStrength > 0);
+        const [er, eg, eb] = state.despillColor || [0, 0, 0];
+        const eyeStr = state.despillStrength / 100;
 
         for (let i = 0; i < alpha.length; i++) {
           const i4 = i * 4;
-          const a = alpha[i];
+          let a = alpha[i];
 
           if (a <= 0.01) {
             out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
             continue;
           }
+
           let r = pix[i4], g = pix[i4 + 1], b = pix[i4 + 2];
-          if (a >= 0.99) {
+          const inEdgeRing = hasEye && ((edgeDilated[i] - edgeEroded[i]) > 0.08 || (a > 0.02 && a < 0.98));
+
+          if (a >= 0.99 && !inEdgeRing) {
             out[i4] = r; out[i4 + 1] = g; out[i4 + 2] = b; out[i4 + 3] = 255;
             continue;
           }
 
-          // 半透明过渡带去色溢：消除蓝边/红边光晕
+          // 自动去色溢
           if (a > 0.15 && a < 0.85) {
             const strength = (1 - a) * 0.85;
             if (isBlueBg && b > Math.max(r, g)) {
@@ -779,12 +1074,19 @@
             } else if (isRedBg && r > Math.max(g, b)) {
               const targetR = Math.max(g, b);
               r = r * (1 - strength) + targetR * strength;
-            } else {
+            }
+          }
+
+          // 边缘去色吸管：仅在轮廓过渡环内全局识别并剥离目标杂色
+          if (inEdgeRing) {
+            const dist = Math.hypot(r - er, g - eg, b - eb);
+            if (dist < 105) {
+              const sim = (1 - dist / 105) * eyeStr;
               const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-              const s = strength * 0.45;
-              r = r * (1 - s) + luma * s;
-              g = g * (1 - s) + luma * s;
-              b = b * (1 - s) + luma * s;
+              r = r * (1 - sim * 0.7) + luma * (sim * 0.7);
+              g = g * (1 - sim * 0.7) + luma * (sim * 0.7);
+              b = b * (1 - sim * 0.7) + luma * (sim * 0.7);
+              a = Math.max(0, a * (1 - sim * 0.85));
             }
           }
 
@@ -802,6 +1104,7 @@
         photoCanvas.width = state.w;
         photoCanvas.height = state.h;
         specBadge.textContent = `${state.w} × ${state.h} px`;
+        updateCropBoxAspect();
 
         const fillCol = state.bg === "original" ? "#F1F5F9" : state.bg;
         ctx.fillStyle = fillCol;
@@ -840,8 +1143,7 @@
           const w = parseInt(customWInput.value, 10);
           const h = parseInt(customHInput.value, 10);
           if (w >= 100 && h >= 100) {
-            state.w = w;
-            state.h = h;
+            state.w = w; state.h = h;
             document.querySelectorAll("#specGroup button").forEach((b) => b.classList.remove("is-active"));
             renderCanvas();
           }
@@ -852,7 +1154,13 @@
         const btn = e.target.closest("button");
         if (!btn) return;
         document.querySelectorAll("#bgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
-        state.bg = btn.dataset.bg;
+        if (btn.dataset.bg === "custom") {
+          customColorPanel.classList.add("is-open");
+          state.bg = state.customHex;
+        } else {
+          customColorPanel.classList.remove("is-open");
+          state.bg = btn.dataset.bg;
+        }
         await prepareSegmentationIfNeeded();
         buildProcessedImage();
         renderCanvas();
@@ -876,6 +1184,57 @@
         featherLabel.textContent = `${state.feather} px`;
         buildProcessedImage();
         renderCanvas();
+      });
+
+      // 边缘去色吸管控制
+      eyedropperBtn.addEventListener("click", () => {
+        state.eyedropperActive = !state.eyedropperActive;
+        eyedropperBtn.classList.toggle("is-active", state.eyedropperActive);
+        previewStage.classList.toggle("is-eyedropper", state.eyedropperActive);
+        if (!state.eyedropperActive) eyedropperLoupe.classList.remove("is-visible");
+      });
+
+      despillRange.addEventListener("input", () => {
+        state.despillStrength = Number(despillRange.value);
+        despillLabel.textContent = `${state.despillStrength}%`;
+        if (state.despillColor) {
+          buildProcessedImage();
+          renderCanvas();
+        }
+      });
+
+      despillResetBtn.addEventListener("click", () => {
+        state.despillColor = null;
+        despillSwatch.style.background = "transparent";
+        despillColorLabel.textContent = "未吸取杂色";
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      function sampleCanvasPixelAt(clientX, clientY) {
+        const rect = photoCanvas.getBoundingClientRect();
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+        const cx = Math.min(photoCanvas.width - 1, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * photoCanvas.width)));
+        const cy = Math.min(photoCanvas.height - 1, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * photoCanvas.height)));
+        const d = ctx.getImageData(cx, cy, 1, 1).data;
+        return [d[0], d[1], d[2]];
+      }
+
+      previewStage.addEventListener("pointermove", (e) => {
+        if (!state.eyedropperActive) return;
+        const rgb = sampleCanvasPixelAt(e.clientX, e.clientY);
+        if (!rgb) {
+          eyedropperLoupe.classList.remove("is-visible");
+          return;
+        }
+        eyedropperLoupe.style.left = `${e.clientX}px`;
+        eyedropperLoupe.style.top = `${e.clientY}px`;
+        eyedropperLoupe.style.backgroundColor = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        eyedropperLoupe.classList.add("is-visible");
+      });
+
+      previewStage.addEventListener("pointerleave", () => {
+        eyedropperLoupe.classList.remove("is-visible");
       });
 
       guideToggle.addEventListener("change", () => {
@@ -902,8 +1261,7 @@
           const sw = Math.max(1, Math.round(img.naturalWidth * scale));
           const sh = Math.max(1, Math.round(img.naturalHeight * scale));
           const off = document.createElement("canvas");
-          off.width = sw;
-          off.height = sh;
+          off.width = sw; off.height = sh;
           const octx = off.getContext("2d");
           octx.drawImage(img, 0, 0, sw, sh);
           state.rawCanvas = off;
@@ -917,32 +1275,72 @@
         e.target.value = "";
       });
 
-      let dragging = false, lastX = 0, lastY = 0;
-      cropBoxWrap.addEventListener("pointerdown", (e) => {
+      // 滚轮视图放大 100%~400% + 空格/视图平移 + 构图移动
+      let spaceDown = false;
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && e.target.tagName !== "INPUT") spaceDown = true;
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "Space") spaceDown = false;
+      });
+
+      previewStage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const next = Math.min(4.0, Math.max(1.0, state.viewZoom + (e.deltaY < 0 ? 0.2 : -0.2)));
+        state.viewZoom = Number(next.toFixed(2));
+        if (state.viewZoom <= 1.0) {
+          state.viewX = 0;
+          state.viewY = 0;
+        }
+        updateViewTransform();
+      }, { passive: false });
+
+      let dragging = false, lastX = 0, lastY = 0, activePanMode = "crop";
+      previewStage.addEventListener("pointerdown", (e) => {
+        if (state.eyedropperActive) {
+          const rgb = sampleCanvasPixelAt(e.clientX, e.clientY);
+          if (rgb) {
+            state.despillColor = rgb;
+            const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
+            despillSwatch.style.background = hex;
+            despillColorLabel.textContent = hex;
+            state.eyedropperActive = false;
+            eyedropperBtn.classList.remove("is-active");
+            previewStage.classList.remove("is-eyedropper");
+            eyedropperLoupe.classList.remove("is-visible");
+            buildProcessedImage();
+            renderCanvas();
+          }
+          return;
+        }
         dragging = true;
         lastX = e.clientX;
         lastY = e.clientY;
-        cropBoxWrap.setPointerCapture(e.pointerId);
+        activePanMode = (spaceDown || state.dragMode === "view") ? "view" : "crop";
+        previewStage.setPointerCapture(e.pointerId);
       });
-      cropBoxWrap.addEventListener("pointermove", (e) => {
+
+      previewStage.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        const rect = cropBoxWrap.getBoundingClientRect();
-        const ratio = state.w / Math.max(1, rect.width);
-        state.offsetX += (e.clientX - lastX) * ratio;
-        state.offsetY += (e.clientY - lastY) * ratio;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
         lastX = e.clientX;
         lastY = e.clientY;
-        renderCanvas();
+
+        if (activePanMode === "view") {
+          state.viewX += dx;
+          state.viewY += dy;
+          updateViewTransform();
+        } else {
+          const rect = cropBoxWrap.getBoundingClientRect();
+          const ratio = state.w / Math.max(1, rect.width);
+          state.offsetX += dx * ratio;
+          state.offsetY += dy * ratio;
+          renderCanvas();
+        }
       });
-      cropBoxWrap.addEventListener("pointerup", () => { dragging = false; });
-      cropBoxWrap.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        const next = Math.min(260, Math.max(40, Number(zoomRange.value) + (e.deltaY < 0 ? 6 : -6)));
-        zoomRange.value = String(next);
-        state.zoom = next / 100;
-        zoomLabel.textContent = `${next}%`;
-        renderCanvas();
-      }, { passive: false });
+
+      previewStage.addEventListener("pointerup", () => { dragging = false; });
 
       exportSingleBtn.addEventListener("click", () => {
         renderCanvas();
@@ -956,11 +1354,9 @@
 
       exportSheetBtn.addEventListener("click", () => {
         renderCanvas();
-        const sheetW = 1200;
-        const sheetH = 1800;
+        const sheetW = 1200, sheetH = 1800;
         const sheet = document.createElement("canvas");
-        sheet.width = sheetW;
-        sheet.height = sheetH;
+        sheet.width = sheetW; sheet.height = sheetH;
         const sctx = sheet.getContext("2d");
         sctx.fillStyle = "#FFFFFF";
         sctx.fillRect(0, 0, sheetW, sheetH);
@@ -969,7 +1365,6 @@
         const cols1 = Math.floor((sheetW - gap) / (state.w + gap));
         const rows1 = Math.floor((sheetH - gap) / (state.h + gap));
         const count1 = cols1 * rows1;
-
         const cols2 = Math.floor((sheetW - gap) / (state.h + gap));
         const rows2 = Math.floor((sheetH - gap) / (state.w + gap));
         const count2 = cols2 * rows2;
@@ -998,7 +1393,6 @@
               sctx.drawImage(photoCanvas, x, y, cellW, cellH);
             }
             sctx.restore();
-
             sctx.strokeStyle = "#CBD5E1";
             sctx.lineWidth = 1.5;
             sctx.strokeRect(x, y, cellW, cellH);
@@ -1011,7 +1405,9 @@
         link.click();
       });
 
+      window.addEventListener("resize", updateCropBoxAspect);
       renderCanvas();
+      updateViewTransform();
     })();
   </script>
   <script>

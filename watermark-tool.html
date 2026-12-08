@@ -129,9 +129,10 @@
     .mode-panel.is-active { display: block; }
 
     .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+    .controls-col { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
     .preview-col { display: flex; flex-direction: column; justify-content: space-between; }
 
-    .ctrl-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block { padding-bottom: 16px; margin-bottom: 0; border-bottom: 1px solid #F1F5F9; }
     .ctrl-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
     .ctrl-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
 
@@ -142,13 +143,22 @@
     }
     .upload-btn-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-    .input-text, .input-textarea {
-      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+    .input-text {
+      width: 100%; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; color: var(--text-primary); outline: none;
     }
-    .input-text { height: 40px; padding: 0 14px; }
-    .input-textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
-    .input-text:focus, .input-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+    .textarea-shell {
+      width: 100%; height: 112px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; display: flex; flex-direction: column; justify-content: center;
+      cursor: text; overflow-y: auto; transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .textarea-shell:focus-within { border-color: var(--emerald); background-color: #FFFFFF; }
+    .textarea-inner {
+      width: 100%; border: none; outline: none; background: transparent; padding: 0; margin: 0;
+      font-family: inherit; font-size: 13.5px; line-height: 1.5; color: var(--text-primary);
+      resize: none; overflow: hidden; text-align: center;
+    }
 
     .label-with-tools {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
@@ -280,9 +290,9 @@
     .preview-stage {
       position: relative;
       width: 100%;
-      height: 390px;
-      min-height: 390px;
-      max-height: 390px;
+      height: 344px;
+      min-height: 344px;
+      max-height: 344px;
       flex-shrink: 0;
       overflow: hidden;
       background-color: #E8EDF3;
@@ -369,7 +379,7 @@
       .mode-tab { padding: 9px 10px; font-size: 13px; }
       .mode-panel { padding: 16px; }
       .color-pills { flex-wrap: wrap; }
-      .preview-stage { height: 320px; min-height: 320px; max-height: 320px; }
+      .preview-stage { height: 300px; min-height: 300px; max-height: 300px; }
       .sliders-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -473,7 +483,7 @@
         <!-- 模式一：证件防盗全屏水印 -->
         <div class="mode-panel is-active" id="panelDoc">
           <div class="workbench">
-            <div>
+            <div class="controls-col">
               <div class="ctrl-block">
                 <span class="ctrl-label">1. 上传证件或合同照片</span>
                 <label class="upload-btn-wrap">
@@ -556,7 +566,7 @@
         <!-- 模式二：透明背景水印章生成器 -->
         <div class="mode-panel" id="panelStamp">
           <div class="workbench">
-            <div>
+            <div class="controls-col">
               <div class="ctrl-block">
                 <div class="label-with-tools">
                   <label class="ctrl-label" for="stampTextInput">1. 署名 / 工作室 / 版权文字</label>
@@ -585,7 +595,9 @@
                     </div>
                   </div>
                 </div>
-                <textarea class="input-textarea" id="stampTextInput" rows="3" placeholder="支持按 Enter 换行输入多行署名或版权声明">Bluen01 · 原创作品</textarea>
+                <div class="textarea-shell" id="stampTextareaShell">
+                  <textarea class="textarea-inner" id="stampTextInput" rows="1" placeholder="支持按 Enter 换行输入多行署名或版权声明">Bluen01 · 原创作品</textarea>
+                </div>
               </div>
 
               <div class="ctrl-block">
@@ -1051,8 +1063,24 @@
         }
       }
 
-      document.getElementById("stampTextInput").addEventListener("input", (e) => {
+      const stampTextareaShell = document.getElementById("stampTextareaShell");
+      const stampTextInput = document.getElementById("stampTextInput");
+
+      function syncTextareaAlignAndHeight() {
+        stampTextInput.style.textAlign = stampState.hAlign;
+        stampTextareaShell.style.justifyContent =
+          stampState.vAlign === "top" ? "flex-start" : (stampState.vAlign === "bottom" ? "flex-end" : "center");
+        stampTextInput.style.height = "auto";
+        stampTextInput.style.height = `${Math.min(90, Math.max(21, stampTextInput.scrollHeight))}px`;
+      }
+
+      stampTextareaShell.addEventListener("click", (e) => {
+        if (e.target !== stampTextInput) stampTextInput.focus();
+      });
+
+      stampTextInput.addEventListener("input", (e) => {
         stampState.text = e.target.value;
+        syncTextareaAlignAndHeight();
         renderStampCanvas();
       });
 
@@ -1061,6 +1089,7 @@
         if (!btn) return;
         document.querySelectorAll("#stampHAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         stampState.hAlign = btn.dataset.halign;
+        syncTextareaAlignAndHeight();
         renderStampCanvas();
       });
 
@@ -1069,6 +1098,7 @@
         if (!btn) return;
         document.querySelectorAll("#stampVAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         stampState.vAlign = btn.dataset.valign;
+        syncTextareaAlignAndHeight();
         renderStampCanvas();
       });
 
@@ -1212,6 +1242,7 @@
         }
       });
 
+      syncTextareaAlignAndHeight();
       syncStampStrokeDisabled();
       renderDocCanvas();
       renderStampCanvas();

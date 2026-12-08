@@ -1039,6 +1039,64 @@
     .nav-support-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .nav-support-title { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.35; }
     .nav-support-sub { font-size: 11px; color: #64748B; line-height: 1.35; white-space: nowrap; }
+    /* 常见问题与隐私说明双列卡片 */
+    .faq-privacy-section {
+      margin-top: 40px;
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .faq-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .faq-card:hover {
+      border-color: #10B981;
+      box-shadow: 0 10px 24px -14px rgba(16, 185, 129, 0.22);
+    }
+    .faq-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .faq-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: #ECFDF5;
+      border: 1px solid rgba(16, 185, 129, 0.20);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .faq-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.4;
+    }
+    .faq-a {
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: #475569;
+      text-wrap: pretty;
+    }
+    @media (max-width: 768px) {
+      .faq-privacy-section { margin-top: 28px; }
+      .faq-grid { grid-template-columns: 1fr; gap: 12px; }
+      .faq-card { padding: 16px 18px; }
+    }
+
     /* mobile-nav-direct-tools */
     @media (max-width: 768px) {
       .nav { height: 54px; gap: 8px; }
@@ -1357,6 +1415,68 @@
           </article>
         </div>
       </section>
+
+      <!-- 常见问题与隐私说明 -->
+      <section class="faq-privacy-section" aria-labelledby="faq-privacy-heading">
+        <div class="scenes-head">
+          <h2 class="scenes-title" id="faq-privacy-heading">常见问题与隐私说明</h2>
+          <p class="scenes-subtitle">了解纯本地运行机制、手机浏览器适配范围与桌面端工具差异</p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-icon-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </span>
+              <h3 class="faq-q">我的照片、视频和文档会上传到服务器吗？</h3>
+            </div>
+            <p class="faq-a">不会。本站所有网页工具均 100% 在你的浏览器本地运算，文件解析、AI 抠图与动图编码全程不经过任何后端服务器，关闭网页即自动释放内存，无需注册登录，最大程度保护个人与工作隐私。</p>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-icon-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+                  <line x1="11" y1="18" x2="13" y2="18"></line>
+                </svg>
+              </span>
+              <h3 class="faq-q">哪些工具适合在手机浏览器上直接使用？</h3>
+            </div>
+            <p class="faq-a">手机打开网页即可流畅使用「朋友圈九宫格 &amp; 创意抠图」「图片 / GIF 压缩 &amp; 转 PDF」「证件照换底色」「二维码生成」等轻量图文工具，支持直接选取手机相册并单指拖拽/双指缩放微调；涉及大体积高清视频转 GIF 或上百张图片批量导出时，建议在电脑端浏览器操作以获得更快的处理速度。</p>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-icon-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </span>
+              <h3 class="faq-q">为什么首次使用 AI 抠图或视频转 GIF 时加载较慢？</h3>
+            </div>
+            <p class="faq-a">为了实现不上传服务器的纯本地处理，浏览器需要在首次点击功能时下载轻量级视觉推理或动图编码组件（通常仅数 MB）。加载完成后会自动缓存在本地，后续再次使用即可秒开处理。</p>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-icon-box" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+              </span>
+              <h3 class="faq-q">标注「桌面端」的工具与网页版有什么区别？</h3>
+            </div>
+            <p class="faq-a">网页版工具打开浏览器即用、跨平台免安装；标注「桌面端」的工具（如思维导图工作台、图片批量填字/添加元素、自动点击与摸鱼小工具等）为 Windows 本地独立客户端，适合高频重度办公与本地文件夹级批量处理，点击对应卡片即可前往开源页面免费获取。</p>
+          </article>
+        </div>
+      </section>
+
       <div style="margin-top:28px;padding:18px 20px;border-radius:14px;background:#FFFFFF;border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <span style="font-size:13.5px;color:#475569;">如果站内的免费本地小工具帮你节省了时间，欢迎支持站点持续维护。</span>
         <a href="./support.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#059669;text-decoration:none;padding:6px 14px;border-radius:9999px;background:#ECFDF5;border:1px solid rgba(16,185,129,0.28);white-space:nowrap;">
@@ -1721,6 +1841,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208k"></script>
+  <script src="./assets/site-search.js?v=20261208l"></script>
 </body>
 </html>

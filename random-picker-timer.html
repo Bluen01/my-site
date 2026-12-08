@@ -393,7 +393,8 @@
       transform: scale(1.02);
     }
 
-    .btn-fullscreen-corner { position: absolute; top: 14px; right: 14px; z-index: 10; }
+    .btn-fullscreen-corner { position: absolute; top: 14px; right: 14px; z-index: 30; pointer-events: auto; }
+    .stage-card:fullscreen .btn-fullscreen-corner { top: 20px; right: 24px; z-index: 30; pointer-events: auto; }
     .timer-stage-title-box {
       width: 100%; max-width: 480px; min-height: 54px; display: flex; flex-direction: column;
       justify-content: center; margin-bottom: 6px; padding: 0 12px;
@@ -404,7 +405,7 @@
     }
     .stage-card:fullscreen .timer-stage-title-box:not(.is-fs-center-above) {
       position: absolute; inset: 0; max-width: none; width: auto; min-height: 0; margin: 0;
-      padding: 48px 64px; pointer-events: none; display: flex; flex-direction: row;
+      padding: 48px 64px; pointer-events: none; z-index: 10; display: flex; flex-direction: row;
     }
     .stage-card:fullscreen .timer-stage-title-box[data-halign="left"]:not(.is-fs-center-above) { justify-content: flex-start; }
     .stage-card:fullscreen .timer-stage-title-box[data-halign="center"]:not(.is-fs-center-above) { justify-content: center; }
@@ -412,8 +413,11 @@
     .stage-card:fullscreen .timer-stage-title-box[data-valign="top"]:not(.is-fs-center-above) { align-items: flex-start; }
     .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) { align-items: center; }
     .stage-card:fullscreen .timer-stage-title-box[data-valign="bottom"]:not(.is-fs-center-above) { align-items: flex-end; }
-    .stage-card:fullscreen .timer-stage-title-box.is-fs-top-right { padding-top: 72px; }
-    .stage-card:fullscreen .timer-stage-title-box.is-fs-center-above { max-width: 720px; min-height: 0; margin-bottom: 18px; }
+    .stage-card:fullscreen .timer-stage-title-box.is-fs-top-right { padding-top: 76px; }
+    .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) .timer-stage-title { max-width: 26vw; }
+    .stage-card:fullscreen .timer-stage-title-box.is-fs-center-above {
+      position: static; max-width: 720px; min-height: 0; margin-bottom: 24px; justify-content: center; align-items: center;
+    }
     .stage-card:fullscreen .timer-stage-title { font-size: 32px; max-width: 720px; }
 
     /* 倒计时大屏展示 */
@@ -666,10 +670,10 @@
                     </button>
                   </div>
                   <div class="align-group" id="timerVAlignGroup" role="group" aria-label="垂直对齐">
-                    <button type="button" class="align-btn" data-valign="top" title="顶对齐" aria-label="顶对齐">
+                    <button type="button" class="align-btn is-active" data-valign="top" title="顶对齐" aria-label="顶对齐">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="4"/><polyline points="8 11 12 7 16 11"/><line x1="12" y1="7" x2="12" y2="20"/></svg>
                     </button>
-                    <button type="button" class="align-btn is-active" data-valign="middle" title="垂直居中" aria-label="垂直居中">
+                    <button type="button" class="align-btn" data-valign="middle" title="垂直居中" aria-label="垂直居中">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="9 6 12 9 15 6"/><polyline points="9 18 12 15 15 18"/></svg>
                     </button>
                     <button type="button" class="align-btn" data-valign="bottom" title="底对齐" aria-label="底对齐">
@@ -1116,7 +1120,7 @@
         running: false,
         intervalId: 0,
         hAlign: "center",
-        vAlign: "middle",
+        vAlign: "top",
         fontSize: 92,
         color: "#0F172A"
       };

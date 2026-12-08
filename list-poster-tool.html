@@ -129,10 +129,10 @@
       align-items: stretch;
     }
     .controls-col, .preview-col {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
 
-    .ctrl-block { padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block { padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
     .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
     .ctrl-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
@@ -148,7 +148,7 @@
     .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
 
     .raw-textarea {
-      width: 100%; height: 150px; padding: 10px 12px; border-radius: 12px;
+      width: 100%; height: 132px; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border-strong); background-color: #F8FAFC;
       font-family: inherit; font-size: 13px; line-height: 1.55; color: var(--text-primary);
       outline: none; resize: none;
@@ -185,13 +185,27 @@
     .dup-note { font-size: 12px; color: #059669; font-weight: 500; }
 
     .poster-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .poster-style-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap;
+    }
+    .style-inline-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .inline-sub-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .pill-group { display: inline-flex; flex-wrap: nowrap; gap: 5px; align-items: center; }
     .opt-pill {
       appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
-      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
-      cursor: pointer; transition: all 0.15s ease;
+      font-family: inherit; font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
     }
     .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+    .seg-group {
+      display: inline-flex; align-items: center; background: #F1F5F9; padding: 2px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .seg-btn.is-active { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
 
     /* 右侧表格视图 */
     .table-box {
@@ -313,6 +327,7 @@
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .mode-header, .workbench { padding: 14px; }
       .poster-fields-grid, .export-actions-row { grid-template-columns: 1fr; }
+      .poster-style-row { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -462,15 +477,23 @@
                   <input type="text" class="input-text" id="posterTitleInput" value="活动入选名单公示" placeholder="海报主标题" />
                   <input type="text" class="input-text" id="posterFooterInput" value="2026年12月 · 公示无误后生效" placeholder="落款 / 时间" />
                 </div>
-                <div class="pill-group" id="posterThemeGroup">
-                  <button type="button" class="opt-pill is-active" data-theme="light">极简亮白</button>
-                  <button type="button" class="opt-pill" data-theme="emerald">翡翠绿边框</button>
-                  <button type="button" class="opt-pill" data-theme="dark">深炭黑商务</button>
-                </div>
-                <div class="pill-group" id="posterColsGroup">
-                  <button type="button" class="opt-pill" data-cols="1">单列</button>
-                  <button type="button" class="opt-pill is-active" data-cols="2">双列</button>
-                  <button type="button" class="opt-pill" data-cols="3">三列</button>
+                <div class="poster-style-row">
+                  <div class="style-inline-group">
+                    <span class="inline-sub-label">主题</span>
+                    <div class="pill-group" id="posterThemeGroup">
+                      <button type="button" class="opt-pill is-active" data-theme="light">极简亮白</button>
+                      <button type="button" class="opt-pill" data-theme="emerald">翡翠绿</button>
+                      <button type="button" class="opt-pill" data-theme="dark">深炭黑</button>
+                    </div>
+                  </div>
+                  <div class="style-inline-group">
+                    <span class="inline-sub-label">分栏</span>
+                    <div class="seg-group" id="posterColsGroup">
+                      <button type="button" class="seg-btn" data-cols="1">单列</button>
+                      <button type="button" class="seg-btn is-active" data-cols="2">双列</button>
+                      <button type="button" class="seg-btn" data-cols="3">三列</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -588,7 +611,7 @@
         for (let raw of lines) {
           let line = raw.trim();
           if (!line) continue;
-          if (/^#?接龙\b|^例[：:]/i.test(line)) continue;
+          if (/^#?\s*接龙|^例[：:]/i.test(line)) continue;
 
           if (state.rules.stripIndex) {
             line = line.replace(/^[\s]*(?:[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]|[\(（]?\d{1,3}[\)）]?[\.、\s:：\-]?)\s*/, "");
@@ -597,11 +620,11 @@
           if (state.rules.stripNoise) {
             line = line
               .replace(/(?:\s+|[,，/|]+)?(?:已报名|报名成功|报名|接龙|收到|确认参加|参加|已交费|已交|\+1)\s*$/g, "")
-              .replace(/\b(?:已报名|接龙|收到)\b/g, "")
+              .replace(/(?:已报名|接龙|收到)/g, "")
               .trim();
           }
 
-          if (!line) continue;
+          if (!line || /^[\s#\-—\/\\|.,，。、:：]+$/.test(line)) continue;
 
           let name = line;
           let note = "";

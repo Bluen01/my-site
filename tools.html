@@ -130,18 +130,21 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 244px;
+      min-width: 480px;
       background-color: var(--surface, #FFFFFF);
       border: 1px solid #EAECEF;
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
       opacity: 0;
       visibility: hidden;
       transform: translateY(-4px);
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
       z-index: 60;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .nav-dropdown-menu::before {
@@ -160,6 +163,19 @@
       pointer-events: auto;
     }
 
+    .nav-dropdown-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-dropdown-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94A3B8;
+      padding: 4px 10px 6px;
+      letter-spacing: 0.04em;
+    }
     .nav-dropdown-item {
       display: flex;
       flex-direction: column;
@@ -273,6 +289,11 @@
     }
 
     /* 4 列响应式工具卡片网格 */
+    .tools-group { margin-bottom: 34px; }
+    .tools-group.is-hidden { display: none; }
+    .tools-group-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .tools-group-dot { width: 8px; height: 8px; border-radius: 9999px; background-color: #10B981; }
+
     .tools-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -638,6 +659,7 @@
     }
 
     @media (max-width: 767px) {
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .container {
         padding: 0 16px;
       }
@@ -697,26 +719,48 @@
             </svg>
           </a>
           <div class="nav-dropdown-menu" role="menu">
-            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">思维导图工作台</span>
-              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
-            </a>
-            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
-              <span class="nav-dropdown-item-title">IdleMeter</span>
-              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
-            </a>
-            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">图片批量填字工具</span>
-              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
-            </a>
-            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
-              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
-            </a>
-            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">图片批量添加元素</span>
-              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
-            </a>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照制作与换底色</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+            </div>
           </div>
         </div>
         <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
@@ -748,178 +792,230 @@
         </div>
       </div>
 
-      <section class="tools-grid" aria-label="工具列表">
-        <!-- 1. 思维导图工作台 -->
-        <a class="tool-card" href="./mindmap-detail.html" data-category="效率工作台">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-mm">
-                <span class="thumb-mm-root">中心主题</span>
-                <div class="thumb-mm-col">
-                  <span class="thumb-mm-node">项目规划</span>
-                  <span class="thumb-mm-node blue">飞书导入</span>
+            <div class="tools-group" data-group="web">
+        <h2 class="tools-group-title"><span class="tools-group-dot" aria-hidden="true"></span><span>网页端在线工具</span></h2>
+        <section class="tools-grid" aria-label="网页端在线工具">
+          <!-- 图片压缩/转PDF -->
+          <a class="tool-card" href="./image-compress-pdf.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-im">
+                  <div class="thumb-im-head"><span>压缩至 200 KB 以内</span><span>-78%</span></div>
+                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 78%;"></div></div>
+                  <div class="thumb-im-head"><span>多图合并转 PDF</span><span>A4 / 自适应</span></div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-            <h2 class="tool-title">思维导图工作台</h2>
-            <p class="tool-sub">离线桌面版与网页版 · 实时自动保存</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版 / 桌面版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">图片压缩 / 转 PDF</h3>
+              <p class="tool-sub">指定 KB 批量缩小体积、多图排序合并转 PDF</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
 
-        <!-- 2. 图片批量添加元素 -->
-        <a class="tool-card" href="./batch-element-detail.html" data-category="图片批处理">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-be">
-                <div class="thumb-be-poster">
-                  <div class="thumb-be-l1"></div>
-                  <div class="thumb-be-l2"></div>
-                  <div class="thumb-be-v"></div>
-                  <div class="thumb-be-h"></div>
-                  <div class="thumb-be-qr"></div>
-                </div>
-                <div class="thumb-be-poster">
-                  <div class="thumb-be-l1"></div>
-                  <div class="thumb-be-l2"></div>
-                  <div class="thumb-be-v"></div>
-                  <div class="thumb-be-h"></div>
-                  <div class="thumb-be-qr"></div>
+          <!-- 文字图文与壁纸生成器 -->
+          <a class="tool-card" href="./text-card-wallpaper.html" data-category="效率工作台">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-im">
+                  <div class="thumb-im-head"><span>极简书摘 / 手机壁纸</span><span>1080px</span></div>
+                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 88%;"></div></div>
+                  <div class="thumb-im-head"><span>支持荧光笔高亮</span><span>3:4 / 9:16</span></div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-            <h2 class="tool-title">图片批量添加元素</h2>
-            <p class="tool-sub">批量叠加二维码、Logo 与参考线磁吸对齐</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版 / 桌面版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">文字图文 / 壁纸生成器</h3>
+              <p class="tool-sub">纯文字排版卡片、9:16 锁屏壁纸与书摘长图导出</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
 
-        <!-- 3. 图片批量填字工具 -->
-        <a class="tool-card" href="./batch-text-detail.html" data-category="图片批处理">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-bt">
-                <div class="thumb-bt-sheet">
-                  <span>林清远 · 01</span>
-                  <span>陈思琪 · 02</span>
-                </div>
-                <div class="thumb-bt-cert">
-                  <div class="thumb-bt-cert-t">荣誉证书</div>
-                  <span class="thumb-bt-slot">林清远</span>
+          <!-- 证件照制作与换底色 -->
+          <a class="tool-card" href="./id-photo.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-im">
+                  <div class="thumb-im-head"><span>一寸 / 二寸换底色</span><span>蓝 / 红 / 白</span></div>
+                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 82%;"></div></div>
+                  <div class="thumb-im-head"><span>6 寸相纸排版</span><span>1200×1800px</span></div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-            <h2 class="tool-title">图片批量填字工具</h2>
-            <p class="tool-sub">导入 Excel / CSV 名单表格一键套版出图</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版 / 桌面版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">证件照制作与换底色</h3>
+              <p class="tool-sub">纯本地一寸二寸裁剪换底与 6 寸冲印排版导出</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
 
-        <!-- 4. 屏幕自动点击工具 -->
-        <a class="tool-card" href="./pulse-click-detail.html" data-category="桌面辅助">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-pc">
-                <span class="thumb-pc-box">识别框触发点击</span>
-                <span class="thumb-pc-meta">画面变化 / 颜色触发 · 毫秒级连点</span>
+          <!-- 证件防盗水印 / 透明印章 -->
+          <a class="tool-card" href="./watermark-tool.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-pc">
+                  <span class="thumb-pc-box">仅供办理XX业务使用</span>
+                  <span class="thumb-pc-meta">全屏防盗水印 · 透明 PNG 印章</span>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>桌面自动化</span>
-            <h2 class="tool-title">屏幕自动点击工具</h2>
-            <p class="tool-sub">监测屏幕颜色与静止状态自动点击归位</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">Windows 桌面版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">证件全屏水印 / 印章</h3>
+              <p class="tool-sub">身份证件防盗斜向水印与透明背景印章生成</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+        </section>
+      </div>
 
-        <!-- 5. IdleMeter · 摸鱼小工具 -->
-        <a class="tool-card" href="./idlemeter.html" data-category="桌面辅助">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-im">
-                <div class="thumb-im-head"><span>下班进度</span><span>85%</span></div>
-                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 85%;"></div></div>
-                <div class="thumb-im-head"><span>发薪倒计时</span><span>74%</span></div>
-                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 74%;"></div></div>
+      <div class="tools-group" data-group="desktop">
+        <h2 class="tools-group-title"><span class="tools-group-dot" style="background:#0F172A;" aria-hidden="true"></span><span>桌面端效率工具</span></h2>
+        <section class="tools-grid" aria-label="桌面端效率工具">
+          <!-- 1. 思维导图工作台 -->
+          <a class="tool-card" href="./mindmap-detail.html" data-category="效率工作台">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-mm">
+                  <span class="thumb-mm-root">中心主题</span>
+                  <div class="thumb-mm-col">
+                    <span class="thumb-mm-node">项目规划</span>
+                    <span class="thumb-mm-node blue">飞书导入</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>桌面辅助</span>
-            <h2 class="tool-title">IdleMeter · 摸鱼小工具</h2>
-            <p class="tool-sub">下班发薪进度条、今日结算单与节假日历</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版 / 桌面版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">思维导图工作台</h3>
+              <p class="tool-sub">离线桌面版与网页版 · 实时自动保存</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版 / 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
 
-        <!-- 6. 图片压缩/转PDF -->
-        <a class="tool-card" href="./image-compress-pdf.html" data-category="图片批处理">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-im">
-                <div class="thumb-im-head"><span>压缩至 200 KB 以内</span><span>-78%</span></div>
-                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 78%;"></div></div>
-                <div class="thumb-im-head"><span>多图合并转 PDF</span><span>A4 / 自适应</span></div>
+          <!-- 2. IdleMeter · 摸鱼小工具 -->
+          <a class="tool-card" href="./idlemeter.html" data-category="桌面辅助">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-im">
+                  <div class="thumb-im-head"><span>下班进度</span><span>85%</span></div>
+                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 85%;"></div></div>
+                  <div class="thumb-im-head"><span>发薪倒计时</span><span>74%</span></div>
+                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 74%;"></div></div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-            <h2 class="tool-title">图片压缩 / 转 PDF</h2>
-            <p class="tool-sub">指定 KB 批量缩小体积、多图排序合并转 PDF</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
-        <!-- 7. 文字图文与壁纸生成器 -->
-        <a class="tool-card" href="./text-card-wallpaper.html" data-category="效率工作台">
-          <div class="tool-thumb" aria-hidden="true">
-            <div class="tool-thumb-inner">
-              <div class="thumb-im">
-                <div class="thumb-im-head"><span>极简书摘 / 手机壁纸</span><span>1080px</span></div>
-                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 88%;"></div></div>
-                <div class="thumb-im-head"><span>支持荧光笔高亮</span><span>3:4 / 9:16</span></div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>桌面辅助</span>
+              <h3 class="tool-title">IdleMeter · 摸鱼小工具</h3>
+              <p class="tool-sub">下班发薪进度条、今日结算单与节假日历</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版 / 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+
+          <!-- 3. 图片批量添加元素 -->
+          <a class="tool-card" href="./batch-element-detail.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-be">
+                  <div class="thumb-be-poster">
+                    <div class="thumb-be-l1"></div>
+                    <div class="thumb-be-l2"></div>
+                    <div class="thumb-be-v"></div>
+                    <div class="thumb-be-h"></div>
+                    <div class="thumb-be-qr"></div>
+                  </div>
+                  <div class="thumb-be-poster">
+                    <div class="thumb-be-l1"></div>
+                    <div class="thumb-be-l2"></div>
+                    <div class="thumb-be-v"></div>
+                    <div class="thumb-be-h"></div>
+                    <div class="thumb-be-qr"></div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="tool-body">
-            <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-            <h2 class="tool-title">文字图文 / 壁纸生成器</h2>
-            <p class="tool-sub">纯文字排版卡片、9:16 锁屏壁纸与书摘长图导出</p>
-          </div>
-          <div class="tool-foot">
-            <span class="tool-mode">网页版</span>
-            <span class="tool-free-badge">免费</span>
-          </div>
-        </a>
-      </section>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">图片批量添加元素</h3>
+              <p class="tool-sub">批量叠加二维码、Logo 与参考线磁吸对齐</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版 / 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+
+          <!-- 4. 图片批量填字工具 -->
+          <a class="tool-card" href="./batch-text-detail.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-bt">
+                  <div class="thumb-bt-sheet">
+                    <span>林清远 · 01</span>
+                    <span>陈思琪 · 02</span>
+                  </div>
+                  <div class="thumb-bt-cert">
+                    <div class="thumb-bt-cert-t">荣誉证书</div>
+                    <span class="thumb-bt-slot">林清远</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">图片批量填字工具</h3>
+              <p class="tool-sub">导入 Excel / CSV 名单表格一键套版出图</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版 / 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+
+          <!-- 5. 屏幕自动点击工具 -->
+          <a class="tool-card" href="./pulse-click-detail.html" data-category="桌面辅助">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-pc">
+                  <span class="thumb-pc-box">识别框触发点击</span>
+                  <span class="thumb-pc-meta">画面变化 / 颜色触发 · 毫秒级连点</span>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>桌面自动化</span>
+              <h3 class="tool-title">屏幕自动点击工具</h3>
+              <p class="tool-sub">监测屏幕颜色与静止状态自动点击归位</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">Windows 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -945,6 +1041,10 @@
           cards.forEach((card) => {
             const match = cat === "all" || card.dataset.category === cat;
             card.classList.toggle("is-hidden", !match);
+          });
+          document.querySelectorAll(".tools-group").forEach((grp) => {
+            const visible = grp.querySelectorAll(".tool-card:not(.is-hidden)").length;
+            grp.classList.toggle("is-hidden", visible === 0);
           });
         });
       });

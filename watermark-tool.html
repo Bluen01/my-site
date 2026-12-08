@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>证件防盗全屏水印 & 透明水印章生成器 - 纯本地在线工具</title>
+  <meta name="description" content="纯浏览器本地身份证照片加防盗水印、营业执照全屏斜向水印与透明背景个人印章PNG生成工具，所有证件照片均不上传云端服务器，安全防泄露。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-card: #E5E7EB;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 20px 44px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nav-links { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown.is-active .nav-dropdown-trigger { background: rgba(15, 23, 42, 0.07); color: #0F172A; font-weight: 600; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 24px 0 24px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13.5px; font-weight: 500; margin-bottom: 20px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: #FFFFFF; border: 1px solid var(--border-card); border-radius: 22px;
+      box-shadow: var(--shadow-card); overflow: hidden;
+    }
+
+    .mode-header {
+      padding: 20px 24px 18px; border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+      background-color: #F1F5F9; border: 1px solid #EAECEF; border-radius: 9999px;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13.5px; font-weight: 600; padding: 9px 18px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    .mode-panel { display: none; padding: 24px; }
+    .mode-panel.is-active { display: block; }
+
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+
+    .ctrl-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+    .ctrl-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+
+    .upload-btn-wrap {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 18px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; overflow: hidden;
+    }
+    .upload-btn-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    .input-text {
+      width: 100%; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; color: var(--text-primary); outline: none;
+    }
+    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    .color-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .color-pill {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #E2E8F0;
+      background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500;
+      padding: 6px 12px; border-radius: 9999px; cursor: pointer;
+    }
+    .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
+    .swatch { width: 13px; height: 13px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); }
+
+    .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    .slider-row { display: flex; flex-direction: column; gap: 5px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
+
+    .preview-stage {
+      background-color: #E8EDF3; border: 1px solid #DCE3EC; border-radius: 18px; padding: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .preview-stage.is-checker {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(-45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #F1F5F9 75%),
+        linear-gradient(-45deg, transparent 75%, #F1F5F9 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    canvas { max-width: 100%; height: auto; border-radius: 10px; display: block; }
+
+    .btn-export {
+      appearance: none; width: 100%; height: 44px; border: none; border-radius: 9999px;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .btn-export:hover { background-color: var(--emerald-hover); transform: translateY(-1px); }
+
+    .helper-row { margin-top: 10px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+    .link-helper { color: #059669; font-weight: 600; text-decoration: none; }
+    .link-helper:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .faq-section { margin-top: 38px; }
+    .faq-head { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; }
+    .faq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .faq-card { background-color: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .faq-q { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+    .faq-a { font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+
+    footer { margin-top: 48px; padding: 24px 0 34px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench, .faq-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
+      .mode-header { padding: 16px; }
+      .mode-tabs { width: 100%; }
+      .mode-tab { padding: 9px 10px; font-size: 13px; }
+      .mode-panel { padding: 16px; }
+      .sliders-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照制作与换底色</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
+        <a class="nav-link" href="./text-card-wallpaper.html">文字图文/壁纸</a>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>纯浏览器本地绘制，身份证与证件照片绝不上传云端，安全防泄露</span>
+      </div>
+
+      <section class="tool-shell" aria-label="证件防盗水印与透明印章工具">
+        <div class="mode-header">
+          <h1 class="mode-title">证件防盗全屏水印 &amp; 透明水印章</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换工具模式">
+            <button type="button" class="mode-tab is-active" data-mode="doc" role="tab" aria-selected="true">证件防盗全屏水印</button>
+            <button type="button" class="mode-tab" data-mode="stamp" role="tab" aria-selected="false">透明背景水印章</button>
+          </div>
+        </div>
+
+        <!-- 模式一：证件防盗全屏水印 -->
+        <div class="mode-panel is-active" id="panelDoc">
+          <div class="workbench">
+            <div>
+              <div class="ctrl-block">
+                <span class="ctrl-label">1. 上传证件或合同照片</span>
+                <label class="upload-btn-wrap">
+                  <input type="file" id="docFileInput" accept="image/*" />
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>选择证件 / 合同图片</span>
+                </label>
+              </div>
+
+              <div class="ctrl-block">
+                <label class="ctrl-label" for="docTextInput">2. 防盗用途文案</label>
+                <input type="text" class="input-text" id="docTextInput" value="仅供办理XX业务使用，他用无效" />
+                <div class="pill-grid" id="docPresetGroup">
+                  <button type="button" class="opt-pill" data-text="仅供办理银行开户使用，他用无效">银行开户</button>
+                  <button type="button" class="opt-pill" data-text="仅供实名认证核验，再次复印无效">实名认证</button>
+                  <button type="button" class="opt-pill" data-text="仅供入职备案使用，他用无效">入职备案</button>
+                  <button type="button" class="opt-pill" data-text="仅供租房签约核验，他用无效">租房签约</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <span class="ctrl-label">3. 水印颜色与参数调节</span>
+                <div class="color-pills" id="docColorGroup" style="margin-bottom:14px;">
+                  <button type="button" class="color-pill is-active" data-color="#64748B"><span class="swatch" style="background:#64748B;"></span>石板灰</button>
+                  <button type="button" class="color-pill" data-color="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白</button>
+                  <button type="button" class="color-pill" data-color="#DC2626"><span class="swatch" style="background:#DC2626;"></span>警示红</button>
+                  <button type="button" class="color-pill" data-color="#0F172A"><span class="swatch" style="background:#0F172A;"></span>炭黑</button>
+                </div>
+
+                <div class="sliders-grid">
+                  <div class="slider-row">
+                    <div class="slider-head"><span>透明度</span><span id="docAlphaVal">32%</span></div>
+                    <input type="range" class="range-input" id="docAlpha" min="10" max="80" value="32" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>旋转角度</span><span id="docAngleVal">-28°</span></div>
+                    <input type="range" class="range-input" id="docAngle" min="-60" max="60" value="-28" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>字体大小</span><span id="docSizeVal">26px</span></div>
+                    <input type="range" class="range-input" id="docSize" min="14" max="60" value="26" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>行列密度</span><span id="docGapVal">适中</span></div>
+                    <input type="range" class="range-input" id="docDensity" min="1" max="5" value="3" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="preview-stage">
+                <canvas id="docCanvas" width="900" height="580"></canvas>
+              </div>
+              <button type="button" class="btn-export" id="exportDocBtn" style="margin-top:14px;">导出带水印高清图片</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式二：透明背景水印章生成器 -->
+        <div class="mode-panel" id="panelStamp">
+          <div class="workbench">
+            <div>
+              <div class="ctrl-block">
+                <label class="ctrl-label" for="stampTextInput">1. 署名 / 工作室 / 版权文字</label>
+                <input type="text" class="input-text" id="stampTextInput" value="Bluen01 · 原创作品" />
+              </div>
+
+              <div class="ctrl-block">
+                <span class="ctrl-label">2. 选择印章样式</span>
+                <div class="pill-grid" id="stampStyleGroup">
+                  <button type="button" class="opt-pill is-active" data-style="rect">极简矩形印章</button>
+                  <button type="button" class="opt-pill" data-style="pill">圆角标签章</button>
+                  <button type="button" class="opt-pill" data-style="circle">圆形印章</button>
+                  <button type="button" class="opt-pill" data-style="slash">斜向签名水印</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <span class="ctrl-label">3. 印章颜色与边框粗细</span>
+                <div class="color-pills" id="stampColorGroup" style="margin-bottom:14px;">
+                  <button type="button" class="color-pill is-active" data-color="#0F172A"><span class="swatch" style="background:#0F172A;"></span>深炭黑</button>
+                  <button type="button" class="color-pill" data-color="#10B981"><span class="swatch" style="background:#10B981;"></span>翡翠绿</button>
+                  <button type="button" class="color-pill" data-color="#DC2626"><span class="swatch" style="background:#DC2626;"></span>朱砂红</button>
+                  <button type="button" class="color-pill" data-color="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白（深底用）</button>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><span>边框粗细</span><span id="stampStrokeVal">4px</span></div>
+                  <input type="range" class="range-input" id="stampStroke" min="2" max="10" value="4" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="preview-stage is-checker">
+                <canvas id="stampCanvas" width="480" height="320"></canvas>
+              </div>
+              <button type="button" class="btn-export" id="exportStampBtn" style="margin-top:14px;">导出透明背景 PNG 印章</button>
+              <div class="helper-row">
+                <a class="link-helper" href="./batch-element-detail.html">需要将水印批量盖到多张图片上？了解图片批量添加元素工具 &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 class="faq-head" id="faq-heading">常见问题</h2>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <h3 class="faq-q">证件防盗水印怎么写更安全？</h3>
+            <p class="faq-a">建议写明具体用途、日期与限制语，例如「仅供2026年12月办理XX银行开户使用，再次复印或他用无效」，并适当调高行列密度覆盖证件关键空白处，避免遮挡姓名与证件号。</p>
+          </article>
+          <article class="faq-card">
+            <h3 class="faq-q">导出的透明水印章如何批量盖到多张照片上？</h3>
+            <p class="faq-a">使用「透明背景水印章」导出 100% 透明背景 PNG 后，打开「图片批量添加元素」工具（支持网页版与桌面版），即可一次性将该印章精准叠加到整文件夹图片上。</p>
+          </article>
+          <article class="faq-card">
+            <h3 class="faq-q">身份证和营业执照照片会上传云端吗？</h3>
+            <p class="faq-a">不会。本工具全部基于浏览器本地 Canvas 绘制，证件图片只在您当前设备内存中完成水印叠加与导出，不经过任何网络上传。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // 模式切换
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      const panelDoc = document.getElementById("panelDoc");
+      const panelStamp = document.getElementById("panelStamp");
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const mode = tab.dataset.mode;
+          modeTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          panelDoc.classList.toggle("is-active", mode === "doc");
+          panelStamp.classList.toggle("is-active", mode === "stamp");
+        });
+      });
+
+      // 模式一：证件防盗全屏水印
+      const docState = {
+        img: null,
+        text: "仅供办理XX业务使用，他用无效",
+        color: "#64748B",
+        alpha: 0.32,
+        angle: -28,
+        size: 26,
+        density: 3
+      };
+
+      const docCanvas = document.getElementById("docCanvas");
+      const dctx = docCanvas.getContext("2d");
+
+      function renderDocCanvas() {
+        let W = 900, H = 580;
+        if (docState.img) {
+          W = docState.img.naturalWidth || docState.img.width;
+          H = docState.img.naturalHeight || docState.img.height;
+        }
+        docCanvas.width = W;
+        docCanvas.height = H;
+
+        if (docState.img) {
+          dctx.drawImage(docState.img, 0, 0, W, H);
+        } else {
+          // 清晰简洁的证件示例底板
+          dctx.fillStyle = "#FFFFFF";
+          dctx.fillRect(0, 0, W, H);
+          dctx.strokeStyle = "#CBD5E1";
+          dctx.lineWidth = 4;
+          dctx.strokeRect(24, 24, W - 48, H - 48);
+          dctx.fillStyle = "#E2E8F0";
+          dctx.fillRect(68, 92, 180, 220);
+          dctx.fillStyle = "#94A3B8";
+          dctx.fillRect(290, 110, 320, 26);
+          dctx.fillRect(290, 170, 220, 20);
+          dctx.fillRect(290, 224, 410, 20);
+          dctx.fillStyle = "#64748B";
+          dctx.font = '600 22px "Inter", "PingFang SC", sans-serif';
+          dctx.textAlign = "center";
+          dctx.fillText("示例证件区域（点击左侧选择您的证件照片）", W / 2, H - 72);
+        }
+
+        const text = docState.text.trim() || "仅供办理指定业务使用";
+        const scaleFactor = Math.max(1, W / 900);
+        const fontSize = Math.round(docState.size * scaleFactor);
+        const gapMap = { 1: 260, 2: 210, 3: 165, 4: 130, 5: 100 };
+        const stepY = Math.round((gapMap[docState.density] || 165) * scaleFactor);
+
+        dctx.save();
+        dctx.globalAlpha = docState.alpha;
+        dctx.fillStyle = docState.color;
+        dctx.font = `600 ${fontSize}px "Inter", "PingFang SC", sans-serif`;
+        dctx.textAlign = "center";
+        dctx.textBaseline = "middle";
+
+        const tw = dctx.measureText(text).width;
+        const stepX = Math.max(tw + 60 * scaleFactor, 220 * scaleFactor);
+        const diag = Math.hypot(W, H);
+
+        dctx.translate(W / 2, H / 2);
+        dctx.rotate((docState.angle * Math.PI) / 180);
+
+        for (let y = -diag; y <= diag; y += stepY) {
+          const offset = (Math.round(y / stepY) % 2) * (stepX / 2);
+          for (let x = -diag; x <= diag; x += stepX) {
+            dctx.fillText(text, x + offset, y);
+          }
+        }
+        dctx.restore();
+      }
+
+      document.getElementById("docFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          docState.img = img;
+          renderDocCanvas();
+        };
+        img.src = url;
+        e.target.value = "";
+      });
+
+      const docTextInput = document.getElementById("docTextInput");
+      docTextInput.addEventListener("input", () => {
+        docState.text = docTextInput.value;
+        renderDocCanvas();
+      });
+
+      document.getElementById("docPresetGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        docTextInput.value = btn.dataset.text;
+        docState.text = btn.dataset.text;
+        renderDocCanvas();
+      });
+
+      document.getElementById("docColorGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#docColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        docState.color = btn.dataset.color;
+        renderDocCanvas();
+      });
+
+      document.getElementById("docAlpha").addEventListener("input", (e) => {
+        docState.alpha = Number(e.target.value) / 100;
+        document.getElementById("docAlphaVal").textContent = `${e.target.value}%`;
+        renderDocCanvas();
+      });
+      document.getElementById("docAngle").addEventListener("input", (e) => {
+        docState.angle = Number(e.target.value);
+        document.getElementById("docAngleVal").textContent = `${e.target.value}°`;
+        renderDocCanvas();
+      });
+      document.getElementById("docSize").addEventListener("input", (e) => {
+        docState.size = Number(e.target.value);
+        document.getElementById("docSizeVal").textContent = `${e.target.value}px`;
+        renderDocCanvas();
+      });
+      document.getElementById("docDensity").addEventListener("input", (e) => {
+        const labels = { 1: "稀疏", 2: "较疏", 3: "适中", 4: "较密", 5: "密集" };
+        docState.density = Number(e.target.value);
+        document.getElementById("docGapVal").textContent = labels[docState.density];
+        renderDocCanvas();
+      });
+
+      document.getElementById("exportDocBtn").addEventListener("click", () => {
+        renderDocCanvas();
+        const link = document.createElement("a");
+        link.download = "防盗水印证件照.jpg";
+        link.href = docCanvas.toDataURL("image/jpeg", 0.94);
+        link.click();
+      });
+
+      // 模式二：透明背景水印章生成器
+      const stampState = {
+        text: "Bluen01 · 原创作品",
+        style: "rect",
+        color: "#0F172A",
+        stroke: 4
+      };
+
+      const stampCanvas = document.getElementById("stampCanvas");
+      const sctx = stampCanvas.getContext("2d");
+
+      function renderStampCanvas() {
+        const W = 480, H = 320;
+        stampCanvas.width = W;
+        stampCanvas.height = H;
+        sctx.clearRect(0, 0, W, H);
+
+        const text = stampState.text.trim() || "Bluen01";
+        sctx.strokeStyle = stampState.color;
+        sctx.fillStyle = stampState.color;
+        sctx.lineWidth = stampState.stroke;
+
+        if (stampState.style === "rect" || stampState.style === "pill") {
+          sctx.font = '700 30px "Inter", "PingFang SC", sans-serif';
+          const tw = sctx.measureText(text).width;
+          const bw = Math.min(W - 40, Math.max(180, tw + 56));
+          const bh = 74;
+          const bx = (W - bw) / 2;
+          const by = (H - bh) / 2;
+          const r = stampState.style === "pill" ? bh / 2 : 8;
+
+          sctx.beginPath();
+          sctx.moveTo(bx + r, by);
+          sctx.lineTo(bx + bw - r, by);
+          sctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+          sctx.lineTo(bx + bw, by + bh - r);
+          sctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+          sctx.lineTo(bx + r, by + bh);
+          sctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+          sctx.lineTo(bx, by + r);
+          sctx.quadraticCurveTo(bx, by, bx + r, by);
+          sctx.closePath();
+          sctx.stroke();
+
+          sctx.textAlign = "center";
+          sctx.textBaseline = "middle";
+          sctx.fillText(text, W / 2, H / 2);
+        } else if (stampState.style === "circle") {
+          const cx = W / 2, cy = H / 2, r = 112;
+          sctx.beginPath();
+          sctx.arc(cx, cy, r, 0, Math.PI * 2);
+          sctx.stroke();
+
+          sctx.save();
+          sctx.lineWidth = Math.max(1.5, stampState.stroke * 0.45);
+          sctx.beginPath();
+          sctx.arc(cx, cy, r - 12, 0, Math.PI * 2);
+          sctx.stroke();
+          sctx.restore();
+
+          sctx.font = '700 22px "Inter", "PingFang SC", sans-serif';
+          sctx.textAlign = "center";
+          sctx.textBaseline = "middle";
+          sctx.fillText(text, cx, cy);
+        } else {
+          // 斜向签名水印
+          sctx.save();
+          sctx.translate(W / 2, H / 2);
+          sctx.rotate((-14 * Math.PI) / 180);
+          sctx.font = '700 34px "Songti SC", Georgia, serif';
+          sctx.textAlign = "center";
+          sctx.textBaseline = "middle";
+          sctx.fillText(text, 0, 0);
+          const tw = sctx.measureText(text).width;
+          sctx.lineWidth = Math.max(2, stampState.stroke * 0.6);
+          sctx.beginPath();
+          sctx.moveTo(-tw / 2, 26);
+          sctx.lineTo(tw / 2, 26);
+          sctx.stroke();
+          sctx.restore();
+        }
+      }
+
+      document.getElementById("stampTextInput").addEventListener("input", (e) => {
+        stampState.text = e.target.value;
+        renderStampCanvas();
+      });
+
+      document.getElementById("stampStyleGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#stampStyleGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        stampState.style = btn.dataset.style;
+        renderStampCanvas();
+      });
+
+      document.getElementById("stampColorGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#stampColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        stampState.color = btn.dataset.color;
+        renderStampCanvas();
+      });
+
+      document.getElementById("stampStroke").addEventListener("input", (e) => {
+        stampState.stroke = Number(e.target.value);
+        document.getElementById("stampStrokeVal").textContent = `${e.target.value}px`;
+        renderStampCanvas();
+      });
+
+      document.getElementById("exportStampBtn").addEventListener("click", () => {
+        renderStampCanvas();
+        const link = document.createElement("a");
+        link.download = "透明水印章.png";
+        link.href = stampCanvas.toDataURL("image/png");
+        link.click();
+      });
+
+      renderDocCanvas();
+      renderStampCanvas();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>

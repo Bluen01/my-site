@@ -137,18 +137,21 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 244px;
+      min-width: 480px;
       background-color: var(--surface, #FFFFFF);
       border: 1px solid #EAECEF;
-      border-radius: 14px;
-      padding: 6px;
-      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
       opacity: 0;
       visibility: hidden;
       transform: translateY(-4px);
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
       z-index: 60;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .nav-dropdown-menu::before {
@@ -167,6 +170,19 @@
       pointer-events: auto;
     }
 
+    .nav-dropdown-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-dropdown-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94A3B8;
+      padding: 4px 10px 6px;
+      letter-spacing: 0.04em;
+    }
     .nav-dropdown-item {
       display: flex;
       flex-direction: column;
@@ -1011,6 +1027,7 @@
 
     /* 3. 手机端 (< 768px) 紧凑精致重构：一屏完整呈现 介绍 -> 预览 -> 下载按钮 */
     @media (max-width: 767px) {
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .container {
         padding: 0 16px;
       }
@@ -1354,26 +1371,48 @@
             </svg>
           </a>
           <div class="nav-dropdown-menu" role="menu">
-            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">思维导图工作台</span>
-              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
-            </a>
-            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
-              <span class="nav-dropdown-item-title">IdleMeter</span>
-              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
-            </a>
-            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">图片批量填字工具</span>
-              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
-            </a>
-            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
-              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
-            </a>
-            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
-              <span class="nav-dropdown-item-title">图片批量添加元素</span>
-              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
-            </a>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照制作与换底色</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+            </div>
           </div>
         </div>
         <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
@@ -1479,6 +1518,30 @@
         detailUrl: "./text-card-wallpaper.html",
         webUrl: "./text-card-wallpaper.html",
         theme: "textcard",
+        coverImage: ""
+      },
+      {
+        repo: null,
+        group: "网页端在线工具",
+        name: "证件照制作与换底色",
+        subtitle: "一寸二寸裁剪 · 纯本地换底与 6 寸排版",
+        desc: "纯浏览器本地裁剪一寸/二寸证件照，支持边缘泛洪换蓝底/红底/白底，一键导出单张电子照或 6 寸相纸排版图。",
+        tags: ["一寸二寸裁剪", "本地换底色", "6寸排版"],
+        detailUrl: "./id-photo.html",
+        webUrl: "./id-photo.html",
+        theme: "idphoto",
+        coverImage: ""
+      },
+      {
+        repo: null,
+        group: "网页端在线工具",
+        name: "证件全屏水印 / 印章",
+        subtitle: "防盗斜向水印 · 透明背景 PNG 印章",
+        desc: "身份证件与合同全屏防盗水印铺设，支持透明背景个人印章与签名水印生成，所有证件图片绝不上传云端。",
+        tags: ["防盗全屏水印", "透明水印章", "纯本地绘制"],
+        detailUrl: "./watermark-tool.html",
+        webUrl: "./watermark-tool.html",
+        theme: "watermark",
         coverImage: ""
       }
     ];
@@ -1660,7 +1723,7 @@
       slide.innerHTML = `
         <div class="slide-info">
           <div class="slide-badges">
-            <span class="category-badge">免费桌面工具</span>
+            <span class="category-badge">${tool.group || (tool.repo ? "桌面端效率工具" : "网页端在线工具")}</span>
             <span class="version-badge" data-role="version"></span>
           </div>
           <h2 class="tool-name"></h2>

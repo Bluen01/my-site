@@ -298,7 +298,7 @@
     }
 
     /* 4 列响应式工具卡片网格 */
-    .tools-group { margin-bottom: 34px; }
+    .tools-group { margin-bottom: 34px; scroll-margin-top: 76px; }
     .tools-group.is-hidden { display: none; }
     .tools-group-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
     .tools-group-dot { width: 8px; height: 8px; border-radius: 9999px; background-color: #10B981; }
@@ -1022,7 +1022,7 @@
         </div>
       </div>
 
-            <div class="tools-group" data-group="web">
+            <div class="tools-group" id="web-tools" data-group="web">
         <h2 class="tools-group-title"><span class="tools-group-dot" aria-hidden="true"></span><span>网页端在线工具</span></h2>
         <section class="web-tools-grid" aria-label="网页端在线工具">
           <!-- 图片压缩 / 转 PDF -->
@@ -1268,7 +1268,7 @@
         </section>
       </div>
 
-      <div class="tools-group" data-group="desktop">
+      <div class="tools-group" id="desktop-tools" data-group="desktop">
         <h2 class="tools-group-title"><span class="tools-group-dot" style="background:#0F172A;" aria-hidden="true"></span><span>桌面端效率工具</span></h2>
         <section class="tools-grid" aria-label="桌面端效率工具">
           <!-- 1. 思维导图工作台 -->

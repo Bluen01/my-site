@@ -1640,6 +1640,20 @@
       background: #10B981; border: 2px solid #FFFFFF; transform: translate(-50%, -50%);
     }
 
+
+    .section-title-link {
+      display: inline-flex; align-items: center; color: inherit; text-decoration: none;
+      cursor: pointer; transition: color 0.2s ease;
+    }
+    .section-title-link:hover { color: #10B981; }
+    .section-title-dot {
+      width: 8px; height: 8px; border-radius: 9999px; background-color: #10B981; margin-right: 8px; flex-shrink: 0;
+    }
+    .section-title-arrow {
+      margin-left: 6px; transition: transform 0.2s ease, color 0.2s ease; flex-shrink: 0;
+    }
+    .section-title-link:hover .section-title-arrow { transform: translateX(4px); color: #10B981; }
+
   </style>
 </head>
 <body>
@@ -1739,7 +1753,7 @@
     <div class="container">
       <section aria-labelledby="tools-heading">
         <div class="section-header">
-          <h1 class="section-title" id="tools-heading">免费工具</h1>
+          <h1 class="section-title" id="tools-heading"><a class="section-title-link" href="./tools.html#desktop-tools"><span>免费工具</span><svg class="section-title-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></a></h1>
           <p class="section-subtitle">精选开源桌面小工具 · 自动同步 GitHub 最新版本</p>
         </div>
 
@@ -1774,7 +1788,7 @@
       <!-- 网页端在线工具快捷卡片区 -->
       <section class="web-tools-section" aria-labelledby="web-tools-heading">
         <div class="section-header">
-          <h2 class="section-title" id="web-tools-heading">网页端在线工具</h2>
+          <h2 class="section-title" id="web-tools-heading"><a class="section-title-link" href="./tools.html#web-tools"><span class="section-title-dot" aria-hidden="true"></span><span>网页端在线工具</span><svg class="section-title-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></a></h2>
           <p class="section-subtitle">100% 浏览器本地运算 · 零上传免费使用</p>
         </div>
 
@@ -1896,123 +1910,6 @@
               <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
               <h3 class="tool-title">证件全屏水印 / 印章</h3>
               <p class="tool-sub">证件防盗全屏斜向水印与透明背景印章制作，纯本地零上传。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 微信名单清洗转表格 & 公示海报 -->
-          <a class="tool-card" href="./list-poster-tool.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-listposter">
-                  <div class="tl-raw">
-                    <span class="tl-raw-line">1. 张三 已报名</span>
-                    <span class="tl-raw-line">2、李四 / 提升</span>
-                    <span class="tl-raw-line">③ 王五 收到</span>
-                  </div>
-                  <span class="tl-arrow">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                  </span>
-                  <div class="tl-out">
-                    <div class="tl-out-head"><span>XLSX</span><span>公示海报</span></div>
-                    <div class="tl-grid">
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">微信名单清洗转表格 &amp; 公示海报</h3>
-              <p class="tool-sub">一键清洗微信群接龙杂乱文本，自动分列去重导出 Excel/CSV 表格或高清公示海报。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 大屏随机点名 & 限时倒计时 -->
-          <a class="tool-card" href="./random-picker-timer.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-pickertimer">
-                  <div class="tp-name-card">
-                    <span class="tp-name-tag">已抽中</span>
-                    <span class="tp-name-val">林清远</span>
-                  </div>
-                  <div class="tp-timer-card">
-                    <span class="tp-digits">05:00</span>
-                    <div class="tp-bar-track"><div class="tp-bar-fill"></div></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">大屏随机点名 &amp; 限时倒计时</h3>
-              <p class="tool-sub">支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 高清二维码 & Wi-Fi 码 -->
-          <a class="tool-card" href="./qr-code-generator.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-qrcode">
-                  <span class="tq-badge">Wi-Fi / 永久有效</span>
-                  <div class="tq-matrix">
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot"></span>
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot off"></span>
-                    <span class="tq-dot"></span><span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
-                    <span class="tq-dot off"></span><span class="tq-dot"></span><span class="tq-dot"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">高清二维码 &amp; Wi-Fi 码</h3>
-              <p class="tool-sub">纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 沉浸白噪音 & 专注声景 -->
-          <a class="tool-card" href="./white-noise.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-whitenoise">
-                  <span class="tw-badge">8 轨混音</span>
-                  <div class="tw-bars">
-                    <span class="tw-bar-col" style="height:20px;opacity:0.65;"></span>
-                    <span class="tw-bar-col" style="height:32px;"></span>
-                    <span class="tw-bar-col" style="height:24px;opacity:0.8;"></span>
-                  </div>
-                  <div class="tw-slider-track">
-                    <div class="tw-slider-fill"></div>
-                    <span class="tw-slider-dot"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">沉浸白噪音 &amp; 专注声景</h3>
-              <p class="tool-sub">纯本地算法实时合成雨声、海浪与壁炉等 8 种环境白噪音，支持多轨混音与定时渐弱。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>

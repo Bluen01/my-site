@@ -138,17 +138,17 @@
 
     /* 左右双栏等高工作台 */
     .workbench {
-      padding: 16px 24px 20px;
+      padding: 18px 24px 22px;
       display: grid;
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-      gap: 22px;
+      gap: 24px;
       align-items: stretch;
     }
     .controls-col, .preview-col {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0;
+      display: flex; flex-direction: column; gap: 14px; min-width: 0;
     }
 
-    .ctrl-block { padding-bottom: 9px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 7px; }
+    .ctrl-block { padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 8px; }
     .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
     .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .ctrl-label { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
@@ -430,7 +430,13 @@
       pointer-events: none;
     }
 
-    .export-row { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 10px; }
+    .export-row {
+      margin-top: auto;
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 10px;
+    }
     .btn-em {
       appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; border: none;
       background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
@@ -446,7 +452,6 @@
       transition: all 0.16s ease;
     }
     .btn-outline:hover { border-color: #10B981; color: #059669; }
-    .helper-row { text-align: center; font-size: 11.5px; color: var(--text-muted); }
 
     footer { margin-top: 34px; padding: 20px 0 28px; border-top: 1px solid var(--border); }
     .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
@@ -808,7 +813,6 @@
               </button>
               <button type="button" class="btn-outline" id="regenerateBtn">重新生成 / 调参</button>
             </div>
-            <div class="helper-row">所见即所得裁剪 · RGB565 每帧独立 256 色编码 · 零服务器上传</div>
           </div>
         </div>
       </section>

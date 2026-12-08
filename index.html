@@ -1823,6 +1823,7 @@
         subtitle: "离线桌面版 · 实时自动保存",
         desc: "专为灵感梳理与结构化拆解打造的本地桌面工作台，支持多级节点编辑、飞书及本地文件导入、自定义数据存储路径与高清导出。",
         tags: ["离线桌面版", "实时自动保存", "飞书/本地导入"],
+        detailUrl: "./mindmap-detail.html",
         webUrl: "./mindmap.html",
         theme: "indigo", // 视觉卡片采用深藏青(#181C28)与科技蓝(#4F6EF7)质感 UI 预览风格
         coverImage: "" // 预留真实截图路径，留空时展示内置精致 UI 风格预览卡片
@@ -1833,6 +1834,7 @@
         subtitle: "桌面进度条 · 今日结算 · 节假日历",
         desc: "轻量化常驻桌面效率与摸鱼助手，实时可视化下班、周末与发薪日进度，内置今日结算单、节假日倒计时日历与闹钟提醒。",
         tags: ["下班/发薪进度", "今日结算单", "节假日历"],
+        detailUrl: "./idlemeter.html",
         webUrl: "./idlemeter.html",
         theme: "emerald", // 视觉卡片采用纯净白底与翡翠绿(#10B981)清新进度卡片风格
         coverImage: ""
@@ -2009,17 +2011,9 @@
         .map(() => `<span class="feature-tag"></span>`)
         .join("");
 
-      const actionsHtml = tool.webUrl
-        ? `
-          <a class="btn btn-primary" href="${tool.webUrl}">网页版</a>
-          <a class="btn btn-secondary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">桌面版</a>
-          <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
-        `
-        : `
-          <a class="btn btn-primary" data-role="download" href="${state.downloadUrl}" target="_blank" rel="noopener noreferrer">桌面版</a>
-          <button type="button" class="btn btn-secondary" data-role="copy">复制链接</button>
-          <a class="btn-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
-        `;
+      const actionsHtml = `
+        <a class="btn btn-primary" href="${tool.detailUrl}">了解详情</a>
+      `;
 
       slide.innerHTML = `
         <div class="slide-info">
@@ -2043,7 +2037,6 @@
           <div class="slide-actions">
             ${actionsHtml}
           </div>
-          <p class="install-note">${INSTALL_NOTE}</p>
         </div>
       `;
 
@@ -2092,13 +2085,15 @@
         const downloadBtn = slide.querySelector('[data-role="download"]');
 
         versionEl.textContent = state.version;
-        downloadBtn.href = state.downloadUrl;
-        downloadBtn.textContent = "桌面版";
+        if (downloadBtn) {
+          downloadBtn.href = state.downloadUrl;
+          downloadBtn.textContent = "桌面版";
 
-        if (state.isDirect) {
-          downloadBtn.removeAttribute("target");
-        } else {
-          downloadBtn.target = "_blank";
+          if (state.isDirect) {
+            downloadBtn.removeAttribute("target");
+          } else {
+            downloadBtn.target = "_blank";
+          }
         }
       });
     }

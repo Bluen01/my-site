@@ -350,6 +350,29 @@
       transform: translateY(-1px);
     }
 
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: #D1D5DB;
+      background-color: #F9FAFB;
+      transform: translateY(-1px);
+    }
+
     .hero-source-link {
       font-size: 13.5px;
       color: var(--text-muted);
@@ -1121,17 +1144,18 @@
       <section class="hero-card" aria-labelledby="hero-title">
         <div>
           <div class="hero-badges">
-            <span class="badge-category">免费桌面工具</span>
+            <span class="badge-category">免费工具 · 网页版 &amp; 桌面版</span>
             <span class="badge-version" data-role="version">v2.3.2</span>
           </div>
           <h1 class="hero-title" id="hero-title">IdleMeter</h1>
           <p class="hero-subtitle">轻量化桌面进度条 · 今日结算单 · 节假日历</p>
           <p class="hero-desc">极简、轻量、纯本地运行的 Windows 桌面效率与摸鱼助手。实时可视化下班、周末与发薪日进度，静默统计键鼠频次并生成热敏小票风「今日结算单」，内置节假日调休倒计时与桌面闹钟提醒。</p>
           <div class="hero-actions">
-            <a class="btn-hero-primary" data-role="download" href="https://github.com/Bluen01/PayTick-Releases/releases/latest/download/IdleMeter.exe">桌面版</a>
-            <a class="hero-source-link" href="https://github.com/Bluen01/PayTick-Releases" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+            <a class="btn-hero-primary" href="./idlemeter-web.html">网页版</a>
+            <a class="btn-hero-secondary" data-role="download" href="https://github.com/Bluen01/PayTick-Releases/releases/latest/download/IdleMeter.exe">桌面版</a>
+            <a class="hero-source-link" href="https://github.com/Bluen01/PayTick-Releases" target="_blank" rel="noopener noreferrer">GitHub 开源</a>
           </div>
-          <p class="hero-note">支持 Windows 10/11 · 单文件绿色免安装 · 点击右侧截图可放大查看</p>
+          <p class="hero-note">网页版支持自定义生成热敏小票，桌面版支持真实键鼠统计与桌面进度条（Windows 10/11）</p>
         </div>
 
         <div class="hero-showcase">

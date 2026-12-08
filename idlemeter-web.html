@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IdleMeter · 今日结算单小票生成器</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --shadow-card: 0 20px 44px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+      --shadow-receipt: 0 24px 48px -20px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active {
+      background: rgba(15, 23, 42, 0.07);
+    }
+
+    .nav-dropdown-trigger {
+      gap: 4px;
+      padding-right: 6px;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger {
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger:hover {
+      background: transparent;
+    }
+
+    .nav-dropdown-caret {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px 6px 2px;
+      cursor: pointer;
+      border-radius: 0 9999px 9999px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-caret {
+      color: #0F172A;
+    }
+
+    .nav-dropdown-caret svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 244px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    @media (min-width: 769px) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .nav-dropdown:hover .nav-dropdown-caret svg {
+        transform: rotate(180deg);
+      }
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-caret svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 28px 0 20px;
+    }
+
+    /* 顶部浅翡翠绿说明提示条 */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background-color: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #065F46;
+      line-height: 1.6;
+    }
+
+    .notice-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .notice-icon {
+      color: #10B981;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .notice-link {
+      color: #059669;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .notice-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* 左右双栏工作台 */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-block {
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .panel-block:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .block-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .block-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .input:focus {
+      border-color: var(--emerald);
+      background-color: #FFFFFF;
+    }
+
+    .paper-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .paper-btn {
+      appearance: none;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .paper-btn.is-active {
+      background-color: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* 一键添加预设类目 */
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-pill {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--emerald);
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+
+    /* 自定义添加表单 */
+    .custom-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-add {
+      appearance: none;
+      height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+
+    .btn-add:hover {
+      background-color: #1E293B;
+    }
+
+    .btn-clear {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .btn-clear:hover {
+      color: var(--text-primary);
+      background-color: #F1F5F9;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+    }
+
+    .item-name-input,
+    .item-val-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .item-val-input {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .item-name-input:focus,
+    .item-val-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--emerald);
+    }
+
+    .item-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .op-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .op-btn:hover {
+      background-color: #E2E8F0;
+      color: #0F172A;
+    }
+
+    .items-empty {
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+    }
+
+    /* 右侧实时热敏小票预览 */
+    .preview-col {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .receipt-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 22px 16px;
+      border-radius: 20px;
+      background-color: #EAECEF;
+    }
+
+    .receipt-paper {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      background-color: #FFFFFF;
+      color: #111827;
+      padding: 22px 22px 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
+      box-shadow: var(--shadow-receipt);
+      transition: background-color 0.2s ease;
+    }
+
+    .receipt-paper.is-vintage {
+      background-color: #FAF6EB;
+      color: #292524;
+    }
+
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-size: 14px 10px;
+      background-repeat: repeat-x;
+    }
+
+    .receipt-paper::before {
+      top: -10px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, #FFFFFF 50%),
+        linear-gradient(225deg, transparent 50%, #FFFFFF 50%);
+      background-position: top left;
+    }
+
+    .receipt-paper::after {
+      bottom: -10px;
+      background-image:
+        linear-gradient(45deg, #FFFFFF 50%, transparent 50%),
+        linear-gradient(315deg, #FFFFFF 50%, transparent 50%);
+      background-position: bottom left;
+    }
+
+    .receipt-paper.is-vintage::before {
+      background-image:
+        linear-gradient(135deg, transparent 50%, #FAF6EB 50%),
+        linear-gradient(225deg, transparent 50%, #FAF6EB 50%);
+    }
+
+    .receipt-paper.is-vintage::after {
+      background-image:
+        linear-gradient(45deg, #FAF6EB 50%, transparent 50%),
+        linear-gradient(315deg, #FAF6EB 50%, transparent 50%);
+    }
+
+    .rc-head {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #CBD5E1;
+    }
+
+    .rc-store {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: #64748B;
+      margin-bottom: 4px;
+    }
+
+    .rc-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .rc-meta {
+      margin-top: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #CBD5E1;
+      font-size: 11px;
+      color: #64748B;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rc-items {
+      padding: 12px 0;
+      border-bottom: 1px dashed #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .rc-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .rc-item-name {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .rc-item-val {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rc-summary {
+      padding: 12px 0;
+      border-bottom: 1px dashed #CBD5E1;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rc-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #111827;
+      font-size: 12.5px;
+    }
+
+    .rc-barcode {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rc-bars {
+      width: 196px;
+      height: 36px;
+      background-image: repeating-linear-gradient(
+        to right,
+        #111827 0 2px,
+        transparent 2px 4px,
+        #111827 4px 5px,
+        transparent 5px 8px,
+        #111827 8px 11px,
+        transparent 11px 13px,
+        #111827 13px 14px,
+        transparent 14px 17px,
+        #111827 17px 20px,
+        transparent 20px 22px
+      );
+    }
+
+    .rc-bar-num {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: #64748B;
+    }
+
+    .btn-export {
+      appearance: none;
+      width: 100%;
+      max-width: 340px;
+      height: 46px;
+      border: none;
+      border-radius: 9999px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.45);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-export:hover {
+      background-color: var(--emerald-hover);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      margin-top: 56px;
+      padding: 26px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 920px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-dropdown-trigger {
+        padding-right: 4px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 20px 0 12px;
+      }
+
+      .notice-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .panel-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+      }
+
+      .meta-grid,
+      .custom-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown is-active" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">工具</a>
+          <button type="button" class="nav-dropdown-caret" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true" aria-label="展开工具菜单">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 顶部说明提示条 -->
+      <div class="notice-bar" role="note">
+        <div class="notice-left">
+          <svg class="notice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>受浏览器安全机制限制，网页版无法自动记录全局键盘鼠标次数，支持自由选择预设或输入自定义类目生成趣味结算小票；如需真实键鼠统计与下班倒计时，</span>
+        </div>
+        <a class="notice-link" href="./idlemeter.html">请使用桌面版 &rarr;</a>
+      </div>
+
+      <!-- 左右双栏工作台 -->
+      <div class="workbench">
+        <!-- 左侧：小票内容配置区 -->
+        <section class="panel-card" aria-label="小票内容配置">
+          <div class="panel-block">
+            <div class="block-head">
+              <h1 class="block-title">抬头与纸张设置</h1>
+              <span class="block-sub">实时同步右侧热敏小票</span>
+            </div>
+            <div class="meta-grid">
+              <div class="field">
+                <label class="field-label" for="rcTitleInput">小票主标题</label>
+                <input class="input" id="rcTitleInput" type="text" value="今日摸鱼结算单" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rcUserInput">署名 / 工位</label>
+                <input class="input" id="rcUserInput" type="text" value="打工人 #01" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rcTimeInput">日期时间</label>
+                <input class="input" id="rcTimeInput" type="text" />
+              </div>
+              <div class="field">
+                <span class="field-label">纸张风格</span>
+                <div class="paper-switch" role="group" aria-label="纸张风格">
+                  <button type="button" class="paper-btn is-active" data-paper="classic">经典黑白热敏纸</button>
+                  <button type="button" class="paper-btn" data-paper="vintage">微黄复古小票</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <div class="block-head">
+              <h2 class="block-title">一键添加预设类目</h2>
+              <span class="block-sub">点击即加入小票</span>
+            </div>
+            <div class="preset-pills" id="presetPills"></div>
+          </div>
+
+          <div class="panel-block">
+            <div class="block-head">
+              <h2 class="block-title">自定义添加与明细管理</h2>
+              <button type="button" class="btn-clear" id="clearItemsBtn">清空重填</button>
+            </div>
+            <form class="custom-row" id="customForm">
+              <input class="input" id="customNameInput" type="text" placeholder="项目名称（如：改了第6版方案）" />
+              <input class="input" id="customValInput" type="text" placeholder="数值/单位（如：6 次）" />
+              <button type="submit" class="btn-add">添加到小票</button>
+            </form>
+            <div class="items-list" id="itemsList"></div>
+          </div>
+
+          <div class="panel-block">
+            <div class="field">
+              <label class="field-label" for="rcNoteInput">底部总结评语</label>
+              <input class="input" id="rcNoteInput" type="text" value="今日状态：带薪稳健输出，准点收工。" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：实时热敏小票预览与导出 -->
+        <aside class="preview-col" aria-label="小票实时预览">
+          <div class="receipt-stage">
+            <div class="receipt-paper" id="receiptPaper">
+              <div class="rc-head">
+                <div class="rc-store">IDLEMETER · RECEIPT</div>
+                <div class="rc-title" id="previewTitle">今日摸鱼结算单</div>
+              </div>
+              <div class="rc-meta">
+                <div class="rc-meta-row">
+                  <span>工位：<span id="previewUser">打工人 #01</span></span>
+                  <span id="previewNo">NO.20261208</span>
+                </div>
+                <div class="rc-meta-row">
+                  <span>时间：<span id="previewTime"></span></span>
+                </div>
+              </div>
+              <div class="rc-items" id="previewItems"></div>
+              <div class="rc-summary">
+                <div class="rc-total-row">
+                  <span>合计明细项</span>
+                  <span id="previewCount">0 项</span>
+                </div>
+                <div id="previewNote">今日状态：带薪稳健输出，准点收工。</div>
+              </div>
+              <div class="rc-barcode">
+                <div class="rc-bars" aria-hidden="true"></div>
+                <div class="rc-bar-num" id="previewBarCode">IM-2026-0001-OK</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-export" id="exportPngBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>保存小票图片</span>
+          </button>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const PRESETS = [
+        { name: "有效敲击键盘", val: "8,420 次" },
+        { name: "无意识狂点鼠标", val: "1,260 次" },
+        { name: "带薪发呆走神", val: "45 分钟" },
+        { name: "冰美式续命", val: "2 杯" },
+        { name: "茶水间补水巡逻", val: "4 次" },
+        { name: "假装看文档思考", val: "30 分钟" },
+        { name: "被临时拉会消耗", val: "1 小时" },
+        { name: "今日任务圆满收工", val: "100%" }
+      ];
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function nowString() {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      function receiptNo() {
+        const d = new Date();
+        return `NO.${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+      }
+
+      const state = {
+        title: "今日摸鱼结算单",
+        user: "打工人 #01",
+        time: nowString(),
+        paper: "classic",
+        note: "今日状态：带薪稳健输出，准点收工。",
+        items: [
+          { name: "有效敲击键盘", val: "8,420 次" },
+          { name: "冰美式续命", val: "2 杯" },
+          { name: "带薪发呆走神", val: "45 分钟" },
+          { name: "今日任务圆满收工", val: "100%" }
+        ]
+      };
+
+      const titleInput = document.getElementById("rcTitleInput");
+      const userInput = document.getElementById("rcUserInput");
+      const timeInput = document.getElementById("rcTimeInput");
+      const noteInput = document.getElementById("rcNoteInput");
+      const presetPillsEl = document.getElementById("presetPills");
+      const customForm = document.getElementById("customForm");
+      const customNameInput = document.getElementById("customNameInput");
+      const customValInput = document.getElementById("customValInput");
+      const itemsListEl = document.getElementById("itemsList");
+      const clearBtn = document.getElementById("clearItemsBtn");
+      const paperBtns = document.querySelectorAll(".paper-btn");
+
+      const receiptPaper = document.getElementById("receiptPaper");
+      const previewTitle = document.getElementById("previewTitle");
+      const previewUser = document.getElementById("previewUser");
+      const previewNo = document.getElementById("previewNo");
+      const previewTime = document.getElementById("previewTime");
+      const previewItemsEl = document.getElementById("previewItems");
+      const previewCountEl = document.getElementById("previewCount");
+      const previewNoteEl = document.getElementById("previewNote");
+      const exportBtn = document.getElementById("exportPngBtn");
+
+      timeInput.value = state.time;
+      previewNo.textContent = receiptNo();
+
+      PRESETS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-pill";
+        btn.textContent = `${p.name}（${p.val}）`;
+        btn.addEventListener("click", () => {
+          state.items.push({ name: p.name, val: p.val });
+          render();
+        });
+        presetPillsEl.appendChild(btn);
+      });
+
+      function renderPreview() {
+        receiptPaper.classList.toggle("is-vintage", state.paper === "vintage");
+        previewTitle.textContent = state.title.trim() || "今日摸鱼结算单";
+        previewUser.textContent = state.user.trim() || "打工人 #01";
+        previewTime.textContent = state.time.trim() || nowString();
+        previewNoteEl.textContent = state.note.trim() || "准点收工，明日再战。";
+        previewCountEl.textContent = `${state.items.length} 项`;
+
+        previewItemsEl.innerHTML = "";
+        if (state.items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "rc-item";
+          empty.style.color = "#94A3B8";
+          empty.textContent = "暂无结算项目，请在左侧点击预设或添加自定义类目";
+          previewItemsEl.appendChild(empty);
+          return;
+        }
+
+        state.items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "rc-item";
+          const n = document.createElement("span");
+          n.className = "rc-item-name";
+          n.textContent = item.name;
+          const v = document.createElement("span");
+          v.className = "rc-item-val";
+          v.textContent = item.val;
+          row.appendChild(n);
+          row.appendChild(v);
+          previewItemsEl.appendChild(row);
+        });
+      }
+
+      function renderEditorList() {
+        itemsListEl.innerHTML = "";
+        if (state.items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "items-empty";
+          empty.textContent = "已清空明细，点击上方预设胶囊或输入自定义类目即可添加";
+          itemsListEl.appendChild(empty);
+          return;
+        }
+
+        state.items.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.className = "item-name-input";
+          nameIn.value = item.name;
+          nameIn.setAttribute("aria-label", "项目名称");
+          nameIn.addEventListener("input", () => {
+            state.items[idx].name = nameIn.value;
+            renderPreview();
+          });
+
+          const valIn = document.createElement("input");
+          valIn.type = "text";
+          valIn.className = "item-val-input";
+          valIn.value = item.val;
+          valIn.setAttribute("aria-label", "数值与单位");
+          valIn.addEventListener("input", () => {
+            state.items[idx].val = valIn.value;
+            renderPreview();
+          });
+
+          const ops = document.createElement("div");
+          ops.className = "item-ops";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "op-btn";
+          upBtn.title = "上移";
+          upBtn.setAttribute("aria-label", "上移");
+          upBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
+          upBtn.addEventListener("click", () => {
+            if (idx === 0) return;
+            const tmp = state.items[idx - 1];
+            state.items[idx - 1] = state.items[idx];
+            state.items[idx] = tmp;
+            render();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "op-btn";
+          downBtn.title = "下移";
+          downBtn.setAttribute("aria-label", "下移");
+          downBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+          downBtn.addEventListener("click", () => {
+            if (idx === state.items.length - 1) return;
+            const tmp = state.items[idx + 1];
+            state.items[idx + 1] = state.items[idx];
+            state.items[idx] = tmp;
+            render();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "op-btn";
+          delBtn.title = "删除";
+          delBtn.setAttribute("aria-label", "删除");
+          delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+          delBtn.addEventListener("click", () => {
+            state.items.splice(idx, 1);
+            render();
+          });
+
+          ops.appendChild(upBtn);
+          ops.appendChild(downBtn);
+          ops.appendChild(delBtn);
+
+          row.appendChild(nameIn);
+          row.appendChild(valIn);
+          row.appendChild(ops);
+          itemsListEl.appendChild(row);
+        });
+      }
+
+      function render() {
+        renderEditorList();
+        renderPreview();
+      }
+
+      titleInput.addEventListener("input", () => {
+        state.title = titleInput.value;
+        renderPreview();
+      });
+      userInput.addEventListener("input", () => {
+        state.user = userInput.value;
+        renderPreview();
+      });
+      timeInput.addEventListener("input", () => {
+        state.time = timeInput.value;
+        renderPreview();
+      });
+      noteInput.addEventListener("input", () => {
+        state.note = noteInput.value;
+        renderPreview();
+      });
+
+      paperBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.paper = btn.dataset.paper;
+          paperBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderPreview();
+        });
+      });
+
+      customForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = customNameInput.value.trim();
+        const val = customValInput.value.trim();
+        if (!name) {
+          customNameInput.focus();
+          return;
+        }
+        state.items.push({ name, val: val || "1 次" });
+        customNameInput.value = "";
+        customValInput.value = "";
+        render();
+        customNameInput.focus();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        state.items = [];
+        render();
+      });
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const lines = [];
+        let cur = "";
+        for (const ch of text) {
+          if (ctx.measureText(cur + ch).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawDashedLine(ctx, x1, x2, y) {
+        ctx.save();
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      exportBtn.addEventListener("click", () => {
+        const scale = 2;
+        const padOuter = 24;
+        const paperW = 360;
+        const innerPad = 24;
+        const contentW = paperW - innerPad * 2;
+        const toothW = 14;
+        const toothH = 10;
+
+        const isVintage = state.paper === "vintage";
+        const paperBg = isVintage ? "#FAF6EB" : "#FFFFFF";
+        const inkMain = isVintage ? "#292524" : "#111827";
+        const inkMuted = "#64748B";
+        const inkBody = "#475569";
+
+        const tmpCanvas = document.createElement("canvas");
+        const tctx = tmpCanvas.getContext("2d");
+        tctx.font = '13px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        const noteLines = wrapCanvasText(tctx, state.note.trim() || "准点收工，明日再战。", contentW);
+
+        const itemRows = state.items.length > 0 ? state.items : [{ name: "暂无结算明细", val: "-" }];
+        const itemsHeight = itemRows.length * 26;
+        const paperH = 148 + itemsHeight + 48 + noteLines.length * 20 + 78;
+
+        const totalW = paperW + padOuter * 2;
+        const totalH = paperH + padOuter * 2 + toothH * 2;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = totalW * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#EAECEF";
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        const px = padOuter;
+        const py = padOuter + toothH;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = paperBg;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        for (let x = 0; x < paperW; x += toothW) {
+          ctx.lineTo(px + x + toothW / 2, py - toothH);
+          ctx.lineTo(px + Math.min(x + toothW, paperW), py);
+        }
+        ctx.lineTo(px + paperW, py + paperH);
+        for (let x = paperW; x > 0; x -= toothW) {
+          ctx.lineTo(px + x - toothW / 2, py + paperH + toothH);
+          ctx.lineTo(px + Math.max(x - toothW, 0), py + paperH);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        let y = py + 28;
+        ctx.textAlign = "center";
+        ctx.fillStyle = inkMuted;
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillText("IDLEMETER · RECEIPT", px + paperW / 2, y);
+
+        y += 24;
+        ctx.fillStyle = inkMain;
+        ctx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        ctx.fillText(state.title.trim() || "今日摸鱼结算单", px + paperW / 2, y);
+
+        y += 18;
+        drawDashedLine(ctx, px + innerPad, px + paperW - innerPad, y);
+
+        y += 20;
+        ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        ctx.fillStyle = inkMuted;
+        ctx.textAlign = "left";
+        ctx.fillText(`工位：${state.user.trim() || "打工人 #01"}`, px + innerPad, y);
+        ctx.textAlign = "right";
+        ctx.fillText(receiptNo(), px + paperW - innerPad, y);
+
+        y += 18;
+        ctx.textAlign = "left";
+        ctx.fillText(`时间：${state.time.trim() || nowString()}`, px + innerPad, y);
+
+        y += 14;
+        drawDashedLine(ctx, px + innerPad, px + paperW - innerPad, y);
+
+        y += 24;
+        ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        itemRows.forEach((item) => {
+          ctx.textAlign = "left";
+          ctx.fillStyle = inkMain;
+          ctx.fillText(item.name, px + innerPad, y);
+          ctx.textAlign = "right";
+          ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+          ctx.fillText(item.val, px + paperW - innerPad, y);
+          ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+          y += 26;
+        });
+
+        y -= 6;
+        drawDashedLine(ctx, px + innerPad, px + paperW - innerPad, y);
+
+        y += 22;
+        ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        ctx.fillStyle = inkMain;
+        ctx.textAlign = "left";
+        ctx.fillText("合计明细项", px + innerPad, y);
+        ctx.textAlign = "right";
+        ctx.fillText(`${state.items.length} 项`, px + paperW - innerPad, y);
+
+        y += 22;
+        ctx.textAlign = "left";
+        ctx.fillStyle = inkBody;
+        ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace';
+        noteLines.forEach((line) => {
+          ctx.fillText(line, px + innerPad, y);
+          y += 20;
+        });
+
+        y += 6;
+        drawDashedLine(ctx, px + innerPad, px + paperW - innerPad, y);
+
+        y += 16;
+        const barPattern = [2, 2, 1, 3, 3, 2, 1, 3, 3, 2, 2, 1, 2, 3, 1, 2];
+        const barTotalW = 200;
+        let bx = px + (paperW - barTotalW) / 2;
+        ctx.fillStyle = inkMain;
+        let pIdx = 0;
+        while (bx < px + (paperW + barTotalW) / 2) {
+          const bw = barPattern[pIdx % barPattern.length];
+          if (pIdx % 2 === 0) {
+            ctx.fillRect(bx, y, bw, 34);
+          }
+          bx += bw;
+          pIdx++;
+        }
+
+        y += 48;
+        ctx.textAlign = "center";
+        ctx.fillStyle = inkMuted;
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillText("IM-2026-0001-OK", px + paperW / 2, y);
+
+        const link = document.createElement("a");
+        link.download = `${(state.title.trim() || "今日摸鱼结算单").replace(/[\\/:*?"<>|]/g, "_")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      render();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

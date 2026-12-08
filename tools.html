@@ -794,7 +794,7 @@
 
     .web-tools-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
     .web-tools-grid .tool-thumb {
@@ -816,6 +816,27 @@
     @media (max-width: 640px) {
       .web-tools-grid { grid-template-columns: 1fr; gap: 14px; }
     }
+
+
+    /* 专属示意图 5：微信名单清洗转表格 & 公示海报 */
+    .thumb-listposter {
+      width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .tl-raw {
+      width: 78px; height: 74px; border-radius: 7px; background: #F8FAFC; border: 1px solid #CBD5E1;
+      padding: 7px 8px; display: flex; flex-direction: column; justify-content: center; gap: 5px; flex-shrink: 0;
+    }
+    .tl-raw-line { font-size: 9px; font-weight: 600; color: #64748B; white-space: nowrap; overflow: hidden; }
+    .tl-arrow { color: #10B981; display: inline-flex; flex-shrink: 0; }
+    .tl-out {
+      width: 90px; height: 74px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #10B981;
+      padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+      box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.24);
+    }
+    .tl-out-head { display: flex; align-items: center; justify-content: space-between; font-size: 8.5px; font-weight: 700; color: #059669; }
+    .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+    .tl-cell { height: 11px; border-radius: 3px; background: #F0FDF4; border: 1px solid rgba(16, 185, 129, 0.22); }
 
   </style>
 </head>
@@ -1035,6 +1056,40 @@
               <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
               <h3 class="tool-title">证件全屏水印 / 印章</h3>
               <p class="tool-sub">证件防盗全屏斜向水印与透明背景印章制作，纯本地零上传。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <!-- 微信名单清洗转表格 & 公示海报 -->
+          <a class="tool-card" href="./list-poster-tool.html" data-category="效率工作台">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-listposter">
+                  <div class="tl-raw">
+                    <span class="tl-raw-line">1. 张三 已报名</span>
+                    <span class="tl-raw-line">2、李四 / 提升</span>
+                    <span class="tl-raw-line">③ 王五 收到</span>
+                  </div>
+                  <span class="tl-arrow">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </span>
+                  <div class="tl-out">
+                    <div class="tl-out-head"><span>XLSX</span><span>公示海报</span></div>
+                    <div class="tl-grid">
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">微信名单清洗转表格 &amp; 公示海报</h3>
+              <p class="tool-sub">一键清洗微信群接龙杂乱文本，自动分列去重导出 Excel/CSV 表格或高清公示海报。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>

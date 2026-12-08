@@ -146,7 +146,7 @@
     .coffee-badge {
       width: 56px;
       height: 56px;
-      margin: 0 auto 18px;
+      margin: 0 auto;
       border-radius: 9999px;
       background-color: #ECFDF5;
       border: 1px solid rgba(16, 185, 129, 0.22);
@@ -159,19 +159,34 @@
     .support-title {
       font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.025em;
+      letter-spacing: 0.02em;
       color: var(--text-primary);
       line-height: 1.3;
-      margin-bottom: 12px;
+      margin-top: 14px;
+      margin-bottom: 0;
     }
 
     .support-desc {
-      max-width: 540px;
-      margin: 0 auto;
-      font-size: 14.5px;
-      line-height: 1.78;
-      color: var(--text-secondary);
-      text-wrap: pretty;
+      max-width: 580px;
+      margin: 14px auto 32px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #64748B;
+      text-wrap: balance;
+    }
+
+    .support-desc p {
+      margin: 0;
+    }
+
+    .support-desc p:first-child {
+      margin-bottom: 6px;
+    }
+
+    .support-desc span {
+      color: #334155;
+      font-weight: 500;
     }
 
     /* 微信 & 支付宝双码对称区 */
@@ -180,7 +195,7 @@
       justify-content: center;
       gap: 32px;
       flex-wrap: wrap;
-      margin-top: 28px;
+      margin-top: 0;
     }
 
     .qr-item {
@@ -299,8 +314,8 @@
         padding: 28px 20px;
       }
       .support-title { font-size: 21px; }
-      .support-desc { font-size: 13.5px; }
-      .qr-pair { gap: 18px; margin-top: 22px; }
+      .support-desc { font-size: 13.5px; margin: 12px auto 24px; }
+      .qr-pair { gap: 18px; }
       .qr-box { width: 148px; height: 148px; padding: 10px; }
     }
 
@@ -469,7 +484,10 @@
       </div>
 
       <h1 class="support-title" id="support-heading">请开发者喝杯咖啡</h1>
-      <p class="support-desc">这是一个由个人独立维护的纯本地工具箱，所有处理均在你的浏览器内完成、绝不上传隐私文件。如果这些小工具帮你提高了效率，欢迎请开发者喝杯咖啡，支持站点长久运行。</p>
+      <div class="support-desc">
+        <p>这是一个由个人独立维护的<span>纯本地工具箱</span>，所有处理均在浏览器内完成、<span>绝不上传隐私文件</span>。</p>
+        <p>如果这些小工具帮你提高了效率，欢迎请开发者喝杯咖啡，支持站点长久运行。</p>
+      </div>
 
       <div class="qr-pair">
         <div class="qr-item">

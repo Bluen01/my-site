@@ -1206,6 +1206,202 @@
         padding: 1px 6px;
       }
     }
+  
+    /* 5大分类筛选胶囊栏与分组区块样式 */
+    .page-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .cat-filter-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .cat-pill:hover {
+      border-color: #CBD5E1;
+      color: #0F172A;
+      background-color: #F8FAFC;
+    }
+    .cat-pill.is-active {
+      background-color: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .cat-pill-num {
+      font-size: 12px;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+    .tools-group {
+      margin-top: 32px;
+    }
+    .tools-group:first-of-type {
+      margin-top: 4px;
+    }
+    .tools-group.is-hidden {
+      display: none !important;
+    }
+    .tools-group-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 14px;
+    }
+    .tools-group-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tools-group-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+    }
+    .tools-group-count {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #64748B;
+    }
+    @media (max-width: 768px) {
+      .page-head { gap: 12px; margin-bottom: 14px; }
+      .cat-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .cat-filter-bar::-webkit-scrollbar { display: none; }
+      .cat-pill { padding: 6px 12px; font-size: 12px; }
+      .tools-group { margin-top: 22px; }
+      .tools-group-head { margin-bottom: 10px; gap: 7px; }
+      .tools-group-icon { width: 24px; height: 24px; border-radius: 7px; }
+      .tools-group-heading { font-size: 14.5px; }
+      .tools-group-count { font-size: 11.5px; }
+    }
+  
+    /* nav-cat-menu */
+    .nav-dropdown-menu.is-cat-menu {
+      min-width: 316px !important;
+      width: 316px;
+      grid-template-columns: 1fr !important;
+      gap: 3px !important;
+      padding: 8px !important;
+      border-radius: 14px;
+    }
+    .nav-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+    .nav-cat-item:hover {
+      background-color: #F8FAFC;
+    }
+    .nav-cat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-cat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+    .nav-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-cat-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+    .nav-cat-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.10);
+      padding: 1px 7px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-cat-sub {
+      font-size: 11.5px;
+      color: #64748B;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-cat-divider {
+      height: 1px;
+      background-color: #F1F5F9;
+      margin: 4px 6px;
+    }
+    .nav-cat-all {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #059669;
+      text-decoration: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-cat-all:hover {
+      background-color: #ECFDF5;
+      color: #047857;
+    }
   </style>
 </head>
 <body>
@@ -1220,89 +1416,54 @@
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </a>
-          <div class="nav-dropdown-menu" role="menu">
-            <div class="nav-dropdown-group">
-              <div class="nav-dropdown-group-title">桌面端效率工具</div>
-              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">思维导图工作台</span>
-                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
-              </a>
-              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
-                <span class="nav-dropdown-item-title">IdleMeter</span>
-                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
-              </a>
-              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片批量填字工具</span>
-                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
-                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
-              </a>
-              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片批量添加元素</span>
-                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
-              </a>
-            </div>
-            <div class="nav-dropdown-group">
-              <div class="nav-dropdown-group-title">网页端在线工具</div>
-              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
-                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
-                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
-              </a>
-              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
-                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
-              </a>
-              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
-                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
-                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
-                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
-                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
-              </a>
-              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
-                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
-                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
-              </a>
-              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
-                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
-                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
-              </a>
-              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
-                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
-                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
-                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
-                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
-              </a>
-              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
-                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
-                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
-              </a>
-              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
-                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
-                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
-              </a>
-              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
-                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
-                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./privacy-redact.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片打码 &amp; 照片定位抹除</span>
-                <span class="nav-dropdown-item-sub">涂抹马赛克/模糊与 GPS/EXIF 元数据清除</span>
-              </a>
-              <a class="nav-dropdown-item" href="./pdf-toolkit.html" role="menuitem">
-                <span class="nav-dropdown-item-title">PDF 合并、拆分与页面重排</span>
-                <span class="nav-dropdown-item-sub">纯本地合并多份 PDF、按页拆分与旋转删页</span>
-              </a>
-              <a class="nav-dropdown-item" href="./audio-clipper.html" role="menuitem">
-                <span class="nav-dropdown-item-title">本地音频剪辑 &amp; 视频背景音提取</span>
-                <span class="nav-dropdown-item-sub">可视化音波裁剪、淡入淡出与背景音提取</span>
-              </a>
-            </div>
+          <div class="nav-dropdown-menu is-cat-menu" role="menu">
+            <a class="nav-cat-item" href="./tools.html?cat=image" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">图片处理与社交出图</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">压缩瘦身、九宫格切图、长图拼接、证件照、壁纸</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=media" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">视频、动图与音频</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">视频转高清 GIF、音频剪辑提取、白噪音专注声景</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=doc-sec" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全与文档表格</span><span class="nav-cat-count">4 款</span></span>
+                <span class="nav-cat-sub">图片打码去定位、证件水印、PDF 重排、名单转表</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=utility" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">课堂与实用工具</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">大屏随机点名倒计时、静态高清二维码与 Wi-Fi 码</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=desktop" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">Windows 桌面端软件</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">离线思维导图、摸鱼进度条、批量套版与自动点击</span>
+              </span>
+            </a>
+            <div class="nav-cat-divider" role="separator"></div>
+            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (19 款) →</a>
           </div>
         </div>
         <div class="nav-dropdown" id="supportDropdown">
@@ -1365,19 +1526,189 @@
           <h1 class="page-title">全部工具</h1>
           <p class="page-subtitle">纯本地运行 · 轻量高效的日常办公与创作辅助工具箱</p>
         </div>
-        <div class="filter-pills" role="tablist" aria-label="按分类筛选工具">
-          <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">全部</button>
-          <button type="button" class="filter-pill" data-filter="图片批处理" role="tab" aria-selected="false">图片批处理</button>
-          <button type="button" class="filter-pill" data-filter="效率工作台" role="tab" aria-selected="false">效率工作台</button>
-          <button type="button" class="filter-pill" data-filter="桌面辅助" role="tab" aria-selected="false">桌面辅助</button>
+        <div class="cat-filter-bar" id="catFilterBar" role="tablist" aria-label="按分类筛选工具">
+          <button type="button" class="cat-pill is-active" data-cat="all" role="tab" aria-selected="true"><span>全部工具</span><span class="cat-pill-num">(19)</span></button>
+          <button type="button" class="cat-pill" data-cat="image" role="tab" aria-selected="false"><span>图片处理与社交出图</span><span class="cat-pill-num">(5)</span></button>
+          <button type="button" class="cat-pill" data-cat="media" role="tab" aria-selected="false"><span>视频、动图与音频</span><span class="cat-pill-num">(3)</span></button>
+          <button type="button" class="cat-pill" data-cat="doc-sec" role="tab" aria-selected="false"><span>隐私安全与文档表格</span><span class="cat-pill-num">(4)</span></button>
+          <button type="button" class="cat-pill" data-cat="utility" role="tab" aria-selected="false"><span>课堂与实用工具</span><span class="cat-pill-num">(2)</span></button>
+          <button type="button" class="cat-pill" data-cat="desktop" role="tab" aria-selected="false"><span>Windows 桌面端软件</span><span class="cat-pill-num">(5)</span></button>
         </div>
       </div>
 
-            <div class="tools-group" id="web-tools" data-group="web">
-        <h2 class="tools-group-title"><span class="tools-group-dot" aria-hidden="true"></span><span>网页端在线工具</span></h2>
-        <section class="web-tools-grid" aria-label="网页端在线工具">
-          <!-- 视频转 GIF 动图生成器 -->
-          <a class="tool-card" href="./video-to-gif.html" data-category="图片批处理">
+      <section class="tools-group" id="cat-image" data-category="image" aria-label="图片处理与社交出图">
+        <div class="tools-group-head">
+          <span class="tools-group-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
+          <h2 class="tools-group-heading">图片处理与社交出图</h2>
+          <span class="tools-group-count">· 5 款</span>
+        </div>
+        <div class="web-tools-grid">
+          <a class="tool-card" href="./image-compress-pdf.html" data-category="image">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-compress">
+                  <div class="tc-jpg-stack">
+                    <div class="tc-jpg-card is-back">JPG</div>
+                    <div class="tc-jpg-card is-front">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      <span>JPG</span>
+                    </div>
+                  </div>
+                  <span class="tc-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </span>
+                  <div class="tc-pdf-card">
+                    <div class="tc-pdf-top"><span class="tc-pdf-badge">PDF</span></div>
+                    <div class="tc-pdf-lines"><span class="tc-pdf-line"></span><span class="tc-pdf-line" style="width:72%;"></span></div>
+                    <div class="tc-pdf-size">186 KB</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">图片 / GIF 压缩 &amp; 转 PDF</h3>
+              <p class="tool-sub">纯本地批量压缩图片、GIF 动图抽帧瘦身及多图合并转 PDF，零上传秒处理。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./moments-grid.html" data-category="image">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-momentsgrid">
+                  <span class="tmg-badge">九宫格 / 抠图</span>
+                  <div class="tmg-grid">
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">朋友圈九宫格 &amp; 创意抠图</h3>
+              <p class="tool-sub is-two-line">纯本地九宫格无缝切图、多款创意蒙版与 AI 人物抠图拼图，按序打包导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./image-stitch.html" data-category="image">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-stitch">
+                  <span class="ts-badge">长图 / 台词</span>
+                  <div class="ts-stack">
+                    <div class="ts-main">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                        <circle cx="8.5" cy="9.5" r="1.4"></circle>
+                        <polyline points="21 15 16 10 6 18"></polyline>
+                      </svg>
+                      <span class="ts-main-sub"></span>
+                    </div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:62%;"></span></div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:74%;"></span></div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:52%;"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="7" rx="1.5"></rect>
+                  <rect x="3" y="13" width="18" height="3.5" rx="1"></rect>
+                  <rect x="3" y="19" width="18" height="2.5" rx="1"></rect>
+                </svg>
+                <span>图片批处理</span>
+              </span>
+              <h3 class="tool-title">长图拼接 &amp; 电影台词拼图</h3>
+              <p class="tool-sub is-two-line">纯本地多图无缝竖横拼长图，支持电影截图自动截取底部字幕层叠拼接。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./id-photo.html" data-category="image">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-idphoto">
+                  <div class="ti-frame">
+                    <span class="ti-guide-top"></span>
+                    <span class="ti-guide-eye"></span>
+                    <svg width="46" height="58" viewBox="0 0 64 76" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="12" fill="#E2E8F0"/><path d="M10 74 C12 52 22 46 32 46 C42 46 52 52 54 74" fill="#E2E8F0"/></svg>
+                  </div>
+                  <div class="ti-swatches">
+                    <span class="ti-dot" style="background:#438EDB;" title="蓝底"></span>
+                    <span class="ti-dot" style="background:#D9383A;" title="红底"></span>
+                    <span class="ti-dot" style="background:#FFFFFF;" title="白底"></span>
+                    <span class="ti-dot is-checker" title="透明底"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>证件处理</span>
+              <h3 class="tool-title">证件照抠图/换背景</h3>
+              <p class="tool-sub">纯本地一寸二寸裁剪换底，支持吸管去杂边、投影与透明导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./text-card-wallpaper.html" data-category="image">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-textcard">
+                  <div class="tt-top">
+                    <span class="tt-quote">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+                    </span>
+                    <span class="tt-ratio">3:4 / 9:16</span>
+                  </div>
+                  <div class="tt-lines">
+                    <div class="tt-line"></div>
+                    <div class="tt-line is-hl"></div>
+                    <div class="tt-line is-short"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图文排版</span>
+              <h3 class="tool-title">文字图文 / 壁纸生成器</h3>
+              <p class="tool-sub">纯文本一键排版留白书摘卡片与锁屏壁纸，支持荧光笔高亮。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section class="tools-group" id="cat-media" data-category="media" aria-label="视频、动图与音频">
+        <div class="tools-group-head">
+          <span class="tools-group-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg></span>
+          <h2 class="tools-group-heading">视频、动图与音频</h2>
+          <span class="tools-group-count">· 3 款</span>
+        </div>
+        <div class="web-tools-grid">
+          <a class="tool-card" href="./video-to-gif.html" data-category="media">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-videogif">
@@ -1416,247 +1747,50 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-          <!-- 图片压缩 / 转 PDF -->
-          <a class="tool-card" href="./image-compress-pdf.html" data-category="图片批处理">
+          <a class="tool-card" href="./audio-clipper.html" data-category="media">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-compress">
-                  <div class="tc-jpg-stack">
-                    <div class="tc-jpg-card is-back">JPG</div>
-                    <div class="tc-jpg-card is-front">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                      <span>JPG</span>
-                    </div>
-                  </div>
-                  <span class="tc-arrow">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                  </span>
-                  <div class="tc-pdf-card">
-                    <div class="tc-pdf-top"><span class="tc-pdf-badge">PDF</span></div>
-                    <div class="tc-pdf-lines"><span class="tc-pdf-line"></span><span class="tc-pdf-line" style="width:72%;"></span></div>
-                    <div class="tc-pdf-size">186 KB</div>
+                <div class="thumb-audio">
+                  <span class="ta-badge">剪辑 / 提取</span>
+                  <div class="ta-wave-box">
+                    <span class="ta-sel-bg"></span>
+                    <span class="ta-bar" style="height:14px;"></span>
+                    <span class="ta-bar" style="height:24px;"></span>
+                    <span class="ta-bar" style="height:18px;"></span>
+                    <span class="ta-bar is-sel" style="height:30px;"></span>
+                    <span class="ta-bar is-sel" style="height:40px;"></span>
+                    <span class="ta-bar is-sel" style="height:26px;"></span>
+                    <span class="ta-bar is-sel" style="height:36px;"></span>
+                    <span class="ta-bar is-sel" style="height:44px;"></span>
+                    <span class="ta-bar is-sel" style="height:28px;"></span>
+                    <span class="ta-bar is-sel" style="height:34px;"></span>
+                    <span class="ta-bar" style="height:20px;"></span>
+                    <span class="ta-bar" style="height:14px;"></span>
+                    <span class="ta-bar" style="height:22px;"></span>
                   </div>
                 </div>
               </div>
             </div>
             <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-              <h3 class="tool-title">图片 / GIF 压缩 &amp; 转 PDF</h3>
-              <p class="tool-sub">纯本地批量压缩图片、GIF 动图抽帧瘦身及多图合并转 PDF，零上传秒处理。</p>
+              <span class="tool-cat">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="10" x2="4" y2="14"></line>
+                  <line x1="8" y1="6" x2="8" y2="18"></line>
+                  <line x1="12" y1="3" x2="12" y2="21"></line>
+                  <line x1="16" y1="7" x2="16" y2="17"></line>
+                  <line x1="20" y1="10" x2="20" y2="14"></line>
+                </svg>
+                <span>视频与动图</span>
+              </span>
+              <h3 class="tool-title">本地音频剪辑 &amp; 视频背景音提取</h3>
+              <p class="tool-sub is-two-line">纯本地截取 MP3/WAV 音频或提取视频背景音，支持可视化音波裁剪与淡入淡出。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-          <!-- 朋友圈九宫格 & 创意抠图 -->
-          <a class="tool-card" href="./moments-grid.html" data-category="图片批处理">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-momentsgrid">
-                  <span class="tmg-badge">九宫格 / 抠图</span>
-                  <div class="tmg-grid">
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell"></span>
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell"></span>
-                    <span class="tmg-cell is-heart"></span>
-                    <span class="tmg-cell"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-              <h3 class="tool-title">朋友圈九宫格 &amp; 创意抠图</h3>
-              <p class="tool-sub is-two-line">纯本地九宫格无缝切图、多款创意蒙版与 AI 人物抠图拼图，按序打包导出。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 文字图文 / 壁纸生成器 -->
-          <a class="tool-card" href="./text-card-wallpaper.html" data-category="效率工作台">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-textcard">
-                  <div class="tt-top">
-                    <span class="tt-quote">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
-                    </span>
-                    <span class="tt-ratio">3:4 / 9:16</span>
-                  </div>
-                  <div class="tt-lines">
-                    <div class="tt-line"></div>
-                    <div class="tt-line is-hl"></div>
-                    <div class="tt-line is-short"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>图文排版</span>
-              <h3 class="tool-title">文字图文 / 壁纸生成器</h3>
-              <p class="tool-sub">纯文本一键排版留白书摘卡片与锁屏壁纸，支持荧光笔高亮。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 证件照编辑 -->
-          <a class="tool-card" href="./id-photo.html" data-category="图片批处理">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-idphoto">
-                  <div class="ti-frame">
-                    <span class="ti-guide-top"></span>
-                    <span class="ti-guide-eye"></span>
-                    <svg width="46" height="58" viewBox="0 0 64 76" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="12" fill="#E2E8F0"/><path d="M10 74 C12 52 22 46 32 46 C42 46 52 52 54 74" fill="#E2E8F0"/></svg>
-                  </div>
-                  <div class="ti-swatches">
-                    <span class="ti-dot" style="background:#438EDB;" title="蓝底"></span>
-                    <span class="ti-dot" style="background:#D9383A;" title="红底"></span>
-                    <span class="ti-dot" style="background:#FFFFFF;" title="白底"></span>
-                    <span class="ti-dot is-checker" title="透明底"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>证件处理</span>
-              <h3 class="tool-title">证件照抠图/换背景</h3>
-              <p class="tool-sub">纯本地一寸二寸裁剪换底，支持吸管去杂边、投影与透明导出。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 证件全屏水印 / 印章 -->
-          <a class="tool-card" href="./watermark-tool.html" data-category="图片批处理">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-watermark">
-                  <div class="tw-avatar"></div>
-                  <div class="tw-lines">
-                    <span class="tw-bar"></span>
-                    <span class="tw-bar short"></span>
-                    <span class="tw-bar" style="width:66%;"></span>
-                  </div>
-                  <div class="tw-overlay">
-                    <span class="tw-mark">仅供办理XX业务使用</span>
-                    <span class="tw-mark">仅供办理XX业务使用</span>
-                  </div>
-                  <span class="tw-stamp">Bluen01</span>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
-              <h3 class="tool-title">证件全屏水印 / 印章</h3>
-              <p class="tool-sub">证件防盗全屏斜向水印与透明背景印章制作，纯本地零上传。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 微信名单清洗转表格 & 公示海报 -->
-          <a class="tool-card" href="./list-poster-tool.html" data-category="效率工作台">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-listposter">
-                  <div class="tl-raw">
-                    <span class="tl-raw-line">1. 张三 已报名</span>
-                    <span class="tl-raw-line">2、李四 / 提升</span>
-                    <span class="tl-raw-line">③ 王五 收到</span>
-                  </div>
-                  <span class="tl-arrow">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                  </span>
-                  <div class="tl-out">
-                    <div class="tl-out-head"><span>XLSX</span><span>公示海报</span></div>
-                    <div class="tl-grid">
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                      <span class="tl-cell"></span><span class="tl-cell"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">微信名单清洗转表格 &amp; 公示海报</h3>
-              <p class="tool-sub">一键清洗微信群接龙杂乱文本，自动分列去重导出 Excel/CSV 表格或高清公示海报。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 大屏随机点名 & 限时倒计时 -->
-          <a class="tool-card" href="./random-picker-timer.html" data-category="效率工作台">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-pickertimer">
-                  <div class="tp-name-card">
-                    <span class="tp-name-tag">已抽中</span>
-                    <span class="tp-name-val">林清远</span>
-                  </div>
-                  <div class="tp-timer-card">
-                    <span class="tp-digits">05:00</span>
-                    <div class="tp-bar-track"><div class="tp-bar-fill"></div></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">大屏随机点名 &amp; 限时倒计时</h3>
-              <p class="tool-sub">支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 高清二维码 & Wi-Fi 码 -->
-          <a class="tool-card" href="./qr-code-generator.html" data-category="效率工作台">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-qrcode">
-                  <span class="tq-badge">Wi-Fi / 永久有效</span>
-                  <div class="tq-matrix">
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot"></span>
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot off"></span>
-                    <span class="tq-dot"></span><span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
-                    <span class="tq-finder"></span>
-                    <span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
-                    <span class="tq-dot off"></span><span class="tq-dot"></span><span class="tq-dot"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
-              <h3 class="tool-title">高清二维码 &amp; Wi-Fi 码</h3>
-              <p class="tool-sub">纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 沉浸白噪音 & 专注声景 -->
-          <a class="tool-card" href="./white-noise.html" data-category="效率工作台">
+          <a class="tool-card" href="./white-noise.html" data-category="media">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-whitenoise">
@@ -1683,47 +1817,17 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-          <!-- 长图拼接 & 电影台词拼图 -->
-          <a class="tool-card" href="./image-stitch.html" data-category="图片批处理">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-stitch">
-                  <span class="ts-badge">长图 / 台词</span>
-                  <div class="ts-stack">
-                    <div class="ts-main">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="14" rx="2"></rect>
-                        <circle cx="8.5" cy="9.5" r="1.4"></circle>
-                        <polyline points="21 15 16 10 6 18"></polyline>
-                      </svg>
-                      <span class="ts-main-sub"></span>
-                    </div>
-                    <div class="ts-strip"><span class="ts-strip-line" style="width:62%;"></span></div>
-                    <div class="ts-strip"><span class="ts-strip-line" style="width:74%;"></span></div>
-                    <div class="ts-strip"><span class="ts-strip-line" style="width:52%;"></span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="7" rx="1.5"></rect>
-                  <rect x="3" y="13" width="18" height="3.5" rx="1"></rect>
-                  <rect x="3" y="19" width="18" height="2.5" rx="1"></rect>
-                </svg>
-                <span>图片批处理</span>
-              </span>
-              <h3 class="tool-title">长图拼接 &amp; 电影台词拼图</h3>
-              <p class="tool-sub is-two-line">纯本地多图无缝竖横拼长图，支持电影截图自动截取底部字幕层叠拼接。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-          <!-- 图片打码 & 照片定位抹除 -->
-          <a class="tool-card" href="./privacy-redact.html" data-category="图片批处理">
+        </div>
+      </section>
+
+      <section class="tools-group" id="cat-doc-sec" data-category="doc-sec" aria-label="隐私安全与文档表格">
+        <div class="tools-group-head">
+          <span class="tools-group-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg></span>
+          <h2 class="tools-group-heading">隐私安全与文档表格</h2>
+          <span class="tools-group-count">· 4 款</span>
+        </div>
+        <div class="web-tools-grid">
+          <a class="tool-card" href="./privacy-redact.html" data-category="doc-sec">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-redact">
@@ -1767,8 +1871,35 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-          <!-- PDF 合并、拆分与页面重排 -->
-          <a class="tool-card" href="./pdf-toolkit.html" data-category="效率工作台">
+          <a class="tool-card" href="./watermark-tool.html" data-category="doc-sec">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-watermark">
+                  <div class="tw-avatar"></div>
+                  <div class="tw-lines">
+                    <span class="tw-bar"></span>
+                    <span class="tw-bar short"></span>
+                    <span class="tw-bar" style="width:66%;"></span>
+                  </div>
+                  <div class="tw-overlay">
+                    <span class="tw-mark">仅供办理XX业务使用</span>
+                    <span class="tw-mark">仅供办理XX业务使用</span>
+                  </div>
+                  <span class="tw-stamp">Bluen01</span>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
+              <h3 class="tool-title">证件全屏水印 / 印章</h3>
+              <p class="tool-sub">证件防盗全屏斜向水印与透明背景印章制作，纯本地零上传。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./pdf-toolkit.html" data-category="doc-sec">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-pdfkit">
@@ -1815,58 +1946,113 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-          <!-- 本地音频剪辑 & 视频背景音提取 -->
-          <a class="tool-card" href="./audio-clipper.html" data-category="图片批处理">
+          <a class="tool-card" href="./list-poster-tool.html" data-category="doc-sec">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-audio">
-                  <span class="ta-badge">剪辑 / 提取</span>
-                  <div class="ta-wave-box">
-                    <span class="ta-sel-bg"></span>
-                    <span class="ta-bar" style="height:14px;"></span>
-                    <span class="ta-bar" style="height:24px;"></span>
-                    <span class="ta-bar" style="height:18px;"></span>
-                    <span class="ta-bar is-sel" style="height:30px;"></span>
-                    <span class="ta-bar is-sel" style="height:40px;"></span>
-                    <span class="ta-bar is-sel" style="height:26px;"></span>
-                    <span class="ta-bar is-sel" style="height:36px;"></span>
-                    <span class="ta-bar is-sel" style="height:44px;"></span>
-                    <span class="ta-bar is-sel" style="height:28px;"></span>
-                    <span class="ta-bar is-sel" style="height:34px;"></span>
-                    <span class="ta-bar" style="height:20px;"></span>
-                    <span class="ta-bar" style="height:14px;"></span>
-                    <span class="ta-bar" style="height:22px;"></span>
+                <div class="thumb-listposter">
+                  <div class="tl-raw">
+                    <span class="tl-raw-line">1. 张三 已报名</span>
+                    <span class="tl-raw-line">2、李四 / 提升</span>
+                    <span class="tl-raw-line">③ 王五 收到</span>
+                  </div>
+                  <span class="tl-arrow">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </span>
+                  <div class="tl-out">
+                    <div class="tl-out-head"><span>XLSX</span><span>公示海报</span></div>
+                    <div class="tl-grid">
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                      <span class="tl-cell"></span><span class="tl-cell"></span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
             <div class="tool-body">
-              <span class="tool-cat">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="4" y1="10" x2="4" y2="14"></line>
-                  <line x1="8" y1="6" x2="8" y2="18"></line>
-                  <line x1="12" y1="3" x2="12" y2="21"></line>
-                  <line x1="16" y1="7" x2="16" y2="17"></line>
-                  <line x1="20" y1="10" x2="20" y2="14"></line>
-                </svg>
-                <span>视频与动图</span>
-              </span>
-              <h3 class="tool-title">本地音频剪辑 &amp; 视频背景音提取</h3>
-              <p class="tool-sub is-two-line">纯本地截取 MP3/WAV 音频或提取视频背景音，支持可视化音波裁剪与淡入淡出。</p>
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">微信名单清洗转表格 &amp; 公示海报</h3>
+              <p class="tool-sub">一键清洗微信群接龙杂乱文本，自动分列去重导出 Excel/CSV 表格或高清公示海报。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <div class="tools-group" id="desktop-tools" data-group="desktop">
-        <h2 class="tools-group-title"><span class="tools-group-dot" style="background:#0F172A;" aria-hidden="true"></span><span>桌面端效率工具</span></h2>
-        <section class="tools-grid" aria-label="桌面端效率工具">
-          <!-- 1. 思维导图工作台 -->
-          <a class="tool-card" href="./mindmap-detail.html" data-category="效率工作台">
+      <section class="tools-group" id="cat-utility" data-category="utility" aria-label="课堂与实用工具">
+        <div class="tools-group-head">
+          <span class="tools-group-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+          <h2 class="tools-group-heading">课堂与实用工具</h2>
+          <span class="tools-group-count">· 2 款</span>
+        </div>
+        <div class="web-tools-grid">
+          <a class="tool-card" href="./random-picker-timer.html" data-category="utility">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-pickertimer">
+                  <div class="tp-name-card">
+                    <span class="tp-name-tag">已抽中</span>
+                    <span class="tp-name-val">林清远</span>
+                  </div>
+                  <div class="tp-timer-card">
+                    <span class="tp-digits">05:00</span>
+                    <div class="tp-bar-track"><div class="tp-bar-fill"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">大屏随机点名 &amp; 限时倒计时</h3>
+              <p class="tool-sub">支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./qr-code-generator.html" data-category="utility">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-qrcode">
+                  <span class="tq-badge">Wi-Fi / 永久有效</span>
+                  <div class="tq-matrix">
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot"></span>
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot off"></span>
+                    <span class="tq-dot"></span><span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
+                    <span class="tq-dot off"></span><span class="tq-dot"></span><span class="tq-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">高清二维码 &amp; Wi-Fi 码</h3>
+              <p class="tool-sub">纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section class="tools-group" id="cat-desktop" data-category="desktop" aria-label="Windows 桌面端软件">
+        <div class="tools-group-head">
+          <span class="tools-group-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></span>
+          <h2 class="tools-group-heading">Windows 桌面端软件</h2>
+          <span class="tools-group-count">· 5 款</span>
+        </div>
+        <div class="tools-grid">
+          <a class="tool-card" href="./mindmap-detail.html" data-category="desktop">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-mm">
@@ -1888,9 +2074,7 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-
-          <!-- 2. IdleMeter · 摸鱼小工具 -->
-          <a class="tool-card" href="./idlemeter.html" data-category="桌面辅助">
+          <a class="tool-card" href="./idlemeter.html" data-category="desktop">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-im">
@@ -1911,9 +2095,32 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-
-          <!-- 3. 图片批量添加元素 -->
-          <a class="tool-card" href="./batch-element-detail.html" data-category="图片批处理">
+          <a class="tool-card" href="./batch-text-detail.html" data-category="desktop">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-bt">
+                  <div class="thumb-bt-sheet">
+                    <span>林清远 · 01</span>
+                    <span>陈思琪 · 02</span>
+                  </div>
+                  <div class="thumb-bt-cert">
+                    <div class="thumb-bt-cert-t">荣誉证书</div>
+                    <span class="thumb-bt-slot">林清远</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">图片批量填字工具</h3>
+              <p class="tool-sub">导入 Excel / CSV 名单表格一键套版出图</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版 / 桌面版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <a class="tool-card" href="./batch-element-detail.html" data-category="desktop">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-be">
@@ -1944,36 +2151,7 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-
-          <!-- 4. 图片批量填字工具 -->
-          <a class="tool-card" href="./batch-text-detail.html" data-category="图片批处理">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-bt">
-                  <div class="thumb-bt-sheet">
-                    <span>林清远 · 01</span>
-                    <span>陈思琪 · 02</span>
-                  </div>
-                  <div class="thumb-bt-cert">
-                    <div class="thumb-bt-cert-t">荣誉证书</div>
-                    <span class="thumb-bt-slot">林清远</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
-              <h3 class="tool-title">图片批量填字工具</h3>
-              <p class="tool-sub">导入 Excel / CSV 名单表格一键套版出图</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版 / 桌面版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-
-          <!-- 5. 屏幕自动点击工具 -->
-          <a class="tool-card" href="./pulse-click-detail.html" data-category="桌面辅助">
+          <a class="tool-card" href="./pulse-click-detail.html" data-category="desktop">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
                 <div class="thumb-pc">
@@ -1992,8 +2170,8 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -2005,27 +2183,39 @@
 
   <script>
     (() => {
+      const VALID_CATS = new Set(["all", "image", "media", "doc-sec", "utility", "desktop"]);
+      const pills = [...document.querySelectorAll(".cat-pill")];
+      const groups = [...document.querySelectorAll("section.tools-group[data-category]")];
 
-      const pills = document.querySelectorAll(".filter-pill");
-      const cards = document.querySelectorAll(".tool-card");
+      function applyCategory(rawCat, updateUrl) {
+        const cat = VALID_CATS.has(rawCat) ? rawCat : "all";
+        pills.forEach((p) => {
+          const active = p.dataset.cat === cat;
+          p.classList.toggle("is-active", active);
+          p.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        groups.forEach((grp) => {
+          const visible = cat === "all" || grp.dataset.category === cat;
+          grp.classList.toggle("is-hidden", !visible);
+        });
+        if (updateUrl && window.history && window.history.replaceState) {
+          const nextUrl = cat === "all" ? "./tools.html" : "./tools.html?cat=" + encodeURIComponent(cat);
+          window.history.replaceState(null, "", nextUrl);
+        }
+      }
+
       pills.forEach((pill) => {
         pill.addEventListener("click", () => {
-          const cat = pill.dataset.filter;
-          pills.forEach((p) => {
-            const active = p === pill;
-            p.classList.toggle("is-active", active);
-            p.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          cards.forEach((card) => {
-            const match = cat === "all" || card.dataset.category === cat;
-            card.classList.toggle("is-hidden", !match);
-          });
-          document.querySelectorAll(".tools-group").forEach((grp) => {
-            const visible = grp.querySelectorAll(".tool-card:not(.is-hidden)").length;
-            grp.classList.toggle("is-hidden", visible === 0);
-          });
+          applyCategory(pill.dataset.cat, true);
         });
       });
+
+      try {
+        const initialCat = new URLSearchParams(window.location.search).get("cat") || "all";
+        applyCategory(initialCat, false);
+      } catch {
+        applyCategory("all", false);
+      }
     })();
   </script>
   <script>
@@ -2049,6 +2239,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208s"></script>
+  <script src="./assets/site-search.js?v=20261208t"></script>
 </body>
 </html>

@@ -1138,6 +1138,98 @@
       .nav-actions { gap: 6px; }
       .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
     }
+  
+    /* nav-cat-menu */
+    .nav-dropdown-menu.is-cat-menu {
+      min-width: 316px !important;
+      width: 316px;
+      grid-template-columns: 1fr !important;
+      gap: 3px !important;
+      padding: 8px !important;
+      border-radius: 14px;
+    }
+    .nav-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+    .nav-cat-item:hover {
+      background-color: #F8FAFC;
+    }
+    .nav-cat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-cat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+    .nav-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-cat-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+    .nav-cat-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.10);
+      padding: 1px 7px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-cat-sub {
+      font-size: 11.5px;
+      color: #64748B;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-cat-divider {
+      height: 1px;
+      background-color: #F1F5F9;
+      margin: 4px 6px;
+    }
+    .nav-cat-all {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #059669;
+      text-decoration: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-cat-all:hover {
+      background-color: #ECFDF5;
+      color: #047857;
+    }
   </style>
 </head>
 <body>
@@ -1152,89 +1244,54 @@
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </a>
-          <div class="nav-dropdown-menu" role="menu">
-            <div class="nav-dropdown-group">
-              <div class="nav-dropdown-group-title">桌面端效率工具</div>
-              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">思维导图工作台</span>
-                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
-              </a>
-              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
-                <span class="nav-dropdown-item-title">IdleMeter</span>
-                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
-              </a>
-              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片批量填字工具</span>
-                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
-                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
-              </a>
-              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片批量添加元素</span>
-                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
-              </a>
-            </div>
-            <div class="nav-dropdown-group">
-              <div class="nav-dropdown-group-title">网页端在线工具</div>
-              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
-                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
-                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
-              </a>
-              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
-                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
-              </a>
-              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
-                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
-                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
-                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
-                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
-              </a>
-              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
-                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
-                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
-              </a>
-              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
-                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
-                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
-              </a>
-              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
-                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
-                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
-                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
-                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
-              </a>
-              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
-                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
-                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
-              </a>
-              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
-                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
-                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
-              </a>
-              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
-                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
-                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./privacy-redact.html" role="menuitem">
-                <span class="nav-dropdown-item-title">图片打码 &amp; 照片定位抹除</span>
-                <span class="nav-dropdown-item-sub">涂抹马赛克/模糊与 GPS/EXIF 元数据清除</span>
-              </a>
-              <a class="nav-dropdown-item" href="./pdf-toolkit.html" role="menuitem">
-                <span class="nav-dropdown-item-title">PDF 合并、拆分与页面重排</span>
-                <span class="nav-dropdown-item-sub">纯本地合并多份 PDF、按页拆分与旋转删页</span>
-              </a>
-              <a class="nav-dropdown-item" href="./audio-clipper.html" role="menuitem">
-                <span class="nav-dropdown-item-title">本地音频剪辑 &amp; 视频背景音提取</span>
-                <span class="nav-dropdown-item-sub">可视化音波裁剪、淡入淡出与背景音提取</span>
-              </a>
-            </div>
+          <div class="nav-dropdown-menu is-cat-menu" role="menu">
+            <a class="nav-cat-item" href="./tools.html?cat=image" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">图片处理与社交出图</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">压缩瘦身、九宫格切图、长图拼接、证件照、壁纸</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=media" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">视频、动图与音频</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">视频转高清 GIF、音频剪辑提取、白噪音专注声景</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=doc-sec" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全与文档表格</span><span class="nav-cat-count">4 款</span></span>
+                <span class="nav-cat-sub">图片打码去定位、证件水印、PDF 重排、名单转表</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=utility" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">课堂与实用工具</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">大屏随机点名倒计时、静态高清二维码与 Wi-Fi 码</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=desktop" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">Windows 桌面端软件</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">离线思维导图、摸鱼进度条、批量套版与自动点击</span>
+              </span>
+            </a>
+            <div class="nav-cat-divider" role="separator"></div>
+            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (19 款) →</a>
           </div>
         </div>
         <div class="nav-dropdown" id="supportDropdown">
@@ -1674,6 +1731,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208s"></script>
+  <script src="./assets/site-search.js?v=20261208t"></script>
 </body>
 </html>

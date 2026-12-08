@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文字图文与壁纸生成器 - 纯文字排版设计卡片在线制作</title>
+  <meta name="description" content="纯浏览器本地文字排版设计工具，支持3:4竖版文字图文、9:16手机文字壁纸、1:1方形书摘卡片生成与自适应长图导出，支持重点句荧光笔高亮，所有内容本地绘制无水印。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-card: #E5E7EB;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 20px 44px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-link.is-active {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 9999px;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 244px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 24px 0 24px;
+    }
+
+    /* 顶部隐私说明条 */
+    .privacy-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background-color: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .privacy-icon {
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    /* 左右双栏工作台 */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      letter-spacing: -0.015em;
+    }
+
+    .ctrl-block {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .ctrl-block:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-pill {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .opt-pill:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .opt-pill.is-active {
+      background-color: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* 6 款质感底色胶囊 */
+    .color-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1.5px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .color-pill.is-active {
+      border-color: #10B981;
+      color: #0F172A;
+      font-weight: 600;
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      flex-shrink: 0;
+    }
+
+    /* 正文编辑与高亮按钮 */
+    .editor-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-highlight {
+      appearance: none;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-highlight:hover {
+      background-color: rgba(16, 185, 129, 0.18);
+    }
+
+    .btn-clear-sm {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-clear-sm:hover {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 132px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .textarea:focus {
+      border-color: var(--emerald);
+      background-color: #FFFFFF;
+    }
+
+    .editor-tip {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .input-sig {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      margin-top: 10px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .input-sig:focus {
+      border-color: var(--emerald);
+      background-color: #FFFFFF;
+    }
+
+    .fine-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fine-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fine-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* 右侧预览与导出区 */
+    .preview-col {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-stage {
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-height: 700px;
+      overflow-y: auto;
+    }
+
+    .preview-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .preview-canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 18px 36px -16px rgba(15, 23, 42, 0.20);
+      display: block;
+    }
+
+    .btn-export {
+      appearance: none;
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 9999px;
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.45);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-export:hover {
+      background-color: var(--emerald-hover);
+      transform: translateY(-1px);
+    }
+
+    /* 底部简洁常见问题 */
+    .faq-section {
+      margin-top: 38px;
+    }
+
+    .faq-head {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .faq-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .faq-card.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .faq-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding: 24px 0 34px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 960px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .nav {
+        height: 54px;
+        gap: 8px;
+      }
+
+      .nav-links {
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-link {
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+
+      main {
+        padding: 18px 0 16px;
+      }
+
+      .panel-card {
+        padding: 18px 16px;
+      }
+
+      .fine-grid,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-card.is-wide {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
+        <a class="nav-link is-active" href="./text-card-wallpaper.html" aria-current="page">文字图文/壁纸</a>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 顶部隐私说明条 -->
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>纯浏览器本地绘制，所有文字与图片仅在当前设备内存中生成，不上传任何服务器，导出无水印</span>
+      </div>
+
+      <div class="workbench">
+        <!-- 左侧：排版控制面板 -->
+        <section class="panel-card" aria-label="文字排版控制面板">
+          <h1 class="page-title">文字图文与壁纸生成器</h1>
+
+          <!-- 1. 画幅比例 -->
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">画幅比例</span>
+            </div>
+            <div class="pill-grid" id="ratioGroup">
+              <button type="button" class="opt-pill is-active" data-ratio="3:4">3:4 竖版图文</button>
+              <button type="button" class="opt-pill" data-ratio="9:16">9:16 手机壁纸</button>
+              <button type="button" class="opt-pill" data-ratio="1:1">1:1 方形卡片</button>
+              <button type="button" class="opt-pill" data-ratio="auto">自适应长图</button>
+            </div>
+          </div>
+
+          <!-- 2. 极简排版模板 -->
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">排版模板</span>
+            </div>
+            <div class="pill-grid" id="templateGroup">
+              <button type="button" class="opt-pill is-active" data-tpl="minimal">极简留白书摘</button>
+              <button type="button" class="opt-pill" data-tpl="notes">原生备忘录风</button>
+              <button type="button" class="opt-pill" data-tpl="poster">纯色质感大字报</button>
+              <button type="button" class="opt-pill" data-tpl="frame">细线边框卡片</button>
+            </div>
+          </div>
+
+          <!-- 3. 质感底色 -->
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <span class="ctrl-label">背景底色</span>
+            </div>
+            <div class="color-pills" id="bgGroup">
+              <button type="button" class="color-pill is-active" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯粹亮白</button>
+              <button type="button" class="color-pill" data-bg="#FAF8F5"><span class="swatch" style="background:#FAF8F5;"></span>暖调米纸</button>
+              <button type="button" class="color-pill" data-bg="#F1F5F9"><span class="swatch" style="background:#F1F5F9;"></span>高级冷灰</button>
+              <button type="button" class="color-pill" data-bg="#ECFDF5"><span class="swatch" style="background:#ECFDF5;"></span>浅翡翠雾</button>
+              <button type="button" class="color-pill" data-bg="#0F172A"><span class="swatch" style="background:#0F172A;"></span>深邃炭黑</button>
+              <button type="button" class="color-pill" data-bg="#064E3B"><span class="swatch" style="background:#064E3B;"></span>静谧墨绿</button>
+            </div>
+          </div>
+
+          <!-- 4. 文字内容与重点句荧光笔高亮 -->
+          <div class="ctrl-block">
+            <div class="ctrl-head">
+              <label class="ctrl-label" for="bodyTextarea">正文内容</label>
+              <div class="editor-tools">
+                <button type="button" class="btn-highlight" id="highlightBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  <span>荧光笔高亮选中文字</span>
+                </button>
+                <button type="button" class="btn-clear-sm" id="clearTextBtn">清空文案</button>
+              </div>
+            </div>
+            <textarea class="textarea" id="bodyTextarea" placeholder="在这里输入你想排版的句子、书摘或笔记，支持 ==重点高亮== 语法...">真正让人拉开差距的，往往不是宏大的决心，而是==每天都能平静地把一件小事做完==的节律。
+
+把注意力留给正在生长的部分，其余交给时间。</textarea>
+            <p class="editor-tip">提示：选中上方任意词句后点击「荧光笔高亮选中文字」，或手动用 ==文字== 包裹即可呈现高亮色带。</p>
+            <input type="text" class="input-sig" id="sigInput" placeholder="出处 / 署名（选填，留空自动隐藏）" value="—— 每日摘录" />
+          </div>
+
+          <!-- 5. 字体与版式微调 -->
+          <div class="ctrl-block">
+            <div class="fine-grid">
+              <div class="fine-group">
+                <span class="fine-label">字体风格</span>
+                <div class="pill-grid" id="fontGroup">
+                  <button type="button" class="opt-pill is-active" data-font="sans">现代无衬线</button>
+                  <button type="button" class="opt-pill" data-font="serif">优雅衬线宋体</button>
+                  <button type="button" class="opt-pill" data-font="mono">等宽打字机</button>
+                </div>
+              </div>
+              <div class="fine-group">
+                <span class="fine-label">对齐方式</span>
+                <div class="pill-grid" id="alignGroup">
+                  <button type="button" class="opt-pill is-active" data-align="left">左对齐</button>
+                  <button type="button" class="opt-pill" data-align="center">居中对齐</button>
+                </div>
+              </div>
+              <div class="fine-group">
+                <span class="fine-label">字号大小</span>
+                <div class="pill-grid" id="sizeGroup">
+                  <button type="button" class="opt-pill" data-size="sm">小</button>
+                  <button type="button" class="opt-pill is-active" data-size="md">中</button>
+                  <button type="button" class="opt-pill" data-size="lg">大</button>
+                  <button type="button" class="opt-pill" data-size="xl">特大</button>
+                </div>
+              </div>
+              <div class="fine-group">
+                <span class="fine-label">行距疏密</span>
+                <div class="pill-grid" id="lhGroup">
+                  <button type="button" class="opt-pill" data-lh="tight">紧凑</button>
+                  <button type="button" class="opt-pill is-active" data-lh="normal">适中</button>
+                  <button type="button" class="opt-pill" data-lh="loose">宽松</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：实时 Canvas 预览与高清导出 -->
+        <aside class="preview-col" aria-label="实时画布预览">
+          <div class="preview-stage">
+            <div class="preview-meta">
+              <span>实时高清预览</span>
+              <span id="dimBadge">1080 × 1440 px</span>
+            </div>
+            <div class="preview-canvas-wrap">
+              <canvas id="previewCanvas" width="1080" height="1440"></canvas>
+            </div>
+          </div>
+
+          <button type="button" class="btn-export" id="exportPngBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>保存高清图片 (PNG)</span>
+          </button>
+        </aside>
+      </div>
+
+      <!-- 底部常见问题 -->
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 class="faq-head" id="faq-heading">常见问题</h2>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <h3 class="faq-q">如何把纯文字排成 3:4 竖版图文卡片？</h3>
+            <p class="faq-a">默认画幅即为「3:4 竖版图文」（1080 × 1440 px），只需输入正文与署名，挑选喜欢的排版模板和质感底色，点击右侧「保存高清图片 (PNG)」即可导出使用。</p>
+          </article>
+          <article class="faq-card">
+            <h3 class="faq-q">如何制作不遮挡锁屏时间的手机文字壁纸？</h3>
+            <p class="faq-a">在「画幅比例」中切换为「9:16 手机壁纸」（1080 × 1920 px），画布顶部会自动预留锁屏时钟与状态栏的安全留白区域，让正文稳稳落在屏幕视觉舒适区。</p>
+          </article>
+          <article class="faq-card is-wide">
+            <h3 class="faq-q">如何给重点句子添加荧光笔高亮效果？</h3>
+            <p class="faq-a">用鼠标或手指选中正文框里的任意词句，点击右上角「荧光笔高亮选中文字」（或手动输入 <code>==高亮内容==</code>），右侧画布会自动跟随中英文折行绘制柔和的荧光笔色带。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const state = {
+        ratio: "3:4",
+        tpl: "minimal",
+        bg: "#FFFFFF",
+        font: "sans",
+        align: "left",
+        size: "md",
+        lh: "normal",
+        text: "",
+        sig: ""
+      };
+
+      const BG_THEMES = {
+        "#FFFFFF": { bg: "#FFFFFF", ink: "#0F172A", sub: "#64748B", line: "#E2E8F0", accent: "#10B981", hl: "rgba(16, 185, 129, 0.22)", grid: "rgba(15, 23, 42, 0.045)", dark: false },
+        "#FAF8F5": { bg: "#FAF8F5", ink: "#1C1917", sub: "#78716C", line: "#E7E5E4", accent: "#10B981", hl: "rgba(16, 185, 129, 0.22)", grid: "rgba(28, 25, 23, 0.045)", dark: false },
+        "#F1F5F9": { bg: "#F1F5F9", ink: "#0F172A", sub: "#64748B", line: "#CBD5E1", accent: "#10B981", hl: "rgba(16, 185, 129, 0.22)", grid: "rgba(15, 23, 42, 0.05)", dark: false },
+        "#ECFDF5": { bg: "#ECFDF5", ink: "#064E3B", sub: "#047857", line: "#A7F3D0", accent: "#059669", hl: "rgba(16, 185, 129, 0.26)", grid: "rgba(6, 78, 59, 0.05)", dark: false },
+        "#0F172A": { bg: "#0F172A", ink: "#F8FAFC", sub: "#94A3B8", line: "#334155", accent: "#34D399", hl: "rgba(52, 211, 153, 0.30)", grid: "rgba(248, 250, 252, 0.055)", dark: true },
+        "#064E3B": { bg: "#064E3B", ink: "#ECFDF5", sub: "#A7F3D0", line: "#047857", accent: "#34D399", hl: "rgba(251, 191, 36, 0.28)", grid: "rgba(236, 253, 245, 0.055)", dark: true }
+      };
+
+      const FONT_STACKS = {
+        sans: '"Inter", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif',
+        serif: '"Songti SC", "SimSun", "Noto Serif SC", Georgia, serif',
+        mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace'
+      };
+
+      const SIZE_PX = { sm: 38, md: 46, lg: 56, xl: 68 };
+      const LH_MULT = { tight: 1.48, normal: 1.72, loose: 1.98 };
+
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d");
+      const dimBadge = document.getElementById("dimBadge");
+      const bodyTextarea = document.getElementById("bodyTextarea");
+      const sigInput = document.getElementById("sigInput");
+      const highlightBtn = document.getElementById("highlightBtn");
+      const clearTextBtn = document.getElementById("clearTextBtn");
+      const exportPngBtn = document.getElementById("exportPngBtn");
+
+      state.text = bodyTextarea.value;
+      state.sig = sigInput.value;
+
+      function parseInlineTokens(para) {
+        const tokens = [];
+        const re = /==([\s\S]*?)==/g;
+        let lastIdx = 0;
+        let match;
+        while ((match = re.exec(para)) !== null) {
+          if (match.index > lastIdx) {
+            tokens.push({ text: para.slice(lastIdx, match.index), hl: false });
+          }
+          if (match[1].length > 0) {
+            tokens.push({ text: match[1], hl: true });
+          }
+          lastIdx = re.lastIndex;
+        }
+        if (lastIdx < para.length) {
+          tokens.push({ text: para.slice(lastIdx), hl: false });
+        }
+        return tokens;
+      }
+
+      // 精确逐字折行算法（支持中英文混排、换行符与 ==高亮== 分段）
+      function layoutWrappedLines(rawText, maxWidth, fontCss) {
+        ctx.font = fontCss;
+        const paragraphs = rawText.replace(/\r\n/g, "\n").split("\n");
+        const lines = [];
+
+        paragraphs.forEach((para) => {
+          if (para.length === 0) {
+            lines.push([]); // 空行保留段落间距
+            return;
+          }
+
+          const tokens = parseInlineTokens(para);
+          let curRuns = [];
+          let curWidth = 0;
+
+          function pushChar(ch, hl) {
+            const cw = ctx.measureText(ch).width;
+            if (curWidth + cw > maxWidth && curRuns.length > 0) {
+              lines.push(curRuns);
+              curRuns = [];
+              curWidth = 0;
+            }
+            const last = curRuns[curRuns.length - 1];
+            if (last && last.hl === hl) {
+              last.text += ch;
+              last.width += cw;
+            } else {
+              curRuns.push({ text: ch, hl, width: cw });
+            }
+            curWidth += cw;
+          }
+
+          tokens.forEach((tok) => {
+            for (const ch of tok.text) {
+              pushChar(ch, tok.hl);
+            }
+          });
+
+          if (curRuns.length > 0) {
+            lines.push(curRuns);
+          }
+        });
+
+        return lines;
+      }
+
+      function renderCanvas() {
+        const theme = BG_THEMES[state.bg] || BG_THEMES["#FFFFFF"];
+        const W = 1080;
+
+        let baseSize = SIZE_PX[state.size] || 46;
+        if (state.tpl === "poster") baseSize = Math.round(baseSize * 1.18);
+
+        const lineH = Math.round(baseSize * (LH_MULT[state.lh] || 1.72));
+        const fontWeight = state.tpl === "poster" ? "700" : "500";
+        const fontCss = `${fontWeight} ${baseSize}px ${FONT_STACKS[state.font]}`;
+
+        // 内边距与安全区
+        const padX = state.tpl === "frame" ? 132 : 112;
+        const maxTextW = W - padX * 2;
+        const lines = layoutWrappedLines(state.text || " ", maxTextW, fontCss);
+
+        const sigText = state.sig.trim();
+        const sigH = sigText ? 110 : 0;
+        const topSafe = state.ratio === "9:16" ? 420 : (state.tpl === "notes" ? 210 : 165);
+        const bottomSafe = state.ratio === "9:16" ? 210 : 150;
+
+        const textBlockH = lines.reduce((acc, row) => acc + (row.length === 0 ? Math.round(lineH * 0.55) : lineH), 0);
+
+        let H;
+        if (state.ratio === "3:4") H = 1440;
+        else if (state.ratio === "9:16") H = 1920;
+        else if (state.ratio === "1:1") H = 1080;
+        else H = Math.max(820, topSafe + textBlockH + sigH + bottomSafe);
+
+        canvas.width = W;
+        canvas.height = H;
+        dimBadge.textContent = `${W} × ${H} px`;
+
+        // 1. 填充质感底色
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. 模板装饰层
+        if (state.tpl === "notes") {
+          // 细腻微网格纸张底纹
+          ctx.strokeStyle = theme.grid;
+          ctx.lineWidth = 1.5;
+          const step = 44;
+          for (let gx = step; gx < W; gx += step) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, H);
+            ctx.stroke();
+          }
+          for (let gy = step; gy < H; gy += step) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(W, gy);
+            ctx.stroke();
+          }
+          // 顶部备忘录日期栏
+          const d = new Date();
+          const dateLabel = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 备忘录`;
+          const noteTopY = state.ratio === "9:16" ? 310 : 96;
+          ctx.font = `600 26px ${FONT_STACKS.sans}`;
+          ctx.fillStyle = theme.sub;
+          ctx.textAlign = "center";
+          ctx.fillText(dateLabel, W / 2, noteTopY);
+          ctx.strokeStyle = theme.line;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(padX, noteTopY + 34);
+          ctx.lineTo(W - padX, noteTopY + 34);
+          ctx.stroke();
+        } else if (state.tpl === "frame") {
+          const inset = 64;
+          ctx.strokeStyle = theme.line;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+
+          ctx.font = `700 24px ${FONT_STACKS.mono}`;
+          ctx.fillStyle = theme.accent;
+          ctx.textAlign = "left";
+          ctx.fillText("NO.01", inset + 36, inset + 56);
+        } else if (state.tpl === "minimal") {
+          const barY = state.ratio === "9:16" ? 330 : 108;
+          ctx.fillStyle = theme.accent;
+          const barW = 64;
+          const barX = state.align === "center" ? (W - barW) / 2 : padX;
+          ctx.fillRect(barX, barY, barW, 6);
+        }
+
+        // 3. 计算正文垂直起止位置
+        let startY;
+        const usableH = H - topSafe - bottomSafe - sigH;
+        if (state.ratio === "auto") {
+          startY = topSafe + baseSize;
+        } else if (state.ratio === "9:16") {
+          startY = topSafe + Math.max(0, (usableH - textBlockH) * 0.42) + baseSize;
+        } else {
+          startY = topSafe + Math.max(0, (usableH - textBlockH) * 0.45) + baseSize;
+        }
+
+        // 4. 绘制正文与精确荧光笔高亮色带
+        ctx.font = fontCss;
+        ctx.textBaseline = "alphabetic";
+        let curY = startY;
+
+        lines.forEach((runs) => {
+          if (runs.length === 0) {
+            curY += Math.round(lineH * 0.55);
+            return;
+          }
+
+          const lineTotalW = runs.reduce((acc, r) => acc + r.width, 0);
+          let curX = state.align === "center" ? (W - lineTotalW) / 2 : padX;
+
+          // 先绘高亮色带
+          runs.forEach((r) => {
+            if (r.hl) {
+              ctx.fillStyle = theme.hl;
+              const bandH = Math.round(baseSize * 0.44);
+              const bandY = curY - Math.round(baseSize * 0.30);
+              ctx.fillRect(curX - 3, bandY, r.width + 6, bandH);
+            }
+            curX += r.width;
+          });
+
+          // 再绘清晰文字
+          curX = state.align === "center" ? (W - lineTotalW) / 2 : padX;
+          ctx.fillStyle = theme.ink;
+          ctx.textAlign = "left";
+          runs.forEach((r) => {
+            ctx.fillText(r.text, curX, curY);
+            curX += r.width;
+          });
+
+          curY += lineH;
+        });
+
+        // 5. 底部署名区（仅当有内容时绘制）
+        if (sigText) {
+          const sigY = state.ratio === "auto" ? curY + 54 : H - (state.ratio === "9:16" ? 130 : 96);
+          if (state.tpl === "minimal" || state.tpl === "frame") {
+            ctx.strokeStyle = theme.line;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padX, sigY - 46);
+            ctx.lineTo(W - padX, sigY - 46);
+            ctx.stroke();
+          }
+          ctx.font = `500 30px ${FONT_STACKS[state.font]}`;
+          ctx.fillStyle = theme.sub;
+          ctx.textAlign = state.align === "center" ? "center" : "right";
+          const sigX = state.align === "center" ? W / 2 : W - padX;
+          ctx.fillText(sigText, sigX, sigY);
+        }
+      }
+
+      function bindPillGroup(containerId, dataAttr, stateKey) {
+        const group = document.getElementById(containerId);
+        if (!group) return;
+        group.addEventListener("click", (e) => {
+          const btn = e.target.closest("button");
+          if (!btn || !btn.dataset[dataAttr]) return;
+          state[stateKey] = btn.dataset[dataAttr];
+          group.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCanvas();
+        });
+      }
+
+      bindPillGroup("ratioGroup", "ratio", "ratio");
+      bindPillGroup("templateGroup", "tpl", "tpl");
+      bindPillGroup("bgGroup", "bg", "bg");
+      bindPillGroup("fontGroup", "font", "font");
+      bindPillGroup("alignGroup", "align", "align");
+      bindPillGroup("sizeGroup", "size", "size");
+      bindPillGroup("lhGroup", "lh", "lh");
+
+      bodyTextarea.addEventListener("input", () => {
+        state.text = bodyTextarea.value;
+        renderCanvas();
+      });
+
+      sigInput.addEventListener("input", () => {
+        state.sig = sigInput.value;
+        renderCanvas();
+      });
+
+      highlightBtn.addEventListener("click", () => {
+        const start = bodyTextarea.selectionStart;
+        const end = bodyTextarea.selectionEnd;
+        const val = bodyTextarea.value;
+
+        if (start !== end) {
+          const selected = val.slice(start, end);
+          const wrapped = `==${selected}==`;
+          bodyTextarea.value = val.slice(0, start) + wrapped + val.slice(end);
+          bodyTextarea.focus();
+          bodyTextarea.setSelectionRange(start, start + wrapped.length);
+        } else {
+          const placeholder = "==重点高亮内容==";
+          bodyTextarea.value = val.slice(0, start) + placeholder + val.slice(end);
+          bodyTextarea.focus();
+          bodyTextarea.setSelectionRange(start + 2, start + placeholder.length - 2);
+        }
+        state.text = bodyTextarea.value;
+        renderCanvas();
+      });
+
+      clearTextBtn.addEventListener("click", () => {
+        bodyTextarea.value = "";
+        state.text = "";
+        renderCanvas();
+        bodyTextarea.focus();
+      });
+
+      exportPngBtn.addEventListener("click", () => {
+        renderCanvas();
+        const link = document.createElement("a");
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+        link.download = `文字排版卡片_${stamp}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      renderCanvas();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

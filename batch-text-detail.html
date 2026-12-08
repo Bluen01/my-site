@@ -871,6 +871,23 @@
       .sim-stage { padding: 14px; }
       .sim-bt-before, .sim-bt-after-grid { grid-template-columns: 1fr; }
     }
+  
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-link { font-size: 13px; padding: 5px 10px; }
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .nav-dropdown-trigger svg { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
+    }
   </style>
 </head>
 <body>

@@ -288,6 +288,41 @@
     .sliders-grid .slider-row { margin-bottom: 0; }
     .sliders-grid .slider-wrap-mask { display: none; }
     .sliders-grid .slider-wrap-mask.is-visible { display: flex; }
+    .sliders-grid .slider-wrap-mask.is-disabled { opacity: 0.44; pointer-events: none; }
+
+    /* 多宫格模式：背景设置面板 */
+    .grid-bg-panel {
+      display: none; flex-direction: column; gap: 7px;
+      padding: 8px 10px; border-radius: 11px; background-color: #F8FAFC; border: 1px solid #E2E8F0;
+    }
+    .grid-bg-panel.is-visible { display: flex; }
+    .grid-bg-pane { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-bg-pane.is-active { display: flex; }
+    .grid-bg-upload-btn {
+      appearance: none; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px dashed #CBD5E1; background-color: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .grid-bg-upload-btn:hover { border-color: #10B981; color: #059669; }
+    .grid-bg-multi-wrap { display: none; flex-direction: column; gap: 6px; width: 100%; }
+    .grid-bg-multi-wrap.is-active { display: flex; }
+    .grid-bg-multi-slots {
+      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto; padding: 2px 1px; scrollbar-width: none;
+    }
+    .grid-bg-multi-slots::-webkit-scrollbar { display: none; }
+    .grid-bg-slot {
+      position: relative; width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF; overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      transition: border-color 0.15s ease;
+    }
+    .grid-bg-slot:hover { border-color: #10B981; }
+    .grid-bg-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grid-bg-slot-idx {
+      position: absolute; bottom: 1px; right: 1px; font-size: 8.5px; font-weight: 700; color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.72); padding: 0 3px; border-radius: 3px; line-height: 1.25;
+    }
 
     /* 心形外围留白底色胶囊 */
     .color-pills {
@@ -535,6 +570,23 @@
       .mask-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sliders-grid.is-dual { grid-template-columns: 1fr; gap: 8px; }
     }
+  
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-link { font-size: 13px; padding: 5px 10px; }
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .nav-dropdown-trigger svg { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -681,6 +733,81 @@
                   </div>
                 </label>
 
+                <!-- 多宫格模式：智能人像抠图控制栏 -->
+                <div class="matting-bar" id="gridMattingBar" aria-label="多宫格智能人像抠图">
+                  <div class="matting-left">
+                    <button type="button" class="btn-matting" id="gridMattingBtn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="7" r="4"></circle>
+                        <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                      </svg>
+                      <span id="gridMattingBtnText">一键抠出人物</span>
+                    </button>
+                    <button type="button" class="btn-matting-reset" id="gridMattingResetBtn">恢复原图</button>
+                  </div>
+                  <span class="sub-label" id="gridMattingHint">纯本地 AI 去除原图背景</span>
+                </div>
+
+                <!-- 多宫格模式：背景设置面板（开启抠图后显示） -->
+                <div class="grid-bg-panel" id="gridBgPanel" aria-label="多宫格背景设置">
+                  <div class="sub-row">
+                    <span class="sub-label">背景设置</span>
+                    <div class="pill-group" id="gridBgTypeGroup">
+                      <button type="button" class="opt-pill is-active" data-gbgtype="solid">纯净底色</button>
+                      <button type="button" class="opt-pill" data-gbgtype="single">单张背景图</button>
+                      <button type="button" class="opt-pill" data-gbgtype="multi">多图逐格背景 (1~9张)</button>
+                    </div>
+                  </div>
+
+                  <!-- 子项 1：纯净底色 -->
+                  <div class="grid-bg-pane is-active" id="gridBgSolidPane">
+                    <div class="color-pills" id="gridSolidBgGroup">
+                      <button type="button" class="color-pill is-active" data-gsolid="#FFFFFF">
+                        <span class="swatch" style="background:#FFFFFF;"></span>纯白
+                      </button>
+                      <button type="button" class="color-pill" data-gsolid="#F1F5F9">
+                        <span class="swatch" style="background:#F1F5F9;"></span>柔灰
+                      </button>
+                      <button type="button" class="color-gamut-btn" id="gridCustomColorBtn" data-gsolid="custom" title="自定义底色" aria-label="打开多宫格自定义底色调色板">
+                        <span class="gamut-core"></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 子项 2：单张背景图 -->
+                  <div class="grid-bg-pane" id="gridBgSinglePane">
+                    <button type="button" class="grid-bg-upload-btn" id="gridBgSingleUploadBtn">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                      <span id="gridBgSingleLabel">上传 1 张统一背景图</span>
+                    </button>
+                    <button type="button" class="btn-ghost-sm" id="gridBgSingleClearBtn" style="display:none;">清除背景</button>
+                    <input type="file" id="gridBgSingleInput" accept="image/*" style="display:none;" />
+                  </div>
+
+                  <!-- 子项 3：多图逐格背景 (1~9张) -->
+                  <div class="grid-bg-multi-wrap" id="gridBgMultiPane">
+                    <div class="sub-row">
+                      <button type="button" class="grid-bg-upload-btn" id="gridBgMultiUploadBtn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                        <span id="gridBgMultiLabel">选择 1~9 张背景图</span>
+                      </button>
+                      <span class="sub-label">点击缩略图替换单格</span>
+                    </div>
+                    <div class="grid-bg-multi-slots" id="gridBgMultiSlots"></div>
+                    <input type="file" id="gridBgMultiInput" accept="image/*" multiple style="display:none;" />
+                    <input type="file" id="gridBgSlotReplaceInput" accept="image/*" style="display:none;" />
+                  </div>
+                </div>
+
                 <div class="sub-row">
                   <span class="sub-label">网格规格</span>
                   <div class="pill-group" id="gridSpecGroup">
@@ -741,13 +868,19 @@
                   </div>
                 </div>
 
-                <!-- 8 款矢量蒙版形状 -->
+                <!-- 8 款矢量蒙版形状（空白蒙版第 1 位默认选中，移除五角星） -->
                 <div class="mask-section">
                   <div class="sub-row">
                     <span class="sub-label">蒙版形状</span>
                   </div>
                   <div class="mask-grid" id="maskShapeGroup" role="group" aria-label="选择蒙版形状">
-                    <button type="button" class="mask-pill is-active" data-shape="heart">
+                    <button type="button" class="mask-pill is-active" data-shape="none">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                      </svg>
+                      <span>空白蒙版</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="heart">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                       </svg>
@@ -774,12 +907,6 @@
                         <circle cx="12" cy="12" r="8.5"></circle>
                       </svg>
                       <span>正圆形</span>
-                    </button>
-                    <button type="button" class="mask-pill" data-shape="star">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"></polygon>
-                      </svg>
-                      <span>五角星</span>
                     </button>
                     <button type="button" class="mask-pill" data-shape="diamond">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -955,11 +1082,11 @@
       const PREVIEW_CELL_PX = 160;
 
       const MASK_NAMES = {
+        none: "空白蒙版",
         heart: "经典爱心",
         clover: "四叶草",
         paw: "可爱猫爪",
         circle: "正圆形",
-        star: "五角星",
         diamond: "圆角菱形",
         hexagon: "六边形",
         polaroid: "拍立得框"
@@ -969,8 +1096,13 @@
         mode: "grid",          // "grid" | "heart"
         gridSpec: "3x3",       // "3x3" | "3x2" | "2x2"
         gapComp: true,
+        gridBgType: "solid",   // "solid" | "single" | "multi"
+        gridSolidBg: "#FFFFFF",// "#FFFFFF" | "#F1F5F9" | "custom"
+        gridCustomColor: "#ECFDF5",
+        gridBgSingleImg: null,
+        gridBgMultiImgs: new Array(9).fill(null),
         heartSubMode: "single",// "single" | "multi"
-        maskShape: "heart",    // 8 款矢量蒙版
+        maskShape: "none",     // 默认空白蒙版
         maskScale: 0.95,       // 0.60 ~ 1.15
         heartBgMode: "#FFFFFF",// "#FFFFFF" | "#F1F5F9" | "blur" | "custom"
         heartCustomColor: "#ECFDF5",
@@ -993,6 +1125,8 @@
 
       let demoImage = null;
       let activeReplaceSlot = -1;
+      let activeGridBgSlot = -1;
+      let activeColorTarget = "heart"; // "heart" | "grid"
 
       const mmGrid = document.getElementById("mmGrid");
       const stageBadge = document.getElementById("stageBadge");
@@ -1015,6 +1149,24 @@
       const mattingBtnText = document.getElementById("mattingBtnText");
       const mattingResetBtn = document.getElementById("mattingResetBtn");
       const mattingModeGroup = document.getElementById("mattingModeGroup");
+      const gridMattingBtn = document.getElementById("gridMattingBtn");
+      const gridMattingBtnText = document.getElementById("gridMattingBtnText");
+      const gridMattingResetBtn = document.getElementById("gridMattingResetBtn");
+      const gridMattingHint = document.getElementById("gridMattingHint");
+      const gridBgPanel = document.getElementById("gridBgPanel");
+      const gridBgSolidPane = document.getElementById("gridBgSolidPane");
+      const gridBgSinglePane = document.getElementById("gridBgSinglePane");
+      const gridBgMultiPane = document.getElementById("gridBgMultiPane");
+      const gridBgSingleUploadBtn = document.getElementById("gridBgSingleUploadBtn");
+      const gridBgSingleLabel = document.getElementById("gridBgSingleLabel");
+      const gridBgSingleClearBtn = document.getElementById("gridBgSingleClearBtn");
+      const gridBgSingleInput = document.getElementById("gridBgSingleInput");
+      const gridBgMultiUploadBtn = document.getElementById("gridBgMultiUploadBtn");
+      const gridBgMultiLabel = document.getElementById("gridBgMultiLabel");
+      const gridBgMultiSlots = document.getElementById("gridBgMultiSlots");
+      const gridBgMultiInput = document.getElementById("gridBgMultiInput");
+      const gridBgSlotReplaceInput = document.getElementById("gridBgSlotReplaceInput");
+      const gridCustomColorBtn = document.getElementById("gridCustomColorBtn");
 
       // 生成内置极简亮白 + 翡翠绿几何艺术示例图
       function buildDemoImage() {
@@ -1214,19 +1366,6 @@
           return;
         }
 
-        if (shape === "star") {
-          const pts = [];
-          const rOut = s * 0.47;
-          const rIn = s * 0.21;
-          for (let i = 0; i < 10; i++) {
-            const r = i % 2 === 0 ? rOut : rIn;
-            const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-            pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
-          }
-          traceRoundedPolygon(ctx, pts, 0.18);
-          return;
-        }
-
         if (shape === "diamond") {
           const half = s * 0.34;
           const pts = [
@@ -1383,7 +1522,10 @@
 
         state.mattingBusy = true;
         mattingBtn.disabled = true;
-        mattingBtnText.textContent = state.segmenter ? "本地 AI 抠图中..." : "本地模型加载中...";
+        gridMattingBtn.disabled = true;
+        const loadTxt = state.segmenter ? "本地 AI 抠图中..." : "本地模型加载中...";
+        mattingBtnText.textContent = loadTxt;
+        gridMattingBtnText.textContent = loadTxt;
 
         try {
           const iw = srcImg.naturalWidth || srcImg.width;
@@ -1403,6 +1545,7 @@
 
           const segmenter = await ensureSegmenter();
           mattingBtnText.textContent = "本地 AI 抠图中...";
+          gridMattingBtnText.textContent = "本地 AI 抠图中...";
           let alphaArr = null;
 
           if (segmenter) {
@@ -1444,7 +1587,9 @@
         } finally {
           state.mattingBusy = false;
           mattingBtn.disabled = false;
+          gridMattingBtn.disabled = false;
           syncMattingUI();
+          renderGridBgMultiSlots();
           renderPreview();
         }
       }
@@ -1456,17 +1601,62 @@
         syncMattingUI();
       }
 
+      function syncMaskScaleControl() {
+        const isNone = state.maskShape === "none";
+        maskScaleRange.disabled = isNone;
+        maskScaleWrap.classList.toggle("is-disabled", isNone);
+        maskScaleValText.textContent = isNone ? "不适用" : `${Math.round(state.maskScale * 100)}%`;
+      }
+
       function syncMattingUI() {
         const active = state.mattingEnabled && Boolean(state.cutoutCanvas);
         mattingBtn.classList.toggle("is-active", active);
+        gridMattingBtn.classList.toggle("is-active", active);
         if (!state.mattingBusy) {
-          mattingBtnText.textContent = active ? "已抠出人物" : "一键抠出人物";
+          const txt = active ? "已抠出人物" : "一键抠出人物";
+          mattingBtnText.textContent = txt;
+          gridMattingBtnText.textContent = txt;
         }
         mattingResetBtn.classList.toggle("is-visible", active);
-        mattingModeGroup.classList.toggle("is-visible", active);
+        gridMattingResetBtn.classList.toggle("is-visible", active);
+        mattingModeGroup.classList.toggle("is-visible", active && state.maskShape !== "none");
+        gridBgPanel.classList.toggle("is-visible", active);
+        gridMattingHint.textContent = active ? "背景已清除 · 可自定义纯色/单图/多图背景" : "纯本地 AI 去除原图背景";
+
         document.querySelectorAll("#mattingModeGroup button").forEach((b) => {
           b.classList.toggle("is-active", b.dataset.mmode === state.mattingMode);
         });
+        gridBgSolidPane.classList.toggle("is-active", state.gridBgType === "solid");
+        gridBgSinglePane.classList.toggle("is-active", state.gridBgType === "single");
+        gridBgMultiPane.classList.toggle("is-active", state.gridBgType === "multi");
+      }
+
+      function renderGridBgMultiSlots() {
+        const { count } = getGridDims();
+        gridBgMultiSlots.innerHTML = "";
+        const valid = state.gridBgMultiImgs.filter(Boolean);
+        for (let i = 0; i < count; i++) {
+          const slot = document.createElement("button");
+          slot.type = "button";
+          slot.className = "grid-bg-slot";
+          slot.title = `点击替换第 ${String(i + 1).padStart(2, "0")} 格背景图`;
+          const img = state.gridBgMultiImgs[i] || (valid.length ? valid[i % valid.length] : null);
+          if (img) {
+            const thumb = document.createElement("img");
+            thumb.src = img.src;
+            thumb.alt = `背景第${i + 1}格`;
+            slot.appendChild(thumb);
+          }
+          const badge = document.createElement("span");
+          badge.className = "grid-bg-slot-idx";
+          badge.textContent = String(i + 1).padStart(2, "0");
+          slot.appendChild(badge);
+          slot.addEventListener("click", () => {
+            activeGridBgSlot = i;
+            gridBgSlotReplaceInput.click();
+          });
+          gridBgMultiSlots.appendChild(slot);
+        }
       }
 
       function drawImageCover(ctx, img, boxW, boxH, zoom, offsetX, offsetY) {
@@ -1481,70 +1671,130 @@
         ctx.drawImage(img, dx, dy, dw, dh);
       }
 
-      // 渲染单个切片 Canvas（预览和导出共用同一算法，保证所见即所得）
-      function renderSliceCanvas(cellIndex, cellSize) {
-        const { cols, rows } = getGridDims();
-        const col = cellIndex % cols;
-        const row = Math.floor(cellIndex / cols);
-
+      // 在完整虚拟大画布上一次性渲染全部图层（底层背景/蒙版 + 顶层人物主体），杜绝任何跨格截断
+      function renderFullCompositeCanvas(cellSize) {
+        const { cols, rows, count } = getGridDims();
         const gapPx = (state.mode === "grid" ? state.gapComp : true) ? cellSize * GAP_RATIO : 0;
-        const totalW = cols * cellSize + (cols - 1) * gapPx;
-        const totalH = rows * cellSize + (rows - 1) * gapPx;
-        const cellX = col * (cellSize + gapPx);
-        const cellY = row * (cellSize + gapPx);
+        const totalW = Math.round(cols * cellSize + (cols - 1) * gapPx);
+        const totalH = Math.round(rows * cellSize + (rows - 1) * gapPx);
 
-        const out = document.createElement("canvas");
-        out.width = cellSize;
-        out.height = cellSize;
-        const ctx = out.getContext("2d");
+        const full = document.createElement("canvas");
+        full.width = totalW;
+        full.height = totalH;
+        const ctx = full.getContext("2d");
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
         if (state.mode === "grid") {
-          const img = state.singleImg || demoImage;
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(0, 0, cellSize, cellSize);
-          if (img) {
-            ctx.save();
-            ctx.translate(-cellX, -cellY);
-            drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
-            ctx.restore();
+          const useGridMatting = state.mattingEnabled && Boolean(state.cutoutCanvas);
+          if (!useGridMatting) {
+            const img = state.singleImg || demoImage;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, totalW, totalH);
+            if (img) {
+              drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+            }
+            return { full, cols, rows, count, gapPx, cellSize };
           }
-          return out;
+
+          // 多宫格无缝切图 + AI 抠图模式：先渲染背景，再叠加完整无裁切人物主体
+          if (state.gridBgType === "solid") {
+            ctx.fillStyle = state.gridSolidBg === "custom" ? state.gridCustomColor : state.gridSolidBg;
+            ctx.fillRect(0, 0, totalW, totalH);
+          } else if (state.gridBgType === "single") {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, totalW, totalH);
+            if (state.gridBgSingleImg) {
+              drawImageCover(ctx, state.gridBgSingleImg, totalW, totalH, 1.0, 0, 0);
+            }
+          } else {
+            // multi：多图逐格背景 (1~9张)
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, totalW, totalH);
+            const validBgs = state.gridBgMultiImgs.filter(Boolean);
+            for (let i = 0; i < count; i++) {
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              const cx = col * (cellSize + gapPx);
+              const cy = row * (cellSize + gapPx);
+              const bgSlot = state.gridBgMultiImgs[i] || (validBgs.length ? validBgs[i % validBgs.length] : null);
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(cx, cy, cellSize, cellSize);
+              ctx.clip();
+              if (bgSlot) {
+                ctx.translate(cx, cy);
+                drawImageCover(ctx, bgSlot, cellSize, cellSize, 1.0, 0, 0);
+              } else {
+                ctx.fillStyle = (i % 2 === 0) ? "#F8FAFC" : "#F1F5F9";
+                ctx.fillRect(cx, cy, cellSize, cellSize);
+              }
+              ctx.restore();
+            }
+          }
+
+          // 顶层完整人物主体（跨越所有网格且无任何边界裁切，支持独立拖拽与缩放）
+          drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          return { full, cols, rows, count, gapPx, cellSize };
         }
 
         // 创意蒙版 & 抠图拼图模式
         const bgImg = state.singleImg || demoImage;
-        // 1. 绘制全局背景底色
+        // 1. 绘制完整全局背景底色
         if (state.heartBgMode === "blur" && bgImg) {
           ctx.save();
           ctx.fillStyle = "#F1F5F9";
-          ctx.fillRect(0, 0, cellSize, cellSize);
-          ctx.filter = `blur(${Math.max(10, Math.round(cellSize * 0.08))}px) brightness(1.06)`;
-          ctx.translate(-cellX, -cellY);
+          ctx.fillRect(0, 0, totalW, totalH);
+          ctx.filter = `blur(${Math.max(12, Math.round(cellSize * 0.08))}px) brightness(1.06)`;
           drawImageCover(ctx, bgImg, totalW, totalH, Math.max(1.08, state.zoom), state.offsetX, state.offsetY);
           ctx.restore();
           ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-          ctx.fillRect(0, 0, cellSize, cellSize);
+          ctx.fillRect(0, 0, totalW, totalH);
         } else {
           ctx.fillStyle = state.heartBgMode === "custom" ? state.heartCustomColor : state.heartBgMode;
-          ctx.fillRect(0, 0, cellSize, cellSize);
-        }
-
-        // 若为拍立得框，先在底层绘制经典白色相纸框
-        if (state.maskShape === "polaroid") {
-          ctx.save();
-          ctx.translate(-cellX, -cellY);
-          drawPolaroidPaper(ctx, totalW, totalH, state.maskScale);
-          ctx.restore();
+          ctx.fillRect(0, 0, totalW, totalH);
         }
 
         const useMatting = state.heartSubMode === "single" && state.mattingEnabled && Boolean(state.cutoutCanvas);
 
+        // 空白蒙版：不施加任何几何裁切框，直接展示背景底色 + 抠出的人物主体（未抠图时展示完整原图/多图）
+        if (state.maskShape === "none") {
+          if (useMatting) {
+            drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          } else if (state.heartSubMode === "single") {
+            if (bgImg) {
+              drawImageCover(ctx, bgImg, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+            }
+          } else {
+            const validImgs = state.multiImgs.filter(Boolean);
+            for (let i = 0; i < count; i++) {
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              const cx = col * (cellSize + gapPx);
+              const cy = row * (cellSize + gapPx);
+              const slotImg = state.multiImgs[i] || (validImgs.length ? validImgs[i % validImgs.length] : demoImage);
+              if (slotImg) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(cx, cy, cellSize, cellSize);
+                ctx.clip();
+                ctx.translate(cx, cy);
+                drawImageCover(ctx, slotImg, cellSize, cellSize, state.zoom, state.offsetX, state.offsetY);
+                ctx.restore();
+              }
+            }
+          }
+          return { full, cols, rows, count, gapPx, cellSize };
+        }
+
+        // 若为拍立得框，先在底层绘制经典白色相纸框
+        if (state.maskShape === "polaroid") {
+          drawPolaroidPaper(ctx, totalW, totalH, state.maskScale);
+        }
+
         if (useMatting && state.mattingMode === "inside") {
-          // 蒙版内融合：仅保留抠出的人物主体在蒙版内部，杂乱背景彻底清除并统一为所选背景
+          // 蒙版内融合：仅保留抠出的人物主体在蒙版内部
           ctx.save();
-          ctx.translate(-cellX, -cellY);
           traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
           ctx.clip();
           if (state.heartBgMode !== "blur") {
@@ -1554,21 +1804,18 @@
           drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
           ctx.restore();
 
-          // 轻微描边凸显蒙版几何边界
           ctx.save();
-          ctx.translate(-cellX, -cellY);
           traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
           ctx.strokeStyle = "rgba(15, 23, 42, 0.09)";
           ctx.lineWidth = Math.max(1.2, cellSize * 0.006);
           ctx.stroke();
           ctx.restore();
-          return out;
+          return { full, cols, rows, count, gapPx, cellSize };
         }
 
         if (useMatting && state.mattingMode === "popout") {
-          // 破框而出 3D：底层蒙版卡片显示原图背景，人物主体叠加在最上层自然突破顶部/侧边边框
+          // 破框而出 3D：底层蒙版卡片显示原图，顶层完整叠加抠出的人物主体（零矩形裁切边界，绝不切断手臂与外套）
           ctx.save();
-          ctx.translate(-cellX, -cellY);
           traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
           ctx.clip();
           if (bgImg) {
@@ -1576,63 +1823,69 @@
           }
           ctx.restore();
 
-          // 蒙版边框高光，强化前后纵深层次
           ctx.save();
-          ctx.translate(-cellX, -cellY);
           traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.80)";
           ctx.lineWidth = Math.max(2, cellSize * 0.012);
           ctx.stroke();
           ctx.restore();
 
-          // 上层人物主体（上部区域突破蒙版边框，下部自然收束在蒙版轮廓内）
+          // 顶层完整人物主体，无任何矩形裁切边界
           ctx.save();
-          ctx.translate(-cellX, -cellY);
-          ctx.beginPath();
-          ctx.rect(0, 0, totalW, totalH * 0.58);
-          ctx.clip();
-          ctx.shadowColor = "rgba(15, 23, 42, 0.24)";
-          ctx.shadowBlur = Math.max(6, cellSize * 0.04);
+          ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+          ctx.shadowBlur = Math.max(6, cellSize * 0.036);
           ctx.shadowOffsetY = Math.max(2, cellSize * 0.012);
           drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
           ctx.restore();
-
-          // 补齐蒙版内部下半身清晰层次
-          ctx.save();
-          ctx.translate(-cellX, -cellY);
-          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
-          ctx.clip();
-          drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
-          ctx.restore();
-          return out;
+          return { full, cols, rows, count, gapPx, cellSize };
         }
 
-        // 2. 常规蒙版填充（单图 / 多图）
+        // 常规几何蒙版填充（单图 / 多图）
         ctx.save();
-        ctx.translate(-cellX, -cellY);
         traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
         ctx.clip();
-
         if (state.heartSubMode === "single") {
-          const img = state.singleImg || demoImage;
-          if (img) {
-            drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          if (bgImg) {
+            drawImageCover(ctx, bgImg, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
           }
         } else {
-          // 多图填蒙版：仅填充当前单元格
           const validImgs = state.multiImgs.filter(Boolean);
-          let slotImg = state.multiImgs[cellIndex];
-          if (!slotImg && validImgs.length > 0) {
-            slotImg = validImgs[cellIndex % validImgs.length];
-          }
-          slotImg = slotImg || demoImage;
-          if (slotImg) {
-            ctx.translate(cellX, cellY);
-            drawImageCover(ctx, slotImg, cellSize, cellSize, state.zoom, state.offsetX, state.offsetY);
+          for (let i = 0; i < count; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const cx = col * (cellSize + gapPx);
+            const cy = row * (cellSize + gapPx);
+            const slotImg = state.multiImgs[i] || (validImgs.length ? validImgs[i % validImgs.length] : demoImage);
+            if (slotImg) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(cx, cy, cellSize, cellSize);
+              ctx.clip();
+              ctx.translate(cx, cy);
+              drawImageCover(ctx, slotImg, cellSize, cellSize, state.zoom, state.offsetX, state.offsetY);
+              ctx.restore();
+            }
           }
         }
         ctx.restore();
 
+        return { full, cols, rows, count, gapPx, cellSize };
+      }
+
+      // 从完整虚拟大画布中按九宫格坐标（含缝隙补偿）精确裁切出单格切片
+      function sliceFromComposite(comp, cellIndex) {
+        const col = cellIndex % comp.cols;
+        const row = Math.floor(cellIndex / comp.cols);
+        const sx = Math.round(col * (comp.cellSize + comp.gapPx));
+        const sy = Math.round(row * (comp.cellSize + comp.gapPx));
+
+        const out = document.createElement("canvas");
+        out.width = comp.cellSize;
+        out.height = comp.cellSize;
+        const ctx = out.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(comp.full, sx, sy, comp.cellSize, comp.cellSize, 0, 0, comp.cellSize, comp.cellSize);
         return out;
       }
 
@@ -1661,15 +1914,23 @@
         mmCountHint.textContent = `共 ${count} 张切片`;
         if (state.mode === "grid") {
           const specLabel = state.gridSpec === "3x3" ? "九宫格" : state.gridSpec === "3x2" ? "六宫格" : "四宫格";
-          stageBadge.textContent = `${specLabel} · ${state.gapComp ? "缝隙补偿已开启" : "等分均切"}`;
-          mmCaption.textContent = `按 01→0${count} 顺序选图发送，${state.gapComp ? "白边完美衔接" : "等分均切预览"}`;
+          if (state.mattingEnabled && state.cutoutCanvas) {
+            const bgTxt = state.gridBgType === "solid" ? "纯净底色" : state.gridBgType === "single" ? "单图背景" : "多图背景";
+            stageBadge.textContent = `${specLabel} · AI 抠图 · ${bgTxt}`;
+            mmCaption.textContent = `按 01→0${count} 顺序发送，纯净人物跨越${bgTxt}无缝衔接`;
+          } else {
+            stageBadge.textContent = `${specLabel} · ${state.gapComp ? "缝隙补偿已开启" : "等分均切"}`;
+            mmCaption.textContent = `按 01→0${count} 顺序选图发送，${state.gapComp ? "白边完美衔接" : "等分均切预览"}`;
+          }
         } else {
           const shapeName = MASK_NAMES[state.maskShape] || "创意蒙版";
           const mattingTag = (state.heartSubMode === "single" && state.mattingEnabled && state.cutoutCanvas)
-            ? (state.mattingMode === "popout" ? " · 破框 3D" : " · AI 抠图")
+            ? (state.maskShape !== "none" && state.mattingMode === "popout" ? " · 破框 3D" : " · AI 抠图")
             : (state.heartSubMode === "multi" ? " · 多图填充" : "");
           stageBadge.textContent = `${shapeName}${mattingTag}`;
-          mmCaption.textContent = `按 01→09 顺序发送，在朋友圈拼出${shapeName}创意九宫格`;
+          mmCaption.textContent = state.maskShape === "none"
+            ? "按 01→09 顺序发送，纯净背景九宫格人像大片"
+            : `按 01→09 顺序发送，在朋友圈拼出${shapeName}创意九宫格`;
         }
       }
 
@@ -1679,12 +1940,16 @@
         if (cells.length !== count) {
           rebuildGridDom();
         }
+        const comp = renderFullCompositeCanvas(PREVIEW_CELL_PX);
         const updatedCells = mmGrid.querySelectorAll(".mm-cell canvas");
         updatedCells.forEach((canvas, idx) => {
-          const rendered = renderSliceCanvas(idx, PREVIEW_CELL_PX);
+          const col = idx % comp.cols;
+          const row = Math.floor(idx / comp.cols);
+          const sx = Math.round(col * (comp.cellSize + comp.gapPx));
+          const sy = Math.round(row * (comp.cellSize + comp.gapPx));
           const ctx = canvas.getContext("2d");
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(rendered, 0, 0);
+          ctx.drawImage(comp.full, sx, sy, comp.cellSize, comp.cellSize, 0, 0, canvas.width, canvas.height);
         });
         mmGrid.classList.toggle("hide-nums", !state.showOrder);
         updateStageMeta();
@@ -1795,6 +2060,8 @@
         if (!btn) return;
         document.querySelectorAll("#maskShapeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.maskShape = btn.dataset.shape;
+        syncMaskScaleControl();
+        syncMattingUI();
         renderPreview();
       });
 
@@ -1806,7 +2073,7 @@
         renderPreview();
       });
 
-      // 智能人像抠图按钮与模式切换
+      // 智能人像抠图按钮与模式切换（两个模式共用同一缓存引擎）
       mattingBtn.addEventListener("click", () => {
         if (state.heartSubMode !== "single") {
           state.heartSubMode = "single";
@@ -1819,17 +2086,76 @@
         runPortraitMatting();
       });
 
-      mattingResetBtn.addEventListener("click", () => {
+      gridMattingBtn.addEventListener("click", () => {
+        runPortraitMatting();
+      });
+
+      function handleResetMatting() {
         state.mattingEnabled = false;
         syncMattingUI();
         renderPreview();
-      });
+      }
+      mattingResetBtn.addEventListener("click", handleResetMatting);
+      gridMattingResetBtn.addEventListener("click", handleResetMatting);
 
       mattingModeGroup.addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
         state.mattingMode = btn.dataset.mmode;
         syncMattingUI();
+        renderPreview();
+      });
+
+      // 多宫格背景类型切换（纯净底色 / 单张背景图 / 多图逐格背景）
+      document.getElementById("gridBgTypeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#gridBgTypeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.gridBgType = btn.dataset.gbgtype;
+        syncMattingUI();
+        if (state.gridBgType === "multi") renderGridBgMultiSlots();
+        renderPreview();
+      });
+
+      gridBgSingleUploadBtn.addEventListener("click", () => gridBgSingleInput.click());
+      gridBgSingleInput.addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (!f || !f.type.startsWith("image/")) return;
+        state.gridBgSingleImg = await loadFileAsImage(f);
+        gridBgSingleLabel.textContent = f.name;
+        gridBgSingleClearBtn.style.display = "inline-flex";
+        gridBgSingleInput.value = "";
+        renderPreview();
+      });
+      gridBgSingleClearBtn.addEventListener("click", () => {
+        state.gridBgSingleImg = null;
+        gridBgSingleLabel.textContent = "上传 1 张统一背景图";
+        gridBgSingleClearBtn.style.display = "none";
+        renderPreview();
+      });
+
+      gridBgMultiUploadBtn.addEventListener("click", () => gridBgMultiInput.click());
+      gridBgMultiInput.addEventListener("change", async (e) => {
+        const list = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/")).slice(0, 9);
+        if (!list.length) return;
+        const loaded = await Promise.all(list.map(loadFileAsImage));
+        const next = new Array(9).fill(null);
+        for (let i = 0; i < 9; i++) {
+          next[i] = loaded[i % loaded.length];
+        }
+        state.gridBgMultiImgs = next;
+        gridBgMultiLabel.textContent = `已导入 ${list.length} 张背景图`;
+        gridBgMultiInput.value = "";
+        renderGridBgMultiSlots();
+        renderPreview();
+      });
+      gridBgSlotReplaceInput.addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (!f || activeGridBgSlot < 0) return;
+        state.gridBgMultiImgs[activeGridBgSlot] = await loadFileAsImage(f);
+        activeGridBgSlot = -1;
+        gridBgSlotReplaceInput.value = "";
+        renderGridBgMultiSlots();
         renderPreview();
       });
 
@@ -1840,6 +2166,7 @@
         document.querySelectorAll("#gridSpecGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.gridSpec = btn.dataset.spec;
         rebuildGridDom();
+        renderGridBgMultiSlots();
         renderPreview();
       });
 
@@ -2047,6 +2374,7 @@
         document.querySelectorAll("#heartBgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.heartBgMode = btn.dataset.hbg;
         if (state.heartBgMode === "custom") {
+          activeColorTarget = "heart";
           drawSvPalette();
           hexInput.value = state.heartCustomColor;
           customColorPopover.classList.add("is-open");
@@ -2056,6 +2384,34 @@
         }
         renderPreview();
       });
+
+      document.getElementById("gridSolidBgGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#gridSolidBgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.gridSolidBg = btn.dataset.gsolid;
+        if (state.gridSolidBg === "custom") {
+          activeColorTarget = "grid";
+          drawSvPalette();
+          hexInput.value = state.gridCustomColor;
+          customColorPopover.classList.add("is-open");
+          positionPopover(btn);
+        } else {
+          customColorPopover.classList.remove("is-open");
+        }
+        renderPreview();
+      });
+
+      function applyPickedCustomHex(hex) {
+        if (activeColorTarget === "grid") {
+          state.gridSolidBg = "custom";
+          state.gridCustomColor = hex;
+        } else {
+          state.heartBgMode = "custom";
+          state.heartCustomColor = hex;
+        }
+        renderPreview();
+      }
 
       let svDragging = false;
       function updateFromSv(clientX, clientY) {
@@ -2067,9 +2423,7 @@
         const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
         const hex = rgbToHex(r, g, b);
         hexInput.value = hex;
-        state.heartBgMode = "custom";
-        state.heartCustomColor = hex;
-        renderPreview();
+        applyPickedCustomHex(hex);
       }
       svBox.addEventListener("pointerdown", (e) => {
         svDragging = true;
@@ -2084,23 +2438,20 @@
         const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
         const hex = rgbToHex(r, g, b);
         hexInput.value = hex;
-        state.heartBgMode = "custom";
-        state.heartCustomColor = hex;
-        renderPreview();
+        applyPickedCustomHex(hex);
       });
       hexInput.addEventListener("input", () => {
         const v = hexInput.value.trim();
         if (/^#[0-9a-fA-F]{6}$/.test(v)) {
-          state.heartBgMode = "custom";
-          state.heartCustomColor = v.toUpperCase();
-          renderPreview();
+          applyPickedCustomHex(v.toUpperCase());
         }
       });
       closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
       document.addEventListener("click", (e) => {
         if (customColorPopover.classList.contains("is-open") &&
             !customColorPopover.contains(e.target) &&
-            !heartCustomColorBtn.contains(e.target)) {
+            !heartCustomColorBtn.contains(e.target) &&
+            !gridCustomColorBtn.contains(e.target)) {
           customColorPopover.classList.remove("is-open");
         }
       });
@@ -2205,9 +2556,10 @@
         try {
           const { count } = getGridDims();
           const exportCellSize = state.hdExport ? 1080 : 600;
+          const comp = renderFullCompositeCanvas(exportCellSize);
           const entries = [];
           for (let i = 0; i < count; i++) {
-            const c = renderSliceCanvas(i, exportCellSize);
+            const c = sliceFromComposite(comp, i);
             const data = await canvasToPngUint8(c);
             const name = `${String(i + 1).padStart(2, "0")}.png`;
             entries.push({ name, data });
@@ -2217,8 +2569,10 @@
           const a = document.createElement("a");
           a.href = url;
           const shapeName = MASK_NAMES[state.maskShape] || "创意蒙版";
-          const suffix = (state.heartSubMode === "single" && state.mattingEnabled && state.cutoutCanvas) ? "抠图" : "九宫格";
-          a.download = state.mode === "heart" ? `朋友圈${shapeName}${suffix}_01-09.zip` : `朋友圈${state.gridSpec}切图_01-0${count}.zip`;
+          const suffix = (state.mattingEnabled && state.cutoutCanvas) ? "抠图" : "九宫格";
+          a.download = state.mode === "heart"
+            ? `朋友圈${shapeName}${suffix}_01-09.zip`
+            : `朋友圈${state.gridSpec}${state.mattingEnabled && state.cutoutCanvas ? "抠图" : "切图"}_01-0${count}.zip`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1500);
         } finally {
@@ -2233,10 +2587,11 @@
       document.getElementById("viewSlicesBtn").addEventListener("click", () => {
         const { count, cols } = getGridDims();
         const exportCellSize = state.hdExport ? 1080 : 600;
+        const comp = renderFullCompositeCanvas(exportCellSize);
         slicesGrid.className = "slices-grid" + (cols === 2 ? " is-2x2" : "");
         slicesGrid.innerHTML = "";
         for (let i = 0; i < count; i++) {
-          const c = renderSliceCanvas(i, exportCellSize);
+          const c = sliceFromComposite(comp, i);
           const dataUrl = c.toDataURL("image/png");
           const fileName = `${String(i + 1).padStart(2, "0")}.png`;
 
@@ -2284,8 +2639,11 @@
       // 初始化
       buildDemoImage().then((img) => {
         demoImage = img;
+        syncMaskScaleControl();
+        syncMattingUI();
         syncRangeTracks();
         rebuildGridDom();
+        renderGridBgMultiSlots();
         renderPreview();
       });
     })();

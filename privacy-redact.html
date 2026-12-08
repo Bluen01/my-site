@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聊天截图隐私打码 &amp; 照片定位抹除 — 纯本地安全脱敏工具</title>
+  <meta name="description" content="纯本地聊天截图隐私打码与照片定位抹除工具，支持自由画笔涂抹、矩形框选马赛克/高斯模糊/纯色遮挡，自动解析并剥离照片 GPS 经纬度与 EXIF 元数据。" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --border: #E2E8F0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --max-width: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 顶部统一导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+    }
+
+    .nav-link.is-active {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-trigger svg,
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 540px;
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.14);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -12px;
+      height: 12px;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu,
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-dropdown-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #94A3B8;
+      padding: 4px 10px 6px;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .nav-dropdown-menu.is-support {
+      min-width: 196px;
+      grid-template-columns: 1fr;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-support-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-support-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-support-icon {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: #64748B;
+    }
+
+    .nav-support-icon.is-emerald {
+      color: #10B981;
+    }
+
+    .nav-support-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .nav-support-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+
+    .nav-support-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-search-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-search-btn:hover {
+      border-color: #10B981;
+      color: #10B981;
+      background-color: #F8FAFC;
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 9999px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-contact-btn:hover {
+      background-color: #1E293B;
+      transform: translateY(-1px);
+    }
+
+    /* 主体区域 */
+    main {
+      flex: 1;
+      padding: 24px 0 40px;
+    }
+
+    .tool-shell {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px 24px;
+      box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 顶部标题与双模式胶囊 */
+    .shell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #F1F5F9;
+      flex-wrap: wrap;
+    }
+
+    .shell-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .shell-title-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: rgba(16, 185, 129, 0.1);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shell-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-pill:hover {
+      color: #0F172A;
+    }
+
+    .mode-pill.is-active {
+      background-color: #10B981;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.55);
+    }
+
+    /* 左右双栏等高齐平 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .controls-col,
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .controls-col {
+      gap: 14px;
+    }
+
+    /* 左侧步骤卡片 */
+    .ctrl-box {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-title svg {
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .ghost-btn:hover {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #ECFDF5;
+    }
+
+    /* 上传区 */
+    .dropzone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px dashed #CBD5E1;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: #10B981;
+      background-color: #F0FDF4;
+    }
+
+    .dropzone-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dropzone-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: #F1F5F9;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropzone-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dropzone-main {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropzone-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.1);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    /* 参数行 */
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .param-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .opt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .opt-pill:hover {
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    .opt-pill.is-active {
+      border-color: #10B981;
+      background-color: #ECFDF5;
+      color: #059669;
+    }
+
+    /* 纯色遮盖色块 */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .swatch-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease;
+    }
+
+    .swatch-btn.is-active {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #10B981;
+      transform: scale(1.06);
+    }
+
+    /* 恒定翡翠绿滑块（无悬停高亮） */
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #059669;
+      font-variant-numeric: tabular-nums;
+      background-color: #ECFDF5;
+      padding: 1px 8px;
+      border-radius: 9999px;
+    }
+
+    input[type="range"].emerald-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10B981;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+    }
+
+    input[type="range"].emerald-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10B981;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+    }
+
+    /* 快捷操作栏 */
+    .quick-ops {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .op-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .op-btn:hover:not(:disabled) {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #F0FDF4;
+    }
+
+    .op-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .op-btn.is-holding {
+      border-color: #10B981;
+      background-color: #10B981;
+      color: #FFFFFF;
+    }
+
+    /* 模式 B：EXIF 元数据解析卡片 */
+    .exif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .exif-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+    }
+
+    .exif-key {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .exif-key svg {
+      color: #64748B;
+      flex-shrink: 0;
+    }
+
+    .exif-val-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .exif-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F172A;
+      word-break: break-all;
+    }
+
+    .exif-val.is-muted {
+      color: #94A3B8;
+      font-weight: 500;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .risk-badge.is-danger {
+      color: #B45309;
+      background-color: #FEF3C7;
+      border: 1px solid #FDE68A;
+    }
+
+    .risk-badge.is-safe {
+      color: #059669;
+      background-color: #ECFDF5;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+    }
+
+    .toggle-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    .switch-wrap {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch-wrap input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    }
+
+    .switch-wrap input:checked + .switch-slider {
+      background-color: #10B981;
+    }
+
+    .switch-wrap input:checked + .switch-slider::before {
+      transform: translateX(16px);
+    }
+
+    /* 第 3 步：隐私安全状态与导出规格 */
+    .status-box {
+      margin-top: auto;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-shield {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .status-res {
+      font-size: 12px;
+      font-weight: 700;
+      color: #059669;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* 右侧预览区 */
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .preview-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    .preview-hint {
+      font-size: 11.5px;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(45deg, #EEF2F6 25%, transparent 25%),
+        linear-gradient(-45deg, #EEF2F6 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #EEF2F6 75%),
+        linear-gradient(-45deg, transparent 75%, #EEF2F6 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      line-height: 0;
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.25);
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    #displayCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 364px;
+      width: auto;
+      height: auto;
+      touch-action: none;
+      cursor: none;
+    }
+
+    #displayCanvas.is-rect-mode {
+      cursor: crosshair;
+    }
+
+    #displayCanvas.is-exif-mode {
+      cursor: default;
+    }
+
+    .brush-cursor {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 9999px;
+      border: 1.5px dashed #10B981;
+      background-color: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 5;
+    }
+
+    .rect-marquee {
+      position: absolute;
+      pointer-events: none;
+      border: 1.5px dashed #10B981;
+      background-color: rgba(16, 185, 129, 0.14);
+      display: none;
+      z-index: 6;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      display: none;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .compare-tag.is-show {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 右侧底部操作按钮组（严格贴底与左侧齐平，无多余注释） */
+    .action-row {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 11px;
+      background-color: #10B981;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #059669;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: #CBD5E1;
+      color: #0F172A;
+      background-color: #F8FAFC;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* 轻提示 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 页脚 */
+    footer {
+      margin-top: auto;
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-stage {
+        height: 340px;
+      }
+
+      #displayCanvas {
+        max-height: 314px;
+      }
+    }
+
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+        gap: 8px;
+      }
+
+      .nav-links {
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+
+      .nav-link {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      .nav-dropdown-trigger svg {
+        display: none !important;
+      }
+
+      .nav-actions {
+        gap: 6px;
+      }
+
+      .nav-contact-btn {
+        font-size: 12.5px;
+        padding: 6px 11px;
+        gap: 4px;
+      }
+
+      main {
+        padding: 16px 0 28px;
+      }
+
+      .tool-shell {
+        padding: 16px;
+      }
+
+      .shell-title {
+        font-size: 16px;
+      }
+
+      .quick-ops {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .status-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown is-active" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
+                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
+                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
+                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./privacy-redact.html" role="menuitem">
+                <span class="nav-dropdown-item-title">截图隐私打码 &amp; 照片定位抹除</span>
+                <span class="nav-dropdown-item-sub">涂抹马赛克/模糊与 GPS/EXIF 元数据清除</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./help.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+            <a class="nav-support-item" href="./support.html" role="menuitem">
+              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">请开发者喝咖啡</span>
+                <span class="nav-support-sub">支持站点持续维护</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="tool-shell" aria-label="聊天截图隐私打码与照片定位抹除工作台">
+        <div class="shell-header">
+          <div class="shell-title-wrap">
+            <span class="shell-title-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </span>
+            <h1 class="shell-title">聊天截图隐私打码 &amp; 照片定位抹除</h1>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="切换处理模式">
+            <button type="button" class="mode-pill is-active" data-mode="redact" role="tab" aria-selected="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>手动涂抹打码</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="exif" role="tab" aria-selected="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>照片定位 / EXIF 抹除</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步：图片导入 -->
+            <div class="ctrl-box">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span>1. 导入本地截图或照片</span>
+                </span>
+                <button type="button" class="ghost-btn" id="loadDemoBtn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                  <span>加载隐私示例</span>
+                </button>
+              </div>
+              <label class="dropzone" id="dropzone" for="fileInput">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+                <div class="dropzone-left">
+                  <span class="dropzone-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  <div class="dropzone-text">
+                    <span class="dropzone-main" id="fileNameLabel">点击或拖拽图片到此处</span>
+                    <span class="dropzone-sub" id="fileMetaLabel">支持 JPG / JPEG / PNG / WebP · 全程浏览器本地处理</span>
+                  </div>
+                </div>
+                <span class="dropzone-tag">选择图片</span>
+              </label>
+            </div>
+
+            <!-- 第 2 步：模式 A（手动涂抹打码） -->
+            <div class="ctrl-box" id="redactPanel">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                  </svg>
+                  <span>2. 打码工具与样式参数</span>
+                </span>
+              </div>
+
+              <div class="param-row">
+                <span class="param-label">工具形态</span>
+                <div class="pill-group" id="toolShapeGroup">
+                  <button type="button" class="opt-pill is-active" data-tool="brush">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 3a3 3 0 0 1 3 3L10 17l-4 1 1-4L18 3z"></path>
+                    </svg>
+                    <span>自由画笔涂抹</span>
+                  </button>
+                  <button type="button" class="opt-pill" data-tool="rect">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    </svg>
+                    <span>矩形框选遮挡</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="param-row">
+                <span class="param-label">打码样式</span>
+                <div class="pill-group" id="styleGroup">
+                  <button type="button" class="opt-pill is-active" data-style="mosaic">像素马赛克</button>
+                  <button type="button" class="opt-pill" data-style="blur">高斯模糊</button>
+                  <button type="button" class="opt-pill" data-style="solid">纯色遮盖</button>
+                </div>
+              </div>
+
+              <div class="swatch-row is-hidden" id="solidColorRow">
+                <span class="param-label">遮盖颜色</span>
+                <div class="swatch-list" id="swatchList" role="radiogroup" aria-label="纯色遮盖颜色">
+                  <button type="button" class="swatch-btn is-active" data-color="#0F172A" style="background:#0F172A;" title="纯黑 #0F172A" aria-label="纯黑"></button>
+                  <button type="button" class="swatch-btn" data-color="#FFFFFF" style="background:#FFFFFF;" title="纯白 #FFFFFF" aria-label="纯白"></button>
+                  <button type="button" class="swatch-btn" data-color="#CBD5E1" style="background:#CBD5E1;" title="浅灰 #CBD5E1" aria-label="浅灰"></button>
+                  <button type="button" class="swatch-btn" data-color="#10B981" style="background:#10B981;" title="翡翠绿 #10B981" aria-label="翡翠绿"></button>
+                </div>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-top">
+                  <span class="param-label" id="sizeSliderLabel">画笔粗细 / 马赛克粒度</span>
+                  <span class="slider-val" id="sizeSliderVal">24px</span>
+                </div>
+                <input type="range" class="emerald-slider" id="sizeSlider" min="8" max="60" step="1" value="24" />
+              </div>
+
+              <div class="quick-ops">
+                <button type="button" class="op-btn" id="undoBtn" disabled>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 14 4 9 9 4"></polyline>
+                    <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                  </svg>
+                  <span>撤销一步</span>
+                </button>
+                <button type="button" class="op-btn" id="redoBtn" disabled>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 14 20 9 15 4"></polyline>
+                    <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+                  </svg>
+                  <span>重做</span>
+                </button>
+                <button type="button" class="op-btn" id="clearMarksBtn" disabled>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                  <span>清空打码</span>
+                </button>
+                <button type="button" class="op-btn" id="compareBtn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>按住对比原图</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 第 2 步：模式 B（照片定位 / EXIF 抹除） -->
+            <div class="ctrl-box is-hidden" id="exifPanel">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span>2. 本地二进制 EXIF / GPS 元数据检测</span>
+                </span>
+              </div>
+
+              <div class="exif-list">
+                <div class="exif-item">
+                  <span class="exif-key">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="2" y1="12" x2="22" y2="12"></line>
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span>GPS 拍摄经纬度</span>
+                  </span>
+                  <div class="exif-val-wrap">
+                    <span class="risk-badge is-danger" id="gpsStatusBadge">已检测到位置坐标 · 存在泄露风险</span>
+                    <span class="exif-val" id="gpsCoordText">31.2304° N, 121.4737° E</span>
+                  </div>
+                </div>
+
+                <div class="exif-item">
+                  <span class="exif-key">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                      <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                    <span>拍摄设备型号</span>
+                  </span>
+                  <span class="exif-val" id="exifDeviceText">Phone 15 Pro（示例元数据）</span>
+                </div>
+
+                <div class="exif-item">
+                  <span class="exif-key">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>拍摄原始时间</span>
+                  </span>
+                  <span class="exif-val" id="exifTimeText">2026:12:08 18:42:15</span>
+                </div>
+
+                <div class="exif-item">
+                  <span class="exif-key">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>相机镜头参数</span>
+                  </span>
+                  <span class="exif-val" id="exifLensText">24mm · f/1.8 · 1/120s · ISO 100</span>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <span class="toggle-label">同时清除全部 EXIF 拍摄参数</span>
+                <label class="switch-wrap" aria-label="同时清除全部 EXIF 拍摄参数">
+                  <input type="checkbox" id="stripAllExifToggle" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="param-row">
+                <span class="param-label">输出格式</span>
+                <div class="pill-group" id="exportFormatGroup">
+                  <button type="button" class="opt-pill is-active" data-format="original">原格式输出</button>
+                  <button type="button" class="opt-pill" data-format="jpeg">JPG</button>
+                  <button type="button" class="opt-pill" data-format="png">PNG</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 3 步：隐私安全状态与导出规格 -->
+            <div class="status-box">
+              <div class="status-left">
+                <span class="status-shield" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                </span>
+                <span class="status-text" id="privacyStatusText">导出时自动剥离全部 GPS 定位与 EXIF 元数据</span>
+              </div>
+              <span class="status-res" id="resolutionLabel">900 × 1080 px</span>
+            </div>
+          </div>
+
+          <!-- 右侧 390px 预览舞台与底部按钮 -->
+          <div class="preview-col">
+            <div class="preview-top">
+              <span class="preview-label">
+                <span class="preview-label-dot" aria-hidden="true"></span>
+                <span>实时交互预览</span>
+              </span>
+              <span class="preview-hint" id="previewHint">拖动涂抹或框选需要遮挡的隐私区域</span>
+            </div>
+
+            <div class="preview-stage" id="previewStage">
+              <span class="compare-tag" id="compareTag">正在对比原始未打码画面</span>
+              <div class="canvas-wrap" id="canvasWrap">
+                <canvas id="displayCanvas" width="900" height="1080"></canvas>
+                <div class="brush-cursor" id="brushCursor"></div>
+                <div class="rect-marquee" id="rectMarquee"></div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn-primary" id="exportBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>导出脱敏高清图</span>
+              </button>
+              <button type="button" class="btn-secondary" id="resetImageBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>重置图片</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">© 2026 工具箱 · 所有图片打码与定位抹除均在浏览器本地完成，绝不上传服务器</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // 顶部下拉菜单交互（桌面端支持点击/悬停展开，手机端直接跳转）
+      const supportDropdown = document.getElementById('supportDropdown');
+      const toolsDropdown = document.getElementById('toolsDropdown');
+      if (supportDropdown) {
+        const trigger = supportDropdown.querySelector('.nav-dropdown-trigger');
+        trigger.addEventListener('click', (e) => {
+          if (window.innerWidth > 768) {
+            e.preventDefault();
+            supportDropdown.classList.toggle('is-open');
+          }
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (supportDropdown && !supportDropdown.contains(e.target)) {
+          supportDropdown.classList.remove('is-open');
+        }
+        if (toolsDropdown && !toolsDropdown.contains(e.target)) {
+          toolsDropdown.classList.remove('is-open');
+        }
+      });
+
+      // DOM 引用
+      const modePills = document.querySelectorAll('.mode-pill');
+      const redactPanel = document.getElementById('redactPanel');
+      const exifPanel = document.getElementById('exifPanel');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const loadDemoBtn = document.getElementById('loadDemoBtn');
+      const fileNameLabel = document.getElementById('fileNameLabel');
+      const fileMetaLabel = document.getElementById('fileMetaLabel');
+
+      const toolShapeGroup = document.getElementById('toolShapeGroup');
+      const styleGroup = document.getElementById('styleGroup');
+      const solidColorRow = document.getElementById('solidColorRow');
+      const swatchList = document.getElementById('swatchList');
+      const sizeSlider = document.getElementById('sizeSlider');
+      const sizeSliderVal = document.getElementById('sizeSliderVal');
+
+      const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
+      const clearMarksBtn = document.getElementById('clearMarksBtn');
+      const compareBtn = document.getElementById('compareBtn');
+
+      const gpsStatusBadge = document.getElementById('gpsStatusBadge');
+      const gpsCoordText = document.getElementById('gpsCoordText');
+      const exifDeviceText = document.getElementById('exifDeviceText');
+      const exifTimeText = document.getElementById('exifTimeText');
+      const exifLensText = document.getElementById('exifLensText');
+      const stripAllExifToggle = document.getElementById('stripAllExifToggle');
+      const exportFormatGroup = document.getElementById('exportFormatGroup');
+
+      const privacyStatusText = document.getElementById('privacyStatusText');
+      const resolutionLabel = document.getElementById('resolutionLabel');
+      const previewHint = document.getElementById('previewHint');
+      const compareTag = document.getElementById('compareTag');
+
+      const displayCanvas = document.getElementById('displayCanvas');
+      const displayCtx = displayCanvas.getContext('2d');
+      const brushCursor = document.getElementById('brushCursor');
+      const rectMarquee = document.getElementById('rectMarquee');
+      const exportBtn = document.getElementById('exportBtn');
+      const resetImageBtn = document.getElementById('resetImageBtn');
+      const toastEl = document.getElementById('toast');
+
+      // 离屏画布：原图与打码合成结果
+      const sourceCanvas = document.createElement('canvas');
+      const sourceCtx = sourceCanvas.getContext('2d');
+      const resultCanvas = document.createElement('canvas');
+      const resultCtx = resultCanvas.getContext('2d');
+
+      // 缓存离屏特效层（按粒度缓存马赛克层与模糊层，提升大图涂抹流畅度）
+      const mosaicCache = new Map();
+      const blurCache = new Map();
+
+      // 状态管理
+      const state = {
+        mode: 'redact',          // 'redact' | 'exif'
+        tool: 'brush',           // 'brush' | 'rect'
+        style: 'mosaic',         // 'mosaic' | 'blur' | 'solid'
+        solidColor: '#0F172A',
+        size: 24,
+        exportFormat: 'original', // 'original' | 'jpeg' | 'png'
+        stripAllExif: true,
+        sourceMime: 'image/png',
+        sourceFileName: 'privacy-demo.png',
+        isDemo: true,
+        width: 900,
+        height: 1080,
+        operations: [],
+        redoStack: [],
+        isComparing: false,
+        drawing: false,
+        activeOp: null,
+        rectStartClient: null,
+        rectStartImg: null,
+        exif: null
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2200);
+      }
+
+      // 滑块填充条更新（恒定翡翠绿 #10B981）
+      function updateSliderTrack() {
+        const min = Number(sizeSlider.min);
+        const max = Number(sizeSlider.max);
+        const val = Number(sizeSlider.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        sizeSlider.style.background = `linear-gradient(to right, #10B981 0%, #10B981 ${pct}%, #E2E8F0 ${pct}%, #E2E8F0 100%)`;
+        sizeSliderVal.textContent = `${val}px`;
+      }
+
+      // 动态生成内置隐私示例图（聊天截图 + 定位信息卡片）
+      function createDemoImage() {
+        const w = 900;
+        const h = 1080;
+        sourceCanvas.width = w;
+        sourceCanvas.height = h;
+        const ctx = sourceCtx;
+
+        // 背景底色
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(0, 0, w, h);
+
+        // 顶部模拟状态栏与聊天标题栏
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, 128);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(0, 127, w, 1.5);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 22px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText('18:42', 36, 44);
+        ctx.textAlign = 'right';
+        ctx.fillText('5G  92%', w - 36, 44);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('项目对接群（示例隐私截图）', w / 2, 102);
+        ctx.textAlign = 'left';
+
+        // 左侧聊天气泡 1（含头像、昵称与手机号）
+        drawAvatar(ctx, 42, 174, 72, '#0EA5E9', '陈');
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('陈明 · 财务对接', 136, 196);
+
+        drawRoundRect(ctx, 134, 210, 620, 178, 20, '#FFFFFF', '#E2E8F0');
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '500 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('合同收件信息发你确认一下：', 164, 256);
+        ctx.fillStyle = '#059669';
+        ctx.font = '700 28px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText('手机号：138-0013-8000', 164, 304);
+        ctx.fillStyle = '#334155';
+        ctx.font = '500 25px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('微信号：chenming_demo2026', 164, 352);
+
+        // 右侧聊天气泡 2（含收件地址）
+        drawAvatar(ctx, w - 114, 426, 72, '#10B981', '林');
+        drawRoundRect(ctx, 152, 426, 614, 154, 20, '#DCFCE7', '#BBF7D0');
+        ctx.fillStyle = '#064E3B';
+        ctx.font = '500 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('收到，我直接寄到你们新办公室：', 182, 474);
+        ctx.font = '700 25px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('上海市浦东新区世纪大道 100 号 A座 1802', 182, 522);
+        ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#047857';
+        ctx.fillText('收件人：林晓（顺丰到付）', 182, 560);
+
+        // 底部模拟照片定位信息卡片
+        drawRoundRect(ctx, 42, 626, w - 84, 382, 22, '#FFFFFF', '#E2E8F0');
+
+        // 顶部标签
+        drawRoundRect(ctx, 72, 656, 260, 42, 21, '#FEF3C7', '#FDE68A');
+        ctx.fillStyle = '#B45309';
+        ctx.font = '700 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('含模拟 GPS 拍摄坐标', 100, 684);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '500 20px "Inter", "PingFang SC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('IMG_20261208_1842.JPG', w - 72, 684);
+        ctx.textAlign = 'left';
+
+        // 模拟地图网格卡片
+        drawRoundRect(ctx, 72, 718, w - 144, 166, 16, '#F8FAFC', '#E2E8F0');
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1.5;
+        for (let gx = 132; gx < w - 80; gx += 68) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 718);
+          ctx.lineTo(gx, 884);
+          ctx.stroke();
+        }
+        for (let gy = 762; gy < 884; gy += 42) {
+          ctx.beginPath();
+          ctx.moveTo(72, gy);
+          ctx.lineTo(w - 72, gy);
+          ctx.stroke();
+        }
+        // 地图中心绿色定位圈
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.beginPath();
+        ctx.arc(w / 2, 800, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath();
+        ctx.arc(w / 2, 800, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // 坐标文字说明
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 25px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText('拍摄坐标：31.2304° N, 121.4737° E', 74, 932);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('可直接在右侧涂抹遮挡手机号/头像，或切换顶部模式测试 EXIF 抹除', 74, 974);
+
+        state.width = w;
+        state.height = h;
+        state.sourceMime = 'image/png';
+        state.sourceFileName = 'privacy-demo.png';
+        state.isDemo = true;
+        state.operations = [];
+        state.redoStack = [];
+        state.exif = {
+          hasGps: true,
+          gpsText: '31.2304° N, 121.4737° E',
+          device: 'Phone 15 Pro（示例元数据）',
+          dateTime: '2026:12:08 18:42:15',
+          lens: '24mm · f/1.8 · 1/120s · ISO 100'
+        };
+
+        clearCaches();
+        fileNameLabel.textContent = '已加载内置隐私示例卡片';
+        fileMetaLabel.textContent = '可点击此处替换为本地 JPG / PNG / WebP 图片';
+        updateExifUI();
+        updateResolutionUI();
+        syncActionButtons();
+        renderAll();
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function drawAvatar(ctx, x, y, size, bg, letter) {
+        drawRoundRect(ctx, x, y, size, size, 16, bg, null);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(letter, x + size / 2, y + size / 2 + 1);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
+
+      function clearCaches() {
+        mosaicCache.clear();
+        blurCache.clear();
+      }
+
+      // 纯前端二进制 JPEG EXIF/APP1 解析器
+      function parseExifFromArrayBuffer(buffer) {
+        const empty = {
+          hasGps: false,
+          gpsText: '',
+          device: '',
+          dateTime: '',
+          lens: ''
+        };
+        if (!buffer || buffer.byteLength < 12) return empty;
+        const view = new DataView(buffer);
+        // 检查 JPEG SOI (0xFFD8)
+        if (view.getUint16(0, false) !== 0xFFD8) {
+          return empty;
+        }
+
+        let offset = 2;
+        const len = view.byteLength;
+        while (offset + 4 < len) {
+          if (view.getUint8(offset) !== 0xFF) break;
+          const marker = view.getUint8(offset + 1);
+          if (marker === 0xDA || marker === 0xD9) break; // SOS or EOI
+          const segLen = view.getUint16(offset + 2, false);
+          if (segLen < 2 || offset + 2 + segLen > len) break;
+
+          if (marker === 0xE1 && segLen >= 14) {
+            // 检查 "Exif\0\0"
+            if (
+              view.getUint8(offset + 4) === 0x45 &&
+              view.getUint8(offset + 5) === 0x78 &&
+              view.getUint8(offset + 6) === 0x69 &&
+              view.getUint8(offset + 7) === 0x66 &&
+              view.getUint8(offset + 8) === 0x00 &&
+              view.getUint8(offset + 9) === 0x00
+            ) {
+              return parseTiff(view, offset + 10);
+            }
+          }
+          offset += 2 + segLen;
+        }
+        return empty;
+      }
+
+      function parseTiff(view, tiffStart) {
+        const result = {
+          hasGps: false,
+          gpsText: '',
+          device: '',
+          dateTime: '',
+          lens: ''
+        };
+        if (tiffStart + 8 > view.byteLength) return result;
+        const endianMark = view.getUint16(tiffStart, false);
+        const little = endianMark === 0x4949; // 'II'
+        if (!little && endianMark !== 0x4D4D) return result;
+        if (view.getUint16(tiffStart + 2, little) !== 0x002A) return result;
+
+        const firstIfdOffset = view.getUint32(tiffStart + 4, little);
+        const ifd0 = readIfd(view, tiffStart, tiffStart + firstIfdOffset, little);
+
+        const make = (ifd0[0x010F] || '').toString().trim();
+        const model = (ifd0[0x0110] || '').toString().trim();
+        if (make || model) {
+          if (model && make && model.toLowerCase().startsWith(make.toLowerCase())) {
+            result.device = model;
+          } else {
+            result.device = [make, model].filter(Boolean).join(' ');
+          }
+        }
+        if (ifd0[0x0132]) {
+          result.dateTime = String(ifd0[0x0132]).trim();
+        }
+
+        // Exif SubIFD
+        if (typeof ifd0[0x8769] === 'number') {
+          const exifIfd = readIfd(view, tiffStart, tiffStart + ifd0[0x8769], little);
+          if (exifIfd[0x9003]) {
+            result.dateTime = String(exifIfd[0x9003]).trim();
+          }
+          const parts = [];
+          if (typeof exifIfd[0x920A] === 'number' && exifIfd[0x920A] > 0) {
+            parts.push(`${Math.round(exifIfd[0x920A])}mm`);
+          }
+          if (typeof exifIfd[0x829D] === 'number' && exifIfd[0x829D] > 0) {
+            parts.push(`f/${Number(exifIfd[0x829D].toFixed(1))}`);
+          }
+          if (typeof exifIfd[0x829A] === 'number' && exifIfd[0x829A] > 0) {
+            const exp = exifIfd[0x829A];
+            parts.push(exp < 1 ? `1/${Math.round(1 / exp)}s` : `${Number(exp.toFixed(1))}s`);
+          }
+          if (exifIfd[0x8827]) {
+            const iso = Array.isArray(exifIfd[0x8827]) ? exifIfd[0x8827][0] : exifIfd[0x8827];
+            if (iso) parts.push(`ISO ${iso}`);
+          }
+          if (exifIfd[0xA434]) {
+            const lensModel = String(exifIfd[0xA434]).trim();
+            if (lensModel && parts.length === 0) parts.push(lensModel);
+          }
+          result.lens = parts.join(' · ');
+        }
+
+        // GPS SubIFD
+        if (typeof ifd0[0x8825] === 'number') {
+          const gpsIfd = readIfd(view, tiffStart, tiffStart + ifd0[0x8825], little);
+          const latArr = gpsIfd[0x0002];
+          const lngArr = gpsIfd[0x0004];
+          const latRef = (gpsIfd[0x0001] || 'N').toString().trim().toUpperCase();
+          const lngRef = (gpsIfd[0x0003] || 'E').toString().trim().toUpperCase();
+          if (Array.isArray(latArr) && latArr.length >= 3 && Array.isArray(lngArr) && lngArr.length >= 3) {
+            const lat = latArr[0] + latArr[1] / 60 + latArr[2] / 3600;
+            const lng = lngArr[0] + lngArr[1] / 60 + lngArr[2] / 3600;
+            if (isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0)) {
+              result.hasGps = true;
+              result.gpsText = `${lat.toFixed(4)}° ${latRef || 'N'}, ${lng.toFixed(4)}° ${lngRef || 'E'}`;
+            }
+          }
+        }
+
+        return result;
+      }
+
+      function readIfd(view, tiffStart, dirStart, little) {
+        const tags = {};
+        if (dirStart < tiffStart || dirStart + 2 > view.byteLength) return tags;
+        const count = view.getUint16(dirStart, little);
+        for (let i = 0; i < count; i++) {
+          const entryOffset = dirStart + 2 + i * 12;
+          if (entryOffset + 12 > view.byteLength) break;
+          const tag = view.getUint16(entryOffset, little);
+          const type = view.getUint16(entryOffset + 2, little);
+          const numValues = view.getUint32(entryOffset + 4, little);
+          const valueOffset = entryOffset + 8;
+          const val = readTagValue(view, tiffStart, type, numValues, valueOffset, little);
+          if (val !== undefined) tags[tag] = val;
+        }
+        return tags;
+      }
+
+      function readTagValue(view, tiffStart, type, count, valueOffset, little) {
+        const typeSizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+        const unitSize = typeSizes[type];
+        if (!unitSize || count === 0) return undefined;
+        const totalBytes = unitSize * count;
+        let dataOffset = valueOffset;
+        if (totalBytes > 4) {
+          const rel = view.getUint32(valueOffset, little);
+          dataOffset = tiffStart + rel;
+        }
+        if (dataOffset < 0 || dataOffset + totalBytes > view.byteLength) return undefined;
+
+        if (type === 2) {
+          let str = '';
+          for (let i = 0; i < count; i++) {
+            const c = view.getUint8(dataOffset + i);
+            if (c === 0) break;
+            str += String.fromCharCode(c);
+          }
+          return str;
+        }
+        if (type === 3) {
+          if (count === 1) return view.getUint16(dataOffset, little);
+          const arr = [];
+          for (let i = 0; i < count; i++) arr.push(view.getUint16(dataOffset + i * 2, little));
+          return arr;
+        }
+        if (type === 4) {
+          if (count === 1) return view.getUint32(dataOffset, little);
+          const arr = [];
+          for (let i = 0; i < count; i++) arr.push(view.getUint32(dataOffset + i * 4, little));
+          return arr;
+        }
+        if (type === 5 || type === 10) {
+          const readNum = (off) => {
+            const n = type === 5 ? view.getUint32(off, little) : view.getInt32(off, little);
+            const d = type === 5 ? view.getUint32(off + 4, little) : view.getInt32(off + 4, little);
+            return d ? n / d : 0;
+          };
+          if (count === 1) return readNum(dataOffset);
+          const arr = [];
+          for (let i = 0; i < count; i++) arr.push(readNum(dataOffset + i * 8));
+          return arr;
+        }
+        return undefined;
+      }
+
+      // 更新 EXIF 面板 UI
+      function updateExifUI() {
+        const ex = state.exif || { hasGps: false, gpsText: '', device: '', dateTime: '', lens: '' };
+        if (ex.hasGps) {
+          gpsStatusBadge.className = 'risk-badge is-danger';
+          gpsStatusBadge.textContent = '已检测到位置坐标 · 存在泄露风险';
+          gpsCoordText.textContent = ex.gpsText;
+          gpsCoordText.classList.remove('is-muted');
+        } else {
+          gpsStatusBadge.className = 'risk-badge is-safe';
+          gpsStatusBadge.textContent = '无 GPS 定位信息';
+          gpsCoordText.textContent = '未在文件中发现位置坐标';
+          gpsCoordText.classList.add('is-muted');
+        }
+
+        if (ex.device) {
+          exifDeviceText.textContent = ex.device;
+          exifDeviceText.classList.remove('is-muted');
+        } else {
+          exifDeviceText.textContent = '未检测到设备信息';
+          exifDeviceText.classList.add('is-muted');
+        }
+
+        if (ex.dateTime) {
+          exifTimeText.textContent = ex.dateTime;
+          exifTimeText.classList.remove('is-muted');
+        } else {
+          exifTimeText.textContent = '未检测到时间记录';
+          exifTimeText.classList.add('is-muted');
+        }
+
+        if (ex.lens) {
+          exifLensText.textContent = ex.lens;
+          exifLensText.classList.remove('is-muted');
+        } else {
+          exifLensText.textContent = '未检测到镜头参数';
+          exifLensText.classList.add('is-muted');
+        }
+      }
+
+      function updateResolutionUI() {
+        resolutionLabel.textContent = `${state.width} × ${state.height} px`;
+      }
+
+      // 生成并缓存不可逆局部像素块均值重采样马赛克图层
+      function getMosaicLayer(blockSize) {
+        const b = Math.max(6, Math.round(blockSize));
+        if (mosaicCache.has(b)) return mosaicCache.get(b);
+
+        const w = state.width;
+        const h = state.height;
+        const layer = document.createElement('canvas');
+        layer.width = w;
+        layer.height = h;
+        const lctx = layer.getContext('2d');
+
+        const srcData = sourceCtx.getImageData(0, 0, w, h);
+        const data = srcData.data;
+        const out = lctx.createImageData(w, h);
+        const dst = out.data;
+
+        for (let by = 0; by < h; by += b) {
+          const yEnd = Math.min(by + b, h);
+          for (let bx = 0; bx < w; bx += b) {
+            const xEnd = Math.min(bx + b, w);
+            let r = 0, g = 0, bl = 0, a = 0, cnt = 0;
+            for (let y = by; y < yEnd; y++) {
+              let idx = (y * w + bx) * 4;
+              for (let x = bx; x < xEnd; x++) {
+                r += data[idx];
+                g += data[idx + 1];
+                bl += data[idx + 2];
+                a += data[idx + 3];
+                cnt++;
+                idx += 4;
+              }
+            }
+            const ar = (r / cnt) | 0;
+            const ag = (g / cnt) | 0;
+            const ab = (bl / cnt) | 0;
+            const aa = (a / cnt) | 0;
+            for (let y = by; y < yEnd; y++) {
+              let idx = (y * w + bx) * 4;
+              for (let x = bx; x < xEnd; x++) {
+                dst[idx] = ar;
+                dst[idx + 1] = ag;
+                dst[idx + 2] = ab;
+                dst[idx + 3] = aa;
+                idx += 4;
+              }
+            }
+          }
+        }
+        lctx.putImageData(out, 0, 0);
+        if (mosaicCache.size > 6) {
+          const firstKey = mosaicCache.keys().next().value;
+          mosaicCache.delete(firstKey);
+        }
+        mosaicCache.set(b, layer);
+        return layer;
+      }
+
+      // 生成并缓存离屏高斯模糊图层
+      function getBlurLayer(radiusPx) {
+        const r = Math.max(4, Math.round(radiusPx));
+        if (blurCache.has(r)) return blurCache.get(r);
+
+        const w = state.width;
+        const h = state.height;
+        const layer = document.createElement('canvas');
+        layer.width = w;
+        layer.height = h;
+        const lctx = layer.getContext('2d');
+
+        // 优先使用原生 Canvas filter，兼顾安全强模糊与边缘防透明收缩
+        if ('filter' in lctx) {
+          const pad = r * 2;
+          const tmp = document.createElement('canvas');
+          tmp.width = w + pad * 2;
+          tmp.height = h + pad * 2;
+          const tctx = tmp.getContext('2d');
+          // 扩展边缘避免四周暗边
+          tctx.drawImage(sourceCanvas, 0, 0, w, h, pad, pad, w, h);
+          tctx.drawImage(sourceCanvas, 0, 0, w, 1, pad, 0, w, pad);
+          tctx.drawImage(sourceCanvas, 0, h - 1, w, 1, pad, pad + h, w, pad);
+          tctx.drawImage(sourceCanvas, 0, 0, 1, h, 0, pad, pad, h);
+          tctx.drawImage(sourceCanvas, w - 1, 0, 1, h, pad + w, pad, pad, h);
+
+          lctx.save();
+          lctx.filter = `blur(${Math.max(6, Math.round(r * 0.68))}px)`;
+          lctx.drawImage(tmp, -pad, -pad);
+          lctx.restore();
+        } else {
+          // 降级方案：多级缩采样平滑模糊
+          const scale = Math.max(0.05, Math.min(0.25, 4 / r));
+          const sw = Math.max(4, Math.round(w * scale));
+          const sh = Math.max(4, Math.round(h * scale));
+          const small = document.createElement('canvas');
+          small.width = sw;
+          small.height = sh;
+          const sctx = small.getContext('2d');
+          sctx.imageSmoothingEnabled = true;
+          sctx.drawImage(sourceCanvas, 0, 0, sw, sh);
+          lctx.imageSmoothingEnabled = true;
+          lctx.drawImage(small, 0, 0, w, h);
+        }
+
+        if (blurCache.size > 6) {
+          const firstKey = blurCache.keys().next().value;
+          blurCache.delete(firstKey);
+        }
+        blurCache.set(r, layer);
+        return layer;
+      }
+
+      // 将单次打码操作渲染到目标画布
+      function applyOperation(ctx, op) {
+        if (op.style === 'solid') {
+          ctx.save();
+          ctx.fillStyle = op.color || '#0F172A';
+          ctx.strokeStyle = op.color || '#0F172A';
+          if (op.tool === 'rect') {
+            ctx.fillRect(op.x, op.y, op.w, op.h);
+          } else {
+            drawStrokePath(ctx, op.points, op.brushPx);
+          }
+          ctx.restore();
+          return;
+        }
+
+        const effectLayer = op.style === 'mosaic'
+          ? getMosaicLayer(op.blockPx)
+          : getBlurLayer(op.blurPx);
+
+        if (op.tool === 'rect') {
+          const rx = Math.max(0, Math.round(op.x));
+          const ry = Math.max(0, Math.round(op.y));
+          const rw = Math.min(state.width - rx, Math.round(op.w));
+          const rh = Math.min(state.height - ry, Math.round(op.h));
+          if (rw > 0 && rh > 0) {
+            ctx.drawImage(effectLayer, rx, ry, rw, rh, rx, ry, rw, rh);
+          }
+          return;
+        }
+
+        // 画笔路径：利用临时遮罩层只保留笔触区域，叠加到目标画布
+        const mask = document.createElement('canvas');
+        mask.width = state.width;
+        mask.height = state.height;
+        const mctx = mask.getContext('2d');
+        mctx.fillStyle = '#000000';
+        mctx.strokeStyle = '#000000';
+        drawStrokePath(mctx, op.points, op.brushPx);
+        mctx.globalCompositeOperation = 'source-in';
+        mctx.drawImage(effectLayer, 0, 0);
+        ctx.drawImage(mask, 0, 0);
+      }
+
+      function drawStrokePath(ctx, points, lineWidth) {
+        if (!points || points.length === 0) return;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = lineWidth;
+        if (points.length === 1) {
+          ctx.beginPath();
+          ctx.arc(points[0].x, points[0].y, lineWidth / 2, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.stroke();
+      }
+
+      // 完整重绘结果画布并同步到预览画布
+      function renderAll() {
+        resultCanvas.width = state.width;
+        resultCanvas.height = state.height;
+        resultCtx.clearRect(0, 0, state.width, state.height);
+        resultCtx.drawImage(sourceCanvas, 0, 0);
+
+        for (let i = 0; i < state.operations.length; i++) {
+          applyOperation(resultCtx, state.operations[i]);
+        }
+        if (state.activeOp && state.activeOp.tool === 'brush') {
+          applyOperation(resultCtx, state.activeOp);
+        }
+
+        displayCanvas.width = state.width;
+        displayCanvas.height = state.height;
+        displayCtx.clearRect(0, 0, state.width, state.height);
+        displayCtx.drawImage(state.isComparing ? sourceCanvas : resultCanvas, 0, 0);
+      }
+
+      function syncActionButtons() {
+        undoBtn.disabled = state.operations.length === 0;
+        redoBtn.disabled = state.redoStack.length === 0;
+        clearMarksBtn.disabled = state.operations.length === 0;
+      }
+
+      // 将指针坐标精准映射到原图像素坐标
+      function clientToImagePoint(clientX, clientY) {
+        const rect = displayCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { x: 0, y: 0 };
+        const x = ((clientX - rect.left) / rect.width) * state.width;
+        const y = ((clientY - rect.top) / rect.height) * state.height;
+        return {
+          x: Math.max(0, Math.min(state.width, x)),
+          y: Math.max(0, Math.min(state.height, y))
+        };
+      }
+
+      // 根据当前显示缩放比例计算画笔对应的原图像素直径
+      function getBrushDiameterInImagePx() {
+        const rect = displayCanvas.getBoundingClientRect();
+        if (!rect.width) return state.size * 2;
+        const scale = state.width / rect.width;
+        return Math.max(8, state.size * scale);
+      }
+
+      // 根据当前滑块值计算马赛克块尺寸（按原图分辨率自适应）
+      function getMosaicBlockPx() {
+        const scaleBase = Math.max(1, Math.min(state.width, state.height) / 900);
+        return Math.max(8, Math.round(state.size * 0.72 * scaleBase));
+      }
+
+      function updateBrushPreview(clientX, clientY) {
+        if (state.mode !== 'redact' || state.tool !== 'brush' || state.isComparing) {
+          brushCursor.style.display = 'none';
+          return;
+        }
+        const rect = displayCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+          brushCursor.style.display = 'none';
+          return;
+        }
+        brushCursor.style.display = 'block';
+        brushCursor.style.width = `${state.size}px`;
+        brushCursor.style.height = `${state.size}px`;
+        brushCursor.style.left = `${x}px`;
+        brushCursor.style.top = `${y}px`;
+      }
+
+      // 画布指针交互（兼容桌面端鼠标与手机端单指触摸）
+      displayCanvas.addEventListener('pointerdown', (e) => {
+        if (state.mode !== 'redact' || state.isComparing) return;
+        e.preventDefault();
+        displayCanvas.setPointerCapture(e.pointerId);
+        state.drawing = true;
+        const pt = clientToImagePoint(e.clientX, e.clientY);
+
+        if (state.tool === 'brush') {
+          state.activeOp = {
+            tool: 'brush',
+            style: state.style,
+            color: state.solidColor,
+            brushPx: getBrushDiameterInImagePx(),
+            blockPx: getMosaicBlockPx(),
+            blurPx: getBrushDiameterInImagePx() * 0.55,
+            points: [pt]
+          };
+          renderAll();
+        } else {
+          const rect = displayCanvas.getBoundingClientRect();
+          state.rectStartClient = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+          state.rectStartImg = pt;
+          rectMarquee.style.display = 'block';
+          rectMarquee.style.left = `${state.rectStartClient.x}px`;
+          rectMarquee.style.top = `${state.rectStartClient.y}px`;
+          rectMarquee.style.width = '0px';
+          rectMarquee.style.height = '0px';
+        }
+      });
+
+      displayCanvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') {
+          updateBrushPreview(e.clientX, e.clientY);
+        }
+        if (!state.drawing || state.mode !== 'redact') return;
+        e.preventDefault();
+
+        const pt = clientToImagePoint(e.clientX, e.clientY);
+        if (state.tool === 'brush' && state.activeOp) {
+          const pts = state.activeOp.points;
+          const last = pts[pts.length - 1];
+          const dx = pt.x - last.x;
+          const dy = pt.y - last.y;
+          if (dx * dx + dy * dy >= 4) {
+            pts.push(pt);
+            renderAll();
+          }
+        } else if (state.tool === 'rect' && state.rectStartClient) {
+          const rect = displayCanvas.getBoundingClientRect();
+          const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const cy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          const left = Math.min(state.rectStartClient.x, cx);
+          const top = Math.min(state.rectStartClient.y, cy);
+          const width = Math.abs(cx - state.rectStartClient.x);
+          const height = Math.abs(cy - state.rectStartClient.y);
+          rectMarquee.style.left = `${left}px`;
+          rectMarquee.style.top = `${top}px`;
+          rectMarquee.style.width = `${width}px`;
+          rectMarquee.style.height = `${height}px`;
+        }
+      });
+
+      function finishDrawing(e) {
+        if (!state.drawing) return;
+        state.drawing = false;
+
+        if (state.tool === 'brush' && state.activeOp) {
+          state.operations.push(state.activeOp);
+          state.activeOp = null;
+          state.redoStack = [];
+          syncActionButtons();
+          renderAll();
+        } else if (state.tool === 'rect' && state.rectStartImg) {
+          rectMarquee.style.display = 'none';
+          const endPt = clientToImagePoint(e.clientX, e.clientY);
+          const rx = Math.min(state.rectStartImg.x, endPt.x);
+          const ry = Math.min(state.rectStartImg.y, endPt.y);
+          const rw = Math.abs(endPt.x - state.rectStartImg.x);
+          const rh = Math.abs(endPt.y - state.rectStartImg.y);
+          state.rectStartClient = null;
+          state.rectStartImg = null;
+          if (rw >= 4 && rh >= 4) {
+            state.operations.push({
+              tool: 'rect',
+              style: state.style,
+              color: state.solidColor,
+              x: rx,
+              y: ry,
+              w: rw,
+              h: rh,
+              blockPx: getMosaicBlockPx(),
+              blurPx: Math.max(12, state.size * 0.7)
+            });
+            state.redoStack = [];
+            syncActionButtons();
+            renderAll();
+          }
+        }
+      }
+
+      displayCanvas.addEventListener('pointerup', finishDrawing);
+      displayCanvas.addEventListener('pointercancel', () => {
+        state.drawing = false;
+        state.activeOp = null;
+        rectMarquee.style.display = 'none';
+        renderAll();
+      });
+      displayCanvas.addEventListener('pointerleave', () => {
+        brushCursor.style.display = 'none';
+      });
+
+      // 模式切换
+      function setMode(mode) {
+        state.mode = mode;
+        modePills.forEach((pill) => {
+          const active = pill.dataset.mode === mode;
+          pill.classList.toggle('is-active', active);
+          pill.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        redactPanel.classList.toggle('is-hidden', mode !== 'redact');
+        exifPanel.classList.toggle('is-hidden', mode !== 'exif');
+        brushCursor.style.display = 'none';
+        updateCanvasCursorClass();
+        previewHint.textContent = mode === 'redact'
+          ? (state.tool === 'brush' ? '拖动涂抹需要遮挡的隐私区域' : '按住拖动拉出规整矩形遮挡框')
+          : '导出时自动重绘剥离全部 GPS 经纬度与 EXIF 元数据';
+      }
+
+      function updateCanvasCursorClass() {
+        displayCanvas.classList.remove('is-rect-mode', 'is-exif-mode');
+        if (state.mode === 'exif') {
+          displayCanvas.classList.add('is-exif-mode');
+        } else if (state.tool === 'rect') {
+          displayCanvas.classList.add('is-rect-mode');
+        }
+      }
+
+      modePills.forEach((pill) => {
+        pill.addEventListener('click', () => setMode(pill.dataset.mode));
+      });
+
+      // 工具形态切换
+      toolShapeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tool]');
+        if (!btn) return;
+        state.tool = btn.dataset.tool;
+        toolShapeGroup.querySelectorAll('.opt-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateCanvasCursorClass();
+        previewHint.textContent = state.tool === 'brush'
+          ? '拖动涂抹需要遮挡的隐私区域'
+          : '按住拖动拉出规整矩形遮挡框';
+      });
+
+      // 打码样式切换
+      styleGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-style]');
+        if (!btn) return;
+        state.style = btn.dataset.style;
+        styleGroup.querySelectorAll('.opt-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+        solidColorRow.classList.toggle('is-hidden', state.style !== 'solid');
+      });
+
+      // 纯色色块切换
+      swatchList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-color]');
+        if (!btn) return;
+        state.solidColor = btn.dataset.color;
+        swatchList.querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+
+      // 画笔粗细 / 马赛克粒度滑块
+      sizeSlider.addEventListener('input', () => {
+        state.size = Number(sizeSlider.value);
+        updateSliderTrack();
+      });
+
+      // 撤销 / 重做 / 清空打码
+      undoBtn.addEventListener('click', () => {
+        if (state.operations.length === 0) return;
+        state.redoStack.push(state.operations.pop());
+        syncActionButtons();
+        renderAll();
+      });
+
+      redoBtn.addEventListener('click', () => {
+        if (state.redoStack.length === 0) return;
+        state.operations.push(state.redoStack.pop());
+        syncActionButtons();
+        renderAll();
+      });
+
+      clearMarksBtn.addEventListener('click', () => {
+        if (state.operations.length === 0) return;
+        state.operations = [];
+        state.redoStack = [];
+        syncActionButtons();
+        renderAll();
+        showToast('已清空全部打码标记');
+      });
+
+      // 按住对比原图
+      function startCompare(e) {
+        if (e) e.preventDefault();
+        state.isComparing = true;
+        compareBtn.classList.add('is-holding');
+        compareTag.classList.add('is-show');
+        brushCursor.style.display = 'none';
+        renderAll();
+      }
+      function endCompare() {
+        if (!state.isComparing) return;
+        state.isComparing = false;
+        compareBtn.classList.remove('is-holding');
+        compareTag.classList.remove('is-show');
+        renderAll();
+      }
+
+      compareBtn.addEventListener('pointerdown', startCompare);
+      window.addEventListener('pointerup', endCompare);
+      window.addEventListener('pointercancel', endCompare);
+      compareBtn.addEventListener('pointerleave', endCompare);
+
+      // EXIF 选项
+      stripAllExifToggle.addEventListener('change', () => {
+        state.stripAllExif = stripAllExifToggle.checked;
+        privacyStatusText.textContent = state.stripAllExif
+          ? '导出时自动剥离全部 GPS 定位与 EXIF 元数据'
+          : '导出时自动剥离全部 GPS 拍摄定位坐标';
+      });
+
+      exportFormatGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-format]');
+        if (!btn) return;
+        state.exportFormat = btn.dataset.format;
+        exportFormatGroup.querySelectorAll('.opt-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+
+      // 本地文件导入
+      function handleFile(file) {
+        if (!file) return;
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (!validTypes.includes(file.type) && !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+          showToast('请选择 JPG、PNG 或 WebP 格式的图片');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const buffer = ev.target.result;
+          const exifInfo = parseExifFromArrayBuffer(buffer);
+          const blob = new Blob([buffer], { type: file.type || 'image/jpeg' });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            sourceCanvas.width = img.naturalWidth;
+            sourceCanvas.height = img.naturalHeight;
+            sourceCtx.clearRect(0, 0, img.naturalWidth, img.naturalHeight);
+            sourceCtx.drawImage(img, 0, 0);
+
+            state.width = img.naturalWidth;
+            state.height = img.naturalHeight;
+            state.sourceMime = file.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+            state.sourceFileName = file.name;
+            state.isDemo = false;
+            state.operations = [];
+            state.redoStack = [];
+            state.exif = exifInfo;
+
+            clearCaches();
+            const sizeKb = (file.size / 1024).toFixed(file.size >= 1024 * 1024 ? 0 : 1);
+            fileNameLabel.textContent = file.name;
+            fileMetaLabel.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${sizeKb} KB · 纯本地加载`;
+            updateExifUI();
+            updateResolutionUI();
+            syncActionButtons();
+            renderAll();
+
+            if (exifInfo.hasGps) {
+              showToast('已检测到照片含 GPS 坐标，导出将自动彻底剥离');
+            } else {
+              showToast('图片已加载，可开始涂抹打码或脱敏导出');
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            showToast('图片解析失败，请尝试其他图片');
+          };
+          img.src = url;
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFile(file);
+        fileInput.value = '';
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+
+      loadDemoBtn.addEventListener('click', () => {
+        createDemoImage();
+        showToast('已重新加载内置隐私示例卡片');
+      });
+
+      resetImageBtn.addEventListener('click', () => {
+        if (state.operations.length > 0) {
+          state.operations = [];
+          state.redoStack = [];
+          syncActionButtons();
+          renderAll();
+          showToast('已重置打码状态');
+        } else {
+          createDemoImage();
+          showToast('已重置为初始示例图');
+        }
+      });
+
+      // 导出脱敏高清图（Canvas 重绘自动剥离全部 GPS / EXIF APP1 字段）
+      exportBtn.addEventListener('click', () => {
+        renderAll();
+        let outMime = state.sourceMime || 'image/png';
+        if (state.exportFormat === 'jpeg') outMime = 'image/jpeg';
+        else if (state.exportFormat === 'png') outMime = 'image/png';
+        else if (!['image/jpeg', 'image/png', 'image/webp'].includes(outMime)) outMime = 'image/png';
+
+        const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+        const ext = extMap[outMime] || 'png';
+        const baseName = state.sourceFileName.replace(/\.[^.]+$/, '') || 'image';
+        const downloadName = `${baseName}_脱敏.${ext}`;
+
+        // 若输出为 JPG，先铺白底避免透明像素变黑
+        let exportCanvas = resultCanvas;
+        if (outMime === 'image/jpeg') {
+          const jpgCanvas = document.createElement('canvas');
+          jpgCanvas.width = state.width;
+          jpgCanvas.height = state.height;
+          const jctx = jpgCanvas.getContext('2d');
+          jctx.fillStyle = '#FFFFFF';
+          jctx.fillRect(0, 0, state.width, state.height);
+          jctx.drawImage(resultCanvas, 0, 0);
+          exportCanvas = jpgCanvas;
+        }
+
+        const quality = outMime === 'image/png' ? undefined : 0.94;
+        exportCanvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('导出失败，请重试');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = downloadName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('已导出脱敏高清图（GPS 与 EXIF 元数据已彻底剥离）');
+        }, outMime, quality);
+      });
+
+      // 初始化
+      updateSliderTrack();
+      createDemoImage();
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208o"></script>
+</body>
+</html>

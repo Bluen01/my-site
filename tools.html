@@ -1050,6 +1050,31 @@
     }
     .tpdf-out-tag { font-size: 8px; font-weight: 800; color: #FFFFFF; background: #10B981; padding: 1px 4px; border-radius: 3px; align-self: flex-start; line-height: 1.2; }
     .tpdf-out-line { height: 3px; border-radius: 2px; background: rgba(16, 185, 129, 0.45); width: 100%; }
+
+    /* 专属示意图 14：本地音频剪辑 & 视频背景音提取 */
+    .thumb-audio {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 12px 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .ta-badge {
+      position: absolute; top: 6px; right: 7px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 1.5px 6px; border-radius: 9999px;
+    }
+    .ta-wave-box {
+      position: relative; width: 132px; height: 48px; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .ta-sel-bg {
+      position: absolute; left: 26px; right: 26px; top: 2px; bottom: 2px;
+      background: rgba(16, 185, 129, 0.10); border-left: 1.5px solid #059669; border-right: 1.5px solid #059669;
+      border-radius: 2px; pointer-events: none;
+    }
+    .ta-bar {
+      width: 4px; border-radius: 9999px; background: #CBD5E1; position: relative; z-index: 1;
+    }
+    .ta-bar.is-sel {
+      background: #10B981;
+    }
     .web-tools-grid .tool-sub.is-two-line {
       white-space: normal;
       overflow: visible;
@@ -1135,7 +1160,7 @@
         flex-shrink: 0;
       }
       .tool-card:hover .tool-thumb-inner { transform: scale(0.56); }
-      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .ts-badge, .tr-badge, .tpdf-badge, .tt-ratio, .tw-stamp {
+      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .ts-badge, .tr-badge, .tpdf-badge, .ta-badge, .tt-ratio, .tw-stamp {
         font-size: 10px;
         padding: 2px 6px;
       }
@@ -1272,6 +1297,10 @@
               <a class="nav-dropdown-item" href="./pdf-toolkit.html" role="menuitem">
                 <span class="nav-dropdown-item-title">PDF 合并、拆分与页面重排</span>
                 <span class="nav-dropdown-item-sub">纯本地合并多份 PDF、按页拆分与旋转删页</span>
+              </a>
+              <a class="nav-dropdown-item" href="./audio-clipper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">本地音频剪辑 &amp; 视频背景音提取</span>
+                <span class="nav-dropdown-item-sub">可视化音波裁剪、淡入淡出与背景音提取</span>
               </a>
             </div>
           </div>
@@ -1786,6 +1815,50 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
+          <!-- 本地音频剪辑 & 视频背景音提取 -->
+          <a class="tool-card" href="./audio-clipper.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-audio">
+                  <span class="ta-badge">剪辑 / 提取</span>
+                  <div class="ta-wave-box">
+                    <span class="ta-sel-bg"></span>
+                    <span class="ta-bar" style="height:14px;"></span>
+                    <span class="ta-bar" style="height:24px;"></span>
+                    <span class="ta-bar" style="height:18px;"></span>
+                    <span class="ta-bar is-sel" style="height:30px;"></span>
+                    <span class="ta-bar is-sel" style="height:40px;"></span>
+                    <span class="ta-bar is-sel" style="height:26px;"></span>
+                    <span class="ta-bar is-sel" style="height:36px;"></span>
+                    <span class="ta-bar is-sel" style="height:44px;"></span>
+                    <span class="ta-bar is-sel" style="height:28px;"></span>
+                    <span class="ta-bar is-sel" style="height:34px;"></span>
+                    <span class="ta-bar" style="height:20px;"></span>
+                    <span class="ta-bar" style="height:14px;"></span>
+                    <span class="ta-bar" style="height:22px;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="10" x2="4" y2="14"></line>
+                  <line x1="8" y1="6" x2="8" y2="18"></line>
+                  <line x1="12" y1="3" x2="12" y2="21"></line>
+                  <line x1="16" y1="7" x2="16" y2="17"></line>
+                  <line x1="20" y1="10" x2="20" y2="14"></line>
+                </svg>
+                <span>视频与动图</span>
+              </span>
+              <h3 class="tool-title">本地音频剪辑 &amp; 视频背景音提取</h3>
+              <p class="tool-sub is-two-line">纯本地截取 MP3/WAV 音频或提取视频背景音，支持可视化音波裁剪与淡入淡出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
         </section>
       </div>
 
@@ -1976,6 +2049,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208p"></script>
+  <script src="./assets/site-search.js?v=20261208q"></script>
 </body>
 </html>

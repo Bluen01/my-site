@@ -96,6 +96,13 @@
       keywords: "PDF合并 PDF拆分 PDF重排 PDF删页 PDF旋转 合同合并 文档合并 拆分PDF 提取PDF页面"
     },
     {
+      name: "本地音频剪辑 & 视频背景音提取",
+      category: "网页端",
+      desc: "纯本地截取 MP3/WAV 音频或提取视频背景音，支持可视化音波裁剪与淡入淡出",
+      url: "./audio-clipper.html",
+      keywords: "音频剪辑 提取背景音 视频提取音频 铃声制作 MP3裁剪 WAV导出 淡入淡出 音波裁剪 音频截取"
+    },
+    {
       name: "思维导图工作台",
       category: "桌面端",
       desc: "本地离线思维导图桌面工具，支持多级节点编辑与高清导出",

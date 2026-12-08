@@ -156,6 +156,16 @@
     .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
     .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
 
+    .seg-status {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+      background-color: #F8FAFC; border: 1px solid #EAECEF; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); margin-bottom: 14px;
+    }
+    .seg-status.is-ready { background-color: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.22); color: #065F46; }
+    .seg-dot { width: 7px; height: 7px; border-radius: 9999px; background-color: #10B981; flex-shrink: 0; }
+    .seg-status.is-loading .seg-dot { animation: segPulse 0.8s ease-in-out infinite alternate; }
+    @keyframes segPulse { from { opacity: 0.35; } to { opacity: 1; } }
+
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .btn-primary-em, .btn-secondary-dark {
       appearance: none; height: 42px; padding: 0 16px; border-radius: 9999px; font-family: inherit;
@@ -353,14 +363,24 @@
               <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>浅灰底</button>
             </div>
 
+            <div class="seg-status" id="segStatus" style="display:none;">
+              <span class="seg-dot" aria-hidden="true"></span>
+              <span id="segStatusText">正在加载本地 AI 人像分割模型...</span>
+            </div>
+
             <div class="slider-row">
               <div class="slider-head"><span>人像缩放比例</span><span id="zoomLabel">100%</span></div>
               <input type="range" class="range-input" id="zoomRange" min="40" max="260" value="100" />
             </div>
 
             <div class="slider-row">
-              <div class="slider-head"><span>背景抠图容差（换底色边缘微调）</span><span id="tolLabel">34</span></div>
-              <input type="range" class="range-input" id="tolRange" min="10" max="85" value="34" />
+              <div class="slider-head"><span>边缘收缩微调（消除残留边线）</span><span id="shrinkLabel">0 px</span></div>
+              <input type="range" class="range-input" id="shrinkRange" min="-5" max="5" step="1" value="0" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head"><span>边缘柔和羽化（抗锯齿平滑）</span><span id="featherLabel">2 px</span></div>
+              <input type="range" class="range-input" id="featherRange" min="0" max="5" step="1" value="2" />
             </div>
           </div>
 
@@ -418,7 +438,7 @@
         <div class="faq-grid">
           <article class="faq-card">
             <h3 class="faq-q">在家对着白墙拍证件照需要注意什么？</h3>
-            <p class="faq-a">建议站在光线均匀的白墙或浅色纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过「背景抠图容差」滑块微调头发边缘，轻松换成标准证件蓝或证件红。</p>
+            <p class="faq-a">建议站在光线均匀的纯色墙面前，避免面部一侧出现浓重阴影；上传后可通过本地 AI 人像分割自动换底，并配合「边缘收缩微调」和「边缘柔和羽化」滑块精修发丝边缘。</p>
           </article>
           <article class="faq-card">
             <h3 class="faq-q">6 寸相纸排版图怎么打印冲印？</h3>
@@ -445,12 +465,20 @@
         w: 295,
         h: 413,
         bg: "original",
-        tolerance: 34,
+        shrink: 0,
+        feather: 2,
         zoom: 1,
         offsetX: 0,
         offsetY: 0,
         rawImg: null,
-        processedCanvas: null
+        rawCanvas: null,
+        rawPixels: null,
+        rawAlpha: null,
+        bgColorDetected: [255, 255, 255],
+        processedCanvas: null,
+        segmenter: null,
+        segPromise: null,
+        useFallback: false
       };
 
       const photoCanvas = document.getElementById("photoCanvas");
@@ -464,10 +492,26 @@
       const photoFileInput = document.getElementById("photoFileInput");
       const zoomRange = document.getElementById("zoomRange");
       const zoomLabel = document.getElementById("zoomLabel");
-      const tolRange = document.getElementById("tolRange");
-      const tolLabel = document.getElementById("tolLabel");
+      const shrinkRange = document.getElementById("shrinkRange");
+      const shrinkLabel = document.getElementById("shrinkLabel");
+      const featherRange = document.getElementById("featherRange");
+      const featherLabel = document.getElementById("featherLabel");
+      const segStatus = document.getElementById("segStatus");
+      const segStatusText = document.getElementById("segStatusText");
       const exportSingleBtn = document.getElementById("exportSingleBtn");
       const exportSheetBtn = document.getElementById("exportSheetBtn");
+
+      function setStatus(mode, text) {
+        if (!segStatus || !segStatusText) return;
+        if (!mode) {
+          segStatus.style.display = "none";
+          return;
+        }
+        segStatus.style.display = "flex";
+        segStatus.classList.toggle("is-loading", mode === "loading");
+        segStatus.classList.toggle("is-ready", mode === "ready");
+        segStatusText.textContent = text;
+      }
 
       function hexToRgb(hex) {
         const clean = hex.replace("#", "");
@@ -478,105 +522,279 @@
         ];
       }
 
-      // 纯本地边缘泛洪填充 + 色彩容差羽化换底色
+      async function ensureSegmenter() {
+        if (state.segmenter) return state.segmenter;
+        if (state.useFallback) return null;
+        if (state.segPromise) return state.segPromise;
+
+        state.segPromise = (async () => {
+          setStatus("loading", "正在加载本地 AI 人像分割模型...");
+          try {
+            const mp = await import("./vendor/mediapipe/vision_bundle.mjs");
+            const vision = await mp.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+            try {
+              state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
+                baseOptions: {
+                  modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite",
+                  delegate: "GPU"
+                },
+                runningMode: "IMAGE",
+                outputCategoryMask: false,
+                outputConfidenceMasks: true
+              });
+            } catch {
+              state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
+                baseOptions: {
+                  modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite",
+                  delegate: "CPU"
+                },
+                runningMode: "IMAGE",
+                outputCategoryMask: false,
+                outputConfidenceMasks: true
+              });
+            }
+            return state.segmenter;
+          } catch {
+            state.useFallback = true;
+            return null;
+          }
+        })();
+
+        return state.segPromise;
+      }
+
+      // 改进版边缘采样颜色抠图兜底（仅当不支持 WASM/WebGL 时使用）
+      function computeFallbackAlpha(pixels, sw, sh) {
+        const alpha = new Float32Array(sw * sh);
+        alpha.fill(1.0);
+
+        const samples = [0, (sw - 1) * 4, ((sh - 1) * sw) * 4, ((sh - 1) * sw + sw - 1) * 4, Math.floor(sw / 2) * 4];
+        let sr = 0, sg = 0, sb = 0;
+        samples.forEach((idx) => { sr += pixels[idx]; sg += pixels[idx + 1]; sb += pixels[idx + 2]; });
+        sr /= samples.length; sg /= samples.length; sb /= samples.length;
+        state.bgColorDetected = [sr, sg, sb];
+
+        const tolSq = 34 * 34 * 3;
+        const featherSq = 52 * 52 * 3;
+        const visited = new Uint8Array(sw * sh);
+        const queue = new Int32Array(sw * sh);
+        let head = 0, tail = 0;
+
+        function pushSeed(x, y) {
+          const idx = y * sw + x;
+          if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; }
+        }
+        for (let x = 0; x < sw; x++) { pushSeed(x, 0); pushSeed(x, sh - 1); }
+        for (let y = 0; y < sh; y++) { pushSeed(0, y); pushSeed(sw - 1, y); }
+
+        while (head < tail) {
+          const p = queue[head++];
+          const i4 = p * 4;
+          const dr = pixels[i4] - sr, dg = pixels[i4 + 1] - sg, db = pixels[i4 + 2] - sb;
+          const distSq = dr * dr + dg * dg + db * db;
+          if (distSq <= featherSq) {
+            if (distSq <= tolSq) {
+              alpha[p] = 0.0;
+              const px = p % sw, py = (p - px) / sw;
+              if (px > 0) pushSeed(px - 1, py);
+              if (px < sw - 1) pushSeed(px + 1, py);
+              if (py > 0) pushSeed(px, py - 1);
+              if (py < sh - 1) pushSeed(px, py + 1);
+            } else {
+              alpha[p] = (distSq - tolSq) / Math.max(1, featherSq - tolSq);
+            }
+          }
+        }
+        return alpha;
+      }
+
+      async function prepareSegmentationIfNeeded() {
+        if (!state.rawImg || !state.rawCanvas) return;
+        if (state.bg === "original") {
+          setStatus(null, "");
+          return;
+        }
+        if (state.rawAlpha) {
+          setStatus("ready", state.useFallback ? "已切换为边缘色彩兼容模式" : "本地 AI 人像分割已完成");
+          return;
+        }
+
+        const sw = state.rawCanvas.width;
+        const sh = state.rawCanvas.height;
+        const segmenter = await ensureSegmenter();
+
+        if (segmenter) {
+          try {
+            const result = segmenter.segment(state.rawCanvas);
+            const maskObj = result && result.confidenceMasks && result.confidenceMasks[0];
+            if (maskObj) {
+              const rawArr = maskObj.getAsFloat32Array();
+              const copy = new Float32Array(rawArr.length);
+
+              // 检查四角与中心均值，确保前景人像恒为 1.0
+              const c0 = rawArr[0], c1 = rawArr[sw - 1], c2 = rawArr[(sh - 1) * sw], c3 = rawArr[sw * sh - 1];
+              const cornerAvg = (c0 + c1 + c2 + c3) / 4;
+              const centerAvg = rawArr[Math.floor(sh / 2) * sw + Math.floor(sw / 2)];
+              const invert = cornerAvg > centerAvg + 0.15;
+
+              let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+              const pix = state.rawPixels;
+              for (let i = 0; i < copy.length; i++) {
+                const v = invert ? (1 - rawArr[i]) : rawArr[i];
+                copy[i] = v;
+                if (v < 0.08) {
+                  const i4 = i * 4;
+                  bgR += pix[i4]; bgG += pix[i4 + 1]; bgB += pix[i4 + 2];
+                  bgCount++;
+                }
+              }
+              if (bgCount > 0) {
+                state.bgColorDetected = [bgR / bgCount, bgG / bgCount, bgB / bgCount];
+              }
+              state.rawAlpha = copy;
+              result.close();
+              setStatus("ready", "本地 AI 人像分割已完成");
+              return;
+            }
+            if (result) result.close();
+          } catch {
+            state.useFallback = true;
+          }
+        }
+
+        state.rawAlpha = computeFallbackAlpha(state.rawPixels, sw, sh);
+        setStatus("ready", "已切换为边缘色彩兼容模式");
+      }
+
+      // 可分离形态学腐蚀/膨胀（边缘收缩微调）
+      function morphAlpha(src, sw, sh, radius) {
+        if (radius === 0) return new Float32Array(src);
+        const r = Math.abs(radius);
+        const isErode = radius < 0;
+        const tmp = new Float32Array(sw * sh);
+        const out = new Float32Array(sw * sh);
+
+        for (let y = 0; y < sh; y++) {
+          const row = y * sw;
+          for (let x = 0; x < sw; x++) {
+            let best = isErode ? 1.0 : 0.0;
+            const x0 = Math.max(0, x - r), x1 = Math.min(sw - 1, x + r);
+            for (let k = x0; k <= x1; k++) {
+              const v = src[row + k];
+              if (isErode ? v < best : v > best) best = v;
+            }
+            tmp[row + x] = best;
+          }
+        }
+        for (let x = 0; x < sw; x++) {
+          for (let y = 0; y < sh; y++) {
+            let best = isErode ? 1.0 : 0.0;
+            const y0 = Math.max(0, y - r), y1 = Math.min(sh - 1, y + r);
+            for (let k = y0; k <= y1; k++) {
+              const v = tmp[k * sw + x];
+              if (isErode ? v < best : v > best) best = v;
+            }
+            out[y * sw + x] = best;
+          }
+        }
+        return out;
+      }
+
+      // 可分离盒式平滑（边缘柔和羽化抗锯齿）
+      function blurAlpha(src, sw, sh, radius) {
+        if (radius <= 0) return src;
+        const r = Math.round(radius);
+        const tmp = new Float32Array(sw * sh);
+        const out = new Float32Array(sw * sh);
+
+        for (let y = 0; y < sh; y++) {
+          const row = y * sw;
+          for (let x = 0; x < sw; x++) {
+            let sum = 0, cnt = 0;
+            const x0 = Math.max(0, x - r), x1 = Math.min(sw - 1, x + r);
+            for (let k = x0; k <= x1; k++) { sum += src[row + k]; cnt++; }
+            tmp[row + x] = sum / cnt;
+          }
+        }
+        for (let x = 0; x < sw; x++) {
+          for (let y = 0; y < sh; y++) {
+            let sum = 0, cnt = 0;
+            const y0 = Math.max(0, y - r), y1 = Math.min(sh - 1, y + r);
+            for (let k = y0; k <= y1; k++) { sum += tmp[k * sw + x]; cnt++; }
+            out[y * sw + x] = sum / cnt;
+          }
+        }
+        return out;
+      }
+
+      // 高精度人像合成与过渡带去色溢（Color Spill Suppression）
       function buildProcessedImage() {
-        if (!state.rawImg) {
+        if (!state.rawImg || !state.rawCanvas) {
           state.processedCanvas = null;
           return;
         }
-        const img = state.rawImg;
-        const maxSide = 900;
-        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-        const sw = Math.max(1, Math.round(img.naturalWidth * scale));
-        const sh = Math.max(1, Math.round(img.naturalHeight * scale));
+        if (state.bg === "original" || !state.rawAlpha) {
+          state.processedCanvas = state.rawCanvas;
+          return;
+        }
 
+        const sw = state.rawCanvas.width;
+        const sh = state.rawCanvas.height;
         const off = document.createElement("canvas");
         off.width = sw;
         off.height = sh;
         const octx = off.getContext("2d");
-        octx.drawImage(img, 0, 0, sw, sh);
+        const outImg = octx.createImageData(sw, sh);
+        const out = outImg.data;
+        const pix = state.rawPixels;
 
-        if (state.bg !== "original") {
-          const imgData = octx.getImageData(0, 0, sw, sh);
-          const data = imgData.data;
+        let alpha = morphAlpha(state.rawAlpha, sw, sh, state.shrink);
+        alpha = blurAlpha(alpha, sw, sh, state.feather);
 
-          // 采样四角与上边中点作为背景参考色
-          const samples = [
-            0,
-            (sw - 1) * 4,
-            ((sh - 1) * sw) * 4,
-            ((sh - 1) * sw + sw - 1) * 4,
-            Math.floor(sw / 2) * 4
-          ];
-          let sr = 0, sg = 0, sb = 0;
-          samples.forEach((idx) => {
-            sr += data[idx];
-            sg += data[idx + 1];
-            sb += data[idx + 2];
-          });
-          sr /= samples.length;
-          sg /= samples.length;
-          sb /= samples.length;
+        const [tr, tg, tb] = hexToRgb(state.bg);
+        const [sr, sg, sb] = state.bgColorDetected;
+        const isBlueBg = sb > sr + 18 && sb > sg + 12;
+        const isRedBg = sr > sg + 18 && sr > sb + 18;
 
-          const tol = state.tolerance;
-          const tolSq = tol * tol * 3;
-          const featherSq = (tol + 16) * (tol + 16) * 3;
-          const [tr, tg, tb] = hexToRgb(state.bg);
+        for (let i = 0; i < alpha.length; i++) {
+          const i4 = i * 4;
+          const a = alpha[i];
 
-          const visited = new Uint8Array(sw * sh);
-          const queue = new Int32Array(sw * sh);
-          let head = 0, tail = 0;
+          if (a <= 0.01) {
+            out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
+            continue;
+          }
+          let r = pix[i4], g = pix[i4 + 1], b = pix[i4 + 2];
+          if (a >= 0.99) {
+            out[i4] = r; out[i4 + 1] = g; out[i4 + 2] = b; out[i4 + 3] = 255;
+            continue;
+          }
 
-          function pushSeed(x, y) {
-            const p = y * sw + x;
-            if (!visited[p]) {
-              visited[p] = 1;
-              queue[tail++] = p;
+          // 半透明过渡带去色溢：消除蓝边/红边光晕
+          if (a > 0.15 && a < 0.85) {
+            const strength = (1 - a) * 0.85;
+            if (isBlueBg && b > Math.max(r, g)) {
+              const targetB = Math.max(r, g);
+              b = b * (1 - strength) + targetB * strength;
+            } else if (isRedBg && r > Math.max(g, b)) {
+              const targetR = Math.max(g, b);
+              r = r * (1 - strength) + targetR * strength;
+            } else {
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              const s = strength * 0.45;
+              r = r * (1 - s) + luma * s;
+              g = g * (1 - s) + luma * s;
+              b = b * (1 - s) + luma * s;
             }
           }
 
-          for (let x = 0; x < sw; x++) {
-            pushSeed(x, 0);
-            pushSeed(x, sh - 1);
-          }
-          for (let y = 0; y < sh; y++) {
-            pushSeed(0, y);
-            pushSeed(sw - 1, y);
-          }
-
-          while (head < tail) {
-            const p = queue[head++];
-            const idx = p * 4;
-            const dr = data[idx] - sr;
-            const dg = data[idx + 1] - sg;
-            const db = data[idx + 2] - sb;
-            const distSq = dr * dr + dg * dg + db * db;
-
-            if (distSq <= featherSq) {
-              if (distSq <= tolSq) {
-                data[idx] = tr;
-                data[idx + 1] = tg;
-                data[idx + 2] = tb;
-                data[idx + 3] = 255;
-
-                const px = p % sw;
-                const py = (p - px) / sw;
-                if (px > 0) pushSeed(px - 1, py);
-                if (px < sw - 1) pushSeed(px + 1, py);
-                if (py > 0) pushSeed(px, py - 1);
-                if (py < sh - 1) pushSeed(px, py + 1);
-              } else {
-                // 边缘羽化过渡
-                const alpha = (distSq - tolSq) / Math.max(1, featherSq - tolSq);
-                data[idx] = Math.round(tr * (1 - alpha) + data[idx] * alpha);
-                data[idx + 1] = Math.round(tg * (1 - alpha) + data[idx + 1] * alpha);
-                data[idx + 2] = Math.round(tb * (1 - alpha) + data[idx + 2] * alpha);
-              }
-            }
-          }
-          octx.putImageData(imgData, 0, 0);
+          out[i4] = Math.round(r * a + tr * (1 - a));
+          out[i4 + 1] = Math.round(g * a + tg * (1 - a));
+          out[i4 + 2] = Math.round(b * a + tb * (1 - a));
+          out[i4 + 3] = 255;
         }
 
+        octx.putImageData(outImg, 0, 0);
         state.processedCanvas = off;
       }
 
@@ -630,11 +848,12 @@
         });
       });
 
-      document.getElementById("bgGroup").addEventListener("click", (e) => {
+      document.getElementById("bgGroup").addEventListener("click", async (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
         document.querySelectorAll("#bgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.bg = btn.dataset.bg;
+        await prepareSegmentationIfNeeded();
         buildProcessedImage();
         renderCanvas();
       });
@@ -645,9 +864,16 @@
         renderCanvas();
       });
 
-      tolRange.addEventListener("input", () => {
-        state.tolerance = Number(tolRange.value);
-        tolLabel.textContent = String(state.tolerance);
+      shrinkRange.addEventListener("input", () => {
+        state.shrink = Number(shrinkRange.value);
+        shrinkLabel.textContent = `${state.shrink > 0 ? "+" : ""}${state.shrink} px`;
+        buildProcessedImage();
+        renderCanvas();
+      });
+
+      featherRange.addEventListener("input", () => {
+        state.feather = Number(featherRange.value);
+        featherLabel.textContent = `${state.feather} px`;
         buildProcessedImage();
         renderCanvas();
       });
@@ -661,14 +887,29 @@
         if (!file) return;
         const url = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           URL.revokeObjectURL(url);
           state.rawImg = img;
+          state.rawAlpha = null;
           state.zoom = 1;
           state.offsetX = 0;
           state.offsetY = 0;
           zoomRange.value = "100";
           zoomLabel.textContent = "100%";
+
+          const maxSide = 900;
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const sw = Math.max(1, Math.round(img.naturalWidth * scale));
+          const sh = Math.max(1, Math.round(img.naturalHeight * scale));
+          const off = document.createElement("canvas");
+          off.width = sw;
+          off.height = sh;
+          const octx = off.getContext("2d");
+          octx.drawImage(img, 0, 0, sw, sh);
+          state.rawCanvas = off;
+          state.rawPixels = octx.getImageData(0, 0, sw, sh).data;
+
+          await prepareSegmentationIfNeeded();
           buildProcessedImage();
           renderCanvas();
         };
@@ -676,7 +917,6 @@
         e.target.value = "";
       });
 
-      // 拖拽移动与滚轮缩放
       let dragging = false, lastX = 0, lastY = 0;
       cropBoxWrap.addEventListener("pointerdown", (e) => {
         dragging = true;
@@ -714,7 +954,6 @@
         link.click();
       });
 
-      // 6寸相纸排版图 (1200 × 1800 px)
       exportSheetBtn.addEventListener("click", () => {
         renderCanvas();
         const sheetW = 1200;
@@ -727,7 +966,6 @@
         sctx.fillRect(0, 0, sheetW, sheetH);
 
         const gap = 28;
-        // 判断横排还是竖排能放最多张
         const cols1 = Math.floor((sheetW - gap) / (state.w + gap));
         const rows1 = Math.floor((sheetH - gap) / (state.h + gap));
         const count1 = cols1 * rows1;

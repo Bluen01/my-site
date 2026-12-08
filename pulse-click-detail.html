@@ -906,11 +906,13 @@
   
     /* nav-cat-menu */
     .nav-dropdown-menu.is-cat-menu {
-      min-width: 316px !important;
-      width: 316px;
-      grid-template-columns: 1fr !important;
-      gap: 3px !important;
-      padding: 8px !important;
+      width: 480px !important;
+      min-width: 480px !important;
+      max-width: calc(100vw - 32px) !important;
+      box-sizing: border-box !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 14px !important;
       border-radius: 14px;
     }
     .nav-cat-item {
@@ -920,6 +922,8 @@
       padding: 8px 10px;
       border-radius: 10px;
       text-decoration: none;
+      min-width: 0;
+      overflow: hidden;
       transition: background-color 0.16s ease;
     }
     .nav-cat-item:hover {
@@ -939,34 +943,39 @@
     .nav-cat-body {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
       min-width: 0;
       flex: 1;
+      overflow: hidden;
     }
     .nav-cat-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
     }
     .nav-cat-title {
       font-size: 13px;
       font-weight: 600;
       color: #0F172A;
-      line-height: 1.35;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .nav-cat-count {
       font-size: 11px;
       font-weight: 600;
       color: #059669;
       background-color: rgba(16, 185, 129, 0.10);
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 9999px;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .nav-cat-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #64748B;
       line-height: 1.35;
       white-space: nowrap;
@@ -974,16 +983,18 @@
       text-overflow: ellipsis;
     }
     .nav-cat-divider {
+      grid-column: 1 / -1;
       height: 1px;
       background-color: #F1F5F9;
-      margin: 4px 6px;
+      margin: 2px 2px 0;
     }
     .nav-cat-all {
+      grid-column: 1 / -1;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 9px;
       font-size: 12.5px;
       font-weight: 600;
@@ -995,6 +1006,14 @@
       background-color: #ECFDF5;
       color: #047857;
     }
+    @media (max-width: 768px) {
+      .nav-dropdown-menu.is-cat-menu {
+        width: auto !important;
+        min-width: 260px !important;
+        grid-template-columns: 1fr !important;
+      }
+    }
+    /* end-nav-cat-menu */
   </style>
 </head>
 <body>
@@ -1011,48 +1030,45 @@
           </a>
           <div class="nav-dropdown-menu is-cat-menu" role="menu">
             <a class="nav-cat-item" href="./tools.html?cat=image" role="menuitem">
-              <span class="nav-cat-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-              </span>
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">图片处理与社交出图</span><span class="nav-cat-count">5 款</span></span>
-                <span class="nav-cat-sub">压缩瘦身、九宫格切图、长图拼接、证件照、壁纸</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">图片处理</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">压缩 · 九宫格 · 长图 · 证件照</span>
               </span>
             </a>
             <a class="nav-cat-item" href="./tools.html?cat=media" role="menuitem">
-              <span class="nav-cat-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
-              </span>
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">视频、动图与音频</span><span class="nav-cat-count">3 款</span></span>
-                <span class="nav-cat-sub">视频转高清 GIF、音频剪辑提取、白噪音专注声景</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">音视频处理</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">视频转GIF · 音频剪辑 · 白噪音</span>
               </span>
             </a>
-            <a class="nav-cat-item" href="./tools.html?cat=doc-sec" role="menuitem">
-              <span class="nav-cat-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-              </span>
+            <a class="nav-cat-item" href="./tools.html?cat=doc" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全与文档表格</span><span class="nav-cat-count">4 款</span></span>
-                <span class="nav-cat-sub">图片打码去定位、证件水印、PDF 重排、名单转表</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">文档办公</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">PDF合并拆分 · 名单转表格</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=security" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">图片打码去定位 · 证件水印</span>
               </span>
             </a>
             <a class="nav-cat-item" href="./tools.html?cat=utility" role="menuitem">
-              <span class="nav-cat-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
-              </span>
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">课堂与实用工具</span><span class="nav-cat-count">2 款</span></span>
-                <span class="nav-cat-sub">大屏随机点名倒计时、静态高清二维码与 Wi-Fi 码</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">效率工具</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">随机点名倒计时 · 二维码</span>
               </span>
             </a>
             <a class="nav-cat-item" href="./tools.html?cat=desktop" role="menuitem">
-              <span class="nav-cat-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-              </span>
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">Windows 桌面端软件</span><span class="nav-cat-count">5 款</span></span>
-                <span class="nav-cat-sub">离线思维导图、摸鱼进度条、批量套版与自动点击</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">桌面软件</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">思维导图 · 批量制图 · 自动点击</span>
               </span>
             </a>
             <div class="nav-cat-divider" role="separator"></div>
@@ -1369,6 +1385,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208t"></script>
+  <script src="./assets/site-search.js?v=20261208u"></script>
 </body>
 </html>

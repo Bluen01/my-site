@@ -146,14 +146,28 @@
     }
     .upload-btn-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-    .color-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .color-pills { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; margin-bottom: 10px; }
     .color-pill {
-      appearance: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #E2E8F0;
-      background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500;
-      padding: 5px 11px; border-radius: 9999px; cursor: pointer; transition: all 0.16s ease;
+      appearance: none; display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid #E2E8F0;
+      background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12px; font-weight: 500;
+      padding: 4px 9px; border-radius: 9999px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
     }
     .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
-    .swatch { width: 13px; height: 13px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); flex-shrink: 0; }
+    .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); flex-shrink: 0; }
+    .color-gamut-btn {
+      appearance: none; width: 26px; height: 26px; padding: 2px; border-radius: 7px;
+      border: 1.5px solid rgba(15, 23, 42, 0.12); background-color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .color-gamut-btn.is-active { border-color: #10B981; background-color: rgba(16, 185, 129, 0.08); }
+    .gamut-core {
+      width: 100%; height: 100%; border-radius: 5px; display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 62%),
+        conic-gradient(from 0deg, #22C55E, #EAB308, #EF4444, #EC4899, #3B82F6, #06B6D4, #22C55E);
+    }
 
     .seg-status {
       display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
@@ -622,6 +636,7 @@
       .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .panel-card, .preview-card { padding: 16px 14px; }
+      .color-pills { flex-wrap: wrap; gap: 6px; }
       .export-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -761,7 +776,7 @@
                 <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>白色</button>
                 <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>灰色</button>
                 <button type="button" class="color-pill" data-bg="transparent"><span class="swatch swatch-checker"></span>透明</button>
-                <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义</button>
+                <button type="button" class="color-gamut-btn" id="customColorToggleBtn" data-bg="custom" title="自定义背景颜色" aria-label="自定义背景颜色"><span class="gamut-core" aria-hidden="true"></span></button>
               </div>
 
               <!-- 上移：人像投影开关栏（位于颜色胶囊与构图缩放之间） -->
@@ -1038,7 +1053,6 @@
       const resetAllBtn = document.getElementById("resetAllBtn");
 
       const customColorToggleBtn = document.getElementById("customColorToggleBtn");
-      const customColorSwatch = document.getElementById("customColorSwatch");
       const customColorPopover = document.getElementById("customColorPopover");
       const closeColorPopBtn = document.getElementById("closeColorPopBtn");
       const svBox = document.getElementById("svBox");
@@ -1191,7 +1205,6 @@
 
       async function applyCustomHex(hex) {
         state.customHex = hex;
-        customColorSwatch.style.background = hex;
         hexInput.value = hex;
         if (customColorToggleBtn.classList.contains("is-active")) {
           state.bg = hex;

@@ -255,7 +255,7 @@
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       align-items: stretch;
-      height: 590px;
+      height: 616px;
       background-color: #FFFFFF;
       border: 1px solid var(--border-card);
       border-radius: 16px;
@@ -388,6 +388,48 @@
       border-color: #0F172A;
       color: #FFFFFF;
       font-weight: 600;
+    }
+
+    .edge-option-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .serrated-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .serrated-toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .serrated-box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid #CBD5E1;
+      background-color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .serrated-toggle input:checked + .serrated-box {
+      background-color: #10B981;
+      border-color: #10B981;
     }
 
     /* 自定义添加表单行 */
@@ -528,9 +570,9 @@
       color: #0F172A;
     }
 
-    /* 右半区：浅灰底色热敏出纸工作区 */
+    /* 右半区：高级冷灰底色热敏出纸工作区 */
     .preview-pane {
-      background-color: #F8FAFC;
+      background-color: #E8EDF3;
       border-left: 1px solid var(--border-card);
       padding: 20px 22px 22px;
       display: flex;
@@ -619,12 +661,10 @@
       position: relative;
       width: 100%;
       max-width: 316px;
-      background-color: #FFFFFF;
+      background: transparent;
       color: #111827;
-      padding: 20px 20px 22px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
-      box-shadow: var(--shadow-receipt);
-      transition: background-color 0.2s ease;
+      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.12));
       transform-origin: top center;
       flex-shrink: 0;
     }
@@ -655,47 +695,50 @@
     }
 
     .receipt-paper.is-vintage {
-      background-color: #FAF6EB;
       color: #292524;
     }
 
-    .receipt-paper::before,
-    .receipt-paper::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
+    .rc-edge {
+      width: 100%;
       height: 9px;
       background-size: 14px 9px;
       background-repeat: repeat-x;
+      display: block;
     }
 
-    .receipt-paper::before {
-      top: -9px;
-      background-image:
-        linear-gradient(135deg, transparent 50%, #FFFFFF 50%),
-        linear-gradient(225deg, transparent 50%, #FFFFFF 50%);
-      background-position: top left;
+    .rc-edge-top {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,9 7,0 14,9' fill='%23FFFFFF'/%3E%3C/svg%3E");
     }
 
-    .receipt-paper::after {
-      bottom: -9px;
-      background-image:
-        linear-gradient(45deg, #FFFFFF 50%, transparent 50%),
-        linear-gradient(315deg, #FFFFFF 50%, transparent 50%);
-      background-position: bottom left;
+    .rc-edge-bottom {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,0 7,9 14,0' fill='%23FFFFFF'/%3E%3C/svg%3E");
     }
 
-    .receipt-paper.is-vintage::before {
-      background-image:
-        linear-gradient(135deg, transparent 50%, #FAF6EB 50%),
-        linear-gradient(225deg, transparent 50%, #FAF6EB 50%);
+    .receipt-paper.is-vintage .rc-edge-top {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,9 7,0 14,9' fill='%23FAF6EB'/%3E%3C/svg%3E");
     }
 
-    .receipt-paper.is-vintage::after {
-      background-image:
-        linear-gradient(45deg, #FAF6EB 50%, transparent 50%),
-        linear-gradient(315deg, #FAF6EB 50%, transparent 50%);
+    .receipt-paper.is-vintage .rc-edge-bottom {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpolygon points='0,0 7,9 14,0' fill='%23FAF6EB'/%3E%3C/svg%3E");
+    }
+
+    .rc-body {
+      background-color: #FFFFFF;
+      padding: 16px 20px 18px;
+      transition: background-color 0.2s ease;
+    }
+
+    .receipt-paper.is-vintage .rc-body {
+      background-color: #FAF6EB;
+    }
+
+    .receipt-paper.is-flat .rc-edge {
+      display: none;
+    }
+
+    .receipt-paper.is-flat .rc-body {
+      border-radius: 4px;
+      padding: 20px 20px 22px;
     }
 
     .rc-head {
@@ -1023,6 +1066,17 @@
                   </div>
                 </div>
               </div>
+              <div class="edge-option-row">
+                <label class="serrated-toggle">
+                  <input type="checkbox" id="serratedToggle" checked />
+                  <span class="serrated-box" aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </span>
+                  <span>锯齿边缘</span>
+                </label>
+              </div>
             </div>
 
             <div class="panel-block">
@@ -1072,31 +1126,35 @@
 
             <div class="printer-viewport" id="printerViewport">
               <div class="receipt-paper" id="receiptPaper">
-                <div class="rc-head">
-                  <div class="rc-store">IDLEMETER · RECEIPT</div>
-                  <div class="rc-title" id="previewTitle">今日摸鱼结算单</div>
-                </div>
-                <div class="rc-meta">
-                  <div class="rc-meta-row">
-                    <span>工位：<span id="previewUser">打工人 #01</span></span>
-                    <span id="previewNo">NO.20261208</span>
+                <div class="rc-edge rc-edge-top" aria-hidden="true"></div>
+                <div class="rc-body">
+                  <div class="rc-head">
+                    <div class="rc-store">IDLEMETER · RECEIPT</div>
+                    <div class="rc-title" id="previewTitle">今日摸鱼结算单</div>
                   </div>
-                  <div class="rc-meta-row">
-                    <span>时间：<span id="previewTime"></span></span>
+                  <div class="rc-meta">
+                    <div class="rc-meta-row">
+                      <span>工位：<span id="previewUser">打工人 #01</span></span>
+                      <span id="previewNo">NO.20261208</span>
+                    </div>
+                    <div class="rc-meta-row">
+                      <span>时间：<span id="previewTime"></span></span>
+                    </div>
+                  </div>
+                  <div class="rc-items" id="previewItems"></div>
+                  <div class="rc-summary">
+                    <div class="rc-total-row">
+                      <span>合计明细项</span>
+                      <span id="previewCount">0 项</span>
+                    </div>
+                    <div id="previewNote">今日状态：带薪稳健输出，准点收工。</div>
+                  </div>
+                  <div class="rc-barcode">
+                    <div class="rc-bars" aria-hidden="true"></div>
+                    <div class="rc-bar-num" id="previewBarCode">IM-2026-0001-OK</div>
                   </div>
                 </div>
-                <div class="rc-items" id="previewItems"></div>
-                <div class="rc-summary">
-                  <div class="rc-total-row">
-                    <span>合计明细项</span>
-                    <span id="previewCount">0 项</span>
-                  </div>
-                  <div id="previewNote">今日状态：带薪稳健输出，准点收工。</div>
-                </div>
-                <div class="rc-barcode">
-                  <div class="rc-bars" aria-hidden="true"></div>
-                  <div class="rc-bar-num" id="previewBarCode">IM-2026-0001-OK</div>
-                </div>
+                <div class="rc-edge rc-edge-bottom" aria-hidden="true"></div>
               </div>
             </div>
           </div>
@@ -1165,6 +1223,7 @@
         user: "打工人 #01",
         time: initialTime,
         paper: "classic",
+        serrated: true,
         note: "今日状态：带薪稳健输出，准点收工。",
         items: []
       };
@@ -1175,6 +1234,7 @@
         user: draft.user,
         time: draft.time,
         paper: draft.paper,
+        serrated: draft.serrated,
         note: draft.note,
         items: []
       };
@@ -1190,6 +1250,7 @@
       const itemsBoxEl = document.getElementById("itemsBox");
       const clearBtn = document.getElementById("clearItemsBtn");
       const paperBtns = document.querySelectorAll(".paper-btn");
+      const serratedToggle = document.getElementById("serratedToggle");
 
       const printerViewport = document.getElementById("printerViewport");
       const receiptPaper = document.getElementById("receiptPaper");
@@ -1291,6 +1352,7 @@
 
       function renderPrintedReceipt() {
         receiptPaper.classList.toggle("is-vintage", printed.paper === "vintage");
+        receiptPaper.classList.toggle("is-flat", !printed.serrated);
         previewTitle.textContent = printed.title.trim() || "今日摸鱼结算单";
         previewUser.textContent = printed.user.trim() || "打工人 #01";
         previewTime.textContent = printed.time.trim() || nowString();
@@ -1357,6 +1419,10 @@
         });
       });
 
+      serratedToggle.addEventListener("change", () => {
+        draft.serrated = serratedToggle.checked;
+      });
+
       addCustomBtn.addEventListener("click", addCustomItem);
 
       [customNameInput, customValInput].forEach((input) => {
@@ -1379,6 +1445,7 @@
           user: draft.user,
           time: draft.time,
           paper: draft.paper,
+          serrated: draft.serrated,
           note: draft.note,
           items: draft.items.map((it) => ({ name: it.name, val: it.val }))
         };
@@ -1456,15 +1523,32 @@
         ctx.shadowOffsetY = 6;
         ctx.fillStyle = paperBg;
         ctx.beginPath();
-        ctx.moveTo(px, py);
-        for (let x = 0; x < paperW; x += toothW) {
-          ctx.lineTo(px + x + toothW / 2, py - toothH);
-          ctx.lineTo(px + Math.min(x + toothW, paperW), py);
-        }
-        ctx.lineTo(px + paperW, py + paperH);
-        for (let x = paperW; x > 0; x -= toothW) {
-          ctx.lineTo(px + x - toothW / 2, py + paperH + toothH);
-          ctx.lineTo(px + Math.max(x - toothW, 0), py + paperH);
+        if (printed.serrated) {
+          ctx.moveTo(px, py);
+          for (let x = 0; x < paperW; x += toothW) {
+            ctx.lineTo(px + x + toothW / 2, py - toothH);
+            ctx.lineTo(px + Math.min(x + toothW, paperW), py);
+          }
+          ctx.lineTo(px + paperW, py + paperH);
+          for (let x = paperW; x > 0; x -= toothW) {
+            ctx.lineTo(px + x - toothW / 2, py + paperH + toothH);
+            ctx.lineTo(px + Math.max(x - toothW, 0), py + paperH);
+          }
+        } else {
+          const r = 4;
+          const x0 = px;
+          const y0 = py - 2;
+          const w0 = paperW;
+          const h0 = paperH + 4;
+          ctx.moveTo(x0 + r, y0);
+          ctx.lineTo(x0 + w0 - r, y0);
+          ctx.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + r);
+          ctx.lineTo(x0 + w0, y0 + h0 - r);
+          ctx.quadraticCurveTo(x0 + w0, y0 + h0, x0 + w0 - r, y0 + h0);
+          ctx.lineTo(x0 + r, y0 + h0);
+          ctx.quadraticCurveTo(x0, y0 + h0, x0, y0 + h0 - r);
+          ctx.lineTo(x0, y0 + r);
+          ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
         }
         ctx.closePath();
         ctx.fill();

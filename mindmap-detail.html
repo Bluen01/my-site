@@ -671,6 +671,214 @@
         border-radius: 18px;
       }
     }
+
+    /* 场景效果模拟 */
+    .sim-section {
+      margin-top: 48px;
+    }
+
+    .sim-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 30px 32px;
+    }
+
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sim-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sim-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .sim-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      border: 1px solid #EAECEF;
+    }
+
+    .sim-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sim-tab.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .sim-stage {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .sim-panel {
+      display: none;
+      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sim-panel.is-active {
+      display: block;
+    }
+
+    @keyframes simFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-raw-doc {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+
+    .sim-mm-canvas {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 20px;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .sim-mm-tree {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .sim-mm-root {
+      background-color: #FFFFFF;
+      border: 2px solid #10B981;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .sim-mm-branches {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-mm-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sim-mm-l1 {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-left: 3px solid #10B981;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .sim-mm-l1.is-blue {
+      border-left-color: #3B82F6;
+    }
+
+    .sim-mm-l1.is-amber {
+      border-left-color: #F59E0B;
+    }
+
+    .sim-mm-l2-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sim-mm-l2 {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 767px) {
+      .sim-section {
+        margin-top: 32px;
+      }
+
+      .sim-card {
+        padding: 20px 16px;
+        border-radius: 20px;
+      }
+
+      .sim-stage {
+        padding: 14px;
+      }
+
+      .sim-mm-tree {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .sim-mm-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -796,6 +1004,63 @@
         </div>
       </section>
 
+      <!-- 场景效果模拟 -->
+      <section class="sim-section" aria-labelledby="sim-heading">
+        <div class="sim-card">
+          <div class="sim-head">
+            <div>
+              <h2 class="sim-title" id="sim-heading">场景效果模拟</h2>
+              <p class="sim-subtitle">点击切换对比，直观查看处理前后的变化</p>
+            </div>
+            <div class="sim-tabs" role="tablist" aria-label="处理前后对比">
+              <button type="button" class="sim-tab is-active" data-sim-target="before" role="tab" aria-selected="true">处理前 · 零散纪要</button>
+              <button type="button" class="sim-tab" data-sim-target="after" role="tab" aria-selected="false">一键处理后 · 结构化导图</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-panel is-active" data-sim-panel="before">
+              <div class="sim-raw-doc">会议纪要与待办清单（未整理纯文本）：
+- 下周版本上线前需要先把首页交互改完，还要确认测试清单
+- 设计那边要统一图标规范，不能用彩色表情，全部改成线性矢量
+- 开发这边把导出大图和飞书文档导入顺便测一遍，周五前给结果
+- 运营需要准备更新说明文档，顺便把官网下载链接核对一下</div>
+            </div>
+
+            <div class="sim-panel" data-sim-panel="after">
+              <div class="sim-mm-canvas">
+                <div class="sim-mm-tree">
+                  <div class="sim-mm-root">版本上线规划</div>
+                  <div class="sim-mm-branches">
+                    <div class="sim-mm-row">
+                      <div class="sim-mm-l1">设计规范</div>
+                      <div class="sim-mm-l2-list">
+                        <span class="sim-mm-l2">统一极简亮白风格</span>
+                        <span class="sim-mm-l2">单色线性矢量图标</span>
+                      </div>
+                    </div>
+                    <div class="sim-mm-row">
+                      <div class="sim-mm-l1 is-blue">研发与测试</div>
+                      <div class="sim-mm-l2-list">
+                        <span class="sim-mm-l2">飞书大纲导入验证</span>
+                        <span class="sim-mm-l2">高清大图导出压测</span>
+                      </div>
+                    </div>
+                    <div class="sim-mm-row">
+                      <div class="sim-mm-l1 is-amber">上线发布</div>
+                      <div class="sim-mm-l2-list">
+                        <span class="sim-mm-l2">更新说明文档</span>
+                        <span class="sim-mm-l2">核对官网下载直链</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 常见使用场景 -->
       <section class="section" aria-labelledby="scenes-heading">
         <div class="section-head">
@@ -896,6 +1161,22 @@
           if (e.key === "Escape") setOpen(false);
         });
       }
+
+      const simTabs = document.querySelectorAll(".sim-tab");
+      const simPanels = document.querySelectorAll(".sim-panel");
+      simTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.simTarget;
+          simTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          simPanels.forEach((p) => {
+            p.classList.toggle("is-active", p.dataset.simPanel === target);
+          });
+        });
+      });
 
       const fallbackUrl = "https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe";
       fetch("https://api.github.com/repos/Bluen01/mindmap-workbench/releases/latest", {

@@ -568,6 +568,204 @@
         border-radius: 18px;
       }
     }
+
+    /* 场景效果模拟 */
+    .sim-section {
+      margin-top: 48px;
+    }
+
+    .sim-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 30px 32px;
+    }
+
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sim-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sim-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .sim-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      border: 1px solid #EAECEF;
+    }
+
+    .sim-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sim-tab.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .sim-stage {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .sim-panel {
+      display: none;
+      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sim-panel.is-active {
+      display: block;
+    }
+
+    @keyframes simFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-pc-browser {
+      position: relative;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 18px 20px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sim-pc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid #F1F5F9;
+      padding-bottom: 10px;
+    }
+
+    .sim-pc-count {
+      font-weight: 600;
+      color: #64748B;
+      background-color: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .sim-pc-count.is-hit {
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+
+    .sim-pc-body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+    }
+
+    .sim-pc-target-wrap {
+      position: relative;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px dashed transparent;
+    }
+
+    .sim-pc-target-wrap.is-detected {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.06);
+    }
+
+    .sim-pc-target-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 20px;
+      border-radius: 9999px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sim-pc-target-wrap.is-detected .sim-pc-target-btn {
+      background-color: #10B981;
+    }
+
+    .sim-pc-cursor {
+      position: absolute;
+      right: 22%;
+      bottom: 8px;
+      color: #0F172A;
+    }
+
+    .sim-pc-cursor.is-auto {
+      animation: pcAutoClick 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pcAutoClick {
+      0%, 100% { transform: translate(0, 0); }
+      45% { transform: translate(-74px, -22px) scale(0.92); }
+      55% { transform: translate(-74px, -22px) scale(0.84); }
+      75% { transform: translate(0, 0); }
+    }
+
+    @media (max-width: 767px) {
+      .sim-section {
+        margin-top: 32px;
+      }
+
+      .sim-card {
+        padding: 20px 16px;
+        border-radius: 20px;
+      }
+
+      .sim-stage {
+        padding: 14px;
+      }
+
+      .sim-pc-cursor {
+        right: 10%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -669,6 +867,62 @@
         </div>
       </section>
 
+      <!-- 场景效果模拟 -->
+      <section class="sim-section" aria-labelledby="sim-heading">
+        <div class="sim-card">
+          <div class="sim-head">
+            <div>
+              <h2 class="sim-title" id="sim-heading">场景效果模拟</h2>
+              <p class="sim-subtitle">点击切换对比，直观查看处理前后的变化</p>
+            </div>
+            <div class="sim-tabs" role="tablist" aria-label="处理前后对比">
+              <button type="button" class="sim-tab is-active" data-sim-target="before" role="tab" aria-selected="true">处理前 · 静止等待</button>
+              <button type="button" class="sim-tab" data-sim-target="after" role="tab" aria-selected="false">开启监控后 · 自动点击</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-panel is-active" data-sim-panel="before">
+              <div class="sim-pc-browser">
+                <div class="sim-pc-bar">
+                  <span>挂机任务窗口 · 等待状态变化</span>
+                  <span class="sim-pc-count">已触发点击：0 次</span>
+                </div>
+                <div class="sim-pc-body">
+                  <div class="sim-pc-target-wrap">
+                    <span class="sim-pc-target-btn">确认继续</span>
+                  </div>
+                  <div class="sim-pc-cursor" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5 3l14 9-6 1.5L10.5 20 5 3z"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-panel" data-sim-panel="after">
+              <div class="sim-pc-browser">
+                <div class="sim-pc-bar">
+                  <span>翡翠绿识别框检测到区域颜色变化 · 光标自动点击并归位</span>
+                  <span class="sim-pc-count is-hit">已触发点击：+1</span>
+                </div>
+                <div class="sim-pc-body">
+                  <div class="sim-pc-target-wrap is-detected">
+                    <span class="sim-pc-target-btn">确认继续</span>
+                  </div>
+                  <div class="sim-pc-cursor is-auto" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5 3l14 9-6 1.5L10.5 20 5 3z"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 使用场景模块 -->
       <section class="section-block" aria-labelledby="scenes-heading">
         <h2 class="block-title" id="scenes-heading">常见使用场景</h2>
@@ -761,6 +1015,22 @@
           if (e.key === "Escape") setOpen(false);
         });
       }
+
+      const simTabs = document.querySelectorAll(".sim-tab");
+      const simPanels = document.querySelectorAll(".sim-panel");
+      simTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.simTarget;
+          simTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          simPanels.forEach((p) => {
+            p.classList.toggle("is-active", p.dataset.simPanel === target);
+          });
+        });
+      });
 
       const fallbackUrl = "https://github.com/Bluen01/PulseClick/releases/latest/download/PulseClick.exe";
       fetch("https://api.github.com/repos/Bluen01/PulseClick/releases/latest", {

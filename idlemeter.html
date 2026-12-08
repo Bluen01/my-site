@@ -773,6 +773,250 @@
         border-radius: 18px;
       }
     }
+
+    /* 场景效果模拟 */
+    .sim-section {
+      margin-top: 48px;
+    }
+
+    .sim-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 30px 32px;
+    }
+
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sim-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sim-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .sim-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      border: 1px solid #EAECEF;
+      flex-wrap: wrap;
+    }
+
+    .sim-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sim-tab.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .sim-stage {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .sim-panel {
+      display: none;
+      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sim-panel.is-active {
+      display: block;
+    }
+
+    @keyframes simFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-im-widget {
+      max-width: 440px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.12);
+    }
+
+    .sim-im-clock {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sim-im-time {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-im-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.10);
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .sim-im-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-im-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sim-im-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sim-im-track {
+      height: 8px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      overflow: hidden;
+    }
+
+    .sim-im-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    .sim-im-receipt {
+      max-width: 340px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+
+    .sim-im-receipt-head {
+      text-align: center;
+      font-weight: 700;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #CBD5E1;
+    }
+
+    .sim-im-receipt-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      color: var(--text-secondary);
+    }
+
+    .sim-im-receipt-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-weight: 700;
+      color: #059669;
+    }
+
+    .sim-im-holidays {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sim-im-holiday-card {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-im-holiday-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sim-im-holiday-days {
+      font-size: 20px;
+      font-weight: 700;
+      color: #10B981;
+    }
+
+    .sim-im-holiday-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 767px) {
+      .sim-section {
+        margin-top: 32px;
+      }
+
+      .sim-card {
+        padding: 20px 16px;
+        border-radius: 20px;
+      }
+
+      .sim-stage {
+        padding: 14px;
+      }
+
+      .sim-im-holidays {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -857,6 +1101,79 @@
             >
           </div>
           <span class="shot-hint">点击图片放大查看细节</span>
+        </div>
+      </section>
+
+      <!-- 场景效果模拟 -->
+      <section class="sim-section" aria-labelledby="sim-heading">
+        <div class="sim-card">
+          <div class="sim-head">
+            <div>
+              <h2 class="sim-title" id="sim-heading">场景效果模拟</h2>
+              <p class="sim-subtitle">点击切换对比，直观查看各核心视图的实时状态</p>
+            </div>
+            <div class="sim-tabs" role="tablist" aria-label="IdleMeter 视图切换">
+              <button type="button" class="sim-tab is-active" data-sim-target="progress" role="tab" aria-selected="true">下班与发薪进度条</button>
+              <button type="button" class="sim-tab" data-sim-target="receipt" role="tab" aria-selected="false">热敏小票风今日结算单</button>
+              <button type="button" class="sim-tab" data-sim-target="holiday" role="tab" aria-selected="false">节假日调休倒计时</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-panel is-active" data-sim-panel="progress">
+              <div class="sim-im-widget">
+                <div class="sim-im-clock">
+                  <span class="sim-im-time">16:42:18</span>
+                  <span class="sim-im-status">距下班还有 1 小时 17 分</span>
+                </div>
+                <div class="sim-im-bars">
+                  <div class="sim-im-bar-row">
+                    <div class="sim-im-bar-label"><span>今日下班进度</span><span>85%</span></div>
+                    <div class="sim-im-track"><div class="sim-im-fill" style="width: 85%;"></div></div>
+                  </div>
+                  <div class="sim-im-bar-row">
+                    <div class="sim-im-bar-label"><span>本周进度</span><span>62%</span></div>
+                    <div class="sim-im-track"><div class="sim-im-fill" style="width: 62%;"></div></div>
+                  </div>
+                  <div class="sim-im-bar-row">
+                    <div class="sim-im-bar-label"><span>距离发薪日</span><span>74%</span></div>
+                    <div class="sim-im-track"><div class="sim-im-fill" style="width: 74%;"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-panel" data-sim-panel="receipt">
+              <div class="sim-im-receipt">
+                <div class="sim-im-receipt-head">IDLEMETER · 今日结算单</div>
+                <div class="sim-im-receipt-line"><span>有效工时</span><span>07h 42m</span></div>
+                <div class="sim-im-receipt-line"><span>键盘敲击</span><span>4,812 次</span></div>
+                <div class="sim-im-receipt-line"><span>鼠标点击</span><span>1,936 次</span></div>
+                <div class="sim-im-receipt-line"><span>摸鱼小憩</span><span>18m</span></div>
+                <div class="sim-im-receipt-total"><span>今日已入账</span><span>+ 412.50 元</span></div>
+              </div>
+            </div>
+
+            <div class="sim-panel" data-sim-panel="holiday">
+              <div class="sim-im-holidays">
+                <div class="sim-im-holiday-card">
+                  <span class="sim-im-holiday-name">元旦假期</span>
+                  <span class="sim-im-holiday-days">24 天</span>
+                  <span class="sim-im-holiday-note">含周末连休 · 无需调休</span>
+                </div>
+                <div class="sim-im-holiday-card">
+                  <span class="sim-im-holiday-name">春节长假</span>
+                  <span class="sim-im-holiday-days">58 天</span>
+                  <span class="sim-im-holiday-note">已标注法定调休补班日</span>
+                </div>
+                <div class="sim-im-holiday-card">
+                  <span class="sim-im-holiday-name">发薪倒计时</span>
+                  <span class="sim-im-holiday-days">6 天</span>
+                  <span class="sim-im-holiday-note">每月 15 日自动提醒</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1109,6 +1426,22 @@
           if (e.key === "Escape") setOpen(false);
         });
       }
+
+      const simTabs = document.querySelectorAll(".sim-tab");
+      const simPanels = document.querySelectorAll(".sim-panel");
+      simTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.simTarget;
+          simTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          simPanels.forEach((p) => {
+            p.classList.toggle("is-active", p.dataset.simPanel === target);
+          });
+        });
+      });
     })();
   </script>
   <script>

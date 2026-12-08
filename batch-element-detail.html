@@ -699,6 +699,300 @@
         border-radius: 18px;
       }
     }
+
+    /* 场景效果模拟 */
+    .sim-section {
+      margin-top: 48px;
+    }
+
+    .sim-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 30px 32px;
+    }
+
+    .sim-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sim-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sim-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .sim-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      border: 1px solid #EAECEF;
+    }
+
+    .sim-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sim-tab.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .sim-stage {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .sim-panel {
+      display: none;
+      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sim-panel.is-active {
+      display: block;
+    }
+
+    @keyframes simFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-be-before {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .sim-be-posters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sim-poster-card {
+      position: relative;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 12px;
+      padding: 12px;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    .sim-poster-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-poster-bar1 {
+      width: 68%;
+      height: 8px;
+      border-radius: 4px;
+      background-color: #0F172A;
+      opacity: 0.82;
+    }
+
+    .sim-poster-bar2 {
+      width: 48%;
+      height: 6px;
+      border-radius: 4px;
+      background-color: #CBD5E1;
+    }
+
+    .sim-poster-name {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 500;
+    }
+
+    .sim-floating-layer {
+      background-color: #FFFFFF;
+      border: 1.5px dashed #94A3B8;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .sim-qr-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1.5px solid #10B981;
+      background-color: rgba(16, 185, 129, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .sim-qr-badge span {
+      border: 1.5px solid #0F172A;
+      border-radius: 2px;
+    }
+
+    .sim-qr-badge span:last-child {
+      background-color: #10B981;
+      border-color: #10B981;
+    }
+
+    .sim-layer-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sim-layer-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sim-guide-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 12px;
+      width: 1px;
+      border-right: 1px dashed #10B981;
+    }
+
+    .sim-guide-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      height: 1px;
+      border-bottom: 1px dashed #10B981;
+    }
+
+    .sim-qr-snapped {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      border: 1.5px solid #10B981;
+      background-color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 4px;
+      box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.45);
+    }
+
+    .sim-qr-snapped span {
+      border: 1.5px solid #0F172A;
+      border-radius: 1px;
+    }
+
+    .sim-qr-snapped span:last-child {
+      background-color: #10B981;
+      border-color: #10B981;
+    }
+
+    .sim-progress-wrap {
+      margin-top: 16px;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sim-progress-meta span:last-child {
+      color: #059669;
+    }
+
+    .sim-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #EAECEF;
+      overflow: hidden;
+    }
+
+    .sim-progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    @media (max-width: 767px) {
+      .sim-section {
+        margin-top: 32px;
+      }
+
+      .sim-card {
+        padding: 20px 16px;
+        border-radius: 20px;
+      }
+
+      .sim-stage {
+        padding: 14px;
+      }
+
+      .sim-be-before {
+        grid-template-columns: 1fr;
+      }
+
+      .sim-poster-name {
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -819,6 +1113,83 @@
         </div>
       </section>
 
+      <!-- 场景效果模拟 -->
+      <section class="sim-section" aria-labelledby="sim-heading">
+        <div class="sim-card">
+          <div class="sim-head">
+            <div>
+              <h2 class="sim-title" id="sim-heading">场景效果模拟</h2>
+              <p class="sim-subtitle">点击切换对比，直观查看处理前后的变化</p>
+            </div>
+            <div class="sim-tabs" role="tablist" aria-label="处理前后对比">
+              <button type="button" class="sim-tab is-active" data-sim-target="before" role="tab" aria-selected="true">处理前 · 原始素材</button>
+              <button type="button" class="sim-tab" data-sim-target="after" role="tab" aria-selected="false">一键处理后 · 批量成品</button>
+            </div>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-panel is-active" data-sim-panel="before">
+              <div class="sim-be-before">
+                <div class="sim-be-posters">
+                  <div class="sim-poster-card">
+                    <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                    <span class="sim-poster-name">活动海报_01.png</span>
+                  </div>
+                  <div class="sim-poster-card">
+                    <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                    <span class="sim-poster-name">活动海报_02.png</span>
+                  </div>
+                  <div class="sim-poster-card">
+                    <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                    <span class="sim-poster-name">活动海报_03.png</span>
+                  </div>
+                </div>
+                <div class="sim-floating-layer">
+                  <div class="sim-qr-badge"><span></span><span></span><span></span><span></span></div>
+                  <div class="sim-layer-title">独立透明图层：二维码.png</div>
+                  <div class="sim-layer-sub">游离未定位 · 需批量叠加到 156 张底图</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-panel" data-sim-panel="after">
+              <div class="sim-be-posters">
+                <div class="sim-poster-card">
+                  <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                  <div class="sim-guide-v"></div>
+                  <div class="sim-guide-h"></div>
+                  <div class="sim-qr-snapped"><span></span><span></span><span></span><span></span></div>
+                  <span class="sim-poster-name">活动海报_01.png</span>
+                </div>
+                <div class="sim-poster-card">
+                  <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                  <div class="sim-guide-v"></div>
+                  <div class="sim-guide-h"></div>
+                  <div class="sim-qr-snapped"><span></span><span></span><span></span><span></span></div>
+                  <span class="sim-poster-name">活动海报_02.png</span>
+                </div>
+                <div class="sim-poster-card">
+                  <div class="sim-poster-lines"><span class="sim-poster-bar1"></span><span class="sim-poster-bar2"></span></div>
+                  <div class="sim-guide-v"></div>
+                  <div class="sim-guide-h"></div>
+                  <div class="sim-qr-snapped"><span></span><span></span><span></span><span></span></div>
+                  <span class="sim-poster-name">活动海报_03.png</span>
+                </div>
+              </div>
+              <div class="sim-progress-wrap">
+                <div class="sim-progress-meta">
+                  <span>翡翠绿参考线磁吸对齐右下角 · 已导出</span>
+                  <span>156 / 156 张批量合成</span>
+                </div>
+                <div class="sim-progress-track">
+                  <div class="sim-progress-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 使用场景模块 -->
       <section class="section-block" aria-labelledby="scenes-heading">
         <h2 class="block-title" id="scenes-heading">常见使用场景</h2>
@@ -914,6 +1285,22 @@
           if (e.key === "Escape") setOpen(false);
         });
       }
+
+      const simTabs = document.querySelectorAll(".sim-tab");
+      const simPanels = document.querySelectorAll(".sim-panel");
+      simTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.simTarget;
+          simTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          simPanels.forEach((p) => {
+            p.classList.toggle("is-active", p.dataset.simPanel === target);
+          });
+        });
+      });
 
       const fallbackUrl = "https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe";
       fetch("https://api.github.com/repos/Bluen01/BatchElement/releases/latest", {

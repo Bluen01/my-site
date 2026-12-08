@@ -73,7 +73,7 @@
   const STYLE_TEXT = `
     .nav-search-wrap {
       position: relative;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: flex-end;
       height: 36px;
@@ -88,7 +88,7 @@
       display: inline-flex;
       align-items: center;
       overflow: hidden;
-      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
     }
     .nav-search-pill:hover {
       border-color: #10B981;
@@ -165,23 +165,31 @@
 
     .nav-search-dropdown {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 6px);
       right: 0;
-      width: 280px;
+      width: 264px;
       max-width: calc(100vw - 24px);
       background-color: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 14px;
-      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
       padding: 8px;
-      z-index: 120;
-      display: none;
+      z-index: 80;
+      display: flex;
       flex-direction: column;
       gap: 3px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
       font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     .nav-search-wrap.is-open .nav-search-dropdown {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
     }
     .nav-search-dd-label {
       font-size: 11px;
@@ -329,14 +337,8 @@
 
     clearBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (input.value.trim()) {
-        input.value = "";
-        activeIdx = 0;
-        renderDropdown();
-        input.focus();
-      } else {
-        closeSearch();
-      }
+      input.value = "";
+      closeSearch();
     });
 
     input.addEventListener("focus", () => {

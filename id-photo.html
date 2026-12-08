@@ -299,6 +299,8 @@
       touch-action: none;
     }
     .preview-stage.is-eyedropper { cursor: crosshair; }
+    .preview-stage.is-panning,
+    .preview-stage.is-panning .crop-box-wrap { cursor: grabbing !important; }
 
     .view-transform-layer {
       display: flex; align-items: center; justify-content: center;
@@ -319,7 +321,37 @@
       justify-content: center;
     }
     .crop-box-wrap:active { cursor: grabbing; }
+    .crop-box-wrap.is-transparent-bg {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
+        linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
     .preview-stage.is-eyedropper .crop-box-wrap { cursor: crosshair; }
+    .swatch-checker {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #CBD5E1 25%, transparent 25%),
+        linear-gradient(-45deg, #CBD5E1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #CBD5E1 75%),
+        linear-gradient(-45deg, transparent 75%, #CBD5E1 75%);
+      background-size: 6px 6px;
+      background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+    }
+    .btn-eyedropper-pick {
+      appearance: none; width: 100%; border: 1px solid #CBD5E1; background-color: #F8FAFC; color: var(--text-primary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: all 0.18s ease;
+    }
+    .btn-eyedropper-pick:hover { border-color: #10B981; background-color: rgba(16, 185, 129, 0.06); color: #059669; }
+    .btn-eyedropper-pick.is-active { background-color: #10B981; border-color: #10B981; color: #FFFFFF; }
+    .fmt-label-disabled { opacity: 0.48; cursor: not-allowed !important; }
+    .transparent-fmt-hint { display: none; font-size: 12px; font-weight: 500; color: #059669; }
+    .transparent-fmt-hint.is-visible { display: inline; }
 
     #photoCanvas { width: 100%; height: 100%; display: block; object-fit: contain; }
     .guide-overlay { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
@@ -518,6 +550,7 @@
                 <button type="button" class="color-pill" data-bg="#D9383A"><span class="swatch" style="background:#D9383A;"></span>证件红</button>
                 <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白底</button>
                 <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>浅灰底</button>
+                <button type="button" class="color-pill" data-bg="transparent"><span class="swatch swatch-checker"></span>透明背景</button>
                 <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义颜色</button>
               </div>
 
@@ -550,9 +583,9 @@
                       <path d="M3 21v-3l9-9"></path>
                       <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
                     </svg>
-                    <span>边缘杂色净化（去蓝边 / 吸管）</span>
+                    <span>边缘杂色净化（吸管去杂色）</span>
                   </span>
-                  <span class="despill-status-pill is-on" id="despillActiveBadge"><span class="despill-dot"></span>已启用</span>
+                  <span class="despill-status-pill" id="despillActiveBadge"><span class="despill-dot"></span>已启用</span>
                 </button>
               </div>
             </div>
@@ -582,34 +615,36 @@
             </div>
           </div>
 
-          <!-- 独立悬浮小窗 2：边缘杂色净化（非遮挡式，绝不挡住右侧预览） -->
+          <!-- 独立悬浮小窗 2：边缘杂色净化（仅保留吸管取色模式，非遮挡式） -->
           <div class="floating-popover" id="despillPopover" role="dialog" aria-label="边缘杂色净化精修">
             <div class="pop-head">
-              <span class="pop-title">边缘杂色净化（肤色保护已开启）</span>
+              <span class="pop-title">边缘杂色净化（肤色与主体保护）</span>
               <button type="button" class="pop-close" id="closeDespillPopBtn" aria-label="关闭">&times;</button>
             </div>
 
-            <div class="pill-grid" id="despillModeGroup">
-              <button type="button" class="opt-pill is-active" data-dmode="blue">压低蓝色/青色边</button>
-              <button type="button" class="opt-pill" data-dmode="red">压低红色/品红边</button>
-              <button type="button" class="opt-pill" data-dmode="eyedropper" id="eyedropperModeBtn">吸管吸取杂色</button>
-            </div>
+            <button type="button" class="btn-eyedropper-pick" id="eyedropperPickBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m2 22 1-1h3l9-9"></path>
+                <path d="M3 21v-3l9-9"></path>
+                <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
+              </svg>
+              <span>吸取边缘残留色</span>
+            </button>
 
-            <div class="eyedropper-sample-bar" id="eyedropperSampleBar">
+            <div class="eyedropper-sample-bar is-visible" id="eyedropperSampleBar">
               <span style="display:inline-flex;align-items:center;gap:6px;">
                 <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
-                <span id="despillColorLabel">请在右侧画布边缘点击吸取残留杂色</span>
+                <span id="despillColorLabel">点击上方按钮，在右侧画布边缘吸取杂色</span>
               </span>
-              <button type="button" class="btn-reset-sm" id="eyedropperRepickBtn">重新吸取</button>
             </div>
 
             <div class="slider-row" style="margin-bottom:0;">
-              <div class="slider-head"><span>边缘作用范围（仅轮廓外圈）</span><span id="edgeRadiusLabel">4 px</span></div>
+              <div class="slider-head"><span>边缘作用范围</span><span id="edgeRadiusLabel">4 px</span></div>
               <input type="range" class="range-input" id="edgeRadiusRange" min="1" max="12" step="1" value="4" />
             </div>
 
             <div class="slider-row" style="margin-bottom:0;">
-              <div class="slider-head"><span>杂色去饱和度（转中性灰黑）</span><span id="despillLabel">65%</span></div>
+              <div class="slider-head"><span>净化强度</span><span id="despillLabel">65%</span></div>
               <input type="range" class="range-input" id="despillRange" min="0" max="100" step="1" value="65" />
             </div>
 
@@ -655,7 +690,7 @@
             </div>
 
             <div class="stage-foot">
-              <span>滚轮放大 100%~400% 检查边缘 · 空格+拖拽平移</span>
+              <span>左键拖拽移动人像 · 按住鼠标中键平移画布 · 滚轮放大 100%~400%</span>
               <label class="toggle-guide">
                 <input type="checkbox" id="guideToggle" checked />
                 <span>人像辅助线</span>
@@ -676,10 +711,11 @@
             </div>
 
             <div class="format-row">
-              <div style="display:flex;align-items:center;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <span>单张格式：</span>
-                <label style="cursor:pointer;"><input type="radio" name="outFmt" value="jpeg" checked /> JPG</label>
-                <label style="cursor:pointer;"><input type="radio" name="outFmt" value="png" /> PNG</label>
+                <label id="jpgFormatLabel" style="cursor:pointer;"><input type="radio" name="outFmt" id="fmtJpgRadio" value="jpeg" checked /> JPG</label>
+                <label style="cursor:pointer;"><input type="radio" name="outFmt" id="fmtPngRadio" value="png" /> PNG</label>
+                <span class="transparent-fmt-hint" id="transparentFmtHint">透明背景自动保存为透明 PNG</span>
               </div>
               <a class="link-helper" href="./image-compress-pdf.html">需要限制 200KB 以内？前往图片压缩工具 &rarr;</a>
             </div>
@@ -731,7 +767,6 @@
         viewX: 0,
         viewY: 0,
         dragMode: "crop",
-        despillMode: "blue", // 'blue' | 'red' | 'eyedropper'
         despillEdgePx: 4,
         despillStrength: 65,
         despillColor: null,
@@ -790,9 +825,7 @@
       const despillActiveBadge = document.getElementById("despillActiveBadge");
       const despillPopover = document.getElementById("despillPopover");
       const closeDespillPopBtn = document.getElementById("closeDespillPopBtn");
-      const despillModeGroup = document.getElementById("despillModeGroup");
-      const eyedropperSampleBar = document.getElementById("eyedropperSampleBar");
-      const eyedropperRepickBtn = document.getElementById("eyedropperRepickBtn");
+      const eyedropperPickBtn = document.getElementById("eyedropperPickBtn");
       const eyedropperLoupe = document.getElementById("eyedropperLoupe");
       const despillSwatch = document.getElementById("despillSwatch");
       const despillColorLabel = document.getElementById("despillColorLabel");
@@ -802,6 +835,10 @@
       const despillLabel = document.getElementById("despillLabel");
       const despillDefaultBtn = document.getElementById("despillDefaultBtn");
       const despillDoneBtn = document.getElementById("despillDoneBtn");
+      const jpgFormatLabel = document.getElementById("jpgFormatLabel");
+      const fmtJpgRadio = document.getElementById("fmtJpgRadio");
+      const fmtPngRadio = document.getElementById("fmtPngRadio");
+      const transparentFmtHint = document.getElementById("transparentFmtHint");
 
       function setStatus(mode, text) {
         if (!segStatus || !segStatusText) return;
@@ -936,16 +973,36 @@
       closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
       drawSvPalette();
 
-      // 边缘杂色净化悬浮窗控制
+      // 边缘杂色净化悬浮窗控制（仅保留吸管吸取杂色）
       function updateDespillBadge() {
-        const active = state.despillStrength > 0 && (state.despillMode !== "eyedropper" || Boolean(state.despillColor));
+        const active = state.despillStrength > 0 && Boolean(state.despillColor);
         despillActiveBadge.classList.toggle("is-on", active);
       }
 
       function setEyedropperActive(on) {
         state.eyedropperActive = on;
         previewStage.classList.toggle("is-eyedropper", on);
+        eyedropperPickBtn.classList.toggle("is-active", on);
+        if (on) {
+          despillColorLabel.textContent = "请在右侧画布边缘点击吸取残留杂色";
+        } else if (!state.despillColor) {
+          despillColorLabel.textContent = "点击上方按钮，在右侧画布边缘吸取杂色";
+        }
         if (!on) eyedropperLoupe.classList.remove("is-visible");
+      }
+
+      function syncFormatWithBackground() {
+        const isTransparent = state.bg === "transparent";
+        if (isTransparent) {
+          fmtPngRadio.checked = true;
+          fmtJpgRadio.disabled = true;
+          jpgFormatLabel.classList.add("fmt-label-disabled");
+          transparentFmtHint.classList.add("is-visible");
+        } else {
+          fmtJpgRadio.disabled = false;
+          jpgFormatLabel.classList.remove("fmt-label-disabled");
+          transparentFmtHint.classList.remove("is-visible");
+        }
       }
 
       despillPopoverBtn.addEventListener("click", (e) => {
@@ -964,25 +1021,8 @@
         despillPopover.classList.remove("is-open");
       });
 
-      despillModeGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if (!btn) return;
-        despillModeGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
-        state.despillMode = btn.dataset.dmode;
-        if (state.despillMode === "eyedropper") {
-          eyedropperSampleBar.classList.add("is-visible");
-          setEyedropperActive(true);
-        } else {
-          eyedropperSampleBar.classList.remove("is-visible");
-          setEyedropperActive(false);
-        }
-        updateDespillBadge();
-        buildProcessedImage();
-        renderCanvas();
-      });
-
-      eyedropperRepickBtn.addEventListener("click", () => {
-        setEyedropperActive(true);
+      eyedropperPickBtn.addEventListener("click", () => {
+        setEyedropperActive(!state.eyedropperActive);
       });
 
       edgeRadiusRange.addEventListener("input", () => {
@@ -1001,7 +1041,6 @@
       });
 
       despillDefaultBtn.addEventListener("click", () => {
-        state.despillMode = "blue";
         state.despillEdgePx = 4;
         state.despillStrength = 65;
         state.despillColor = null;
@@ -1010,10 +1049,7 @@
         despillRange.value = "65";
         despillLabel.textContent = "65%";
         despillSwatch.style.background = "transparent";
-        despillColorLabel.textContent = "请在右侧画布边缘点击吸取残留杂色";
-        eyedropperSampleBar.classList.remove("is-visible");
         setEyedropperActive(false);
-        despillModeGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b.dataset.dmode === "blue"));
         updateDespillBadge();
         buildProcessedImage();
         renderCanvas();
@@ -1273,14 +1309,15 @@
         let alpha = morphAlpha(state.rawAlpha, sw, sh, state.shrink);
         alpha = blurAlpha(alpha, sw, sh, state.feather);
 
-        const useDespill = state.despillStrength > 0 && (state.despillMode !== "eyedropper" || Boolean(state.despillColor));
+        const useDespill = state.despillStrength > 0 && Boolean(state.despillColor);
         let edgeDilated = null, edgeEroded = null;
         if (useDespill) {
           edgeDilated = morphAlpha(alpha, sw, sh, state.despillEdgePx);
           edgeEroded = morphAlpha(alpha, sw, sh, -state.despillEdgePx);
         }
 
-        const [tr, tg, tb] = hexToRgb(state.bg);
+        const isTransparent = state.bg === "transparent";
+        const [tr, tg, tb] = isTransparent ? [0, 0, 0] : hexToRgb(state.bg);
         const despillStr = state.despillStrength / 100;
         const [er, eg, eb] = state.despillColor || [0, 0, 0];
 
@@ -1289,13 +1326,17 @@
           const a = alpha[i];
 
           if (a <= 0.01) {
-            out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
+            if (isTransparent) {
+              out[i4] = 0; out[i4 + 1] = 0; out[i4 + 2] = 0; out[i4 + 3] = 0;
+            } else {
+              out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
+            }
             continue;
           }
 
           let r = pix[i4], g = pix[i4 + 1], b = pix[i4 + 2];
 
-          // 仅在最外圈指定像素宽度的边缘环内生效，核心内部权重严格为 0
+          // 仅在最外圈指定像素宽度的边缘环内生效，面部五官与主体衣物内部权重严格为 0
           const isEdgeRing = useDespill && ((edgeDilated[i] - edgeEroded[i]) > 0.06 || (a > 0.02 && a < 0.98)) && edgeEroded[i] < 0.96;
 
           if (a >= 0.99 && !isEdgeRing) {
@@ -1303,43 +1344,33 @@
             continue;
           }
 
-          if (isEdgeRing) {
+          if (isEdgeRing && state.despillColor) {
             const [hue, sat, lum] = rgbToHsl(r, g, b);
             // 内置肤色保护：排除暖调肤色色相区间 (Hue 5° ~ 45°)
             const isSkin = hue >= 5 && hue <= 45 && sat > 0.12;
             if (!isSkin && sat > 0.06) {
-              let matchWeight = 0;
-              if (state.despillMode === "blue") {
-                if (hue >= 165 && hue <= 270) {
-                  // 越接近标准青/蓝，匹配权重越高
-                  const distCenter = Math.abs(hue - 215) / 55;
-                  matchWeight = Math.max(0.25, 1 - distCenter * 0.65);
-                }
-              } else if (state.despillMode === "red") {
-                if (hue < 5 || hue >= 320) {
-                  matchWeight = 0.95;
-                }
-              } else if (state.despillMode === "eyedropper" && state.despillColor) {
-                const dist = Math.hypot(r - er, g - eg, b - eb);
-                if (dist < 115) {
-                  matchWeight = 1 - dist / 115;
-                }
-              }
-
-              if (matchWeight > 0) {
+              const dist = Math.hypot(r - er, g - eg, b - eb);
+              if (dist < 115) {
+                const matchWeight = 1 - dist / 115;
                 const drop = despillStr * matchWeight;
                 const newSat = sat * (1 - drop);
-                // 压低边缘光晕亮度使其自然转化为中性灰或深黑
                 const newLum = lum * (1 - drop * 0.22);
                 [r, g, b] = hslToRgb(hue, newSat, newLum);
               }
             }
           }
 
-          out[i4] = Math.round(r * a + tr * (1 - a));
-          out[i4 + 1] = Math.round(g * a + tg * (1 - a));
-          out[i4 + 2] = Math.round(b * a + tb * (1 - a));
-          out[i4 + 3] = 255;
+          if (isTransparent) {
+            out[i4] = Math.round(r);
+            out[i4 + 1] = Math.round(g);
+            out[i4 + 2] = Math.round(b);
+            out[i4 + 3] = Math.round(a * 255);
+          } else {
+            out[i4] = Math.round(r * a + tr * (1 - a));
+            out[i4 + 1] = Math.round(g * a + tg * (1 - a));
+            out[i4 + 2] = Math.round(b * a + tb * (1 - a));
+            out[i4 + 3] = 255;
+          }
         }
 
         octx.putImageData(outImg, 0, 0);
@@ -1352,9 +1383,15 @@
         specBadge.textContent = `${state.w} × ${state.h} px`;
         updateCropBoxAspect();
 
-        const fillCol = state.bg === "original" ? "#F1F5F9" : state.bg;
-        ctx.fillStyle = fillCol;
-        ctx.fillRect(0, 0, state.w, state.h);
+        const isTransparent = state.bg === "transparent";
+        cropBoxWrap.classList.toggle("is-transparent-bg", isTransparent);
+        ctx.clearRect(0, 0, state.w, state.h);
+
+        if (!isTransparent) {
+          const fillCol = state.bg === "original" ? "#F1F5F9" : state.bg;
+          ctx.fillStyle = fillCol;
+          ctx.fillRect(0, 0, state.w, state.h);
+        }
 
         if (!state.processedCanvas) {
           ctx.fillStyle = "#64748B";
@@ -1408,6 +1445,7 @@
           customColorPopover.classList.remove("is-open");
           state.bg = btn.dataset.bg;
         }
+        syncFormatWithBackground();
         await prepareSegmentationIfNeeded();
         buildProcessedImage();
         renderCanvas();
@@ -1498,16 +1536,49 @@
       window.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "INPUT") spaceDown = true; });
       window.addEventListener("keyup", (e) => { if (e.code === "Space") spaceDown = false; });
 
+      previewStage.addEventListener("mousedown", (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
+      previewStage.addEventListener("auxclick", (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
       previewStage.addEventListener("wheel", (e) => {
         e.preventDefault();
-        const next = Math.min(4.0, Math.max(1.0, state.viewZoom + (e.deltaY < 0 ? 0.2 : -0.2)));
-        state.viewZoom = Number(next.toFixed(2));
-        if (state.viewZoom <= 1.0) { state.viewX = 0; state.viewY = 0; }
+        const rect = previewStage.getBoundingClientRect();
+        const mx = e.clientX - (rect.left + rect.width / 2);
+        const my = e.clientY - (rect.top + rect.height / 2);
+        const oldZoom = state.viewZoom;
+        const nextZoom = Number(Math.min(4.0, Math.max(1.0, oldZoom + (e.deltaY < 0 ? 0.2 : -0.2))).toFixed(2));
+        if (nextZoom <= 1.0) {
+          state.viewZoom = 1.0;
+          state.viewX = 0;
+          state.viewY = 0;
+        } else if (nextZoom !== oldZoom) {
+          const px = (mx - state.viewX) / oldZoom;
+          const py = (my - state.viewY) / oldZoom;
+          state.viewZoom = nextZoom;
+          state.viewX = mx - px * nextZoom;
+          state.viewY = my - py * nextZoom;
+        }
         updateViewTransform();
       }, { passive: false });
 
       let dragging = false, lastX = 0, lastY = 0, activePanMode = "crop";
       previewStage.addEventListener("pointerdown", (e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          activePanMode = "view";
+          previewStage.classList.add("is-panning");
+          previewStage.setPointerCapture(e.pointerId);
+          return;
+        }
+        if (e.button !== 0) return;
+
         if (state.eyedropperActive) {
           const rgb = sampleCanvasPixelAt(e.clientX, e.clientY);
           if (rgb) {
@@ -1525,7 +1596,7 @@
         dragging = true;
         lastX = e.clientX;
         lastY = e.clientY;
-        activePanMode = (spaceDown || state.dragMode === "view") ? "view" : "crop";
+        activePanMode = (e.pointerType === "touch" && (spaceDown || state.dragMode === "view")) ? "view" : "crop";
         previewStage.setPointerCapture(e.pointerId);
       });
 
@@ -1549,7 +1620,12 @@
         }
       });
 
-      previewStage.addEventListener("pointerup", () => { dragging = false; });
+      function endStageDrag() {
+        dragging = false;
+        previewStage.classList.remove("is-panning");
+      }
+      previewStage.addEventListener("pointerup", endStageDrag);
+      previewStage.addEventListener("pointercancel", endStageDrag);
 
       exportSingleBtn.addEventListener("click", () => {
         renderCanvas();
@@ -1615,6 +1691,7 @@
       });
 
       window.addEventListener("resize", updateCropBoxAspect);
+      syncFormatWithBackground();
       updateDespillBadge();
       renderCanvas();
       updateViewTransform();

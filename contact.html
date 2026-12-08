@@ -370,6 +370,122 @@
       outline-offset: 2px;
     }
 
+    /* 涉及工具联动多选区 */
+    .tools-selector-group {
+      overflow: hidden;
+      max-height: 760px;
+      opacity: 1;
+      transition: max-height 0.26s ease, opacity 0.2s ease, margin-bottom 0.26s ease;
+    }
+
+    .tools-selector-group.is-collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      pointer-events: none;
+    }
+
+    .tools-status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tools-status-text {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .tools-status-text.is-selected {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .tools-clear-btn {
+      display: none;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tools-clear-btn.is-visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tools-clear-btn:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+
+    .tools-picker-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tools-picker-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tools-picker-heading {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748B;
+      letter-spacing: 0.02em;
+    }
+
+    .tools-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-select-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-select-pill:hover {
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    .tool-select-pill.is-selected {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #047857;
+      font-weight: 500;
+    }
+
     /* 输入框 */
     .textarea-wrap {
       position: relative;
@@ -721,6 +837,15 @@
         text-align: center;
         justify-content: center;
       }
+
+      .tools-pill-list {
+        gap: 8px;
+      }
+
+      .tool-select-pill {
+        padding: 6px 11px;
+        font-size: 12px;
+      }
     }
   
     /* 支持 ▾ 单列紧凑下拉菜单 */
@@ -952,6 +1077,48 @@
             </div>
           </div>
 
+          <!-- 涉及工具（仅工具建议 / Bug 反馈显示） -->
+          <div class="form-group tools-selector-group" id="toolsSelectorGroup">
+            <div class="form-label">
+              <span>涉及工具</span>
+              <span class="tools-status-wrap">
+                <span class="tools-status-text" id="toolsStatusText">可多选，不选则代表全站通用</span>
+                <button type="button" class="tools-clear-btn" id="toolsClearBtn">清空</button>
+              </span>
+            </div>
+            <div class="tools-picker-box" id="toolsPickerBox">
+              <div class="tools-picker-section">
+                <div class="tools-picker-heading">网页端工具</div>
+                <div class="tools-pill-list" id="webToolPills">
+                  <button type="button" class="tool-select-pill" data-tool-name="视频转 GIF 动图生成器" aria-pressed="false">视频转 GIF 动图生成器</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="图片 / GIF 压缩 &amp; 转 PDF" aria-pressed="false">图片 / GIF 压缩 &amp; 转 PDF</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="朋友圈九宫格 &amp; 创意抠图" aria-pressed="false">朋友圈九宫格 &amp; 创意抠图</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="文字图文 / 壁纸生成器" aria-pressed="false">文字图文 / 壁纸生成器</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="证件照抠图/换背景" aria-pressed="false">证件照抠图/换背景</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="证件全屏水印 / 印章" aria-pressed="false">证件全屏水印 / 印章</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="微信名单清洗转表格 &amp; 公示海报" aria-pressed="false">微信名单清洗转表格 &amp; 公示海报</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="大屏随机点名 &amp; 限时倒计时" aria-pressed="false">大屏随机点名 &amp; 限时倒计时</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="高清二维码 &amp; Wi-Fi 码" aria-pressed="false">高清二维码 &amp; Wi-Fi 码</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="沉浸白噪音 &amp; 专注声景" aria-pressed="false">沉浸白噪音 &amp; 专注声景</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="长图拼接 &amp; 电影台词拼图" aria-pressed="false">长图拼接 &amp; 电影台词拼图</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="截图隐私打码 &amp; 照片定位抹除" aria-pressed="false">截图隐私打码 &amp; 照片定位抹除</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="PDF 合并、拆分与页面重排" aria-pressed="false">PDF 合并、拆分与页面重排</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="本地音频剪辑 &amp; 视频背景音提取" aria-pressed="false">本地音频剪辑 &amp; 视频背景音提取</button>
+                </div>
+              </div>
+              <div class="tools-picker-section">
+                <div class="tools-picker-heading">桌面端工具</div>
+                <div class="tools-pill-list" id="desktopToolPills">
+                  <button type="button" class="tool-select-pill" data-tool-name="思维导图工作台" aria-pressed="false">思维导图工作台</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="IdleMeter · 摸鱼小工具" aria-pressed="false">IdleMeter · 摸鱼小工具</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="图片批量添加元素" aria-pressed="false">图片批量添加元素</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="图片批量填字工具" aria-pressed="false">图片批量填字工具</button>
+                  <button type="button" class="tool-select-pill" data-tool-name="屏幕自动点击工具" aria-pressed="false">屏幕自动点击工具</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- 留言正文 -->
           <div class="form-group">
             <label class="form-label" for="contentInput">
@@ -1076,12 +1243,111 @@
     const websiteInput = document.getElementById("websiteInput");
     const submitBtn = document.getElementById("submitBtn");
 
+    // 涉及工具联动多选逻辑
+    const TOOL_CATEGORIES = new Set(["工具建议", "Bug 反馈"]);
+    const toolsSelectorGroup = document.getElementById("toolsSelectorGroup");
+    const toolsStatusText = document.getElementById("toolsStatusText");
+    const toolsClearBtn = document.getElementById("toolsClearBtn");
+    const toolPillBtns = [...document.querySelectorAll(".tool-select-pill")];
+    const categoryRadios = [...form.querySelectorAll('input[name="category"]')];
+    const selectedTools = new Set();
+
+    function getCurrentCategory() {
+      const checked = form.querySelector('input[name="category"]:checked');
+      return checked ? checked.value : "工具建议";
+    }
+
+    function getSelectedToolsList() {
+      if (!TOOL_CATEGORIES.has(getCurrentCategory())) return [];
+      return toolPillBtns
+        .map((btn) => btn.dataset.toolName)
+        .filter((name) => selectedTools.has(name));
+    }
+
+    function syncToolsUI() {
+      const count = selectedTools.size;
+      toolPillBtns.forEach((btn) => {
+        const active = selectedTools.has(btn.dataset.toolName);
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (count > 0) {
+        toolsStatusText.textContent = `已选 ${count} 个`;
+        toolsStatusText.classList.add("is-selected");
+        toolsClearBtn.classList.add("is-visible");
+      } else {
+        toolsStatusText.textContent = "可多选，不选则代表全站通用";
+        toolsStatusText.classList.remove("is-selected");
+        toolsClearBtn.classList.remove("is-visible");
+      }
+    }
+
+    function syncToolsVisibility() {
+      const visible = TOOL_CATEGORIES.has(getCurrentCategory());
+      toolsSelectorGroup.classList.toggle("is-collapsed", !visible);
+      toolsSelectorGroup.setAttribute("aria-hidden", visible ? "false" : "true");
+    }
+
+    toolPillBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.toolName;
+        if (!name) return;
+        if (selectedTools.has(name)) {
+          selectedTools.delete(name);
+        } else {
+          selectedTools.add(name);
+        }
+        syncToolsUI();
+      });
+    });
+
+    toolsClearBtn.addEventListener("click", () => {
+      selectedTools.clear();
+      syncToolsUI();
+    });
+
+    categoryRadios.forEach((radio) => {
+      radio.addEventListener("change", syncToolsVisibility);
+    });
+
+    // 支持 URL 参数预选（如 contact.html?tool=视频转 GIF 动图生成器）
+    (function applyUrlToolPreselect() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawTool = params.get("tool");
+        if (!rawTool) return;
+        const targets = rawTool
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        let matchedAny = false;
+        targets.forEach((target) => {
+          const hit = toolPillBtns.find(
+            (btn) =>
+              btn.dataset.toolName === target ||
+              btn.dataset.toolName.toLowerCase() === target.toLowerCase()
+          );
+          if (hit) {
+            selectedTools.add(hit.dataset.toolName);
+            matchedAny = true;
+          }
+        });
+        if (matchedAny) {
+          const suggestRadio = form.querySelector('input[name="category"][value="工具建议"]');
+          if (suggestRadio) suggestRadio.checked = true;
+        }
+      } catch {}
+    })();
+
+    syncToolsVisibility();
+    syncToolsUI();
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearStatus();
 
-      const categoryEl = form.querySelector('input[name="category"]:checked');
-      const category = categoryEl ? categoryEl.value : "工具建议";
+      const category = getCurrentCategory();
+      const tools = getSelectedToolsList();
       const content = contentInput.value.trim();
       const contact = contactInput.value.trim();
       const website = websiteInput.value;
@@ -1103,6 +1369,7 @@
           },
           body: JSON.stringify({
             category,
+            tools,
             content,
             contact,
             website
@@ -1118,6 +1385,9 @@
 
         if (response.status === 200 && data && data.ok === true) {
           form.reset();
+          selectedTools.clear();
+          syncToolsVisibility();
+          syncToolsUI();
           updateCharCount();
           showStatus("success", "留言已送达，感谢你的反馈");
         } else {

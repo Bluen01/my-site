@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大屏随机点名 &amp; 限时倒计时 - 纯本地免费在线工具</title>
+  <meta name="description" content="纯浏览器本地运行的大屏随机点名与课堂会议限时倒计时工具，支持不放回抽签、本地记忆名单、Web Audio 柔和提示音与一键沉浸全屏投屏。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --danger: #EF4444;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 20px 0 32px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 16px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    .workbench {
+      padding: 20px 24px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .left-panel { display: none; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .left-panel.is-active { display: flex; }
+
+    .ctrl-block { padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block.is-grow { flex: 1; display: flex; flex-direction: column; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    .name-textarea {
+      width: 100%; flex: 1; min-height: 220px; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background-color: #F8FAFC;
+      font-family: inherit; font-size: 13.5px; line-height: 1.6; color: var(--text-primary);
+      outline: none; resize: none;
+    }
+    .name-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .input-text {
+      width: 100%; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; color: var(--text-primary); outline: none;
+    }
+    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .rule-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rule-row:last-child { margin-bottom: 0; }
+    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    .custom-time-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .num-input {
+      width: 72px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-primary);
+      text-align: center; outline: none;
+    }
+    .num-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .switch-list { display: flex; flex-direction: column; gap: 8px; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 10px; background-color: #F8FAFC; border: 1px solid #E2E8F0;
+      font-size: 12.5px; font-weight: 600; color: var(--text-primary);
+    }
+    .em-switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+    .em-switch input { opacity: 0; width: 0; height: 0; }
+    .em-switch-track {
+      position: absolute; inset: 0; background-color: #CBD5E1; border-radius: 9999px; cursor: pointer; transition: background-color 0.18s ease;
+    }
+    .em-switch-track::before {
+      content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+      background-color: #FFFFFF; border-radius: 9999px; transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .em-switch input:checked + .em-switch-track { background-color: #10B981; }
+    .em-switch input:checked + .em-switch-track::before { transform: translateX(16px); }
+
+    /* 右侧大屏舞台（固定 390px 高度，支持沉浸全屏） */
+    .right-panel { display: none; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .right-panel.is-active { display: flex; }
+
+    .stage-card {
+      position: relative;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #F8FAFC;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stage-card:fullscreen {
+      height: 100vh; max-height: none; border-radius: 0; border: none; padding: 36px 48px;
+      background-color: #FFFFFF;
+    }
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .stage-badge {
+      font-size: 12.5px; font-weight: 600; color: #475569;
+      background-color: #FFFFFF; border: 1px solid #E2E8F0; padding: 4px 11px; border-radius: 9999px;
+    }
+    .btn-fullscreen {
+      appearance: none; border: 1px solid #CBD5E1; background-color: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+    }
+    .btn-fullscreen:hover { border-color: #10B981; color: #059669; }
+
+    .stage-center {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 0; padding: 10px 0;
+    }
+
+    /* 点名结果卡片网格 */
+    .picker-grid {
+      width: 100%; display: grid; gap: 12px; align-items: center; justify-content: center;
+    }
+    .picker-grid.cols-1 { grid-template-columns: minmax(0, 360px); }
+    .picker-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .picker-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .picker-grid.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .name-card {
+      background-color: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .picker-grid.cols-1 .name-card { font-size: 46px; padding: 34px 20px; }
+    .picker-grid.cols-2 .name-card { font-size: 34px; padding: 28px 14px; }
+    .picker-grid.cols-3 .name-card { font-size: 26px; padding: 22px 10px; }
+    .picker-grid.cols-5 .name-card { font-size: 22px; padding: 16px 10px; }
+    .stage-card:fullscreen .picker-grid.cols-1 .name-card { font-size: 86px; padding: 56px 32px; }
+    .stage-card:fullscreen .picker-grid.cols-2 .name-card { font-size: 62px; }
+    .stage-card:fullscreen .picker-grid.cols-3 .name-card { font-size: 46px; }
+    .stage-card:fullscreen .picker-grid.cols-5 .name-card { font-size: 38px; }
+
+    .name-card.is-winner {
+      border-color: #10B981;
+      box-shadow: 0 12px 30px -8px rgba(16, 185, 129, 0.34);
+      transform: scale(1.02);
+    }
+
+    /* 倒计时大屏展示 */
+    .timer-digits {
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      transition: color 0.2s ease;
+    }
+    .stage-card:fullscreen .timer-digits { font-size: 168px; }
+    .timer-digits.is-warning { color: var(--danger); }
+    .timer-state-text {
+      margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--text-muted); min-height: 20px;
+    }
+    .timer-state-text.is-warning { color: var(--danger); }
+    .timer-progress-track {
+      width: 100%; max-width: 440px; height: 8px; border-radius: 9999px;
+      background-color: #E2E8F0; overflow: hidden; margin-top: 18px;
+    }
+    .stage-card:fullscreen .timer-progress-track { max-width: 680px; height: 12px; }
+    .timer-progress-fill {
+      height: 100%; width: 100%; border-radius: 9999px; background-color: var(--emerald);
+      transition: width 0.25s linear, background-color 0.2s ease;
+    }
+    .timer-progress-fill.is-warning { background-color: var(--danger); }
+
+    .stage-hint-foot {
+      text-align: center; font-size: 12px; color: #94A3B8;
+    }
+
+    .bottom-controls { display: flex; flex-direction: column; gap: 8px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 10px; }
+    .btn-em {
+      appearance: none; width: 100%; height: 42px; border: none; border-radius: 9999px;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover { background-color: var(--emerald-hover); }
+    .btn-em.is-stop { background-color: #0F172A; }
+    .btn-em.is-stop:hover { background-color: #1E293B; }
+    .btn-outline {
+      appearance: none; width: 100%; height: 42px; border: 1px solid #CBD5E1; border-radius: 9999px;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+
+    .history-bar {
+      height: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-bar::-webkit-scrollbar { display: none; }
+
+    footer { margin-top: 40px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .stage-card { height: 340px; min-height: 340px; max-height: 340px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
+      .mode-header, .workbench { padding: 14px; }
+      .timer-digits { font-size: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./about.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地运行与记忆，名单数据仅保存在当前设备，绝不上传任何服务器</span>
+      </div>
+
+      <section class="tool-shell" aria-label="大屏随机点名与限时倒计时">
+        <div class="mode-header">
+          <h1 class="mode-title">大屏随机点名 &amp; 限时倒计时</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换工具模式">
+            <button type="button" class="mode-tab is-active" data-mode="picker" role="tab" aria-selected="true">大屏随机点名</button>
+            <button type="button" class="mode-tab" data-mode="timer" role="tab" aria-selected="false">限时倒计时</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区：模式一（大屏随机点名） -->
+          <div class="left-panel is-active" id="leftPicker">
+            <div class="ctrl-block is-grow">
+              <div class="ctrl-head">
+                <label class="ctrl-label" for="pickerNamesInput">1. 名单录入与管理（每行一人，自动本地保存）</label>
+                <div class="mini-actions">
+                  <button type="button" class="btn-ghost-sm" id="pickerFillBtn">填入示例</button>
+                  <button type="button" class="btn-ghost-sm" id="pickerClearBtn">清空</button>
+                </div>
+              </div>
+              <textarea class="name-textarea" id="pickerNamesInput" placeholder="每行输入一个姓名，例如：&#10;陈默&#10;林清远&#10;周予安"></textarea>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 抽取规则与人数</span>
+                <button type="button" class="btn-ghost-sm" id="pickerResetHistoryBtn">重置已点记录</button>
+              </div>
+              <div class="rule-row">
+                <div class="pill-group" id="pickerModeGroup">
+                  <button type="button" class="opt-pill is-active" data-pmode="noreplace">不放回抽取</button>
+                  <button type="button" class="opt-pill" data-pmode="replace">放回抽取</button>
+                </div>
+                <div class="pill-group" id="pickerCountGroup">
+                  <button type="button" class="opt-pill is-active" data-pcount="1">1人</button>
+                  <button type="button" class="opt-pill" data-pcount="2">2人</button>
+                  <button type="button" class="opt-pill" data-pcount="3">3人</button>
+                  <button type="button" class="opt-pill" data-pcount="5">5人</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 左侧控制区：模式二（限时倒计时） -->
+          <div class="left-panel" id="leftTimer">
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <label class="ctrl-label" for="timerTitleInput">1. 计时活动标题</label>
+              </div>
+              <input type="text" class="input-text" id="timerTitleInput" value="小组讨论与发言倒计时" placeholder="输入会议或课堂计时主题" />
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 时长快捷与自定义</span>
+              </div>
+              <div class="pill-group" id="timerPresetGroup">
+                <button type="button" class="opt-pill" data-sec="60">1分钟</button>
+                <button type="button" class="opt-pill" data-sec="180">3分钟</button>
+                <button type="button" class="opt-pill is-active" data-sec="300">5分钟</button>
+                <button type="button" class="opt-pill" data-sec="600">10分钟</button>
+                <button type="button" class="opt-pill" data-sec="900">15分钟</button>
+                <button type="button" class="opt-pill" data-sec="1800">30分钟</button>
+              </div>
+              <div class="custom-time-row">
+                <span style="font-size:12px;color:#64748B;">自定义时长：</span>
+                <input type="number" class="num-input" id="timerMinInput" min="0" max="99" value="5" aria-label="分钟" />
+                <span style="font-weight:700;color:#64748B;">:</span>
+                <input type="number" class="num-input" id="timerSecInput" min="0" max="59" value="0" aria-label="秒钟" />
+                <span style="font-size:12px;color:#64748B;">分 : 秒</span>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">3. 提醒方式</span>
+              </div>
+              <div class="switch-list">
+                <div class="switch-row">
+                  <span>结束提示音（浏览器本地合成三音阶）</span>
+                  <label class="em-switch">
+                    <input type="checkbox" id="timerSoundToggle" checked />
+                    <span class="em-switch-track"></span>
+                  </label>
+                </div>
+                <div class="switch-row">
+                  <span>最后 10 秒红色警示</span>
+                  <label class="em-switch">
+                    <input type="checkbox" id="timerWarnToggle" checked />
+                    <span class="em-switch-track"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧大屏舞台：模式一（大屏随机点名） -->
+          <div class="right-panel is-active" id="rightPicker">
+            <div class="stage-card" id="pickerStageCard">
+              <div class="stage-top">
+                <span class="stage-badge" id="pickerRemainBadge">剩余未点 15 / 总计 15 人</span>
+                <button type="button" class="btn-fullscreen" data-fs-target="pickerStageCard">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span>沉浸全屏</span>
+                </button>
+              </div>
+              <div class="stage-center">
+                <div class="picker-grid cols-1" id="pickerResultGrid">
+                  <div class="name-card">准备就绪</div>
+                </div>
+              </div>
+              <div class="stage-hint-foot">点击下方按钮或按「空格键」开始/定格点名</div>
+            </div>
+
+            <div class="bottom-controls">
+              <button type="button" class="btn-em" id="pickerToggleBtn">开始滚动</button>
+              <div class="history-bar" id="pickerHistoryBar">本轮已点：暂无记录</div>
+            </div>
+          </div>
+
+          <!-- 右侧大屏舞台：模式二（限时倒计时） -->
+          <div class="right-panel" id="rightTimer">
+            <div class="stage-card" id="timerStageCard">
+              <div class="stage-top">
+                <span class="stage-badge" id="timerStageTitle">小组讨论与发言倒计时</span>
+                <button type="button" class="btn-fullscreen" data-fs-target="timerStageCard">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span>沉浸全屏</span>
+                </button>
+              </div>
+              <div class="stage-center">
+                <div class="timer-digits" id="timerDigits">05:00</div>
+                <div class="timer-state-text" id="timerStateText">已就绪 · 按空格键开始</div>
+                <div class="timer-progress-track">
+                  <div class="timer-progress-fill" id="timerProgressFill" style="width:100%;"></div>
+                </div>
+              </div>
+              <div class="stage-hint-foot">支持投影全屏 · 最后 10 秒自动红色提示</div>
+            </div>
+
+            <div class="bottom-controls">
+              <div class="btn-row-2">
+                <button type="button" class="btn-em" id="timerToggleBtn">开始计时</button>
+                <button type="button" class="btn-outline" id="timerResetBtn">复位</button>
+              </div>
+              <div class="history-bar" style="justify-content:center;">提示：非输入状态下可直接按空格键控制开始与暂停</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "random_picker_names_v1";
+      const DEMO_NAMES = [
+        "陈默", "林清远", "周予安", "沈知行", "许嘉言",
+        "苏晚晴", "陆景深", "顾言希", "唐墨白", "宋星河",
+        "叶知秋", "程锦书", "温宁", "江北川", "白若溪"
+      ];
+
+      let currentMode = "picker";
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      const leftPicker = document.getElementById("leftPicker");
+      const leftTimer = document.getElementById("leftTimer");
+      const rightPicker = document.getElementById("rightPicker");
+      const rightTimer = document.getElementById("rightTimer");
+
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentMode = tab.dataset.mode;
+          modeTabs.forEach((t) => {
+            const on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          leftPicker.classList.toggle("is-active", currentMode === "picker");
+          rightPicker.classList.toggle("is-active", currentMode === "picker");
+          leftTimer.classList.toggle("is-active", currentMode === "timer");
+          rightTimer.classList.toggle("is-active", currentMode === "timer");
+        });
+      });
+
+      // 全屏控制
+      document.querySelectorAll("[data-fs-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.fsTarget);
+          if (!target) return;
+          if (document.fullscreenElement === target) {
+            document.exitFullscreen();
+          } else if (target.requestFullscreen) {
+            target.requestFullscreen();
+          }
+        });
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        document.querySelectorAll("[data-fs-target]").forEach((btn) => {
+          const target = document.getElementById(btn.dataset.fsTarget);
+          const isFs = document.fullscreenElement === target;
+          const span = btn.querySelector("span");
+          if (span) span.textContent = isFs ? "退出全屏" : "沉浸全屏";
+        });
+      });
+
+      // 模式一：大屏随机点名
+      const pickerNamesInput = document.getElementById("pickerNamesInput");
+      const pickerRemainBadge = document.getElementById("pickerRemainBadge");
+      const pickerResultGrid = document.getElementById("pickerResultGrid");
+      const pickerToggleBtn = document.getElementById("pickerToggleBtn");
+      const pickerHistoryBar = document.getElementById("pickerHistoryBar");
+
+      const pickerState = {
+        mode: "noreplace",
+        count: 1,
+        pickedSet: new Set(),
+        history: [],
+        rolling: false,
+        rollTimer: 0
+      };
+
+      function getAllNames() {
+        return pickerNamesInput.value
+          .replace(/\r/g, "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function getPool() {
+        const all = getAllNames();
+        if (pickerState.mode === "replace") return all;
+        return all.filter((n) => !pickerState.pickedSet.has(n));
+      }
+
+      function updatePickerStats() {
+        const all = getAllNames();
+        const pool = getPool();
+        pickerRemainBadge.textContent = pickerState.mode === "noreplace"
+          ? `剩余未点 ${pool.length} / 总计 ${all.length} 人`
+          : `放回模式 · 总计 ${all.length} 人`;
+        pickerHistoryBar.textContent = pickerState.history.length
+          ? `本轮已点：${pickerState.history.join("、")}`
+          : "本轮已点：暂无记录";
+      }
+
+      function renderResultCards(names, isWinner = false) {
+        const len = names.length;
+        pickerResultGrid.className = `picker-grid cols-${len === 5 ? 5 : (len === 3 ? 3 : (len === 2 ? 2 : 1))}`;
+        pickerResultGrid.innerHTML = names.map((n) => `
+          <div class="name-card${isWinner ? " is-winner" : ""}">${String(n).replace(/[<>&"]/g, "")}</div>
+        `).join("");
+      }
+
+      function sampleDistinct(pool, k) {
+        const copy = pool.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.min(k, copy.length));
+      }
+
+      function startRoll() {
+        const pool = getPool();
+        if (!pool.length) {
+          renderResultCards(["名单已全部点完"], false);
+          return;
+        }
+        pickerState.rolling = true;
+        pickerToggleBtn.textContent = "停止定格";
+        pickerToggleBtn.classList.add("is-stop");
+        const pickN = Math.min(pickerState.count, pool.length);
+        pickerState.rollTimer = setInterval(() => {
+          renderResultCards(sampleDistinct(pool, pickN), false);
+        }, 55);
+      }
+
+      function stopRoll() {
+        if (!pickerState.rolling) return;
+        clearInterval(pickerState.rollTimer);
+        pickerState.rolling = false;
+        pickerToggleBtn.textContent = "开始滚动";
+        pickerToggleBtn.classList.remove("is-stop");
+
+        const pool = getPool();
+        const pickN = Math.min(pickerState.count, pool.length);
+        const winners = sampleDistinct(pool, pickN);
+
+        // 平滑减速定格动画
+        let step = 0;
+        const delays = [90, 140, 210];
+        function decelerate() {
+          if (step < delays.length) {
+            renderResultCards(sampleDistinct(pool, pickN), false);
+            setTimeout(decelerate, delays[step++]);
+          } else {
+            renderResultCards(winners, true);
+            if (pickerState.mode === "noreplace") {
+              winners.forEach((w) => pickerState.pickedSet.add(w));
+            }
+            pickerState.history.push(...winners);
+            updatePickerStats();
+          }
+        }
+        decelerate();
+      }
+
+      pickerToggleBtn.addEventListener("click", () => {
+        if (pickerState.rolling) stopRoll();
+        else startRoll();
+      });
+
+      pickerNamesInput.addEventListener("input", () => {
+        try { localStorage.setItem(STORAGE_KEY, pickerNamesInput.value); } catch {}
+        updatePickerStats();
+      });
+
+      document.getElementById("pickerFillBtn").addEventListener("click", () => {
+        pickerNamesInput.value = DEMO_NAMES.join("\n");
+        try { localStorage.setItem(STORAGE_KEY, pickerNamesInput.value); } catch {}
+        pickerState.pickedSet.clear();
+        pickerState.history = [];
+        updatePickerStats();
+        renderResultCards(["准备就绪"], false);
+      });
+
+      document.getElementById("pickerClearBtn").addEventListener("click", () => {
+        pickerNamesInput.value = "";
+        try { localStorage.setItem(STORAGE_KEY, ""); } catch {}
+        pickerState.pickedSet.clear();
+        pickerState.history = [];
+        updatePickerStats();
+        renderResultCards(["请录入名单"], false);
+      });
+
+      document.getElementById("pickerResetHistoryBtn").addEventListener("click", () => {
+        pickerState.pickedSet.clear();
+        pickerState.history = [];
+        updatePickerStats();
+        renderResultCards(["已重置记录"], false);
+      });
+
+      document.getElementById("pickerModeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#pickerModeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        pickerState.mode = btn.dataset.pmode;
+        updatePickerStats();
+      });
+
+      document.getElementById("pickerCountGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#pickerCountGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        pickerState.count = Number(btn.dataset.pcount);
+      });
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        pickerNamesInput.value = saved !== null ? saved : DEMO_NAMES.join("\n");
+      } catch {
+        pickerNamesInput.value = DEMO_NAMES.join("\n");
+      }
+      updatePickerStats();
+
+      // 模式二：限时倒计时 + Web Audio API 三音阶提示音
+      const timerTitleInput = document.getElementById("timerTitleInput");
+      const timerStageTitle = document.getElementById("timerStageTitle");
+      const timerMinInput = document.getElementById("timerMinInput");
+      const timerSecInput = document.getElementById("timerSecInput");
+      const timerSoundToggle = document.getElementById("timerSoundToggle");
+      const timerWarnToggle = document.getElementById("timerWarnToggle");
+      const timerDigits = document.getElementById("timerDigits");
+      const timerStateText = document.getElementById("timerStateText");
+      const timerProgressFill = document.getElementById("timerProgressFill");
+      const timerToggleBtn = document.getElementById("timerToggleBtn");
+      const timerResetBtn = document.getElementById("timerResetBtn");
+
+      const timerState = {
+        totalSec: 300,
+        remainSec: 300,
+        running: false,
+        intervalId: 0
+      };
+
+      function playChime() {
+        if (!timerSoundToggle.checked) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const actx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = actx.createOscillator();
+            const gain = actx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const start = actx.currentTime + idx * 0.16;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.18, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+            osc.connect(gain);
+            gain.connect(actx.destination);
+            osc.start(start);
+            osc.stop(start + 0.45);
+          });
+        } catch {}
+      }
+
+      function formatMMSS(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function renderTimer() {
+        timerDigits.textContent = formatMMSS(timerState.remainSec);
+        const pct = timerState.totalSec > 0 ? (timerState.remainSec / timerState.totalSec) * 100 : 0;
+        timerProgressFill.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+
+        const isWarn = timerWarnToggle.checked && timerState.remainSec > 0 && timerState.remainSec <= 10;
+        const isDone = timerState.remainSec === 0;
+        timerDigits.classList.toggle("is-warning", isWarn || isDone);
+        timerProgressFill.classList.toggle("is-warning", isWarn || isDone);
+        timerStateText.classList.toggle("is-warning", isWarn || isDone);
+
+        if (isDone) {
+          timerStateText.textContent = "时间到";
+        } else if (timerState.running) {
+          timerStateText.textContent = isWarn ? "即将结束 · 请准备收尾" : "计时进行中...";
+        } else if (timerState.remainSec < timerState.totalSec) {
+          timerStateText.textContent = "已暂停";
+        } else {
+          timerStateText.textContent = "已就绪 · 按空格键开始";
+        }
+      }
+
+      function pauseTimer() {
+        clearInterval(timerState.intervalId);
+        timerState.running = false;
+        timerToggleBtn.textContent = "开始计时";
+        timerToggleBtn.classList.remove("is-stop");
+        renderTimer();
+      }
+
+      function startTimer() {
+        if (timerState.remainSec <= 0) {
+          timerState.remainSec = timerState.totalSec;
+        }
+        if (timerState.remainSec <= 0) return;
+        timerState.running = true;
+        timerToggleBtn.textContent = "暂停";
+        timerToggleBtn.classList.add("is-stop");
+        renderTimer();
+
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = setInterval(() => {
+          if (timerState.remainSec > 0) {
+            timerState.remainSec--;
+            renderTimer();
+            if (timerState.remainSec === 0) {
+              pauseTimer();
+              playChime();
+            }
+          }
+        }, 1000);
+      }
+
+      timerToggleBtn.addEventListener("click", () => {
+        if (timerState.running) pauseTimer();
+        else startTimer();
+      });
+
+      timerResetBtn.addEventListener("click", () => {
+        pauseTimer();
+        timerState.remainSec = timerState.totalSec;
+        renderTimer();
+      });
+
+      timerTitleInput.addEventListener("input", () => {
+        timerStageTitle.textContent = timerTitleInput.value.trim() || "限时倒计时";
+      });
+
+      document.getElementById("timerPresetGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#timerPresetGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        const sec = Number(btn.dataset.sec);
+        timerMinInput.value = String(Math.floor(sec / 60));
+        timerSecInput.value = String(sec % 60);
+        pauseTimer();
+        timerState.totalSec = sec;
+        timerState.remainSec = sec;
+        renderTimer();
+      });
+
+      function applyCustomDuration() {
+        const m = Math.max(0, Math.min(99, parseInt(timerMinInput.value, 10) || 0));
+        const s = Math.max(0, Math.min(59, parseInt(timerSecInput.value, 10) || 0));
+        const total = Math.max(1, m * 60 + s);
+        document.querySelectorAll("#timerPresetGroup button").forEach((b) => b.classList.remove("is-active"));
+        pauseTimer();
+        timerState.totalSec = total;
+        timerState.remainSec = total;
+        renderTimer();
+      }
+      timerMinInput.addEventListener("input", applyCustomDuration);
+      timerSecInput.addEventListener("input", applyCustomDuration);
+      timerWarnToggle.addEventListener("change", renderTimer);
+
+      // 空格键快捷启停（焦点在输入框/文本域时屏蔽）
+      document.addEventListener("keydown", (e) => {
+        if (e.code !== "Space") return;
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+        e.preventDefault();
+        if (currentMode === "picker") {
+          if (pickerState.rolling) stopRoll();
+          else startRoll();
+        } else {
+          if (timerState.running) pauseTimer();
+          else startTimer();
+        }
+      });
+
+      renderTimer();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208"></script>
+</body>
+</html>

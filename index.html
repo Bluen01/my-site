@@ -1566,6 +1566,27 @@
     .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
     .tl-cell { height: 11px; border-radius: 3px; background: #F0FDF4; border: 1px solid rgba(16, 185, 129, 0.22); }
 
+
+    /* 专属示意图 6：大屏随机点名 & 限时倒计时 */
+    .thumb-pickertimer {
+      width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .tp-name-card {
+      width: 88px; height: 68px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #10B981;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.28); flex-shrink: 0;
+    }
+    .tp-name-tag { font-size: 8.5px; font-weight: 600; color: #059669; }
+    .tp-name-val { font-size: 14px; font-weight: 800; color: #0F172A; }
+    .tp-timer-card {
+      width: 92px; height: 68px; border-radius: 8px; background: #F8FAFC; border: 1px solid #CBD5E1;
+      padding: 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+    }
+    .tp-digits { font-size: 15px; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; }
+    .tp-bar-track { width: 100%; height: 5px; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
+    .tp-bar-fill { width: 68%; height: 100%; border-radius: 9999px; background: #10B981; }
+
   </style>
 </head>
 <body>
@@ -1625,6 +1646,10 @@
               <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
                 <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
                 <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
               </a>
             </div>
           </div>
@@ -1844,6 +1869,32 @@
               <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
               <h3 class="tool-title">微信名单清洗转表格 &amp; 公示海报</h3>
               <p class="tool-sub">一键清洗微信群接龙杂乱文本，自动分列去重导出 Excel/CSV 表格或高清公示海报。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <!-- 大屏随机点名 & 限时倒计时 -->
+          <a class="tool-card" href="./random-picker-timer.html">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-pickertimer">
+                  <div class="tp-name-card">
+                    <span class="tp-name-tag">已抽中</span>
+                    <span class="tp-name-val">林清远</span>
+                  </div>
+                  <div class="tp-timer-card">
+                    <span class="tp-digits">05:00</span>
+                    <div class="tp-bar-track"><div class="tp-bar-fill"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">大屏随机点名 &amp; 限时倒计时</h3>
+              <p class="tool-sub">支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>

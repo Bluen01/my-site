@@ -1,6 +1,13 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "大屏随机点名 & 限时倒计时",
+      category: "网页端",
+      desc: "支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示",
+      url: "./random-picker-timer.html",
+      keywords: "随机点名 点名 抽签 课堂点名 倒计时 限时计时 全屏大屏 教室投屏 计时器"
+    },
+    {
       name: "微信名单清洗转表格 & 公示海报",
       category: "网页端",
       desc: "微信群接龙去重分列导出 Excel/CSV 表格，一键生成高清公示海报",

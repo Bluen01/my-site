@@ -1,6 +1,13 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "视频转 GIF 动图生成器",
+      category: "网页端",
+      desc: "纯本地截取 MP4/MOV 视频片段转高清 GIF，支持倍速倒放、表情包配文与体积控制",
+      url: "./video-to-gif.html",
+      keywords: "视频转GIF MP4转GIF MOV转GIF 动图制作 表情包制作 视频截取动图 GIF生成 Boomerang"
+    },
+    {
       name: "朋友圈九宫格 & 创意抠图",
       category: "网页端",
       desc: "纯本地朋友圈九宫格无缝切图、多款创意蒙版与 AI 人物抠图拼图，按序打包导出",

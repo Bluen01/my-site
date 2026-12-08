@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频转 GIF 动图生成器 - 纯本地零上传</title>
+  <meta name="description" content="100% 浏览器本地截取 MP4/WebM/MOV 视频片段转高清 GIF 动图，支持倍速调节、正反循环 Boomerang、表情包配文与微信表情包 <1MB 体积控制，零服务器上传。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* 全站统一顶部导航栏 */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 18px 0 30px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 14px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    /* 主工具卡片 */
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .preset-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .preset-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .preset-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    /* 左右双栏等高工作台 */
+    .workbench {
+      padding: 18px 24px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .controls-col, .preview-col {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0;
+    }
+
+    .ctrl-block { padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .sub-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    /* 虚线上传框 */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      background-color: #F8FAFC;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .drop-zone:hover, .drop-zone.is-dragover {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.04);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+    .drop-icon { color: #10B981; flex-shrink: 0; }
+    .drop-text-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .drop-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 截取时间段双栏 */
+    .trim-box {
+      background-color: #F8FAFC; border: 1px solid #EAECEF; border-radius: 12px; padding: 9px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .trim-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .trim-meta { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .trim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .trim-item { display: flex; flex-direction: column; gap: 3px; }
+    .trim-item-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+    .num-input {
+      width: 58px; height: 24px; padding: 0 6px; border-radius: 6px;
+      border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; text-align: right; outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-input:focus { border-color: #10B981; }
+
+    /* 恒定翡翠绿滑块（全状态无高亮） */
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .range-input {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none; cursor: pointer; margin: 3px 0;
+    }
+    .range-input:hover, .range-input:active, .range-input:focus, .range-input:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4.5px; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .range-input:hover::-webkit-slider-thumb, .range-input:active::-webkit-slider-thumb, .range-input:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .range-input::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .range-input::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;
+      cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    /* 参数行与胶囊按钮 */
+    .inline-ctrl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 11.5px; font-weight: 500; padding: 4.5px 9.5px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    /* 开关控件 */
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;
+    }
+    .toggle-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: relative; width: 32px; height: 18px; border-radius: 9999px;
+      background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+      border-radius: 9999px; background-color: #FFFFFF; transition: transform 0.18s ease;
+    }
+    .toggle-pill input:checked + .toggle-track { background-color: #10B981; }
+    .toggle-pill input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    /* 底部字幕输入框 */
+    .subtitle-input {
+      width: 100%; height: 34px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid #CBD5E1; background-color: #F8FAFC; color: var(--text-primary);
+      font-family: inherit; font-size: 12.5px; outline: none; transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .subtitle-input::placeholder { color: #94A3B8; }
+    .subtitle-input:focus { border-color: #10B981; background-color: #FFFFFF; }
+
+    /* 右侧固定 390px 实时预览舞台 */
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      padding: 46px 18px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-badges {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 6;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .stage-badge {
+      font-size: 11.5px; font-weight: 600; color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.95); border: 1px solid #E2E8F0;
+      padding: 3.5px 10px; border-radius: 9999px; font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    }
+    .stage-badge-em {
+      display: none; font-size: 11px; font-weight: 600; color: #059669;
+      background-color: rgba(236, 253, 245, 0.96); border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 3.5px 9px; border-radius: 9999px;
+    }
+    .stage-badge-em.is-visible { display: inline-flex; }
+
+    .media-frame {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #0F172A;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.24);
+    }
+    .stage-media {
+      display: none;
+      max-width: 100%;
+      max-height: 306px;
+      object-fit: contain;
+    }
+    .stage-media.is-active { display: block; }
+    .live-subtitle-overlay {
+      display: none;
+      position: absolute; left: 8px; right: 8px; bottom: 10px;
+      text-align: center; pointer-events: none;
+      font-size: 16px; font-weight: 700; color: #FFFFFF; line-height: 1.3;
+      text-shadow:
+        -1.5px -1.5px 0 #0F172A, 1.5px -1.5px 0 #0F172A,
+        -1.5px 1.5px 0 #0F172A, 1.5px 1.5px 0 #0F172A,
+        0 2px 6px rgba(15, 23, 42, 0.65);
+      word-break: break-word;
+    }
+    .live-subtitle-overlay.is-visible { display: block; }
+
+    .stage-foot {
+      position: absolute; bottom: 8px; left: 12px; right: 12px;
+      width: fit-content; margin: 0 auto;
+      font-size: 11px; font-weight: 500; color: #475569;
+      background-color: rgba(255, 255, 255, 0.90); border: 1px solid rgba(226, 232, 240, 0.85);
+      padding: 2.5px 10px; border-radius: 9999px;
+    }
+
+    .export-row { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 10px; }
+    .btn-em {
+      appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover:not(:disabled) { background-color: var(--emerald-hover); }
+    .btn-em:disabled { opacity: 0.72; cursor: wait; }
+    .btn-outline {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+    .helper-row { text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    footer { margin-top: 38px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-stage { height: 320px; min-height: 320px; max-height: 320px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .mode-header, .workbench { padding: 14px; }
+      .preset-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .preset-tab { padding: 7px 6px; font-size: 11.5px; text-align: center; }
+      .trim-grid { grid-template-columns: 1fr; gap: 8px; }
+      .export-row { grid-template-columns: 1fr; }
+    }
+
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-link { font-size: 13px; padding: 5px 10px; }
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .nav-dropdown-trigger svg { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
+                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地视频抽帧与 GIF 编码，视频文件绝不上传任何服务器，安全隐私无忧</span>
+      </div>
+
+      <section class="tool-shell" aria-label="视频转 GIF 动图生成器">
+        <div class="mode-header">
+          <h1 class="mode-title">视频转 GIF 动图生成器</h1>
+          <div class="preset-tabs" id="presetGroup" role="tablist" aria-label="快捷输出预设">
+            <button type="button" class="preset-tab" data-preset="wechat" role="tab" aria-selected="false">微信表情包 (&lt;1MB)</button>
+            <button type="button" class="preset-tab is-active" data-preset="social" role="tab" aria-selected="true">社交分享 (推荐)</button>
+            <button type="button" class="preset-tab" data-preset="hd" role="tab" aria-selected="false">高清动图</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步：本地选择视频 & 片段截取 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">1. 本地选择视频 &amp; 片段截取</span>
+                <button type="button" class="btn-ghost-sm" id="loadDemoBtn">加载示例动画</button>
+              </div>
+
+              <label class="drop-zone" id="videoDropZone">
+                <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/*" />
+                <svg class="drop-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                  <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                </svg>
+                <div class="drop-text-wrap">
+                  <span class="drop-title" id="videoFileTitle">点击选择或拖拽本地视频 (MP4 / WebM / MOV)</span>
+                  <span class="drop-sub" id="videoFileSub">当前使用内置动态几何示例 (6.0s · 480×270)，支持直接体验</span>
+                </div>
+              </label>
+
+              <div class="trim-box">
+                <div class="trim-top">
+                  <span class="trim-meta" id="trimSummaryText">总时长 6.0s · 已选 3.0s（最长 15s，越短体积越小）</span>
+                  <button type="button" class="btn-ghost-sm" id="previewClipBtn">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>试播选中片段</span>
+                  </button>
+                </div>
+                <div class="trim-grid">
+                  <div class="trim-item">
+                    <div class="trim-item-head">
+                      <span>开始时间 (秒)</span>
+                      <input type="number" class="num-input" id="startNumInput" min="0" max="5.8" step="0.1" value="0.0" aria-label="开始时间" />
+                    </div>
+                    <input type="range" class="range-input" id="startRange" min="0" max="5.8" step="0.1" value="0" aria-label="开始时间滑块" />
+                  </div>
+                  <div class="trim-item">
+                    <div class="trim-item-head">
+                      <span>结束时间 (秒)</span>
+                      <input type="number" class="num-input" id="endNumInput" min="0.2" max="6.0" step="0.1" value="3.0" aria-label="结束时间" />
+                    </div>
+                    <input type="range" class="range-input" id="endRange" min="0.2" max="6.0" step="0.1" value="3.0" aria-label="结束时间滑块" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 2 步：输出规格、帧率与趣味效果 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 输出规格、帧率与趣味效果</span>
+                <span class="sub-label" id="estFramesLabel">预计 36 帧</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>输出宽度</span>
+                  <span id="widthValText">320 px · 320 × 180</span>
+                </div>
+                <input type="range" class="range-input" id="widthRange" min="180" max="540" step="10" value="320" aria-label="输出宽度" />
+              </div>
+
+              <div class="inline-ctrl-row">
+                <div class="pill-group" id="fpsGroup" role="group" aria-label="帧率">
+                  <button type="button" class="opt-pill" data-fps="8">8 fps (轻量)</button>
+                  <button type="button" class="opt-pill is-active" data-fps="12">12 fps (流畅)</button>
+                  <button type="button" class="opt-pill" data-fps="15">15 fps (丝滑)</button>
+                </div>
+                <div class="pill-group" id="colorsGroup" role="group" aria-label="色彩数量">
+                  <button type="button" class="opt-pill is-active" data-colors="128">128色</button>
+                  <button type="button" class="opt-pill" data-colors="256">256色</button>
+                </div>
+              </div>
+
+              <div class="inline-ctrl-row">
+                <div class="pill-group" id="speedGroup" role="group" aria-label="播放速度">
+                  <button type="button" class="opt-pill" data-speed="0.5">0.5x 慢放</button>
+                  <button type="button" class="opt-pill is-active" data-speed="1">1.0x 原速</button>
+                  <button type="button" class="opt-pill" data-speed="1.5">1.5x 加速</button>
+                  <button type="button" class="opt-pill" data-speed="2">2.0x 极速</button>
+                </div>
+                <label class="toggle-pill" title="正放接倒放无缝循环">
+                  <input type="checkbox" id="boomerangCheckbox" />
+                  <span class="toggle-track"></span>
+                  <span>正反循环 (Boomerang)</span>
+                </label>
+              </div>
+
+              <input type="text" class="subtitle-input" id="subtitleInput" maxlength="40" placeholder="可选：输入底部表情包配文，留空则不加字幕" aria-label="底部表情包配文" />
+            </div>
+          </div>
+
+          <!-- 右侧固定 390px 实时预览舞台与导出 -->
+          <div class="preview-col">
+            <div class="preview-stage" id="previewStage">
+              <div class="stage-badges">
+                <span class="stage-badge" id="stageBadge">预览片段 · 0.0s - 3.0s · 1.0x</span>
+                <span class="stage-badge-em" id="wechatReadyBadge">微信表情包可用</span>
+              </div>
+
+              <div class="media-frame">
+                <canvas class="stage-media is-active" id="demoCanvas" width="480" height="270"></canvas>
+                <video class="stage-media" id="stageVideo" muted playsinline preload="auto"></video>
+                <img class="stage-media" id="gifResultImg" alt="生成的 GIF 动图预览" />
+                <div class="live-subtitle-overlay" id="liveSubtitleOverlay"></div>
+              </div>
+
+              <div class="stage-foot" id="stageFoot">实时循环预览选中片段 · 点击下方生成真实 GIF</div>
+            </div>
+
+            <div class="export-row">
+              <button type="button" class="btn-em" id="primaryActionBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span id="primaryActionText">生成 GIF 动图</span>
+              </button>
+              <button type="button" class="btn-outline" id="regenerateBtn">重新生成 / 调参</button>
+            </div>
+            <div class="helper-row">纯本地浏览器逐帧编码 · 视频零上传 · 支持微信表情包与社交动图</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
+  </footer>
+
+  <script src="./assets/gif-codec.js?v=20261208g"></script>
+  <script>
+    (() => {
+      const MAX_CLIP_SEC = 15.0;
+      const MIN_CLIP_SEC = 0.2;
+      const DEMO_DURATION = 6.0;
+      const DEMO_W = 480;
+      const DEMO_H = 270;
+
+      const state = {
+        sourceType: "demo",  // "demo" | "video"
+        sourceName: "demo-clip",
+        sourceUrl: "",
+        duration: DEMO_DURATION,
+        videoW: DEMO_W,
+        videoH: DEMO_H,
+        startSec: 0.0,
+        endSec: 3.0,
+        preset: "social",    // "wechat" | "social" | "hd"
+        outWidth: 320,
+        fps: 12,
+        maxColors: 128,
+        speed: 1.0,
+        boomerang: false,
+        subtitle: "",
+        mode: "preview",     // "preview" | "result"
+        generating: false,
+        resultBlob: null,
+        resultUrl: ""
+      };
+
+      const demoCanvas = document.getElementById("demoCanvas");
+      const demoCtx = demoCanvas.getContext("2d");
+      const stageVideo = document.getElementById("stageVideo");
+      const gifResultImg = document.getElementById("gifResultImg");
+      const liveSubtitleOverlay = document.getElementById("liveSubtitleOverlay");
+      const stageBadge = document.getElementById("stageBadge");
+      const wechatReadyBadge = document.getElementById("wechatReadyBadge");
+      const stageFoot = document.getElementById("stageFoot");
+      const primaryActionBtn = document.getElementById("primaryActionBtn");
+      const primaryActionText = document.getElementById("primaryActionText");
+      const regenerateBtn = document.getElementById("regenerateBtn");
+
+      const videoDropZone = document.getElementById("videoDropZone");
+      const videoFileInput = document.getElementById("videoFileInput");
+      const videoFileTitle = document.getElementById("videoFileTitle");
+      const videoFileSub = document.getElementById("videoFileSub");
+      const trimSummaryText = document.getElementById("trimSummaryText");
+      const startRange = document.getElementById("startRange");
+      const endRange = document.getElementById("endRange");
+      const startNumInput = document.getElementById("startNumInput");
+      const endNumInput = document.getElementById("endNumInput");
+      const widthRange = document.getElementById("widthRange");
+      const widthValText = document.getElementById("widthValText");
+      const estFramesLabel = document.getElementById("estFramesLabel");
+      const boomerangCheckbox = document.getElementById("boomerangCheckbox");
+      const subtitleInput = document.getElementById("subtitleInput");
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function computeOutDims(wOverride = state.outWidth) {
+        const w = Math.max(120, Math.round(wOverride));
+        const ratio = state.videoH / Math.max(1, state.videoW);
+        const h = Math.max(80, Math.round(w * ratio));
+        return { w, h };
+      }
+
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+
+      function syncTrimControls() {
+        const maxDur = Math.max(MIN_CLIP_SEC, state.duration);
+        startRange.min = "0";
+        startRange.max = String(Math.max(0, Number((maxDur - MIN_CLIP_SEC).toFixed(1))));
+        endRange.min = String(MIN_CLIP_SEC);
+        endRange.max = String(Number(maxDur.toFixed(1)));
+        startNumInput.max = startRange.max;
+        endNumInput.max = endRange.max;
+
+        state.startSec = Math.max(0, Math.min(state.startSec, maxDur - MIN_CLIP_SEC));
+        state.endSec = Math.max(state.startSec + MIN_CLIP_SEC, Math.min(state.endSec, maxDur));
+        if (state.endSec - state.startSec > MAX_CLIP_SEC) {
+          state.endSec = Number((state.startSec + MAX_CLIP_SEC).toFixed(1));
+        }
+
+        const sStr = state.startSec.toFixed(1);
+        const eStr = state.endSec.toFixed(1);
+        startRange.value = sStr;
+        endRange.value = eStr;
+        startNumInput.value = sStr;
+        endNumInput.value = eStr;
+
+        const clipDur = Math.max(MIN_CLIP_SEC, state.endSec - state.startSec);
+        trimSummaryText.textContent = `总时长 ${maxDur.toFixed(1)}s · 已选 ${clipDur.toFixed(1)}s（最长 15s，越短体积越小）`;
+
+        const outDur = clipDur / state.speed;
+        const baseFrames = Math.max(2, Math.round(outDur * state.fps));
+        const totalFrames = state.boomerang ? Math.max(2, baseFrames * 2 - 2) : baseFrames;
+        estFramesLabel.textContent = `预计 ${totalFrames} 帧`;
+
+        const { w, h } = computeOutDims();
+        widthValText.textContent = `${w} px · ${w} × ${h}`;
+        syncRangeTracks();
+
+        if (state.mode === "preview") {
+          stageBadge.textContent = `预览片段 · ${sStr}s - ${eStr}s · ${state.speed}x`;
+        }
+      }
+
+      function setStageMode(mode) {
+        state.mode = mode;
+        const isResult = mode === "result" && Boolean(state.resultUrl);
+        demoCanvas.classList.toggle("is-active", !isResult && state.sourceType === "demo");
+        stageVideo.classList.toggle("is-active", !isResult && state.sourceType === "video");
+        gifResultImg.classList.toggle("is-active", isResult);
+
+        const hasSub = Boolean(state.subtitle.trim());
+        liveSubtitleOverlay.textContent = state.subtitle.trim();
+        liveSubtitleOverlay.classList.toggle("is-visible", !isResult && hasSub);
+
+        if (isResult) {
+          primaryActionText.textContent = "下载 GIF 动图";
+          stageFoot.textContent = "已生成真实本地 GIF · 点击左侧主按钮直接下载";
+        } else {
+          wechatReadyBadge.classList.remove("is-visible");
+          primaryActionText.textContent = "生成 GIF 动图";
+          stageFoot.textContent = "实时循环预览选中片段 · 点击下方生成真实 GIF";
+          syncTrimControls();
+        }
+      }
+
+      function markDirty() {
+        if (state.mode === "result") {
+          setStageMode("preview");
+        } else {
+          syncTrimControls();
+        }
+      }
+
+      // 在任意时刻 t (秒) 绘制内置动态几何示例帧（60fps 预览与 GIF 抽帧共用）
+      function drawDemoFrame(ctx, w, h, tSec) {
+        const cycle = (tSec % DEMO_DURATION) / DEMO_DURATION;
+        const ang = cycle * Math.PI * 2;
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+
+        // 极简柔和网格
+        ctx.strokeStyle = "#F1F5F9";
+        ctx.lineWidth = Math.max(1, w / 360);
+        const step = Math.max(14, Math.round(w / 16));
+        for (let x = step; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = step; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // 左侧动态翡翠绿进度环
+        const cx = w * 0.30;
+        const cy = h * 0.48;
+        const r = Math.min(w, h) * 0.23;
+
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.lineWidth = Math.max(4, r * 0.17);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#10B981";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, ang - Math.PI / 2, ang + Math.PI * 0.72);
+        ctx.stroke();
+
+        const dotX = cx + Math.cos(ang - Math.PI / 2) * r;
+        const dotY = cy + Math.sin(ang - Math.PI / 2) * r;
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, Math.max(4, r * 0.15), 0, Math.PI * 2);
+        ctx.fill();
+
+        // 右侧动态柱状波形
+        const baseX = w * 0.54;
+        const baseY = h * 0.67;
+        const barW = Math.max(7, Math.round(w * 0.038));
+        const barGap = Math.round(barW * 1.75);
+        for (let k = 0; k < 5; k++) {
+          const wave = Math.sin(ang * 2 + k * 0.9) * 0.5 + 0.5;
+          const bh = Math.round(h * (0.11 + wave * 0.27));
+          const bx = baseX + k * barGap;
+          const by = baseY - bh;
+          ctx.fillStyle = k % 2 === 0 ? "#10B981" : "#34D399";
+          if (ctx.roundRect) {
+            ctx.beginPath();
+            ctx.roundRect(bx, by, barW, bh, barW * 0.5);
+            ctx.fill();
+          } else {
+            ctx.fillRect(bx, by, barW, bh);
+          }
+        }
+
+        // 时间码标识
+        ctx.fillStyle = "#0F172A";
+        ctx.font = `700 ${Math.max(11, Math.round(w * 0.036))}px Inter, PingFang SC, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillText(`VIDEO TO GIF  ${tSec.toFixed(1)}s`, baseX, h * 0.79);
+      }
+
+      // 在画布底部绘制清晰白字深色描边表情包字幕
+      function drawSubtitleOnCanvas(ctx, w, h, text) {
+        const clean = (text || "").trim();
+        if (!clean) return;
+        const fontSize = Math.max(13, Math.round(w * 0.064));
+        ctx.save();
+        ctx.font = `700 ${fontSize}px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.20));
+        ctx.strokeStyle = "#0F172A";
+        ctx.fillStyle = "#FFFFFF";
+        const y = h - Math.max(8, Math.round(h * 0.05));
+        ctx.strokeText(clean, w * 0.5, y, w * 0.92);
+        ctx.fillText(clean, w * 0.5, y, w * 0.92);
+        ctx.restore();
+      }
+
+      // 实时预览动画循环（驱动内置示例动画 & 视频片段区间循环）
+      let demoClock = 0;
+      let lastRaf = performance.now();
+      let demoDir = 1;
+
+      function previewLoop(now) {
+        const dt = Math.min(0.08, Math.max(0, (now - lastRaf) / 1000));
+        lastRaf = now;
+
+        if (state.mode === "preview" && !state.generating) {
+          if (state.sourceType === "demo") {
+            const span = Math.max(MIN_CLIP_SEC, state.endSec - state.startSec);
+            demoClock += dt * state.speed * demoDir;
+            if (state.boomerang) {
+              if (demoClock >= span) { demoClock = span; demoDir = -1; }
+              else if (demoClock <= 0) { demoClock = 0; demoDir = 1; }
+            } else {
+              demoDir = 1;
+              if (demoClock >= span) demoClock = demoClock % span;
+            }
+            drawDemoFrame(demoCtx, DEMO_W, DEMO_H, state.startSec + demoClock);
+          } else if (state.sourceType === "video" && stageVideo.readyState >= 2) {
+            if (stageVideo.currentTime < state.startSec - 0.05 || stageVideo.currentTime >= state.endSec) {
+              stageVideo.currentTime = state.startSec;
+              stageVideo.play().catch(() => {});
+            }
+          }
+        }
+        requestAnimationFrame(previewLoop);
+      }
+      requestAnimationFrame(previewLoop);
+
+      // 加载本地视频
+      function loadLocalVideo(file) {
+        if (!file || !file.type.startsWith("video/")) return;
+        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+        state.sourceUrl = URL.createObjectURL(file);
+        state.sourceName = file.name.replace(/\.[^.]+$/, "");
+        state.sourceType = "video";
+
+        stageVideo.src = state.sourceUrl;
+        stageVideo.onloadedmetadata = () => {
+          state.duration = Math.max(MIN_CLIP_SEC, stageVideo.duration || 3.0);
+          state.videoW = stageVideo.videoWidth || 480;
+          state.videoH = stageVideo.videoHeight || 270;
+          state.startSec = 0;
+          state.endSec = Number(Math.min(3.0, state.duration).toFixed(1));
+          stageVideo.playbackRate = state.speed;
+          stageVideo.currentTime = state.startSec;
+          stageVideo.play().catch(() => {});
+
+          videoFileTitle.textContent = file.name;
+          videoFileSub.textContent = `${state.videoW}×${state.videoH} · 时长 ${state.duration.toFixed(1)}s · ${formatSize(file.size)}`;
+          setStageMode("preview");
+          syncTrimControls();
+        };
+      }
+
+      // 加载内置示例动画
+      function loadDemoAnimation() {
+        if (state.sourceUrl) {
+          URL.revokeObjectURL(state.sourceUrl);
+          state.sourceUrl = "";
+        }
+        stageVideo.pause();
+        stageVideo.removeAttribute("src");
+        state.sourceType = "demo";
+        state.sourceName = "demo-clip";
+        state.duration = DEMO_DURATION;
+        state.videoW = DEMO_W;
+        state.videoH = DEMO_H;
+        state.startSec = 0.0;
+        state.endSec = 3.0;
+        demoClock = 0;
+        demoDir = 1;
+        videoFileTitle.textContent = "点击选择或拖拽本地视频 (MP4 / WebM / MOV)";
+        videoFileSub.textContent = "当前使用内置动态几何示例 (6.0s · 480×270)，支持直接体验";
+        setStageMode("preview");
+        syncTrimControls();
+      }
+
+      // 离屏视频精确定位辅助
+      function seekVideoTo(videoEl, timeSec) {
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            videoEl.removeEventListener("seeked", finish);
+            resolve();
+          };
+          videoEl.addEventListener("seeked", finish, { once: true });
+          setTimeout(finish, 450);
+          videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || timeSec, timeSec));
+        });
+      }
+
+      // 核心：100% 本地逐帧采样与 GIF 合成
+      async function generateGif() {
+        if (state.generating) return;
+        state.generating = true;
+        primaryActionBtn.disabled = true;
+        regenerateBtn.disabled = true;
+        primaryActionText.textContent = "正在准备逐帧采样...";
+
+        try {
+          const clipDur = Math.max(MIN_CLIP_SEC, state.endSec - state.startSec);
+          const outDur = clipDur / state.speed;
+          const baseCount = Math.max(2, Math.round(outDur * state.fps));
+          const delayMs = Math.max(20, Math.round(1000 / state.fps));
+          const { w, h } = computeOutDims();
+
+          const workCanvas = document.createElement("canvas");
+          workCanvas.width = w;
+          workCanvas.height = h;
+          const wctx = workCanvas.getContext("2d", { willReadFrequently: true });
+          wctx.imageSmoothingEnabled = true;
+          wctx.imageSmoothingQuality = "high";
+
+          let offVideo = null;
+          if (state.sourceType === "video") {
+            offVideo = document.createElement("video");
+            offVideo.muted = true;
+            offVideo.playsInline = true;
+            offVideo.preload = "auto";
+            offVideo.src = state.sourceUrl;
+            await new Promise((res) => {
+              if (offVideo.readyState >= 2) res();
+              else offVideo.addEventListener("loadeddata", res, { once: true });
+            });
+          }
+
+          const rawFrames = [];
+          for (let i = 0; i < baseCount; i++) {
+            const progress = Math.round(((i + 1) / baseCount) * 72);
+            primaryActionText.textContent = `正在逐帧生成 ${progress}%...`;
+
+            const t = state.startSec + (baseCount > 1 ? (i / (baseCount - 1)) * clipDur : 0);
+            wctx.clearRect(0, 0, w, h);
+            if (state.sourceType === "demo") {
+              drawDemoFrame(wctx, w, h, t);
+            } else {
+              await seekVideoTo(offVideo, t);
+              wctx.drawImage(offVideo, 0, 0, w, h);
+            }
+            if (state.subtitle.trim()) {
+              drawSubtitleOnCanvas(wctx, w, h, state.subtitle);
+            }
+            const imgData = wctx.getImageData(0, 0, w, h);
+            rawFrames.push({
+              rgba: new Uint8ClampedArray(imgData.data),
+              width: w,
+              height: h,
+              delayMs
+            });
+
+            if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+          }
+
+          // 正反循环 (Boomerang)：正放接倒放无缝循环
+          let finalFrames = rawFrames;
+          if (state.boomerang && rawFrames.length > 2) {
+            const rev = rawFrames.slice(1, -1).reverse().map((f) => ({ ...f }));
+            finalFrames = rawFrames.concat(rev);
+          }
+
+          primaryActionText.textContent = "正在本地编码 GIF 85%...";
+          await new Promise((r) => setTimeout(r, 15));
+
+          let outW = w;
+          let outH = h;
+          let blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, { maxColors: state.maxColors });
+
+          // 微信表情包 (<1MB) 预设自动体积兜底
+          if (state.preset === "wechat" && blob.size >= 1024 * 1024 && finalFrames.length > 4) {
+            primaryActionText.textContent = "正在优化表情包体积 94%...";
+            await new Promise((r) => setTimeout(r, 15));
+            const reduced = [];
+            for (let i = 0; i < finalFrames.length; i += 2) {
+              const d = finalFrames[i].delayMs + (finalFrames[i + 1] ? finalFrames[i + 1].delayMs : 0);
+              reduced.push({ ...finalFrames[i], delayMs: d });
+            }
+            finalFrames = reduced;
+            blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, { maxColors: 64 });
+          }
+
+          if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+          state.resultBlob = blob;
+          state.resultUrl = URL.createObjectURL(blob);
+          gifResultImg.src = state.resultUrl;
+
+          stageBadge.textContent = `${outW}×${outH} · ${finalFrames.length}帧 · ${formatSize(blob.size)}`;
+          wechatReadyBadge.classList.toggle("is-visible", blob.size < 1024 * 1024);
+          setStageMode("result");
+        } finally {
+          state.generating = false;
+          primaryActionBtn.disabled = false;
+          regenerateBtn.disabled = false;
+        }
+      }
+
+      // 事件绑定：预设胶囊
+      document.getElementById("presetGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const p = btn.dataset.preset;
+        state.preset = p;
+        document.querySelectorAll("#presetGroup button").forEach((b) => {
+          const act = b === btn;
+          b.classList.toggle("is-active", act);
+          b.setAttribute("aria-selected", act ? "true" : "false");
+        });
+        if (p === "wechat") {
+          state.outWidth = 240;
+          state.fps = 8;
+          state.maxColors = 128;
+        } else if (p === "social") {
+          state.outWidth = 320;
+          state.fps = 12;
+          state.maxColors = 128;
+        } else {
+          state.outWidth = 480;
+          state.fps = 15;
+          state.maxColors = 256;
+        }
+        widthRange.value = String(state.outWidth);
+        document.querySelectorAll("#fpsGroup button").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.fps) === state.fps));
+        document.querySelectorAll("#colorsGroup button").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.colors) === state.maxColors));
+        markDirty();
+      });
+
+      // 上传与拖拽
+      videoFileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) loadLocalVideo(e.target.files[0]);
+        e.target.value = "";
+      });
+      videoDropZone.addEventListener("dragover", (e) => { e.preventDefault(); videoDropZone.classList.add("is-dragover"); });
+      videoDropZone.addEventListener("dragleave", () => videoDropZone.classList.remove("is-dragover"));
+      videoDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        videoDropZone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files[0]) loadLocalVideo(e.dataTransfer.files[0]);
+      });
+      document.getElementById("loadDemoBtn").addEventListener("click", loadDemoAnimation);
+
+      // 截取时间滑块与数字输入
+      function applyStart(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return;
+        state.startSec = Math.max(0, Math.min(num, state.duration - MIN_CLIP_SEC));
+        if (state.endSec <= state.startSec + MIN_CLIP_SEC) {
+          state.endSec = Math.min(state.duration, state.startSec + MIN_CLIP_SEC);
+        }
+        if (state.endSec - state.startSec > MAX_CLIP_SEC) {
+          state.endSec = state.startSec + MAX_CLIP_SEC;
+        }
+        demoClock = 0;
+        if (state.sourceType === "video") stageVideo.currentTime = state.startSec;
+        markDirty();
+      }
+      function applyEnd(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return;
+        state.endSec = Math.max(MIN_CLIP_SEC, Math.min(num, state.duration));
+        if (state.startSec >= state.endSec - MIN_CLIP_SEC) {
+          state.startSec = Math.max(0, state.endSec - MIN_CLIP_SEC);
+        }
+        if (state.endSec - state.startSec > MAX_CLIP_SEC) {
+          state.startSec = Math.max(0, state.endSec - MAX_CLIP_SEC);
+        }
+        markDirty();
+      }
+      startRange.addEventListener("input", () => applyStart(startRange.value));
+      startNumInput.addEventListener("change", () => applyStart(startNumInput.value));
+      endRange.addEventListener("input", () => applyEnd(endRange.value));
+      endNumInput.addEventListener("change", () => applyEnd(endNumInput.value));
+
+      document.getElementById("previewClipBtn").addEventListener("click", () => {
+        setStageMode("preview");
+        demoClock = 0;
+        demoDir = 1;
+        if (state.sourceType === "video") {
+          stageVideo.currentTime = state.startSec;
+          stageVideo.playbackRate = state.speed;
+          stageVideo.play().catch(() => {});
+        }
+      });
+
+      // 输出宽度 / 帧率 / 色彩 / 速度 / 正反循环 / 字幕
+      widthRange.addEventListener("input", () => {
+        state.outWidth = Number(widthRange.value);
+        markDirty();
+      });
+      document.getElementById("fpsGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#fpsGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.fps = Number(btn.dataset.fps);
+        markDirty();
+      });
+      document.getElementById("colorsGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#colorsGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.maxColors = Number(btn.dataset.colors);
+        markDirty();
+      });
+      document.getElementById("speedGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#speedGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.speed = Number(btn.dataset.speed);
+        if (state.sourceType === "video") stageVideo.playbackRate = state.speed;
+        markDirty();
+      });
+      boomerangCheckbox.addEventListener("change", () => {
+        state.boomerang = boomerangCheckbox.checked;
+        markDirty();
+      });
+      subtitleInput.addEventListener("input", () => {
+        state.subtitle = subtitleInput.value;
+        liveSubtitleOverlay.textContent = state.subtitle.trim();
+        liveSubtitleOverlay.classList.toggle("is-visible", state.mode === "preview" && Boolean(state.subtitle.trim()));
+        markDirty();
+      });
+
+      // 主按钮（生成 / 下载） & 重新生成
+      primaryActionBtn.addEventListener("click", () => {
+        if (state.mode === "result" && state.resultBlob) {
+          const url = URL.createObjectURL(state.resultBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${state.sourceName}_${state.preset}.gif`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } else {
+          generateGif();
+        }
+      });
+      regenerateBtn.addEventListener("click", () => {
+        if (state.mode === "result") {
+          setStageMode("preview");
+        } else {
+          generateGif();
+        }
+      });
+
+      // 初始化
+      syncTrimControls();
+      setStageMode("preview");
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208g"></script>
+</body>
+</html>

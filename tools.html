@@ -931,6 +931,28 @@
     .tmg-cell.is-heart {
       background: #10B981;
     }
+
+    /* 专属示意图 10：视频转 GIF 动图生成器 */
+    .thumb-videogif {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 10px 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .tvg-badge {
+      position: absolute; top: 6px; right: 7px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 1.5px 6px; border-radius: 9999px;
+    }
+    .tvg-video-box {
+      width: 58px; height: 46px; border-radius: 7px; background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      display: flex; align-items: center; justify-content: center; color: #475569; flex-shrink: 0; margin-top: 8px;
+    }
+    .tvg-arrow { color: #10B981; display: inline-flex; flex-shrink: 0; margin-top: 8px; }
+    .tvg-gif-box {
+      width: 58px; height: 46px; border-radius: 7px; background: #ECFDF5; border: 1.5px solid #10B981;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 5px 12px -6px rgba(16, 185, 129, 0.32); flex-shrink: 0; margin-top: 8px;
+    }
+    .tvg-gif-text { font-size: 11px; font-weight: 800; color: #059669; letter-spacing: 0.04em; line-height: 1; }
+    .tvg-gif-sub { font-size: 8px; font-weight: 600; color: #10B981; }
     .web-tools-grid .tool-sub.is-two-line {
       white-space: normal;
       overflow: visible;
@@ -989,7 +1011,7 @@
         flex-shrink: 0;
       }
       .tool-card:hover .tool-thumb-inner { transform: scale(0.56); }
-      .tq-badge, .tw-badge, .tmg-badge, .tt-ratio, .tw-stamp {
+      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .tt-ratio, .tw-stamp {
         font-size: 10px;
         padding: 2px 6px;
       }
@@ -1110,6 +1132,10 @@
               <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
                 <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
                 <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
               </a>
             </div>
           </div>
@@ -1422,6 +1448,46 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
+          <!-- 视频转 GIF 动图生成器 -->
+          <a class="tool-card" href="./video-to-gif.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-videogif">
+                  <span class="tvg-badge">MP4 → GIF</span>
+                  <div class="tvg-video-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="8 5 19 12 8 19 8 5"></polygon>
+                    </svg>
+                  </div>
+                  <span class="tvg-arrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="13 6 19 12 13 18"></polyline>
+                    </svg>
+                  </span>
+                  <div class="tvg-gif-box">
+                    <span class="tvg-gif-text">GIF</span>
+                    <span class="tvg-gif-sub">LOOP</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                  <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                </svg>
+                <span>视频与动图</span>
+              </span>
+              <h3 class="tool-title">视频转 GIF 动图生成器</h3>
+              <p class="tool-sub is-two-line">纯本地截取 MP4/MOV 视频片段转高清 GIF，支持倍速倒放、表情包配文与体积控制。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
         </section>
       </div>
 
@@ -1612,6 +1678,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208f"></script>
+  <script src="./assets/site-search.js?v=20261208g"></script>
 </body>
 </html>

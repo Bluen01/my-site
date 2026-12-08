@@ -127,6 +127,8 @@
     }
     .left-panel { display: none; flex-direction: column; justify-content: space-between; gap: 14px; }
     .left-panel.is-active { display: flex; }
+    #leftTimer { gap: 10px; }
+    #leftTimer .ctrl-block { padding-bottom: 10px; }
 
     .ctrl-block { padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; }
     .ctrl-block.is-grow { flex: 1; display: flex; flex-direction: column; }
@@ -179,7 +181,111 @@
     .custom-count-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .custom-count-unit { font-size: 11.5px; font-weight: 600; color: #64748B; }
 
-    .custom-time-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .custom-time-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .textarea-shell {
+      width: 100%; height: 86px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; display: flex; flex-direction: column; justify-content: center;
+      cursor: text; overflow-y: auto; transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .textarea-shell:focus-within { border-color: var(--emerald); background-color: #FFFFFF; }
+    .textarea-inner {
+      width: 100%; border: none; outline: none; background: transparent; padding: 0; margin: 0;
+      font-family: inherit; font-size: 13px; line-height: 1.45; color: var(--text-primary);
+      resize: none; overflow: hidden; text-align: center;
+    }
+    .align-toolbar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .align-group {
+      display: inline-flex; align-items: center; background: #F1F5F9; padding: 2px; border-radius: 8px; border: 1px solid #E2E8F0;
+    }
+    .align-btn {
+      appearance: none; border: none; background: transparent; color: #64748B;
+      width: 24px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .align-btn:hover { color: #0F172A; }
+    .align-btn.is-active { background: #FFFFFF; color: #10B981; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none; cursor: pointer; margin: 4px 0;
+    }
+    .range-input:hover, .range-input:active, .range-input:focus, .range-input:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4.5px; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .range-input:hover::-webkit-slider-thumb, .range-input:active::-webkit-slider-thumb, .range-input:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .range-input::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .range-input::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;
+      cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    .color-pills { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px; }
+    .color-pill {
+      appearance: none; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
+    .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); flex-shrink: 0; }
+    .color-gamut-btn {
+      appearance: none; width: 48px; height: 34px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .color-gamut-btn.is-active { border-color: #10B981; background-color: rgba(16, 185, 129, 0.06); }
+    .gamut-core {
+      width: 34px; height: 20px; border-radius: 999px; display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 64%),
+        conic-gradient(from 0deg, #22C55E, #EAB308, #EF4444, #EC4899, #3B82F6, #06B6D4, #22C55E);
+    }
+
+    /* 独立悬浮 PS 调色小窗 */
+    .floating-popover {
+      display: none; position: fixed; z-index: 60; width: 300px; max-width: calc(100vw - 24px);
+      background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18); flex-direction: column; gap: 10px;
+    }
+    .floating-popover.is-open { display: flex; }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .pop-close {
+      appearance: none; border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px;
+      border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+    }
+    .pop-close:hover { background: #E2E8F0; color: #0F172A; }
+    .sv-box { position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    #svCanvas { width: 100%; height: 100%; display: block; }
+    .sv-cursor {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px #0F172A; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-hex-row { display: flex; align-items: center; gap: 10px; }
+    .hue-slider {
+      flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer;
+    }
+    .hex-input {
+      width: 86px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+    }
+    .hex-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
     .num-input {
       width: 72px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-primary);
@@ -287,32 +393,44 @@
       transform: scale(1.02);
     }
 
+    .btn-fullscreen-corner { position: absolute; top: 14px; right: 14px; z-index: 10; }
+    .timer-stage-title-box {
+      width: 100%; max-width: 480px; min-height: 54px; display: flex; flex-direction: column;
+      justify-content: center; margin-bottom: 6px; padding: 0 12px;
+    }
+    .timer-stage-title {
+      font-size: 19px; font-weight: 700; color: var(--text-secondary); line-height: 1.35;
+      white-space: pre-wrap; word-break: break-word; text-align: center;
+    }
+    .stage-card:fullscreen .timer-stage-title-box { max-width: 720px; min-height: 82px; margin-bottom: 14px; }
+    .stage-card:fullscreen .timer-stage-title { font-size: 32px; }
+
     /* 倒计时大屏展示 */
     .timer-digits {
-      font-size: 92px;
+      font-size: var(--timer-font-size, 92px);
       font-weight: 800;
       line-height: 1.05;
-      color: var(--text-primary);
+      color: var(--timer-color, var(--text-primary));
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       transition: color 0.2s ease;
     }
-    .stage-card:fullscreen .timer-digits { font-size: 168px; }
-    .timer-digits.is-warning { color: var(--danger); }
+    .stage-card:fullscreen .timer-digits { font-size: calc(var(--timer-font-size, 92px) * 1.8); }
+    .timer-digits.is-warning { color: var(--danger) !important; }
     .timer-state-text {
       margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--text-muted); min-height: 20px;
     }
     .timer-state-text.is-warning { color: var(--danger); }
     .timer-progress-track {
       width: 100%; max-width: 440px; height: 8px; border-radius: 9999px;
-      background-color: #E2E8F0; overflow: hidden; margin-top: 18px;
+      background-color: #E2E8F0; overflow: hidden; margin-top: 16px;
     }
     .stage-card:fullscreen .timer-progress-track { max-width: 680px; height: 12px; }
     .timer-progress-fill {
-      height: 100%; width: 100%; border-radius: 9999px; background-color: var(--emerald);
+      height: 100%; width: 100%; border-radius: 9999px; background-color: var(--timer-color, var(--emerald));
       transition: width 0.25s linear, background-color 0.2s ease;
     }
-    .timer-progress-fill.is-warning { background-color: var(--danger); }
+    .timer-progress-fill.is-warning { background-color: var(--danger) !important; }
 
     .stage-hint-foot {
       text-align: center; font-size: 12px; color: #94A3B8;
@@ -520,13 +638,39 @@
             <div class="ctrl-block">
               <div class="ctrl-head">
                 <label class="ctrl-label" for="timerTitleInput">1. 计时活动标题</label>
+                <div class="align-toolbar" aria-label="标题对齐方式">
+                  <div class="align-group" id="timerHAlignGroup" role="group" aria-label="水平对齐">
+                    <button type="button" class="align-btn" data-halign="left" title="左对齐" aria-label="左对齐">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                    </button>
+                    <button type="button" class="align-btn is-active" data-halign="center" title="水平居中" aria-label="水平居中">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                    </button>
+                    <button type="button" class="align-btn" data-halign="right" title="右对齐" aria-label="右对齐">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                  </div>
+                  <div class="align-group" id="timerVAlignGroup" role="group" aria-label="垂直对齐">
+                    <button type="button" class="align-btn" data-valign="top" title="顶对齐" aria-label="顶对齐">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="4"/><polyline points="8 11 12 7 16 11"/><line x1="12" y1="7" x2="12" y2="20"/></svg>
+                    </button>
+                    <button type="button" class="align-btn is-active" data-valign="middle" title="垂直居中" aria-label="垂直居中">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="9 6 12 9 15 6"/><polyline points="9 18 12 15 15 18"/></svg>
+                    </button>
+                    <button type="button" class="align-btn" data-valign="bottom" title="底对齐" aria-label="底对齐">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><polyline points="8 13 12 17 16 13"/><line x1="12" y1="4" x2="12" y2="17"/></svg>
+                    </button>
+                  </div>
+                </div>
               </div>
-              <input type="text" class="input-text" id="timerTitleInput" value="小组讨论与发言倒计时" placeholder="输入会议或课堂计时主题" />
+              <div class="textarea-shell" id="timerTitleShell">
+                <textarea class="textarea-inner" id="timerTitleInput" rows="1" placeholder="输入会议或课堂计时主题（支持 Enter 换行）">小组讨论与发言倒计时</textarea>
+              </div>
             </div>
 
             <div class="ctrl-block">
               <div class="ctrl-head">
-                <span class="ctrl-label">2. 时长快捷与自定义</span>
+                <span class="ctrl-label">2. 时长、字号与颜色</span>
               </div>
               <div class="pill-group" id="timerPresetGroup">
                 <button type="button" class="opt-pill" data-sec="60">1分钟</button>
@@ -542,6 +686,17 @@
                 <span style="font-weight:700;color:#64748B;">:</span>
                 <input type="number" class="num-input" id="timerSecInput" min="0" max="59" value="0" aria-label="秒钟" />
                 <span style="font-size:12px;color:#64748B;">分 : 秒</span>
+              </div>
+              <div class="slider-row" style="margin-top:10px;">
+                <div class="slider-head"><span>数字字号大小</span><span id="timerFontSizeVal">92px</span></div>
+                <input type="range" class="range-input" id="timerFontSizeRange" min="56" max="132" step="1" value="92" />
+              </div>
+              <div class="color-pills" id="timerColorGroup">
+                <button type="button" class="color-pill is-active" data-color="#0F172A"><span class="swatch" style="background:#0F172A;"></span>深炭黑</button>
+                <button type="button" class="color-pill" data-color="#10B981"><span class="swatch" style="background:#10B981;"></span>翡翠绿</button>
+                <button type="button" class="color-pill" data-color="#2563EB"><span class="swatch" style="background:#2563EB;"></span>商务蓝</button>
+                <button type="button" class="color-pill" data-color="#EA580C"><span class="swatch" style="background:#EA580C;"></span>活力橙</button>
+                <button type="button" class="color-gamut-btn" id="timerCustomColorBtn" data-color="custom" title="自定义颜色" aria-label="自定义颜色"><span class="gamut-core" aria-hidden="true"></span></button>
               </div>
             </div>
 
@@ -600,40 +755,55 @@
           <!-- 右侧大屏舞台：模式二（限时倒计时） -->
           <div class="right-panel" id="rightTimer">
             <div class="stage-card" id="timerStageCard">
-              <div class="stage-top">
-                <span class="stage-badge" id="timerStageTitle">小组讨论与发言倒计时</span>
-                <button type="button" class="btn-fullscreen" data-fs-target="timerStageCard">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <polyline points="9 21 3 21 3 15"></polyline>
-                    <line x1="21" y1="3" x2="14" y2="10"></line>
-                    <line x1="3" y1="21" x2="10" y2="14"></line>
-                  </svg>
-                  <span>沉浸全屏</span>
-                </button>
-              </div>
+              <button type="button" class="btn-fullscreen btn-fullscreen-corner" data-fs-target="timerStageCard">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>沉浸全屏</span>
+              </button>
               <div class="stage-center">
+                <div class="timer-stage-title-box" id="timerStageTitleBox">
+                  <div class="timer-stage-title" id="timerStageTitle">小组讨论与发言倒计时</div>
+                </div>
                 <div class="timer-digits" id="timerDigits">05:00</div>
                 <div class="timer-state-text" id="timerStateText">已就绪 · 按空格键开始</div>
                 <div class="timer-progress-track">
                   <div class="timer-progress-fill" id="timerProgressFill" style="width:100%;"></div>
                 </div>
               </div>
-              <div class="stage-hint-foot">支持投影全屏 · 最后 10 秒自动红色提示</div>
             </div>
 
             <div class="bottom-controls">
+              <div class="history-bar" style="justify-content:center;">提示：非输入状态下可直接按空格键控制开始与暂停</div>
               <div class="btn-row-2">
                 <button type="button" class="btn-em" id="timerToggleBtn">开始计时</button>
                 <button type="button" class="btn-outline" id="timerResetBtn">复位</button>
               </div>
-              <div class="history-bar" style="justify-content:center;">提示：非输入状态下可直接按空格键控制开始与暂停</div>
             </div>
           </div>
         </div>
       </section>
     </div>
   </main>
+
+  <!-- 独立悬浮 PS 调色小窗 -->
+  <div class="floating-popover" id="customColorPopover" role="dialog" aria-label="自定义倒计时颜色">
+    <div class="pop-head">
+      <span class="pop-title">自定义倒计时颜色</span>
+      <button type="button" class="pop-close" id="closeColorPopBtn" aria-label="关闭">&times;</button>
+    </div>
+    <div class="sv-box" id="svBox">
+      <canvas id="svCanvas" width="260" height="126"></canvas>
+      <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
+    </div>
+    <div class="hue-hex-row">
+      <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
+      <input type="text" class="hex-input" id="hexInput" value="#0F172A" maxlength="7" aria-label="HEX色值" />
+    </div>
+  </div>
 
   <footer>
     <div class="container">
@@ -909,10 +1079,14 @@
       updatePickerStats();
 
       // 模式二：限时倒计时 + Web Audio API 三音阶提示音
+      const timerTitleShell = document.getElementById("timerTitleShell");
       const timerTitleInput = document.getElementById("timerTitleInput");
+      const timerStageTitleBox = document.getElementById("timerStageTitleBox");
       const timerStageTitle = document.getElementById("timerStageTitle");
       const timerMinInput = document.getElementById("timerMinInput");
       const timerSecInput = document.getElementById("timerSecInput");
+      const timerFontSizeRange = document.getElementById("timerFontSizeRange");
+      const timerFontSizeVal = document.getElementById("timerFontSizeVal");
       const timerSoundToggle = document.getElementById("timerSoundToggle");
       const timerWarnToggle = document.getElementById("timerWarnToggle");
       const timerDigits = document.getElementById("timerDigits");
@@ -925,8 +1099,160 @@
         totalSec: 300,
         remainSec: 300,
         running: false,
-        intervalId: 0
+        intervalId: 0,
+        hAlign: "center",
+        vAlign: "middle",
+        fontSize: 92,
+        color: "#0F172A"
       };
+
+      function syncTimerTitleAndAlign() {
+        const val = timerTitleInput.value.replace(/\r/g, "");
+        timerStageTitle.textContent = val.trim() ? val : "限时倒计时";
+        timerTitleInput.style.textAlign = timerState.hAlign;
+        timerStageTitle.style.textAlign = timerState.hAlign;
+        const jc = timerState.vAlign === "top" ? "flex-start" : (timerState.vAlign === "bottom" ? "flex-end" : "center");
+        timerTitleShell.style.justifyContent = jc;
+        timerStageTitleBox.style.justifyContent = jc;
+        timerTitleInput.style.height = "auto";
+        timerTitleInput.style.height = `${Math.min(68, Math.max(20, timerTitleInput.scrollHeight))}px`;
+      }
+
+      timerTitleShell.addEventListener("click", (e) => {
+        if (e.target !== timerTitleInput) timerTitleInput.focus();
+      });
+
+      document.getElementById("timerHAlignGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#timerHAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        timerState.hAlign = btn.dataset.halign;
+        syncTimerTitleAndAlign();
+      });
+
+      document.getElementById("timerVAlignGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#timerVAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        timerState.vAlign = btn.dataset.valign;
+        syncTimerTitleAndAlign();
+      });
+
+      function applyTimerAppearance() {
+        document.documentElement.style.setProperty("--timer-font-size", `${timerState.fontSize}px`);
+        document.documentElement.style.setProperty("--timer-color", timerState.color);
+      }
+
+      timerFontSizeRange.addEventListener("input", () => {
+        timerState.fontSize = Number(timerFontSizeRange.value);
+        timerFontSizeVal.textContent = `${timerState.fontSize}px`;
+        applyTimerAppearance();
+      });
+
+      // 自定义倒计时颜色浮层
+      const customColorPopover = document.getElementById("customColorPopover");
+      const timerCustomColorBtn = document.getElementById("timerCustomColorBtn");
+      const closeColorPopBtn = document.getElementById("closeColorPopBtn");
+      const svBox = document.getElementById("svBox");
+      const svCanvas = document.getElementById("svCanvas");
+      const svCtx = svCanvas.getContext("2d");
+      const svCursor = document.getElementById("svCursor");
+      const hueRange = document.getElementById("hueRange");
+      const hexInput = document.getElementById("hexInput");
+      let curHue = 217, curSat = 0.76, curVal = 0.96;
+
+      function hsvToRgb(h, s, v) {
+        const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+        return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+      function drawSvPalette() {
+        const w = svCanvas.width, h = svCanvas.height;
+        svCtx.fillStyle = `hsl(${curHue}, 100%, 50%)`;
+        svCtx.fillRect(0, 0, w, h);
+        const wg = svCtx.createLinearGradient(0, 0, w, 0);
+        wg.addColorStop(0, "rgba(255,255,255,1)"); wg.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = wg; svCtx.fillRect(0, 0, w, h);
+        const bg = svCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "rgba(0,0,0,0)"); bg.addColorStop(1, "rgba(0,0,0,1)");
+        svCtx.fillStyle = bg; svCtx.fillRect(0, 0, w, h);
+      }
+      function positionPopover(anchor) {
+        const r = anchor.getBoundingClientRect();
+        const popW = Math.min(300, window.innerWidth - 24);
+        customColorPopover.style.width = `${popW}px`;
+        const popH = customColorPopover.offsetHeight || 235;
+        let left = r.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        let top = r.bottom + 8;
+        if (top + popH > window.innerHeight - 12) top = Math.max(12, r.top - popH - 8);
+        customColorPopover.style.left = `${Math.round(left)}px`;
+        customColorPopover.style.top = `${Math.round(top)}px`;
+      }
+
+      document.getElementById("timerColorGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#timerColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (btn.dataset.color === "custom") {
+          drawSvPalette();
+          hexInput.value = timerState.color;
+          customColorPopover.classList.add("is-open");
+          positionPopover(btn);
+          return;
+        }
+        customColorPopover.classList.remove("is-open");
+        timerState.color = btn.dataset.color;
+        applyTimerAppearance();
+      });
+
+      let svDragging = false;
+      function updateFromSv(clientX, clientY) {
+        const rect = svBox.getBoundingClientRect();
+        curSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        curVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+        svCursor.style.left = `${curSat * 100}%`;
+        svCursor.style.top = `${(1 - curVal) * 100}%`;
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        timerState.color = hex;
+        applyTimerAppearance();
+      }
+      svBox.addEventListener("pointerdown", (e) => {
+        svDragging = true;
+        svBox.setPointerCapture(e.pointerId);
+        updateFromSv(e.clientX, e.clientY);
+      });
+      svBox.addEventListener("pointermove", (e) => { if (svDragging) updateFromSv(e.clientX, e.clientY); });
+      svBox.addEventListener("pointerup", () => { svDragging = false; });
+      hueRange.addEventListener("input", () => {
+        curHue = Number(hueRange.value);
+        drawSvPalette();
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        timerState.color = hex;
+        applyTimerAppearance();
+      });
+      hexInput.addEventListener("input", () => {
+        const v = hexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          timerState.color = v.toUpperCase();
+          applyTimerAppearance();
+        }
+      });
+      closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
+      document.addEventListener("click", (e) => {
+        if (customColorPopover.classList.contains("is-open") &&
+            !customColorPopover.contains(e.target) &&
+            !timerCustomColorBtn.contains(e.target)) {
+          customColorPopover.classList.remove("is-open");
+        }
+      });
 
       function playChime() {
         if (!timerSoundToggle.checked) return;
@@ -985,7 +1311,23 @@
         timerState.running = false;
         timerToggleBtn.textContent = "开始计时";
         timerToggleBtn.classList.remove("is-stop");
-        renderTimer();
+        function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
       }
 
       function startTimer() {
@@ -996,13 +1338,45 @@
         timerState.running = true;
         timerToggleBtn.textContent = "暂停";
         timerToggleBtn.classList.add("is-stop");
-        renderTimer();
+        function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
 
         clearInterval(timerState.intervalId);
         timerState.intervalId = setInterval(() => {
           if (timerState.remainSec > 0) {
             timerState.remainSec--;
-            renderTimer();
+            function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
             if (timerState.remainSec === 0) {
               pauseTimer();
               playChime();
@@ -1019,12 +1393,26 @@
       timerResetBtn.addEventListener("click", () => {
         pauseTimer();
         timerState.remainSec = timerState.totalSec;
-        renderTimer();
+        function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
       });
 
-      timerTitleInput.addEventListener("input", () => {
-        timerStageTitle.textContent = timerTitleInput.value.trim() || "限时倒计时";
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
       });
+
+      timerTitleInput.addEventListener("input", syncTimerTitleAndAlign);
 
       document.getElementById("timerPresetGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
@@ -1036,7 +1424,23 @@
         pauseTimer();
         timerState.totalSec = sec;
         timerState.remainSec = sec;
-        renderTimer();
+        function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
       });
 
       function applyCustomDuration() {
@@ -1047,7 +1451,23 @@
         pauseTimer();
         timerState.totalSec = total;
         timerState.remainSec = total;
-        renderTimer();
+        function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
+      renderTimer();
       }
       timerMinInput.addEventListener("input", applyCustomDuration);
       timerSecInput.addEventListener("input", applyCustomDuration);
@@ -1068,6 +1488,22 @@
         }
       });
 
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      syncRangeTracks();
+      syncTimerTitleAndAlign();
+      applyTimerAppearance();
       renderTimer();
     })();
   </script>

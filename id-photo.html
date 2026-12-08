@@ -83,20 +83,20 @@
     }
     .nav-contact-btn:hover { background: #1E293B; }
 
-    main { padding: 24px 0 24px; }
+    main { padding: 14px 0 18px; }
 
     .privacy-banner {
-      display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px;
+      display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px;
       background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
-      color: #065F46; font-size: 13.5px; font-weight: 500; margin-bottom: 20px;
+      color: #065F46; font-size: 12.5px; font-weight: 500; margin-bottom: 14px;
     }
     .privacy-icon { color: #10B981; flex-shrink: 0; }
 
-    /* 左右双栏等高对齐 */
+    /* 左右双栏等高对齐（一屏紧凑排版） */
     .workbench {
       display: grid;
       grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-      gap: 24px;
+      gap: 18px;
       align-items: stretch;
     }
 
@@ -104,23 +104,23 @@
       position: relative;
       background-color: #FFFFFF;
       border: 1px solid var(--border-card);
-      border-radius: 20px;
-      padding: 24px;
+      border-radius: 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
-    .step-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; }
+    .page-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+    .step-block { padding-bottom: 11px; margin-bottom: 11px; border-bottom: 1px solid #F1F5F9; }
     .step-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
-    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .step-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
     .step-num {
-      width: 22px; height: 22px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
-      font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 18px; height: 18px; border-radius: 9999px; background-color: #0F172A; color: #FFFFFF;
+      font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .step-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .step-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
 
     .pill-grid { display: flex; flex-wrap: wrap; gap: 7px; }
     .opt-pill {
@@ -165,20 +165,20 @@
     .seg-status.is-loading .seg-dot { animation: segPulse 0.8s ease-in-out infinite alternate; }
     @keyframes segPulse { from { opacity: 0.35; } to { opacity: 1; } }
 
-    .slider-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
     .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
     .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
 
     /* 左侧常驻吸管去杂边控件 */
     .inline-despill-box {
-      margin-top: 12px;
-      padding: 12px 13px;
+      margin-top: 8px;
+      padding: 10px 12px;
       border-radius: 12px;
       background-color: #F8FAFC;
       border: 1px solid #E2E8F0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
     .inline-despill-head {
       display: flex;
@@ -239,26 +239,39 @@
     }
     .btn-reset-sm:hover { border-color: #CBD5E1; color: #0F172A; }
 
-    /* 紧凑触发按钮行（人像投影设置，不撑高左侧主卡片） */
-    .shadow-trigger-row {
-      margin-top: 10px;
+    /* 紧凑人像投影行（位于颜色胶囊与构图缩放之间） */
+    .shadow-inline-row {
+      margin-bottom: 10px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .btn-shadow-trigger {
-      appearance: none; width: 100%; height: 38px; padding: 0 14px; border-radius: 12px;
-      border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-primary);
-      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
-      transition: all 0.16s ease;
+    .shadow-param-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: inherit;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
     }
-    .btn-shadow-trigger:hover { border-color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
-    .shadow-trigger-left { display: inline-flex; align-items: center; gap: 7px; }
+    .shadow-param-btn:hover .shadow-row-title { color: #059669; }
+    .shadow-row-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; transition: color 0.15s ease; }
     .shadow-status-text {
-      font-size: 11.5px; font-weight: 600; color: #64748B;
-      background-color: #E2E8F0; padding: 2px 9px; border-radius: 9999px;
+      font-size: 11px; font-weight: 600; color: #64748B;
+      background-color: #E2E8F0; padding: 2px 8px; border-radius: 9999px; white-space: nowrap;
     }
     .shadow-status-text.is-on {
       color: #059669; background-color: rgba(16, 185, 129, 0.12);
@@ -301,21 +314,20 @@
     }
     .shadow-orig-note.is-visible { display: block; }
 
-    /* 独立悬浮小窗（固定在左侧上方，绝不遮挡右侧证件照预览） */
+    /* 独立悬浮小窗（脱离文档流 fixed 定位，绝不撑高主卡片） */
     .floating-popover {
       display: none;
-      position: absolute;
-      left: 20px;
-      right: 20px;
-      bottom: 20px;
-      z-index: 70;
+      position: fixed;
+      z-index: 60;
+      width: 310px;
+      max-width: calc(100vw - 24px);
       background-color: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px 16px;
       box-shadow: var(--shadow-pop);
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .floating-popover.is-open { display: flex; }
 
@@ -395,21 +407,21 @@
     .preview-main-wrap {
       display: flex;
       flex-direction: column;
-      flex: 1;
-      min-height: 0;
     }
     .preview-stage {
       position: relative;
-      flex: 1;
-      min-height: 440px;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      flex-shrink: 0;
       background-color: #E8EDF3;
       border: 1px solid #DCE3EC;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       user-select: none;
       touch-action: none;
     }
@@ -486,8 +498,8 @@
     .toggle-guide { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
     .toggle-guide input { accent-color: #10B981; }
 
-    .export-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #F1F5F9; }
-    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .export-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid #F1F5F9; }
+    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .btn-primary-em, .btn-secondary-dark {
       appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; font-family: inherit;
       font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
@@ -516,7 +528,7 @@
 
     @media (max-width: 960px) {
       .workbench { grid-template-columns: 1fr; }
-      .preview-stage { flex: none; min-height: 360px; height: 360px; }
+      .preview-stage { height: 340px; min-height: 340px; max-height: 340px; }
       .faq-grid { grid-template-columns: 1fr; }
     }
 
@@ -528,9 +540,8 @@
       .nav-link { padding: 5px 10px; font-size: 13px; }
       .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
-      .panel-card, .preview-card { padding: 18px 16px; }
+      .panel-card, .preview-card { padding: 16px 14px; }
       .export-grid { grid-template-columns: 1fr; }
-      .floating-popover { left: 10px; right: 10px; bottom: 10px; }
     }
   </style>
 </head>
@@ -619,13 +630,13 @@
         <!-- 左侧：配置面板 -->
         <section class="panel-card" aria-label="证件照制作配置">
           <div>
-            <h1 class="page-title">证件照制作与换底色</h1>
+            <h1 class="page-title">证件照编辑</h1>
 
             <!-- 第一步：规格尺寸 -->
             <div class="step-block">
               <div class="step-head">
                 <span class="step-num">1</span>
-                <h2 class="step-title">选择证件照规格尺寸</h2>
+                <h2 class="step-title">规格尺寸</h2>
               </div>
               <div class="pill-grid" id="specGroup">
                 <button type="button" class="opt-pill is-active" data-w="295" data-h="413">一寸 295×413px</button>
@@ -643,11 +654,11 @@
               </div>
             </div>
 
-            <!-- 第二步：上传构图与纯本地换底色 -->
+            <!-- 第二步：构图与换底 -->
             <div class="step-block">
               <div class="step-head">
                 <span class="step-num">2</span>
-                <h2 class="step-title">人像构图与纯本地换底色</h2>
+                <h2 class="step-title">构图与换底</h2>
               </div>
 
               <div class="upload-row">
@@ -658,7 +669,7 @@
                     <polyline points="17 8 12 3 7 8"></polyline>
                     <line x1="12" y1="3" x2="12" y2="15"></line>
                   </svg>
-                  <span>上传人像照片</span>
+                  <span id="uploadBtnText">上传人像照片</span>
                 </label>
               </div>
 
@@ -672,9 +683,21 @@
                 <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义</button>
               </div>
 
-              <div class="seg-status" id="segStatus" style="display:none;">
-                <span class="seg-dot" aria-hidden="true"></span>
-                <span id="segStatusText">正在加载本地 AI 人像分割模型...</span>
+              <!-- 上移：人像投影开关栏（位于颜色胶囊与构图缩放之间） -->
+              <div class="shadow-inline-row" id="shadowInlineRow">
+                <button type="button" class="shadow-param-btn" id="shadowPopoverBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="9" r="4"></circle>
+                    <path d="M5 20a6 6 0 0 1 12 0"></path>
+                    <path d="M16 14a5 5 0 0 1 4 5" opacity="0.5"></path>
+                  </svg>
+                  <span class="shadow-row-title">人像投影</span>
+                  <span class="shadow-status-text" id="shadowStatusText">参数调节</span>
+                </button>
+                <label class="em-switch" aria-label="启用人像投影">
+                  <input type="checkbox" id="shadowEnabledToggle" />
+                  <span class="em-switch-track"></span>
+                </label>
               </div>
 
               <div class="slider-row">
@@ -721,21 +744,6 @@
                   <input type="range" class="range-input" id="despillRange" min="0" max="100" step="1" value="65" />
                 </div>
               </div>
-
-              <!-- 紧凑入口按钮：人像投影设置（弹出非遮挡式悬浮窗） -->
-              <div class="shadow-trigger-row">
-                <button type="button" class="btn-shadow-trigger" id="shadowPopoverBtn">
-                  <span class="shadow-trigger-left">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="11" cy="9" r="4"></circle>
-                      <path d="M5 20a6 6 0 0 1 12 0"></path>
-                      <path d="M16 14a5 5 0 0 1 4 5" opacity="0.5"></path>
-                    </svg>
-                    <span>人像投影设置</span>
-                  </span>
-                  <span class="shadow-status-text" id="shadowStatusText">已关闭</span>
-                </button>
-              </div>
             </div>
           </div>
 
@@ -763,22 +771,14 @@
             </div>
           </div>
 
-          <!-- 独立悬浮小窗 2：PS 风格人像投影设置（非遮挡式，绝不挡住右侧预览） -->
-          <div class="floating-popover" id="shadowPopover" role="dialog" aria-label="人像投影设置">
+          <!-- 独立悬浮小窗 2：PS 风格人像投影参数（脱离文档流，仅右上角 × 关闭） -->
+          <div class="floating-popover" id="shadowPopover" role="dialog" aria-label="人像投影参数">
             <div class="pop-head">
-              <span class="pop-title">人像投影设置</span>
+              <span class="pop-title">人像投影参数</span>
               <button type="button" class="pop-close" id="closeShadowPopBtn" aria-label="关闭">&times;</button>
             </div>
 
             <div class="shadow-orig-note" id="shadowOriginalNotice">当前为原图背景，切换纯色或透明背景后投影生效</div>
-
-            <div class="shadow-switch-row">
-              <span>启用人像投影</span>
-              <label class="em-switch">
-                <input type="checkbox" id="shadowEnabledToggle" />
-                <span class="em-switch-track"></span>
-              </label>
-            </div>
 
             <div class="slider-row" style="margin-bottom:0;">
               <div class="slider-head"><span>投影角度</span><span id="shadowAngleLabel">45°</span></div>
@@ -802,11 +802,6 @@
               <div class="slider-head"><span>不透明度</span><span id="shadowOpacityLabel">35%</span></div>
               <input type="range" class="range-input" id="shadowOpacityRange" min="0" max="100" step="1" value="35" />
             </div>
-
-            <div class="pop-foot">
-              <button type="button" class="btn-pop-ghost" id="shadowDefaultBtn">恢复默认</button>
-              <button type="button" class="btn-pop-done" id="shadowDoneBtn">完成关闭</button>
-            </div>
           </div>
         </section>
 
@@ -816,10 +811,6 @@
             <div class="preview-top-bar">
               <span class="preview-hint" id="specBadge">295 × 413 px</span>
               <div class="stage-tools">
-                <span class="view-badge" id="viewZoomBadge">
-                  <span id="viewZoomText">视图 100%</span>
-                  <button type="button" class="btn-mini-pill" id="resetViewBtn">还原 100%</button>
-                </span>
                 <button type="button" class="btn-mini-pill" id="resetAllBtn" title="复位人像缩放、居中位置与视图倍率">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="1 4 1 10 7 10"></polyline>
@@ -852,11 +843,11 @@
             </div>
           </div>
 
-          <!-- 第三步：导出电子照与 6 寸冲印排版 -->
+          <!-- 第三步：导出与排版 -->
           <div class="export-section">
             <div class="step-head">
               <span class="step-num">3</span>
-              <h2 class="step-title">导出电子照与 6 寸冲印排版</h2>
+              <h2 class="step-title">导出与排版</h2>
             </div>
 
             <div class="export-grid">
@@ -959,14 +950,10 @@
       const shrinkLabel = document.getElementById("shrinkLabel");
       const featherRange = document.getElementById("featherRange");
       const featherLabel = document.getElementById("featherLabel");
-      const segStatus = document.getElementById("segStatus");
-      const segStatusText = document.getElementById("segStatusText");
+      const uploadBtnText = document.getElementById("uploadBtnText");
       const exportSingleBtn = document.getElementById("exportSingleBtn");
       const exportSheetBtn = document.getElementById("exportSheetBtn");
 
-      const viewZoomBadge = document.getElementById("viewZoomBadge");
-      const viewZoomText = document.getElementById("viewZoomText");
-      const resetViewBtn = document.getElementById("resetViewBtn");
       const resetAllBtn = document.getElementById("resetAllBtn");
 
       const customColorToggleBtn = document.getElementById("customColorToggleBtn");
@@ -1004,20 +991,47 @@
       const shadowBlurLabel = document.getElementById("shadowBlurLabel");
       const shadowOpacityRange = document.getElementById("shadowOpacityRange");
       const shadowOpacityLabel = document.getElementById("shadowOpacityLabel");
-      const shadowDefaultBtn = document.getElementById("shadowDefaultBtn");
-      const shadowDoneBtn = document.getElementById("shadowDoneBtn");
       const jpgFormatLabel = document.getElementById("jpgFormatLabel");
       const fmtJpgRadio = document.getElementById("fmtJpgRadio");
       const fmtPngRadio = document.getElementById("fmtPngRadio");
       const transparentFmtHint = document.getElementById("transparentFmtHint");
 
-      function setStatus(mode, text) {
-        if (!segStatus || !segStatusText) return;
-        if (!mode) { segStatus.style.display = "none"; return; }
-        segStatus.style.display = "flex";
-        segStatus.classList.toggle("is-loading", mode === "loading");
-        segStatus.classList.toggle("is-ready", mode === "ready");
-        segStatusText.textContent = text;
+      function setStatus(mode) {
+        if (!uploadBtnText) return;
+        uploadBtnText.textContent = mode === "loading" ? "AI 模型加载中..." : "上传人像照片";
+      }
+
+      let processRaf = 0, renderRaf = 0;
+      function scheduleRenderOnly() {
+        if (renderRaf) return;
+        renderRaf = requestAnimationFrame(() => {
+          renderRaf = 0;
+          renderCanvas();
+        });
+      }
+      function scheduleProcessAndRender() {
+        if (processRaf) return;
+        processRaf = requestAnimationFrame(() => {
+          processRaf = 0;
+          buildProcessedImage();
+          renderCanvas();
+        });
+      }
+
+      function positionPopover(pop, anchor) {
+        const r = anchor.getBoundingClientRect();
+        const popW = Math.min(310, window.innerWidth - 24);
+        pop.style.width = `${popW}px`;
+        const popH = pop.offsetHeight || 260;
+        let left = r.left;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        if (left < 12) left = 12;
+        let top = r.bottom + 8;
+        if (top + popH > window.innerHeight - 12) {
+          top = Math.max(12, r.top - popH - 8);
+        }
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
       }
 
       function hexToRgb(hex) {
@@ -1190,7 +1204,7 @@
           shadowStatusText.textContent = `距离 ${s.distance}px · ${s.angle}°`;
           shadowStatusText.classList.add("is-on");
         } else {
-          shadowStatusText.textContent = "已关闭";
+          shadowStatusText.textContent = "参数调节";
           shadowStatusText.classList.remove("is-on");
         }
       }
@@ -1202,15 +1216,13 @@
       edgeRadiusRange.addEventListener("input", () => {
         state.despillEdgePx = Number(edgeRadiusRange.value);
         edgeRadiusLabel.textContent = `${state.despillEdgePx} px`;
-        buildProcessedImage();
-        renderCanvas();
+        scheduleProcessAndRender();
       });
 
       despillRange.addEventListener("input", () => {
         state.despillStrength = Number(despillRange.value);
         despillLabel.textContent = `${state.despillStrength}%`;
-        buildProcessedImage();
-        renderCanvas();
+        scheduleProcessAndRender();
       });
 
       despillDefaultBtn.addEventListener("click", () => {
@@ -1223,24 +1235,24 @@
         despillLabel.textContent = "65%";
         despillSwatch.style.background = "transparent";
         setEyedropperActive(false);
-        buildProcessedImage();
-        renderCanvas();
+        scheduleProcessAndRender();
       });
 
       shadowPopoverBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         customColorPopover.classList.remove("is-open");
         updateShadowUI();
-        shadowPopover.classList.toggle("is-open");
+        const willOpen = !shadowPopover.classList.contains("is-open");
+        shadowPopover.classList.toggle("is-open", willOpen);
+        if (willOpen) positionPopover(shadowPopover, document.getElementById("shadowInlineRow"));
       });
 
       closeShadowPopBtn.addEventListener("click", () => shadowPopover.classList.remove("is-open"));
-      shadowDoneBtn.addEventListener("click", () => shadowPopover.classList.remove("is-open"));
 
       shadowEnabledToggle.addEventListener("change", () => {
         state.shadow.enabled = shadowEnabledToggle.checked;
         updateShadowUI();
-        renderCanvas();
+        scheduleRenderOnly();
       });
 
       [
@@ -1253,14 +1265,8 @@
           state.shadow[key] = Number(el.value);
           if (!state.shadow.enabled) state.shadow.enabled = true;
           updateShadowUI();
-          renderCanvas();
+          scheduleRenderOnly();
         });
-      });
-
-      shadowDefaultBtn.addEventListener("click", () => {
-        state.shadow = { enabled: false, angle: 45, distance: 8, blur: 14, opacity: 35 };
-        updateShadowUI();
-        renderCanvas();
       });
 
       // 点击外部自动关闭悬浮窗
@@ -1277,11 +1283,11 @@
         }
       });
 
-      // 自适应固定舞台尺寸内的裁剪框比例
+      // 自适应固定舞台尺寸内的裁剪框比例（严格锁定舞台高度，绝不反向拉长）
       function updateCropBoxAspect() {
-        const stageRect = previewStage.getBoundingClientRect();
-        const maxW = Math.max(120, stageRect.width - 36);
-        const maxH = Math.max(120, stageRect.height - 36);
+        const maxW = Math.max(120, previewStage.clientWidth - 32);
+        const stageH = window.innerWidth <= 960 ? 340 : 390;
+        const maxH = Math.max(120, stageH - 32);
         const ratio = state.w / state.h;
         let boxW = maxW;
         let boxH = boxW / ratio;
@@ -1296,8 +1302,7 @@
       function updateViewTransform() {
         viewTransformLayer.style.transform = `translate(${state.viewX}px, ${state.viewY}px) scale(${state.viewZoom})`;
         const pct = Math.round(state.viewZoom * 100);
-        viewZoomText.textContent = `视图 ${pct}%`;
-        viewZoomBadge.classList.toggle("is-visible", state.viewZoom > 1.01);
+        specBadge.textContent = state.viewZoom > 1.01 ? `${state.w} × ${state.h} px · ${pct}%` : `${state.w} × ${state.h} px`;
       }
 
       function resetViewOnly() {
@@ -1306,8 +1311,6 @@
         state.viewY = 0;
         updateViewTransform();
       }
-
-      resetViewBtn.addEventListener("click", resetViewOnly);
 
       // 一键复位：人像缩放 100%、居中 (0,0)、视图倍率 100%
       resetAllBtn.addEventListener("click", () => {
@@ -1573,9 +1576,10 @@
       }
 
       function renderCanvas() {
-        photoCanvas.width = state.w;
-        photoCanvas.height = state.h;
-        specBadge.textContent = `${state.w} × ${state.h} px`;
+        if (photoCanvas.width !== state.w) photoCanvas.width = state.w;
+        if (photoCanvas.height !== state.h) photoCanvas.height = state.h;
+        const pct = Math.round(state.viewZoom * 100);
+        specBadge.textContent = state.viewZoom > 1.01 ? `${state.w} × ${state.h} px · ${pct}%` : `${state.w} × ${state.h} px`;
         updateCropBoxAspect();
 
         const isTransparent = state.bg === "transparent";
@@ -1645,6 +1649,7 @@
         if (btn.dataset.bg === "custom") {
           shadowPopover.classList.remove("is-open");
           customColorPopover.classList.add("is-open");
+          positionPopover(customColorPopover, btn);
           state.bg = state.customHex;
         } else {
           customColorPopover.classList.remove("is-open");
@@ -1660,21 +1665,19 @@
       zoomRange.addEventListener("input", () => {
         state.zoom = Number(zoomRange.value) / 100;
         zoomLabel.textContent = `${zoomRange.value}%`;
-        renderCanvas();
+        scheduleRenderOnly();
       });
 
       shrinkRange.addEventListener("input", () => {
         state.shrink = Number(shrinkRange.value);
         shrinkLabel.textContent = `${state.shrink > 0 ? "+" : ""}${state.shrink} px`;
-        buildProcessedImage();
-        renderCanvas();
+        scheduleProcessAndRender();
       });
 
       featherRange.addEventListener("input", () => {
         state.feather = Number(featherRange.value);
         featherLabel.textContent = `${state.feather} px`;
-        buildProcessedImage();
-        renderCanvas();
+        scheduleProcessAndRender();
       });
 
       function sampleCanvasPixelAt(clientX, clientY) {

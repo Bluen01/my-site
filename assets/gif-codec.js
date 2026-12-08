@@ -339,9 +339,36 @@
     return decodeGifPureJs(new Uint8Array(arrayBuffer));
   }
 
-  // ==================== 调色板量化与标准 GIF89a 编码器 ====================
-  function quantizeFrame(rgba, maxColors) {
-    const hist = new Uint32Array(32768);
+  // ==================== 高精度 RGB565 调色板量化 + Atkinson 平滑抖动 + 3×3 轻度锐化 ====================
+  function sharpenRgba(rgba, width, height, strength = 0.22) {
+    if (width < 3 || height < 3 || strength <= 0) return rgba;
+    const out = new Uint8ClampedArray(rgba.length);
+    out.set(rgba);
+    const centerW = 1 + 4 * strength;
+    const edgeW = -strength;
+
+    for (let y = 1; y < height - 1; y++) {
+      const row = y * width;
+      for (let x = 1; x < width - 1; x++) {
+        const p = (row + x) * 4;
+        if (rgba[p + 3] < 128) continue;
+        const pL = p - 4;
+        const pR = p + 4;
+        const pU = p - width * 4;
+        const pD = p + width * 4;
+
+        for (let c = 0; c < 3; c++) {
+          const v = rgba[p + c] * centerW + (rgba[pL + c] + rgba[pR + c] + rgba[pU + c] + rgba[pD + c]) * edgeW;
+          out[p + c] = v < 0 ? 0 : v > 255 ? 255 : (v + 0.5) | 0;
+        }
+      }
+    }
+    return out;
+  }
+
+  function quantizeFrame(rgba, width, height, maxColors, enableDither) {
+    // 使用 RGB565 (5-bit R, 6-bit G, 5-bit B = 65536 桶) 高位深精度，避免人像肤色与暗部偏色死黑
+    const hist = new Uint32Array(65536);
     let hasTransparent = false;
     const totalPixels = rgba.length >>> 2;
 
@@ -350,18 +377,18 @@
         hasTransparent = true;
         continue;
       }
-      const key = ((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3);
+      const key = ((rgba[i] >> 3) << 11) | ((rgba[i + 1] >> 2) << 5) | (rgba[i + 2] >> 3);
       hist[key]++;
     }
 
     const entries = [];
-    for (let key = 0; key < 32768; key++) {
+    for (let key = 0; key < 65536; key++) {
       const count = hist[key];
       if (count > 0) {
         entries.push({
           key,
-          r: (key >> 10) & 31,
-          g: (key >> 5) & 31,
+          r: (key >> 11) & 31,
+          g: (key >> 5) & 63,
           b: key & 31,
           count
         });
@@ -372,7 +399,7 @@
     let boxes = [];
 
     function makeBox(list) {
-      let rMin = 31, rMax = 0, gMin = 31, gMax = 0, bMin = 31, bMax = 0, count = 0;
+      let rMin = 31, rMax = 0, gMin = 63, gMax = 0, bMin = 31, bMax = 0, count = 0;
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
         if (e.r < rMin) rMin = e.r;
@@ -383,8 +410,12 @@
         if (e.b > bMax) bMax = e.b;
         count += e.count;
       }
-      const range = Math.max(rMax - rMin, gMax - gMin, bMax - bMin);
-      return { list, rMin, rMax, gMin, gMax, bMin, bMax, range, count };
+      // 统一换算到 8-bit 量纲比较跨度，G 通道视觉权重略高
+      const rSpan = (rMax - rMin) * 8;
+      const gSpan = (gMax - gMin) * 4 * 1.15;
+      const bSpan = (bMax - bMin) * 8 * 0.85;
+      const range = Math.max(rSpan, gSpan, bSpan);
+      return { list, rSpan, gSpan, bSpan, range, count };
     }
 
     if (entries.length > 0) {
@@ -395,7 +426,7 @@
         for (let i = 0; i < boxes.length; i++) {
           const b = boxes[i];
           if (b.list.length > 1 && b.range > 0) {
-            const score = b.range * b.count;
+            const score = b.range * Math.sqrt(b.count);
             if (score > bestScore) {
               bestScore = score;
               bestIdx = i;
@@ -404,12 +435,9 @@
         }
         if (bestIdx === -1) break;
         const box = boxes.splice(bestIdx, 1)[0];
-        const rSpan = box.rMax - box.rMin;
-        const gSpan = box.gMax - box.gMin;
-        const bSpan = box.bMax - box.bMin;
-        if (gSpan >= rSpan && gSpan >= bSpan) {
+        if (box.gSpan >= box.rSpan && box.gSpan >= box.bSpan) {
           box.list.sort((a, b) => a.g - b.g);
-        } else if (rSpan >= bSpan) {
+        } else if (box.rSpan >= box.bSpan) {
           box.list.sort((a, b) => a.r - b.r);
         } else {
           box.list.sort((a, b) => a.b - b.b);
@@ -429,11 +457,12 @@
       }
     }
 
-    // 调色板长度必须为 2 的幂（4..256）
     let paletteSize = 4;
     while (paletteSize < maxColors && paletteSize < 256) paletteSize <<= 1;
     const palette = new Uint8Array(paletteSize * 3);
-    const paletteColors = [];
+    const palR = new Uint8Array(paletteSize);
+    const palG = new Uint8Array(paletteSize);
+    const palB = new Uint8Array(paletteSize);
 
     for (let i = 0; i < boxes.length; i++) {
       const list = boxes[i].list;
@@ -441,7 +470,7 @@
       for (let j = 0; j < list.length; j++) {
         const e = list[j];
         rSum += ((e.r << 3) | (e.r >> 2)) * e.count;
-        gSum += ((e.g << 3) | (e.g >> 2)) * e.count;
+        gSum += ((e.g << 2) | (e.g >> 4)) * e.count;
         bSum += ((e.b << 3) | (e.b >> 2)) * e.count;
         cSum += e.count;
       }
@@ -451,31 +480,30 @@
       palette[i * 3] = r;
       palette[i * 3 + 1] = g;
       palette[i * 3 + 2] = b;
-      paletteColors.push([r, g, b]);
+      palR[i] = r;
+      palG[i] = g;
+      palB[i] = b;
     }
 
-    const transparentIndex = hasTransparent ? Math.min(paletteSize - 1, paletteColors.length) : -1;
-    const colorCount = paletteColors.length;
+    const colorCount = boxes.length;
+    const transparentIndex = hasTransparent ? Math.min(paletteSize - 1, colorCount) : -1;
 
-    // 查表映射像素到调色板索引
-    const lut = new Int16Array(32768);
+    // RGB565 高速查表缓存
+    const lut = new Int16Array(65536);
     lut.fill(-1);
-    const indices = new Uint8Array(totalPixels);
-
-    for (let p = 0, i = 0; p < totalPixels; p++, i += 4) {
-      if (hasTransparent && rgba[i + 3] < 128) {
-        indices[p] = transparentIndex;
-        continue;
-      }
-      const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    function nearestColor(r, g, b) {
+      const cr = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+      const cg = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+      const cb = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+      const key = ((cr >> 3) << 11) | ((cg >> 2) << 5) | (cb >> 3);
       let idx = lut[key];
       if (idx === -1) {
         let best = 0;
         let bestDist = Infinity;
         for (let c = 0; c < colorCount; c++) {
-          const pc = paletteColors[c];
-          const dr = r - pc[0], dg = g - pc[1], db = b - pc[2];
+          const dr = cr - palR[c];
+          const dg = cg - palG[c];
+          const db = cb - palB[c];
           const dist = dr * dr * 2 + dg * dg * 4 + db * db;
           if (dist < bestDist) {
             bestDist = dist;
@@ -486,7 +514,68 @@
         lut[key] = best;
         idx = best;
       }
-      indices[p] = idx;
+      return idx;
+    }
+
+    const indices = new Uint8Array(totalPixels);
+
+    if (enableDither && width > 2 && height > 2) {
+      // Atkinson 平滑误差扩散抖动（扩散 6/8 误差，消除渐变断层且保持暗部/纯色区干净无噪点）
+      const bufR = new Float32Array(totalPixels);
+      const bufG = new Float32Array(totalPixels);
+      const bufB = new Float32Array(totalPixels);
+      for (let p = 0, i = 0; p < totalPixels; p++, i += 4) {
+        bufR[p] = rgba[i];
+        bufG[p] = rgba[i + 1];
+        bufB[p] = rgba[i + 2];
+      }
+
+      for (let y = 0; y < height; y++) {
+        const row = y * width;
+        for (let x = 0; x < width; x++) {
+          const p = row + x;
+          if (hasTransparent && rgba[p * 4 + 3] < 128) {
+            indices[p] = transparentIndex;
+            continue;
+          }
+          const oldR = bufR[p], oldG = bufG[p], oldB = bufB[p];
+          const idx = nearestColor(oldR, oldG, oldB);
+          indices[p] = idx;
+
+          const errR = (oldR - palR[idx]) * 0.125;
+          const errG = (oldG - palG[idx]) * 0.125;
+          const errB = (oldB - palB[idx]) * 0.125;
+
+          if (x + 1 < width) {
+            bufR[p + 1] += errR; bufG[p + 1] += errG; bufB[p + 1] += errB;
+            if (x + 2 < width) {
+              bufR[p + 2] += errR; bufG[p + 2] += errG; bufB[p + 2] += errB;
+            }
+          }
+          if (y + 1 < height) {
+            const pDown = p + width;
+            if (x > 0) {
+              bufR[pDown - 1] += errR; bufG[pDown - 1] += errG; bufB[pDown - 1] += errB;
+            }
+            bufR[pDown] += errR; bufG[pDown] += errG; bufB[pDown] += errB;
+            if (x + 1 < width) {
+              bufR[pDown + 1] += errR; bufG[pDown + 1] += errG; bufB[pDown + 1] += errB;
+            }
+          }
+          if (y + 2 < height) {
+            const pDown2 = p + width * 2;
+            bufR[pDown2] += errR; bufG[pDown2] += errG; bufB[pDown2] += errB;
+          }
+        }
+      }
+    } else {
+      for (let p = 0, i = 0; p < totalPixels; p++, i += 4) {
+        if (hasTransparent && rgba[i + 3] < 128) {
+          indices[p] = transparentIndex;
+          continue;
+        }
+        indices[p] = nearestColor(rgba[i], rgba[i + 1], rgba[i + 2]);
+      }
     }
 
     return { palette, paletteSize, indices, transparentIndex };
@@ -579,12 +668,13 @@
   }
 
   function encodeGif(frames, width, height, options = {}) {
-    const maxColors = Math.max(8, Math.min(256, options.maxColors || 128));
+    const maxColors = Math.max(8, Math.min(256, options.maxColors || 256));
+    const enableDither = options.dither !== false;
     const writer = new ByteWriter(Math.max(32768, width * height * Math.min(frames.length, 4)));
 
     // Header
     writer.writeAscii("GIF89a");
-    // Logical Screen Descriptor (no GCT, each frame carries optimized LCT)
+    // Logical Screen Descriptor (no GCT, each frame carries optimized Per-Frame Local Palette)
     writer.writeUint16LE(width);
     writer.writeUint16LE(height);
     writer.writeByte(0x70); // Color Resolution = 8-bit, no GCT
@@ -600,7 +690,9 @@
 
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i];
-      const { palette, paletteSize, indices, transparentIndex } = quantizeFrame(f.rgba, maxColors);
+      const { palette, paletteSize, indices, transparentIndex } = quantizeFrame(
+        f.rgba, width, height, maxColors, enableDither
+      );
       const lctBits = Math.round(Math.log2(paletteSize)) - 1;
       const minCodeSize = Math.max(2, Math.round(Math.log2(paletteSize)));
       const delayCs = Math.max(2, Math.round((f.delayMs || 100) / 10));
@@ -636,5 +728,5 @@
     return new Blob([writer.toUint8Array()], { type: "image/gif" });
   }
 
-  window.LocalGifCodec = { decodeGif, encodeGif };
+  window.LocalGifCodec = { decodeGif, encodeGif, sharpenRgba };
 })();

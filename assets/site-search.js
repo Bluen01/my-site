@@ -3,9 +3,9 @@
     {
       name: "视频转 GIF 动图生成器",
       category: "网页端",
-      desc: "纯本地截取 MP4/MOV 视频片段转高清 GIF，支持倍速倒放、表情包配文与体积控制",
+      desc: "纯本地截取 MP4/MOV 视频片段转高清 GIF，支持防断层高画质渲染、倍速倒放与配文",
       url: "./video-to-gif.html",
-      keywords: "视频转GIF MP4转GIF MOV转GIF 动图制作 表情包制作 视频截取动图 GIF生成 Boomerang"
+      keywords: "视频转GIF MP4转GIF MOV转GIF 高清动图 动图制作 表情包制作 视频截取动图 GIF生成 Boomerang"
     },
     {
       name: "朋友圈九宫格 & 创意抠图",

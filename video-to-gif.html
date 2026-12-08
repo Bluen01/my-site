@@ -555,7 +555,7 @@
           <div class="preset-tabs" id="presetGroup" role="tablist" aria-label="快捷输出预设">
             <button type="button" class="preset-tab" data-preset="wechat" role="tab" aria-selected="false">微信表情包 (&lt;1MB)</button>
             <button type="button" class="preset-tab is-active" data-preset="social" role="tab" aria-selected="true">社交分享 (推荐)</button>
-            <button type="button" class="preset-tab" data-preset="hd" role="tab" aria-selected="false">高清动图</button>
+            <button type="button" class="preset-tab" data-preset="hd" role="tab" aria-selected="false">原画高清动图</button>
           </div>
         </div>
 
@@ -620,29 +620,38 @@
               <div class="slider-row">
                 <div class="slider-head">
                   <span>输出宽度</span>
-                  <span id="widthValText">320 px · 320 × 180</span>
+                  <span id="widthValText">360 px · 360 × 203</span>
                 </div>
-                <input type="range" class="range-input" id="widthRange" min="180" max="540" step="10" value="320" aria-label="输出宽度" />
+                <input type="range" class="range-input" id="widthRange" min="180" max="640" step="10" value="360" aria-label="输出宽度" />
               </div>
 
               <div class="inline-ctrl-row">
                 <div class="pill-group" id="fpsGroup" role="group" aria-label="帧率">
-                  <button type="button" class="opt-pill" data-fps="8">8 fps (轻量)</button>
-                  <button type="button" class="opt-pill is-active" data-fps="12">12 fps (流畅)</button>
-                  <button type="button" class="opt-pill" data-fps="15">15 fps (丝滑)</button>
+                  <button type="button" class="opt-pill" data-fps="8">8 fps</button>
+                  <button type="button" class="opt-pill is-active" data-fps="12">12 fps</button>
+                  <button type="button" class="opt-pill" data-fps="15">15 fps</button>
+                  <button type="button" class="opt-pill" data-fps="20">20 fps</button>
                 </div>
-                <div class="pill-group" id="colorsGroup" role="group" aria-label="色彩数量">
-                  <button type="button" class="opt-pill is-active" data-colors="128">128色</button>
-                  <button type="button" class="opt-pill" data-colors="256">256色</button>
+                <div class="pill-group" aria-label="画质增强">
+                  <label class="toggle-pill" title="Atkinson 平滑误差扩散，消除肤色与渐变断层">
+                    <input type="checkbox" id="ditherCheckbox" checked />
+                    <span class="toggle-track"></span>
+                    <span>防断层抖动</span>
+                  </label>
+                  <label class="toggle-pill" title="3×3 轻度边缘锐化，补偿缩放后的细节变软">
+                    <input type="checkbox" id="sharpenCheckbox" checked />
+                    <span class="toggle-track"></span>
+                    <span>细节微锐化</span>
+                  </label>
                 </div>
               </div>
 
               <div class="inline-ctrl-row">
                 <div class="pill-group" id="speedGroup" role="group" aria-label="播放速度">
-                  <button type="button" class="opt-pill" data-speed="0.5">0.5x 慢放</button>
-                  <button type="button" class="opt-pill is-active" data-speed="1">1.0x 原速</button>
-                  <button type="button" class="opt-pill" data-speed="1.5">1.5x 加速</button>
-                  <button type="button" class="opt-pill" data-speed="2">2.0x 极速</button>
+                  <button type="button" class="opt-pill" data-speed="0.5">0.5x</button>
+                  <button type="button" class="opt-pill is-active" data-speed="1">1.0x</button>
+                  <button type="button" class="opt-pill" data-speed="1.5">1.5x</button>
+                  <button type="button" class="opt-pill" data-speed="2">2.0x</button>
                 </div>
                 <label class="toggle-pill" title="正放接倒放无缝循环">
                   <input type="checkbox" id="boomerangCheckbox" />
@@ -693,7 +702,7 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
 
-  <script src="./assets/gif-codec.js?v=20261208g"></script>
+  <script src="./assets/gif-codec.js?v=20261208i"></script>
   <script>
     (() => {
       const MAX_CLIP_SEC = 15.0;
@@ -712,9 +721,11 @@
         startSec: 0.0,
         endSec: 3.0,
         preset: "social",    // "wechat" | "social" | "hd"
-        outWidth: 320,
+        outWidth: 360,
         fps: 12,
-        maxColors: 128,
+        maxColors: 256,      // 每帧独立 256 色 RGB565 调色板
+        dither: true,        // 防断层 Atkinson 抖动
+        sharpen: true,       // 3×3 轻度边缘锐化
         speed: 1.0,
         boomerang: false,
         subtitle: "",
@@ -748,6 +759,8 @@
       const widthRange = document.getElementById("widthRange");
       const widthValText = document.getElementById("widthValText");
       const estFramesLabel = document.getElementById("estFramesLabel");
+      const ditherCheckbox = document.getElementById("ditherCheckbox");
+      const sharpenCheckbox = document.getElementById("sharpenCheckbox");
       const boomerangCheckbox = document.getElementById("boomerangCheckbox");
       const subtitleInput = document.getElementById("subtitleInput");
 
@@ -1077,6 +1090,15 @@
               await seekVideoTo(offVideo, t);
               wctx.drawImage(offVideo, 0, 0, w, h);
             }
+
+            // 细节微锐化：补偿缩小后的画面变软，保持五官/发丝边缘清晰
+            if (state.sharpen && window.LocalGifCodec.sharpenRgba) {
+              const rawImg = wctx.getImageData(0, 0, w, h);
+              const sharpened = window.LocalGifCodec.sharpenRgba(rawImg.data, w, h, state.preset === "hd" ? 0.28 : 0.20);
+              wctx.putImageData(new ImageData(sharpened, w, h), 0, 0);
+            }
+
+            // 字幕在色彩量化前绘制于锐化后的帧上，保证文字边缘锐利无锯齿
             if (state.subtitle.trim()) {
               drawSubtitleOnCanvas(wctx, w, h, state.subtitle);
             }
@@ -1098,12 +1120,15 @@
             finalFrames = rawFrames.concat(rev);
           }
 
-          primaryActionText.textContent = "正在本地编码 GIF 85%...";
+          primaryActionText.textContent = "正在高精度编码 GIF 85%...";
           await new Promise((r) => setTimeout(r, 15));
 
           let outW = w;
           let outH = h;
-          let blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, { maxColors: state.maxColors });
+          let blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, {
+            maxColors: state.maxColors,
+            dither: state.dither
+          });
 
           // 微信表情包 (<1MB) 预设自动体积兜底
           if (state.preset === "wechat" && blob.size >= 1024 * 1024 && finalFrames.length > 4) {
@@ -1115,7 +1140,10 @@
               reduced.push({ ...finalFrames[i], delayMs: d });
             }
             finalFrames = reduced;
-            blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, { maxColors: 64 });
+            blob = window.LocalGifCodec.encodeGif(finalFrames, outW, outH, {
+              maxColors: 128,
+              dither: state.dither
+            });
           }
 
           if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
@@ -1146,20 +1174,27 @@
         });
         if (p === "wechat") {
           state.outWidth = 240;
-          state.fps = 8;
-          state.maxColors = 128;
+          state.fps = 10;
+          state.maxColors = 256;
+          state.dither = true;
+          state.sharpen = false;
         } else if (p === "social") {
-          state.outWidth = 320;
+          state.outWidth = 360;
           state.fps = 12;
-          state.maxColors = 128;
+          state.maxColors = 256;
+          state.dither = true;
+          state.sharpen = true;
         } else {
           state.outWidth = 480;
           state.fps = 15;
           state.maxColors = 256;
+          state.dither = true;
+          state.sharpen = true;
         }
         widthRange.value = String(state.outWidth);
+        ditherCheckbox.checked = state.dither;
+        sharpenCheckbox.checked = state.sharpen;
         document.querySelectorAll("#fpsGroup button").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.fps) === state.fps));
-        document.querySelectorAll("#colorsGroup button").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.colors) === state.maxColors));
         markDirty();
       });
 
@@ -1232,11 +1267,12 @@
         state.fps = Number(btn.dataset.fps);
         markDirty();
       });
-      document.getElementById("colorsGroup").addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if (!btn) return;
-        document.querySelectorAll("#colorsGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
-        state.maxColors = Number(btn.dataset.colors);
+      ditherCheckbox.addEventListener("change", () => {
+        state.dither = ditherCheckbox.checked;
+        markDirty();
+      });
+      sharpenCheckbox.addEventListener("change", () => {
+        state.sharpen = sharpenCheckbox.checked;
         markDirty();
       });
       document.getElementById("speedGroup").addEventListener("click", (e) => {
@@ -1299,6 +1335,6 @@
       }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208h"></script>
+  <script src="./assets/site-search.js?v=20261208i"></script>
 </body>
 </html>

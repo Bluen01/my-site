@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>朋友圈九宫格创意切图 &amp; 心形拼图 - 纯本地零上传</title>
-  <meta name="description" content="100% 浏览器本地 Canvas 运算，支持朋友圈九宫格/六宫格/四宫格无缝缝隙补偿切图，以及单图/多图心形九宫格拼图，按 01-09 顺序命名一键本地打包 ZIP 导出。" />
+  <title>朋友圈九宫格 &amp; 创意抠图 - 纯本地零上传</title>
+  <meta name="description" content="100% 浏览器本地 Canvas 运算与本地 AI 人像抠图，支持朋友圈九宫格无缝切图、8 款创意蒙版与破框而出 3D 效果，按 01-09 顺序一键本地打包 ZIP 导出。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -125,12 +125,12 @@
       align-items: stretch;
     }
     .controls-col, .preview-col {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
 
-    .ctrl-block { padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block { padding-bottom: 10px; border-bottom: 1px solid #F1F5F9; }
     .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
-    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
     .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
 
     .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
@@ -141,7 +141,7 @@
     }
     .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
 
-    .mode-pane { display: none; flex-direction: column; gap: 10px; }
+    .mode-pane { display: none; flex-direction: column; gap: 8px; }
     .mode-pane.is-active { display: flex; }
 
     /* 虚线上传框 */
@@ -150,7 +150,7 @@
       border: 1.5px dashed #CBD5E1;
       border-radius: 12px;
       background-color: #F8FAFC;
-      padding: 14px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -221,6 +221,73 @@
       position: absolute; bottom: 1px; right: 2px; font-size: 9px; font-weight: 700; color: #FFFFFF;
       background: rgba(15, 23, 42, 0.72); padding: 0 3px; border-radius: 4px; line-height: 1.25;
     }
+
+    /* 智能人像抠图控制栏 */
+    .matting-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 7px 10px; border-radius: 11px; background-color: #F8FAFC; border: 1px solid #E2E8F0;
+    }
+    .matting-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-matting {
+      appearance: none; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid #CBD5E1; background-color: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
+    }
+    .btn-matting:hover:not(:disabled) { border-color: #10B981; color: #059669; }
+    .btn-matting.is-active {
+      background-color: #10B981; border-color: #10B981; color: #FFFFFF;
+    }
+    .btn-matting.is-active:hover { background-color: #059669; border-color: #059669; color: #FFFFFF; }
+    .btn-matting:disabled { opacity: 0.72; cursor: wait; }
+    .btn-matting-reset {
+      appearance: none; display: none; align-items: center;
+      border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn-matting-reset.is-visible { display: inline-flex; }
+    .btn-matting-reset:hover { border-color: #0F172A; color: #0F172A; }
+
+    .matting-modes {
+      display: none; align-items: center; gap: 4px;
+      background-color: #FFFFFF; padding: 2px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .matting-modes.is-visible { display: inline-flex; }
+    .matting-mode-pill {
+      appearance: none; border: none; background: transparent; color: #64748B;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .matting-mode-pill:hover { color: #0F172A; }
+    .matting-mode-pill.is-active { background-color: #0F172A; color: #FFFFFF; }
+
+    /* 8 款蒙版形状紧凑胶囊网格 */
+    .mask-section { display: flex; flex-direction: column; gap: 6px; }
+    .mask-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    }
+    .mask-pill {
+      appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 29px; padding: 0 6px; border-radius: 9999px;
+      border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 11.5px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease; min-width: 0;
+    }
+    .mask-pill svg { flex-shrink: 0; }
+    .mask-pill:hover { border-color: #CBD5E1; color: var(--text-primary); background-color: #FFFFFF; }
+    .mask-pill.is-active {
+      background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600;
+    }
+
+    /* 双滑块紧凑并排 */
+    .sliders-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 8px;
+    }
+    .sliders-grid.is-dual { grid-template-columns: 1fr 1fr; }
+    .sliders-grid .slider-row { margin-bottom: 0; }
+    .sliders-grid .slider-wrap-mask { display: none; }
+    .sliders-grid .slider-wrap-mask.is-visible { display: flex; }
 
     /* 心形外围留白底色胶囊 */
     .color-pills {
@@ -465,6 +532,8 @@
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .mode-header, .workbench { padding: 14px; }
       .export-row { grid-template-columns: 1fr; }
+      .mask-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sliders-grid.is-dual { grid-template-columns: 1fr; gap: 8px; }
     }
   </style>
 </head>
@@ -539,8 +608,8 @@
                 <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
               </a>
               <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
-                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 心形拼图</span>
-                <span class="nav-dropdown-item-sub">无缝缝隙补偿切图与心形拼图</span>
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
               </a>
             </div>
           </div>
@@ -575,12 +644,12 @@
         <span>100% 浏览器本地 Canvas 裁剪与 ZIP 打包，照片绝不经过任何服务器，安全隐私无忧</span>
       </div>
 
-      <section class="tool-shell" aria-label="朋友圈九宫格创意切图与心形拼图">
+      <section class="tool-shell" aria-label="朋友圈九宫格与创意抠图">
         <div class="mode-header">
-          <h1 class="mode-title">朋友圈九宫格创意切图 &amp; 心形拼图</h1>
+          <h1 class="mode-title">朋友圈九宫格 &amp; 创意抠图</h1>
           <div class="mode-tabs" role="tablist" aria-label="切换切图模式">
             <button type="button" class="mode-tab is-active" data-mode="grid" role="tab" aria-selected="true">多宫格无缝切图</button>
-            <button type="button" class="mode-tab" data-mode="heart" role="tab" aria-selected="false">心形九宫格拼图</button>
+            <button type="button" class="mode-tab" data-mode="heart" role="tab" aria-selected="false">创意蒙版 &amp; 抠图拼图</button>
           </div>
         </div>
 
@@ -630,32 +699,112 @@
                 </div>
               </div>
 
-              <!-- 模式 B：心形九宫格拼图 -->
+              <!-- 模式 B：创意蒙版 & 抠图拼图 -->
               <div class="mode-pane" id="heartPane">
                 <div class="sub-row">
-                  <span class="sub-label">心形填充</span>
+                  <span class="sub-label">填充模式</span>
                   <div class="pill-group" id="heartSubModeGroup">
-                    <button type="button" class="opt-pill is-active" data-hmode="single">单图切心形</button>
-                    <button type="button" class="opt-pill" data-hmode="multi">多图填心形 (1~9张)</button>
+                    <button type="button" class="opt-pill is-active" data-hmode="single">单图切蒙版</button>
+                    <button type="button" class="opt-pill" data-hmode="multi">多图填蒙版 (1~9张)</button>
                   </div>
                 </div>
 
                 <label class="drop-zone" id="heartDropZone">
                   <input type="file" id="heartFileInput" accept="image/*" />
-                  <svg class="drop-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="drop-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                   </svg>
                   <div class="drop-text-wrap">
-                    <span class="drop-title" id="heartFileTitle">点击或拖拽上传 1 张照片切心形</span>
-                    <span class="drop-sub" id="heartFileSub">自动按心形九宫格矩阵分布，支持拖拽与缩放构图</span>
+                    <span class="drop-title" id="heartFileTitle">点击或拖拽上传 1 张照片生成创意蒙版</span>
+                    <span class="drop-sub" id="heartFileSub">支持 8 款矢量蒙版与本地 AI 人物抠图，拖拽缩放构图</span>
                   </div>
                 </label>
 
-                <div class="heart-multi-bar" id="heartMultiBar" aria-label="心形九宫格单格替换"></div>
+                <div class="heart-multi-bar" id="heartMultiBar" aria-label="九宫格单格替换"></div>
                 <input type="file" id="heartSlotReplaceInput" accept="image/*" style="display:none;" />
 
+                <!-- 智能人像抠图控制栏 -->
+                <div class="matting-bar" id="mattingBar" aria-label="智能人像抠图">
+                  <div class="matting-left">
+                    <button type="button" class="btn-matting" id="mattingBtn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="7" r="4"></circle>
+                        <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                      </svg>
+                      <span id="mattingBtnText">一键抠出人物</span>
+                    </button>
+                    <button type="button" class="btn-matting-reset" id="mattingResetBtn">恢复原图</button>
+                  </div>
+                  <div class="matting-modes" id="mattingModeGroup" role="group" aria-label="抠图合成模式">
+                    <button type="button" class="matting-mode-pill is-active" data-mmode="inside">蒙版内融合</button>
+                    <button type="button" class="matting-mode-pill" data-mmode="popout">破框而出 3D</button>
+                  </div>
+                </div>
+
+                <!-- 8 款矢量蒙版形状 -->
+                <div class="mask-section">
+                  <div class="sub-row">
+                    <span class="sub-label">蒙版形状</span>
+                  </div>
+                  <div class="mask-grid" id="maskShapeGroup" role="group" aria-label="选择蒙版形状">
+                    <button type="button" class="mask-pill is-active" data-shape="heart">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                      </svg>
+                      <span>经典爱心</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="clover">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 12c-1.8-4.2-6-6-7.5-4.5S4.2 13.8 8.4 12c-4.2 1.8-6 6-4.5 7.5s6.3-.3 4.5-4.5c1.8 4.2 6 6 7.5 4.5s.3-6.3-4.5-4.5c4.2-1.8 6-6 4.5-7.5S13.8 7.8 12 12z"></path>
+                      </svg>
+                      <span>四叶草</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="paw">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="5.5" cy="10.5" r="1.8"></circle>
+                        <circle cx="9.8" cy="6.8" r="1.9"></circle>
+                        <circle cx="14.2" cy="6.8" r="1.9"></circle>
+                        <circle cx="18.5" cy="10.5" r="1.8"></circle>
+                        <path d="M12 12.2c-3.1 0-5.4 2.2-5.4 4.6 0 1.7 1.3 2.7 3 2.7 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.7 0 3-1 3-2.7 0-2.4-2.3-4.6-5.4-4.6z"></path>
+                      </svg>
+                      <span>可爱猫爪</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="circle">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5"></circle>
+                      </svg>
+                      <span>正圆形</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="star">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"></polygon>
+                      </svg>
+                      <span>五角星</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="diamond">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="6" y="6" width="12" height="12" rx="2.5" transform="rotate(45 12 12)"></rect>
+                      </svg>
+                      <span>圆角菱形</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="hexagon">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 3 19.8 7.5 19.8 16.5 12 21 4.2 16.5 4.2 7.5 12 3"></polygon>
+                      </svg>
+                      <span>六边形</span>
+                    </button>
+                    <button type="button" class="mask-pill" data-shape="polaroid">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                        <rect x="6.5" y="5.5" width="11" height="10" rx="1"></rect>
+                      </svg>
+                      <span>拍立得框</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div class="sub-row">
-                  <span class="sub-label">外围底色</span>
+                  <span class="sub-label">背景底色</span>
                   <div class="color-pills" id="heartBgGroup">
                     <button type="button" class="color-pill is-active" data-hbg="#FFFFFF">
                       <span class="swatch" style="background:#FFFFFF;"></span>纯白
@@ -679,12 +828,21 @@
                 <span class="sub-label" id="panHintLabel">右侧网格可直接拖拽 / 滚轮缩放</span>
               </div>
 
-              <div class="slider-row">
-                <div class="slider-head">
-                  <span>画面缩放比例</span>
-                  <span id="zoomValText">100%</span>
+              <div class="sliders-grid" id="slidersGrid">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>画面缩放比例</span>
+                    <span id="zoomValText">100%</span>
+                  </div>
+                  <input type="range" class="range-input" id="zoomRange" min="50" max="250" step="1" value="100" />
                 </div>
-                <input type="range" class="range-input" id="zoomRange" min="50" max="250" step="1" value="100" />
+                <div class="slider-row slider-wrap-mask" id="maskScaleWrap">
+                  <div class="slider-head">
+                    <span>蒙版大小</span>
+                    <span id="maskScaleValText">95%</span>
+                  </div>
+                  <input type="range" class="range-input" id="maskScaleRange" min="60" max="115" step="1" value="95" />
+                </div>
               </div>
 
               <div class="switch-row">
@@ -796,13 +954,34 @@
       const GAP_RATIO = 0.048; // 微信朋友圈真实白边间距占单格边长比例
       const PREVIEW_CELL_PX = 160;
 
+      const MASK_NAMES = {
+        heart: "经典爱心",
+        clover: "四叶草",
+        paw: "可爱猫爪",
+        circle: "正圆形",
+        star: "五角星",
+        diamond: "圆角菱形",
+        hexagon: "六边形",
+        polaroid: "拍立得框"
+      };
+
       const state = {
         mode: "grid",          // "grid" | "heart"
         gridSpec: "3x3",       // "3x3" | "3x2" | "2x2"
         gapComp: true,
         heartSubMode: "single",// "single" | "multi"
+        maskShape: "heart",    // 8 款矢量蒙版
+        maskScale: 0.95,       // 0.60 ~ 1.15
         heartBgMode: "#FFFFFF",// "#FFFFFF" | "#F1F5F9" | "blur" | "custom"
         heartCustomColor: "#ECFDF5",
+        mattingEnabled: false,
+        mattingMode: "inside", // "inside" | "popout"
+        mattingBusy: false,
+        cutoutCanvas: null,
+        cutoutSourceImg: null,
+        segmenter: null,
+        segPromise: null,
+        useFallback: false,
         zoom: 1.0,
         offsetX: 0,
         offsetY: 0,
@@ -819,6 +998,10 @@
       const stageBadge = document.getElementById("stageBadge");
       const mmCaption = document.getElementById("mmCaption");
       const mmCountHint = document.getElementById("mmCountHint");
+      const slidersGrid = document.getElementById("slidersGrid");
+      const maskScaleWrap = document.getElementById("maskScaleWrap");
+      const maskScaleRange = document.getElementById("maskScaleRange");
+      const maskScaleValText = document.getElementById("maskScaleValText");
       const zoomRange = document.getElementById("zoomRange");
       const zoomValText = document.getElementById("zoomValText");
       const gapCompCheckbox = document.getElementById("gapCompCheckbox");
@@ -828,6 +1011,10 @@
       const heartFileInput = document.getElementById("heartFileInput");
       const heartSlotReplaceInput = document.getElementById("heartSlotReplaceInput");
       const heartMultiBar = document.getElementById("heartMultiBar");
+      const mattingBtn = document.getElementById("mattingBtn");
+      const mattingBtnText = document.getElementById("mattingBtnText");
+      const mattingResetBtn = document.getElementById("mattingResetBtn");
+      const mattingModeGroup = document.getElementById("mattingModeGroup");
 
       // 生成内置极简亮白 + 翡翠绿几何艺术示例图
       function buildDemoImage() {
@@ -908,39 +1095,378 @@
         return { cols: 3, rows: 3, count: 9 };
       }
 
-      // 构建连续的心形矢量路径（覆盖 3×3 虚拟总画布）
-      function traceHeartPath(ctx, totalW, totalH) {
-        const cx = totalW * 0.5;
-        const topY = totalH * 0.27;
-        const bottomY = totalH * 0.87;
-        const w = totalW * 0.88;
-        const h = bottomY - topY;
-
+      // 辅助：圆角矩形路径
+      function traceRoundedRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
         ctx.beginPath();
-        ctx.moveTo(cx, topY + h * 0.17);
-        // 右半心形
-        ctx.bezierCurveTo(
-          cx + w * 0.09, topY - h * 0.14,
-          cx + w * 0.54, topY - h * 0.08,
-          cx + w * 0.50, topY + h * 0.34
-        );
-        ctx.bezierCurveTo(
-          cx + w * 0.47, topY + h * 0.62,
-          cx + w * 0.18, topY + h * 0.82,
-          cx, bottomY
-        );
-        // 左半心形
-        ctx.bezierCurveTo(
-          cx - w * 0.18, topY + h * 0.82,
-          cx - w * 0.47, topY + h * 0.62,
-          cx - w * 0.50, topY + h * 0.34
-        );
-        ctx.bezierCurveTo(
-          cx - w * 0.54, topY - h * 0.08,
-          cx - w * 0.09, topY - h * 0.14,
-          cx, topY + h * 0.17
-        );
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
         ctx.closePath();
+      }
+
+      // 辅助：圆角多边形路径（五角星 / 六边形通用）
+      function traceRoundedPolygon(ctx, pts, cornerFactor) {
+        const n = pts.length;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const prev = pts[(i - 1 + n) % n];
+          const curr = pts[i];
+          const next = pts[(i + 1) % n];
+          const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+          const v2x = next.x - curr.x, v2y = next.y - curr.y;
+          const p1x = curr.x + v1x * cornerFactor;
+          const p1y = curr.y + v1y * cornerFactor;
+          const p2x = curr.x + v2x * cornerFactor;
+          const p2y = curr.y + v2y * cornerFactor;
+          if (i === 0) ctx.moveTo(p1x, p1y);
+          else ctx.lineTo(p1x, p1y);
+          ctx.quadraticCurveTo(curr.x, curr.y, p2x, p2y);
+        }
+        ctx.closePath();
+      }
+
+      // 8 款矢量蒙版数学路径（均以 3×3 虚拟画布中心缩放）
+      function traceMaskPath(ctx, shape, totalW, totalH, maskScale) {
+        const cx = totalW * 0.5;
+        const cy = totalH * 0.5;
+        const s = Math.min(totalW, totalH) * maskScale;
+
+        if (shape === "heart") {
+          const w = s * 0.88;
+          const h = s * 0.62;
+          const topY = cy - h * 0.44;
+          const bottomY = topY + h;
+          ctx.beginPath();
+          ctx.moveTo(cx, topY + h * 0.17);
+          ctx.bezierCurveTo(cx + w * 0.09, topY - h * 0.14, cx + w * 0.54, topY - h * 0.08, cx + w * 0.50, topY + h * 0.34);
+          ctx.bezierCurveTo(cx + w * 0.47, topY + h * 0.62, cx + w * 0.18, topY + h * 0.82, cx, bottomY);
+          ctx.bezierCurveTo(cx - w * 0.18, topY + h * 0.82, cx - w * 0.47, topY + h * 0.62, cx - w * 0.50, topY + h * 0.34);
+          ctx.bezierCurveTo(cx - w * 0.54, topY - h * 0.08, cx - w * 0.09, topY - h * 0.14, cx, topY + h * 0.17);
+          ctx.closePath();
+          return;
+        }
+
+        if (shape === "clover") {
+          const R = s * 0.44;
+          const r0 = R * 0.22;
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a = Math.PI / 4 + k * (Math.PI / 2);
+            const aStart = a - Math.PI / 4;
+            const aEnd = a + Math.PI / 4;
+            const sx = cx + Math.cos(aStart) * r0;
+            const sy = cy + Math.sin(aStart) * r0;
+            if (k === 0) ctx.moveTo(sx, sy);
+
+            const c1x = cx + Math.cos(a - 0.56) * (R * 0.96);
+            const c1y = cy + Math.sin(a - 0.56) * (R * 0.96);
+            const c2x = cx + Math.cos(a - 0.14) * (R * 1.12);
+            const c2y = cy + Math.sin(a - 0.14) * (R * 1.12);
+            const tipX = cx + Math.cos(a) * (R * 0.88);
+            const tipY = cy + Math.sin(a) * (R * 0.88);
+            ctx.bezierCurveTo(c1x, c1y, c2x, c2y, tipX, tipY);
+
+            const c3x = cx + Math.cos(a + 0.14) * (R * 1.12);
+            const c3y = cy + Math.sin(a + 0.14) * (R * 1.12);
+            const c4x = cx + Math.cos(a + 0.56) * (R * 0.96);
+            const c4y = cy + Math.sin(a + 0.56) * (R * 0.96);
+            const ex = cx + Math.cos(aEnd) * r0;
+            const ey = cy + Math.sin(aEnd) * r0;
+            ctx.bezierCurveTo(c3x, c3y, c4x, c4y, ex, ey);
+          }
+          ctx.closePath();
+          return;
+        }
+
+        if (shape === "paw") {
+          const R = s * 0.50;
+          ctx.beginPath();
+          // 主肉垫（圆润三叶豆形）
+          const py = cy + R * 0.25;
+          ctx.moveTo(cx, py - R * 0.34);
+          ctx.bezierCurveTo(cx + R * 0.28, py - R * 0.34, cx + R * 0.49, py - R * 0.06, cx + R * 0.45, py + R * 0.18);
+          ctx.bezierCurveTo(cx + R * 0.41, py + R * 0.38, cx + R * 0.18, py + R * 0.36, cx, py + R * 0.28);
+          ctx.bezierCurveTo(cx - R * 0.18, py + R * 0.36, cx - R * 0.41, py + R * 0.38, cx - R * 0.45, py + R * 0.18);
+          ctx.bezierCurveTo(cx - R * 0.49, py - R * 0.06, cx - R * 0.28, py - R * 0.34, cx, py - R * 0.34);
+          ctx.closePath();
+
+          // 四枚小肉垫
+          const toes = [
+            { x: cx - R * 0.55, y: cy - R * 0.12, rx: R * 0.165, ry: R * 0.225, rot: -0.34 },
+            { x: cx - R * 0.20, y: cy - R * 0.42, rx: R * 0.175, ry: R * 0.245, rot: -0.10 },
+            { x: cx + R * 0.20, y: cy - R * 0.42, rx: R * 0.175, ry: R * 0.245, rot: 0.10 },
+            { x: cx + R * 0.55, y: cy - R * 0.12, rx: R * 0.165, ry: R * 0.225, rot: 0.34 }
+          ];
+          toes.forEach((t) => {
+            ctx.moveTo(t.x + Math.cos(t.rot) * t.rx, t.y + Math.sin(t.rot) * t.rx);
+            ctx.ellipse(t.x, t.y, t.rx, t.ry, t.rot, 0, Math.PI * 2);
+          });
+          return;
+        }
+
+        if (shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(cx, cy, s * 0.44, 0, Math.PI * 2);
+          ctx.closePath();
+          return;
+        }
+
+        if (shape === "star") {
+          const pts = [];
+          const rOut = s * 0.47;
+          const rIn = s * 0.21;
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? rOut : rIn;
+            const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+            pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+          }
+          traceRoundedPolygon(ctx, pts, 0.18);
+          return;
+        }
+
+        if (shape === "diamond") {
+          const half = s * 0.34;
+          const pts = [
+            { x: cx, y: cy - half * 1.32 },
+            { x: cx + half * 1.32, y: cy },
+            { x: cx, y: cy + half * 1.32 },
+            { x: cx - half * 1.32, y: cy }
+          ];
+          traceRoundedPolygon(ctx, pts, 0.22);
+          return;
+        }
+
+        if (shape === "hexagon") {
+          const pts = [];
+          const r = s * 0.46;
+          for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+            pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+          }
+          traceRoundedPolygon(ctx, pts, 0.15);
+          return;
+        }
+
+        // polaroid：上方大视窗
+        const cardW = s * 0.84;
+        const cardH = s * 0.90;
+        const cardX = cx - cardW * 0.5;
+        const cardY = cy - cardH * 0.5;
+        const pad = cardW * 0.068;
+        const winW = cardW - pad * 2;
+        const winH = cardH * 0.72;
+        traceRoundedRect(ctx, cardX + pad, cardY + pad, winW, winH, s * 0.018);
+      }
+
+      // 拍立得相纸外框绘制（上方视窗 + 底部经典留白边）
+      function drawPolaroidPaper(ctx, totalW, totalH, maskScale) {
+        const cx = totalW * 0.5;
+        const cy = totalH * 0.5;
+        const s = Math.min(totalW, totalH) * maskScale;
+        const cardW = s * 0.84;
+        const cardH = s * 0.90;
+        const cardX = cx - cardW * 0.5;
+        const cardY = cy - cardH * 0.5;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+        ctx.shadowBlur = s * 0.04;
+        ctx.shadowOffsetY = s * 0.014;
+        traceRoundedRect(ctx, cardX, cardY, cardW, cardH, s * 0.032);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        traceRoundedRect(ctx, cardX, cardY, cardW, cardH, s * 0.032);
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.11)";
+        ctx.lineWidth = Math.max(1.5, s * 0.004);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 100% 本地 AI 人物抠图引擎（复用站内 MediaPipe SelfieSegmenter 本地模型）
+      async function ensureSegmenter() {
+        if (state.segmenter) return state.segmenter;
+        if (state.useFallback) return null;
+        if (state.segPromise) return state.segPromise;
+
+        state.segPromise = (async () => {
+          try {
+            const mp = await import("./vendor/mediapipe/vision_bundle.mjs");
+            const vision = await mp.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+            try {
+              state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
+                baseOptions: { modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite", delegate: "GPU" },
+                runningMode: "IMAGE",
+                outputCategoryMask: false,
+                outputConfidenceMasks: true
+              });
+            } catch {
+              state.segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
+                baseOptions: { modelAssetPath: "./vendor/mediapipe/selfie_segmenter.tflite", delegate: "CPU" },
+                runningMode: "IMAGE",
+                outputCategoryMask: false,
+                outputConfidenceMasks: true
+              });
+            }
+            return state.segmenter;
+          } catch {
+            state.useFallback = true;
+            return null;
+          }
+        })();
+
+        return state.segPromise;
+      }
+
+      function computeFallbackAlpha(pixels, sw, sh) {
+        const alpha = new Float32Array(sw * sh);
+        alpha.fill(1.0);
+        const samples = [0, (sw - 1) * 4, ((sh - 1) * sw) * 4, ((sh - 1) * sw + sw - 1) * 4, Math.floor(sw / 2) * 4];
+        let sr = 0, sg = 0, sb = 0;
+        samples.forEach((idx) => { sr += pixels[idx]; sg += pixels[idx + 1]; sb += pixels[idx + 2]; });
+        sr /= samples.length; sg /= samples.length; sb /= samples.length;
+
+        const tolSq = 34 * 34 * 3;
+        const featherSq = 54 * 54 * 3;
+        const visited = new Uint8Array(sw * sh);
+        const queue = new Int32Array(sw * sh);
+        let head = 0, tail = 0;
+        function pushSeed(x, y) {
+          const idx = y * sw + x;
+          if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; }
+        }
+        for (let x = 0; x < sw; x++) { pushSeed(x, 0); pushSeed(x, sh - 1); }
+        for (let y = 0; y < sh; y++) { pushSeed(0, y); pushSeed(sw - 1, y); }
+
+        while (head < tail) {
+          const p = queue[head++];
+          const i4 = p * 4;
+          const dr = pixels[i4] - sr, dg = pixels[i4 + 1] - sg, db = pixels[i4 + 2] - sb;
+          const distSq = dr * dr + dg * dg + db * db;
+          if (distSq <= featherSq) {
+            if (distSq <= tolSq) {
+              alpha[p] = 0.0;
+              const px = p % sw, py = (p - px) / sw;
+              if (px > 0) pushSeed(px - 1, py);
+              if (px < sw - 1) pushSeed(px + 1, py);
+              if (py > 0) pushSeed(px, py - 1);
+              if (py < sh - 1) pushSeed(px, py + 1);
+            } else {
+              alpha[p] = (distSq - tolSq) / Math.max(1, featherSq - tolSq);
+            }
+          }
+        }
+        return alpha;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      async function runPortraitMatting() {
+        const srcImg = state.singleImg || demoImage;
+        if (!srcImg || state.mattingBusy) return;
+
+        // 若已对当前图片缓存过抠图结果，直接复用
+        if (state.cutoutCanvas && state.cutoutSourceImg === srcImg) {
+          state.mattingEnabled = true;
+          syncMattingUI();
+          renderPreview();
+          return;
+        }
+
+        state.mattingBusy = true;
+        mattingBtn.disabled = true;
+        mattingBtnText.textContent = state.segmenter ? "本地 AI 抠图中..." : "本地模型加载中...";
+
+        try {
+          const iw = srcImg.naturalWidth || srcImg.width;
+          const ih = srcImg.naturalHeight || srcImg.height;
+          const maxDim = 1280;
+          const scale = Math.min(1, maxDim / Math.max(iw, ih));
+          const sw = Math.max(1, Math.round(iw * scale));
+          const sh = Math.max(1, Math.round(ih * scale));
+
+          const work = document.createElement("canvas");
+          work.width = sw;
+          work.height = sh;
+          const wctx = work.getContext("2d", { willReadFrequently: true });
+          wctx.drawImage(srcImg, 0, 0, sw, sh);
+          const imgData = wctx.getImageData(0, 0, sw, sh);
+          const pixels = imgData.data;
+
+          const segmenter = await ensureSegmenter();
+          mattingBtnText.textContent = "本地 AI 抠图中...";
+          let alphaArr = null;
+
+          if (segmenter) {
+            try {
+              const result = segmenter.segment(work);
+              const maskObj = result && result.confidenceMasks && result.confidenceMasks[0];
+              if (maskObj) {
+                const rawArr = maskObj.getAsFloat32Array();
+                alphaArr = new Float32Array(rawArr.length);
+                const c0 = rawArr[0], c1 = rawArr[sw - 1], c2 = rawArr[(sh - 1) * sw], c3 = rawArr[sw * sh - 1];
+                const cornerAvg = (c0 + c1 + c2 + c3) / 4;
+                const centerAvg = rawArr[Math.floor(sh / 2) * sw + Math.floor(sw / 2)];
+                const invert = cornerAvg > centerAvg + 0.15;
+                for (let i = 0; i < rawArr.length; i++) {
+                  const v = invert ? (1 - rawArr[i]) : rawArr[i];
+                  alphaArr[i] = smoothstep(0.28, 0.72, v);
+                }
+                result.close();
+              } else if (result) {
+                result.close();
+              }
+            } catch {
+              state.useFallback = true;
+            }
+          }
+
+          if (!alphaArr) {
+            alphaArr = computeFallbackAlpha(pixels, sw, sh);
+          }
+
+          for (let i = 0; i < alphaArr.length; i++) {
+            pixels[i * 4 + 3] = Math.round(pixels[i * 4 + 3] * alphaArr[i]);
+          }
+          wctx.putImageData(imgData, 0, 0);
+
+          state.cutoutCanvas = work;
+          state.cutoutSourceImg = srcImg;
+          state.mattingEnabled = true;
+        } finally {
+          state.mattingBusy = false;
+          mattingBtn.disabled = false;
+          syncMattingUI();
+          renderPreview();
+        }
+      }
+
+      function clearMattingCache() {
+        state.mattingEnabled = false;
+        state.cutoutCanvas = null;
+        state.cutoutSourceImg = null;
+        syncMattingUI();
+      }
+
+      function syncMattingUI() {
+        const active = state.mattingEnabled && Boolean(state.cutoutCanvas);
+        mattingBtn.classList.toggle("is-active", active);
+        if (!state.mattingBusy) {
+          mattingBtnText.textContent = active ? "已抠出人物" : "一键抠出人物";
+        }
+        mattingResetBtn.classList.toggle("is-visible", active);
+        mattingModeGroup.classList.toggle("is-visible", active);
+        document.querySelectorAll("#mattingModeGroup button").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.mmode === state.mattingMode);
+        });
       }
 
       function drawImageCover(ctx, img, boxW, boxH, zoom, offsetX, offsetY) {
@@ -987,9 +1513,9 @@
           return out;
         }
 
-        // 心形九宫格拼图模式
+        // 创意蒙版 & 抠图拼图模式
         const bgImg = state.singleImg || demoImage;
-        // 1. 绘制心形外围底色
+        // 1. 绘制全局背景底色
         if (state.heartBgMode === "blur" && bgImg) {
           ctx.save();
           ctx.fillStyle = "#F1F5F9";
@@ -1005,10 +1531,86 @@
           ctx.fillRect(0, 0, cellSize, cellSize);
         }
 
-        // 2. 在全局 3×3 坐标系中裁出心形区域并填充照片
+        // 若为拍立得框，先在底层绘制经典白色相纸框
+        if (state.maskShape === "polaroid") {
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          drawPolaroidPaper(ctx, totalW, totalH, state.maskScale);
+          ctx.restore();
+        }
+
+        const useMatting = state.heartSubMode === "single" && state.mattingEnabled && Boolean(state.cutoutCanvas);
+
+        if (useMatting && state.mattingMode === "inside") {
+          // 蒙版内融合：仅保留抠出的人物主体在蒙版内部，杂乱背景彻底清除并统一为所选背景
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
+          ctx.clip();
+          if (state.heartBgMode !== "blur") {
+            ctx.fillStyle = "rgba(15, 23, 42, 0.028)";
+            ctx.fillRect(0, 0, totalW, totalH);
+          }
+          drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          ctx.restore();
+
+          // 轻微描边凸显蒙版几何边界
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.09)";
+          ctx.lineWidth = Math.max(1.2, cellSize * 0.006);
+          ctx.stroke();
+          ctx.restore();
+          return out;
+        }
+
+        if (useMatting && state.mattingMode === "popout") {
+          // 破框而出 3D：底层蒙版卡片显示原图背景，人物主体叠加在最上层自然突破顶部/侧边边框
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
+          ctx.clip();
+          if (bgImg) {
+            drawImageCover(ctx, bgImg, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          }
+          ctx.restore();
+
+          // 蒙版边框高光，强化前后纵深层次
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+          ctx.lineWidth = Math.max(2, cellSize * 0.012);
+          ctx.stroke();
+          ctx.restore();
+
+          // 上层人物主体（上部区域突破蒙版边框，下部自然收束在蒙版轮廓内）
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          ctx.beginPath();
+          ctx.rect(0, 0, totalW, totalH * 0.58);
+          ctx.clip();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.24)";
+          ctx.shadowBlur = Math.max(6, cellSize * 0.04);
+          ctx.shadowOffsetY = Math.max(2, cellSize * 0.012);
+          drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          ctx.restore();
+
+          // 补齐蒙版内部下半身清晰层次
+          ctx.save();
+          ctx.translate(-cellX, -cellY);
+          traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
+          ctx.clip();
+          drawImageCover(ctx, state.cutoutCanvas, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          ctx.restore();
+          return out;
+        }
+
+        // 2. 常规蒙版填充（单图 / 多图）
         ctx.save();
         ctx.translate(-cellX, -cellY);
-        traceHeartPath(ctx, totalW, totalH);
+        traceMaskPath(ctx, state.maskShape, totalW, totalH, state.maskScale);
         ctx.clip();
 
         if (state.heartSubMode === "single") {
@@ -1017,7 +1619,7 @@
             drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
           }
         } else {
-          // 多图填心形：仅填充当前单元格
+          // 多图填蒙版：仅填充当前单元格
           const validImgs = state.multiImgs.filter(Boolean);
           let slotImg = state.multiImgs[cellIndex];
           if (!slotImg && validImgs.length > 0) {
@@ -1062,9 +1664,12 @@
           stageBadge.textContent = `${specLabel} · ${state.gapComp ? "缝隙补偿已开启" : "等分均切"}`;
           mmCaption.textContent = `按 01→0${count} 顺序选图发送，${state.gapComp ? "白边完美衔接" : "等分均切预览"}`;
         } else {
-          const sub = state.heartSubMode === "single" ? "单图切心形" : "多图填心形";
-          stageBadge.textContent = `心形九宫格 · ${sub}`;
-          mmCaption.textContent = "按 01→09 顺序发送，在朋友圈拼出对称爱心";
+          const shapeName = MASK_NAMES[state.maskShape] || "创意蒙版";
+          const mattingTag = (state.heartSubMode === "single" && state.mattingEnabled && state.cutoutCanvas)
+            ? (state.mattingMode === "popout" ? " · 破框 3D" : " · AI 抠图")
+            : (state.heartSubMode === "multi" ? " · 多图填充" : "");
+          stageBadge.textContent = `${shapeName}${mattingTag}`;
+          mmCaption.textContent = `按 01→09 顺序发送，在朋友圈拼出${shapeName}创意九宫格`;
         }
       }
 
@@ -1134,6 +1739,7 @@
         if (!file || !file.type.startsWith("image/")) return;
         const img = await loadFileAsImage(file);
         state.singleImg = img;
+        clearMattingCache();
         state.offsetX = 0;
         state.offsetY = 0;
         const meta = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
@@ -1141,7 +1747,7 @@
         document.getElementById("gridFileSub").textContent = "已加载本地照片 · 可在右侧拖拽平移与缩放";
         if (state.heartSubMode === "single") {
           document.getElementById("heartFileTitle").textContent = meta;
-          document.getElementById("heartFileSub").textContent = "已加载本地照片 · 自动切分为心形九宫格";
+          document.getElementById("heartFileSub").textContent = "已加载本地照片 · 可切换 8 款蒙版或一键抠出人物";
         }
         renderPreview();
       }
@@ -1173,10 +1779,58 @@
           });
           document.getElementById("gridPane").classList.toggle("is-active", mode === "grid");
           document.getElementById("heartPane").classList.toggle("is-active", mode === "heart");
+          const isCreative = mode === "heart";
+          maskScaleWrap.classList.toggle("is-visible", isCreative);
+          slidersGrid.classList.toggle("is-dual", isCreative);
+          syncRangeTracks();
           rebuildGridDom();
           renderMultiSlotsBar();
           renderPreview();
         });
+      });
+
+      // 8 款蒙版形状切换
+      document.getElementById("maskShapeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#maskShapeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.maskShape = btn.dataset.shape;
+        renderPreview();
+      });
+
+      // 蒙版大小滑块（60% ~ 115%）
+      maskScaleRange.addEventListener("input", () => {
+        state.maskScale = Number(maskScaleRange.value) / 100;
+        maskScaleValText.textContent = `${maskScaleRange.value}%`;
+        syncRangeTracks();
+        renderPreview();
+      });
+
+      // 智能人像抠图按钮与模式切换
+      mattingBtn.addEventListener("click", () => {
+        if (state.heartSubMode !== "single") {
+          state.heartSubMode = "single";
+          heartFileInput.multiple = false;
+          document.querySelectorAll("#heartSubModeGroup button").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.hmode === "single");
+          });
+          renderMultiSlotsBar();
+        }
+        runPortraitMatting();
+      });
+
+      mattingResetBtn.addEventListener("click", () => {
+        state.mattingEnabled = false;
+        syncMattingUI();
+        renderPreview();
+      });
+
+      mattingModeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        state.mattingMode = btn.dataset.mmode;
+        syncMattingUI();
+        renderPreview();
       });
 
       // 网格规格切换
@@ -1195,7 +1849,7 @@
         renderPreview();
       });
 
-      // 心形子模式切换（单图 vs 多图）
+      // 填充模式切换（单图 vs 多图）
       document.getElementById("heartSubModeGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
@@ -1203,12 +1857,12 @@
         state.heartSubMode = btn.dataset.hmode;
         if (state.heartSubMode === "multi") {
           heartFileInput.multiple = true;
-          document.getElementById("heartFileTitle").textContent = "点击或拖拽选择 1~9 张照片填心形";
+          document.getElementById("heartFileTitle").textContent = "点击或拖拽选择 1~9 张照片填蒙版";
           document.getElementById("heartFileSub").textContent = "不足 9 张时自动循环补齐，支持点击缩略图替换";
         } else {
           heartFileInput.multiple = false;
-          document.getElementById("heartFileTitle").textContent = state.singleImg ? "已载入单张照片（点击可更换）" : "点击或拖拽上传 1 张照片切心形";
-          document.getElementById("heartFileSub").textContent = "自动按心形九宫格矩阵分布，支持拖拽与缩放构图";
+          document.getElementById("heartFileTitle").textContent = state.singleImg ? "已载入单张照片（点击可更换）" : "点击或拖拽上传 1 张照片生成创意蒙版";
+          document.getElementById("heartFileSub").textContent = "支持 8 款矢量蒙版与本地 AI 人物抠图，拖拽缩放构图";
         }
         renderMultiSlotsBar();
         renderPreview();
@@ -1250,15 +1904,19 @@
       document.getElementById("restoreDemoBtn").addEventListener("click", () => {
         state.singleImg = null;
         state.multiImgs = new Array(9).fill(null);
+        clearMattingCache();
         state.zoom = 1.0;
         state.offsetX = 0;
         state.offsetY = 0;
+        state.maskScale = 0.95;
         zoomRange.value = "100";
         zoomValText.textContent = "100%";
+        maskScaleRange.value = "95";
+        maskScaleValText.textContent = "95%";
         syncRangeTracks();
         document.getElementById("gridFileTitle").textContent = "点击选图或拖拽图片到此处";
         document.getElementById("gridFileSub").textContent = "当前使用内置极简示例图，支持 JPG / PNG / WebP";
-        document.getElementById("heartFileTitle").textContent = state.heartSubMode === "multi" ? "点击或拖拽选择 1~9 张照片填心形" : "点击或拖拽上传 1 张照片切心形";
+        document.getElementById("heartFileTitle").textContent = state.heartSubMode === "multi" ? "点击或拖拽选择 1~9 张照片填蒙版" : "点击或拖拽上传 1 张照片生成创意蒙版";
         renderMultiSlotsBar();
         renderPreview();
       });
@@ -1267,8 +1925,11 @@
         state.zoom = 1.0;
         state.offsetX = 0;
         state.offsetY = 0;
+        state.maskScale = 0.95;
         zoomRange.value = "100";
         zoomValText.textContent = "100%";
+        maskScaleRange.value = "95";
+        maskScaleValText.textContent = "95%";
         syncRangeTracks();
         renderPreview();
       });
@@ -1555,7 +2216,9 @@
           const url = URL.createObjectURL(zipBlob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = state.mode === "heart" ? "朋友圈心形九宫格_01-09.zip" : `朋友圈${state.gridSpec}切图_01-0${count}.zip`;
+          const shapeName = MASK_NAMES[state.maskShape] || "创意蒙版";
+          const suffix = (state.heartSubMode === "single" && state.mattingEnabled && state.cutoutCanvas) ? "抠图" : "九宫格";
+          a.download = state.mode === "heart" ? `朋友圈${shapeName}${suffix}_01-09.zip` : `朋友圈${state.gridSpec}切图_01-0${count}.zip`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1500);
         } finally {
@@ -1640,6 +2303,6 @@
       }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208d"></script>
+  <script src="./assets/site-search.js?v=20261208e"></script>
 </body>
 </html>

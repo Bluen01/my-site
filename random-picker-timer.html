@@ -156,15 +156,28 @@
     }
     .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
 
-    .rule-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .rule-row:last-child { margin-bottom: 0; }
-    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .rule-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; margin-bottom: 0; }
+    .pill-group { display: inline-flex; flex-wrap: nowrap; gap: 5px; align-items: center; }
     .opt-pill {
-      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
-      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
-      cursor: pointer; transition: all 0.15s ease;
+      appearance: none; height: 30px; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 11.5px; font-weight: 500; padding: 0 9px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;
     }
     .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+    .custom-count-pill {
+      height: 30px; border: 1.5px solid #E2E8F0; background-color: #FFFFFF; border-radius: 9999px;
+      padding: 0 9px 0 8px; display: inline-flex; align-items: center; gap: 3px; transition: border-color 0.15s ease;
+    }
+    .custom-count-pill.is-active,
+    .custom-count-pill:focus-within { border-color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+    .custom-count-input {
+      width: 44px; border: none; outline: none; background: transparent;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--text-primary); text-align: center;
+    }
+    .custom-count-input::placeholder { color: #94A3B8; font-weight: 500; }
+    .custom-count-input::-webkit-outer-spin-button,
+    .custom-count-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .custom-count-unit { font-size: 11.5px; font-weight: 600; color: #64748B; }
 
     .custom-time-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     .num-input {
@@ -242,13 +255,14 @@
     .picker-grid.cols-1 { grid-template-columns: minmax(0, 360px); }
     .picker-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .picker-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .picker-grid.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .picker-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .picker-grid.cols-dense { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 
     .name-card {
       background-color: #FFFFFF;
       border: 2px solid #E2E8F0;
-      border-radius: 16px;
-      padding: 24px 16px;
+      border-radius: 14px;
+      padding: 20px 14px;
       text-align: center;
       font-weight: 800;
       color: var(--text-primary);
@@ -257,13 +271,15 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .picker-grid.cols-1 .name-card { font-size: 46px; padding: 34px 20px; }
-    .picker-grid.cols-2 .name-card { font-size: 34px; padding: 28px 14px; }
-    .picker-grid.cols-3 .name-card { font-size: 26px; padding: 22px 10px; }
-    .picker-grid.cols-5 .name-card { font-size: 22px; padding: 16px 10px; }
+    .picker-grid.cols-2 .name-card { font-size: 32px; padding: 22px 14px; }
+    .picker-grid.cols-3 .name-card { font-size: 24px; padding: 16px 10px; }
+    .picker-grid.cols-4 .name-card { font-size: 18px; padding: 12px 8px; border-radius: 11px; }
+    .picker-grid.cols-dense .name-card { font-size: 15px; padding: 9px 6px; border-radius: 10px; }
     .stage-card:fullscreen .picker-grid.cols-1 .name-card { font-size: 86px; padding: 56px 32px; }
     .stage-card:fullscreen .picker-grid.cols-2 .name-card { font-size: 62px; }
-    .stage-card:fullscreen .picker-grid.cols-3 .name-card { font-size: 46px; }
-    .stage-card:fullscreen .picker-grid.cols-5 .name-card { font-size: 38px; }
+    .stage-card:fullscreen .picker-grid.cols-3 .name-card { font-size: 44px; }
+    .stage-card:fullscreen .picker-grid.cols-4 .name-card { font-size: 32px; padding: 22px 14px; }
+    .stage-card:fullscreen .picker-grid.cols-dense .name-card { font-size: 26px; padding: 16px 12px; }
 
     .name-card.is-winner {
       border-color: #10B981;
@@ -349,6 +365,7 @@
       .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
       .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
       .mode-header, .workbench { padding: 14px; }
+      .rule-row { flex-wrap: wrap; }
       .timer-digits { font-size: 64px; }
     }
   </style>
@@ -489,7 +506,10 @@
                   <button type="button" class="opt-pill is-active" data-pcount="1">1人</button>
                   <button type="button" class="opt-pill" data-pcount="2">2人</button>
                   <button type="button" class="opt-pill" data-pcount="3">3人</button>
-                  <button type="button" class="opt-pill" data-pcount="5">5人</button>
+                  <label class="custom-count-pill" id="pickerCustomCountWrap">
+                    <input type="number" class="custom-count-input" id="pickerCustomCountInput" min="1" placeholder="自定义" aria-label="自定义抽取人数" />
+                    <span class="custom-count-unit">人</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -680,6 +700,8 @@
       const pickerResultGrid = document.getElementById("pickerResultGrid");
       const pickerToggleBtn = document.getElementById("pickerToggleBtn");
       const pickerHistoryBar = document.getElementById("pickerHistoryBar");
+      const pickerCustomCountWrap = document.getElementById("pickerCustomCountWrap");
+      const pickerCustomCountInput = document.getElementById("pickerCustomCountInput");
 
       const pickerState = {
         mode: "noreplace",
@@ -698,6 +720,30 @@
           .filter(Boolean);
       }
 
+      function getMaxPickCount() {
+        return Math.max(1, getAllNames().length);
+      }
+
+      function applyPickCount(rawCount, fromCustomInput = false) {
+        const maxCount = getMaxPickCount();
+        let next = parseInt(rawCount, 10);
+        if (Number.isNaN(next) || next < 1) next = 1;
+        if (next > maxCount) next = maxCount;
+        pickerState.count = next;
+
+        const isQuick = next === 1 || next === 2 || next === 3;
+        document.querySelectorAll("#pickerCountGroup button").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.pcount) === next);
+        });
+        if (fromCustomInput) {
+          pickerCustomCountInput.value = String(next);
+          pickerCustomCountWrap.classList.toggle("is-active", !isQuick);
+        } else {
+          pickerCustomCountInput.value = "";
+          pickerCustomCountWrap.classList.remove("is-active");
+        }
+      }
+
       function getPool() {
         const all = getAllNames();
         if (pickerState.mode === "replace") return all;
@@ -707,6 +753,11 @@
       function updatePickerStats() {
         const all = getAllNames();
         const pool = getPool();
+        const maxCount = Math.max(1, all.length);
+        pickerCustomCountInput.max = String(maxCount);
+        if (pickerState.count > maxCount) {
+          applyPickCount(maxCount, Boolean(pickerCustomCountInput.value));
+        }
         pickerRemainBadge.textContent = pickerState.mode === "noreplace"
           ? `剩余未点 ${pool.length} / 总计 ${all.length} 人`
           : `放回模式 · 总计 ${all.length} 人`;
@@ -717,7 +768,12 @@
 
       function renderResultCards(names, isWinner = false) {
         const len = names.length;
-        pickerResultGrid.className = `picker-grid cols-${len === 5 ? 5 : (len === 3 ? 3 : (len === 2 ? 2 : 1))}`;
+        let cls = "cols-1";
+        if (len === 2 || len === 4) cls = "cols-2";
+        else if (len === 3 || len === 5 || len === 6) cls = "cols-3";
+        else if (len >= 7 && len <= 12) cls = "cols-4";
+        else if (len >= 13) cls = "cols-dense";
+        pickerResultGrid.className = `picker-grid ${cls}`;
         pickerResultGrid.innerHTML = names.map((n) => `
           <div class="name-card${isWinner ? " is-winner" : ""}">${String(n).replace(/[<>&"]/g, "")}</div>
         `).join("");
@@ -823,8 +879,25 @@
       document.getElementById("pickerCountGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
-        document.querySelectorAll("#pickerCountGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
-        pickerState.count = Number(btn.dataset.pcount);
+        applyPickCount(Number(btn.dataset.pcount), false);
+      });
+
+      pickerCustomCountInput.addEventListener("input", () => {
+        const raw = pickerCustomCountInput.value.trim();
+        if (!raw) {
+          document.querySelectorAll("#pickerCountGroup button").forEach((b) => b.classList.remove("is-active"));
+          pickerCustomCountWrap.classList.add("is-active");
+          return;
+        }
+        applyPickCount(raw, true);
+      });
+
+      pickerCustomCountInput.addEventListener("blur", () => {
+        if (!pickerCustomCountInput.value.trim()) {
+          applyPickCount(1, false);
+        } else {
+          applyPickCount(pickerCustomCountInput.value, true);
+        }
       });
 
       try {

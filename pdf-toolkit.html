@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF 合并、拆分与页面重排 — 纯本地安全文档处理工具</title>
+  <meta name="description" content="纯本地合并多份 PDF、按页码拆分提取、调整页面顺序、顺时针旋转与删除页面。基于浏览器本地解析重组，合同与票据绝不上传服务器。" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script src="./assets/vendor/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';"></script>
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --border: #E2E8F0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --max-width: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 顶部统一导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+    }
+
+    .nav-link.is-active {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-trigger svg,
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger {
+      background-color: #F1F5F9;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 540px;
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.14);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -12px;
+      height: 12px;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu,
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-dropdown-group-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #94A3B8;
+      padding: 4px 10px 6px;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .nav-dropdown-menu.is-support {
+      min-width: 196px;
+      grid-template-columns: 1fr;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-support-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-support-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-support-icon {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: #64748B;
+    }
+
+    .nav-support-icon.is-emerald {
+      color: #10B981;
+    }
+
+    .nav-support-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .nav-support-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+
+    .nav-support-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-search-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-search-btn:hover {
+      border-color: #10B981;
+      color: #10B981;
+      background-color: #F8FAFC;
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 9999px;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-contact-btn:hover {
+      background-color: #1E293B;
+      transform: translateY(-1px);
+    }
+
+    /* 主体工作台 */
+    main {
+      flex: 1;
+      padding: 24px 0 40px;
+    }
+
+    .tool-shell {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px 24px;
+      box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.08);
+    }
+
+    .shell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #F1F5F9;
+      flex-wrap: wrap;
+    }
+
+    .shell-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .shell-title-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: rgba(16, 185, 129, 0.1);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shell-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-pill:hover {
+      color: #0F172A;
+    }
+
+    .mode-pill.is-active {
+      background-color: #10B981;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.55);
+    }
+
+    /* 左右双栏等高齐平 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .controls-col,
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .controls-col {
+      gap: 14px;
+    }
+
+    /* 左侧控制块 */
+    .ctrl-box {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-title svg {
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .ghost-btn:hover:not(:disabled) {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #ECFDF5;
+    }
+
+    .ghost-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 上传框 */
+    .dropzone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px dashed #CBD5E1;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: #10B981;
+      background-color: #F0FDF4;
+    }
+
+    .dropzone-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dropzone-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: #F1F5F9;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropzone-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dropzone-main {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropzone-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.1);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    /* 快捷胶囊行 */
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .opt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .opt-pill:hover:not(:disabled) {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #F0FDF4;
+    }
+
+    .opt-pill.is-active {
+      border-color: #10B981;
+      background-color: #ECFDF5;
+      color: #059669;
+    }
+
+    .opt-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 可滚动页面清单 */
+    .page-list {
+      max-height: 176px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .page-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .page-list::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    .page-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      transition: border-color 0.15s ease;
+    }
+
+    .page-row:hover {
+      border-color: #CBD5E1;
+    }
+
+    .page-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .page-idx-badge {
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background-color: #ECFDF5;
+      color: #059669;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .page-row-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-rot-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.12);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .page-row-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-op-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-op-btn:hover:not(:disabled) {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #ECFDF5;
+    }
+
+    .icon-op-btn.is-danger:hover:not(:disabled) {
+      border-color: #FCA5A5;
+      color: #DC2626;
+      background-color: #FEF2F2;
+    }
+
+    .icon-op-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .empty-list-tip {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #94A3B8;
+      background-color: #FFFFFF;
+      border: 1px dashed #E2E8F0;
+      border-radius: 9px;
+    }
+
+    /* 模式 B：按页拆分提取 */
+    .split-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: #64748B;
+    }
+
+    .field-hint.is-error {
+      color: #DC2626;
+      font-weight: 600;
+    }
+
+    .range-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .range-input:focus {
+      border-color: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .split-note-box {
+      padding: 11px 12px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .split-note-box strong {
+      color: #0F172A;
+    }
+
+    /* 第 3 步：本地安全状态与输出信息 */
+    .status-box {
+      margin-top: auto;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-shield {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .status-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: #059669;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* 右侧 390px 预览舞台 */
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .preview-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    .preview-hint {
+      font-size: 11.5px;
+      color: #64748B;
+    }
+
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-float-pill {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 5;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.94);
+      border: 1px solid #E2E8F0;
+      color: #0F172A;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.16);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px 14px 14px;
+    }
+
+    .stage-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .stage-scroll::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pdf-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.14);
+      transition: border-color 0.15s ease;
+    }
+
+    .pdf-card:hover {
+      border-color: #10B981;
+    }
+
+    .pdf-paper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.32;
+      border-radius: 6px;
+      border: 1px solid #EEF2F6;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pdf-paper img {
+      max-width: 94%;
+      max-height: 94%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .pdf-vector-fallback {
+      width: 86%;
+      height: 88%;
+      padding: 10px;
+      border-radius: 4px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+
+    .pv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pv-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background-color: #10B981;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .pv-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pv-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pv-line {
+      height: 4px;
+      border-radius: 2px;
+      background-color: #CBD5E1;
+      width: 100%;
+    }
+
+    .pv-line.is-accent {
+      background-color: rgba(16, 185, 129, 0.35);
+      width: 66%;
+    }
+
+    .pv-line.is-short {
+      width: 74%;
+    }
+
+    .pv-watermark {
+      font-size: 22px;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.08);
+      text-align: center;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pdf-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .pdf-card-order {
+      font-weight: 700;
+      color: #059669;
+      flex-shrink: 0;
+    }
+
+    .pdf-card-src {
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #94A3B8;
+      font-size: 13px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* 底部按钮组（与左侧底部严格水平齐平，无多余注释） */
+    .action-row {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 11px;
+      background-color: #10B981;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #059669;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      border-color: #CBD5E1;
+      color: #0F172A;
+      background-color: #F8FAFC;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-stage {
+        height: 340px;
+      }
+    }
+
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+        gap: 8px;
+      }
+
+      .nav-links {
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+
+      .nav-link {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      .nav-dropdown-trigger svg {
+        display: none !important;
+      }
+
+      .nav-actions {
+        gap: 6px;
+      }
+
+      .nav-contact-btn {
+        font-size: 12.5px;
+        padding: 6px 11px;
+        gap: 4px;
+      }
+
+      main {
+        padding: 16px 0 28px;
+      }
+
+      .tool-shell {
+        padding: 16px;
+      }
+
+      .shell-title {
+        font-size: 16px;
+      }
+
+      .status-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown is-active" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
+                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
+                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
+                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./privacy-redact.html" role="menuitem">
+                <span class="nav-dropdown-item-title">截图隐私打码 &amp; 照片定位抹除</span>
+                <span class="nav-dropdown-item-sub">涂抹马赛克/模糊与 GPS/EXIF 元数据清除</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pdf-toolkit.html" role="menuitem">
+                <span class="nav-dropdown-item-title">PDF 合并、拆分与页面重排</span>
+                <span class="nav-dropdown-item-sub">纯本地合并多份 PDF、按页拆分与旋转删页</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./help.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+            <a class="nav-support-item" href="./support.html" role="menuitem">
+              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">请开发者喝咖啡</span>
+                <span class="nav-support-sub">支持站点持续维护</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="tool-shell" aria-label="PDF 合并、拆分与页面重排工作台">
+        <div class="shell-header">
+          <div class="shell-title-wrap">
+            <span class="shell-title-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </span>
+            <h1 class="shell-title">PDF 合并、拆分与页面重排</h1>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="切换 PDF 处理模式">
+            <button type="button" class="mode-pill is-active" data-mode="merge" role="tab" aria-selected="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+              </svg>
+              <span>合并 &amp; 页面重排</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="split" role="tab" aria-selected="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+              <span>按页拆分提取</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步：PDF 文件导入 -->
+            <div class="ctrl-box">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <span>1. 导入本地 PDF 文件</span>
+                </span>
+                <div class="head-actions">
+                  <button type="button" class="ghost-btn" id="appendPdfBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>追加 PDF</span>
+                  </button>
+                  <button type="button" class="ghost-btn" id="loadDemoBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <span>加载示例文档</span>
+                  </button>
+                </div>
+              </div>
+              <label class="dropzone" id="dropzone" for="pdfInput">
+                <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple hidden />
+                <div class="dropzone-left">
+                  <span class="dropzone-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  <div class="dropzone-text">
+                    <span class="dropzone-main" id="uploadMainText">点击多选或拖拽 PDF 文件到此处</span>
+                    <span class="dropzone-sub" id="uploadSubText">支持多份 PDF 合并与重排 · 纯浏览器本地解析</span>
+                  </div>
+                </div>
+                <span class="dropzone-tag">选择 PDF</span>
+              </label>
+            </div>
+
+            <!-- 第 2 步：模式 A（合并 & 页面重排） -->
+            <div class="ctrl-box" id="mergePanel">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span>2. 页面顺序、旋转与删页管理</span>
+                </span>
+              </div>
+
+              <div class="pill-row">
+                <button type="button" class="opt-pill" id="sortAscBtn">按文件名正序</button>
+                <button type="button" class="opt-pill" id="reverseBtn">倒序排列</button>
+                <button type="button" class="opt-pill" id="restoreBtn" disabled>恢复全部已删页面</button>
+              </div>
+
+              <div class="page-list" id="pageList" aria-label="PDF 页面列表"></div>
+            </div>
+
+            <!-- 第 2 步：模式 B（按页拆分提取） -->
+            <div class="ctrl-box is-hidden" id="splitPanel">
+              <div class="ctrl-head">
+                <span class="ctrl-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3"></circle>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                    <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                    <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                  </svg>
+                  <span>2. 拆分提取规则设置</span>
+                </span>
+              </div>
+
+              <div class="pill-row" id="splitTypeGroup">
+                <button type="button" class="opt-pill is-active" data-split="range">提取指定页码为单个 PDF</button>
+                <button type="button" class="opt-pill" data-split="single">每页独立拆分为多个 PDF</button>
+              </div>
+
+              <div class="split-field" id="rangeInputWrap">
+                <div class="field-label-row">
+                  <label class="field-label" for="pageRangeInput">输入提取页码与区间</label>
+                  <span class="field-hint" id="rangeHintText">当前共 4 页可选</span>
+                </div>
+                <input type="text" class="range-input" id="pageRangeInput" placeholder="例如：1-2, 4" autocomplete="off" />
+                <div class="pill-row">
+                  <button type="button" class="opt-pill" id="oddPagesBtn">仅奇数页</button>
+                  <button type="button" class="opt-pill" id="evenPagesBtn">仅偶数页</button>
+                  <button type="button" class="opt-pill" id="firstHalfBtn">前一半页面</button>
+                </div>
+              </div>
+
+              <div class="split-note-box is-hidden" id="singleSplitNote">
+                将当前列表中的每一页分别保存为独立 PDF 文件（按输出顺序编号），导出时自动打包为 <strong>ZIP 压缩包</strong> 下载，避免浏览器拦截多文件下载。
+              </div>
+            </div>
+
+            <!-- 第 3 步：本地安全状态与输出信息 -->
+            <div class="status-box">
+              <div class="status-left">
+                <span class="status-shield" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                </span>
+                <span class="status-text">纯本地解析重组 · 合同与票据绝不上传</span>
+              </div>
+              <span class="status-count" id="outputCountLabel">预计输出 4 页</span>
+            </div>
+          </div>
+
+          <!-- 右侧 390px 实时页面缩略图舞台与底部按钮 -->
+          <div class="preview-col">
+            <div class="preview-top">
+              <span class="preview-label">
+                <span class="preview-label-dot" aria-hidden="true"></span>
+                <span>实时页面缩略图</span>
+              </span>
+              <span class="preview-hint" id="previewHint">同步体现合并顺序、旋转角度与拆分筛选</span>
+            </div>
+
+            <div class="preview-stage">
+              <span class="stage-float-pill" id="stageFloatPill">输出预览 · 共 4 页</span>
+              <div class="stage-scroll">
+                <div class="thumb-grid" id="thumbGrid"></div>
+                <div class="stage-empty is-hidden" id="stageEmpty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <span id="stageEmptyText">暂无可输出的页面，请导入 PDF 或调整页码范围</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn-primary" id="exportBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="exportBtnText">导出处理后的 PDF</span>
+              </button>
+              <button type="button" class="btn-secondary" id="clearAllBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+                <span>清空重选</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">© 2026 工具箱 · 所有 PDF 解析、合并与拆分均在浏览器本地完成，绝不上传服务器</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // 顶部下拉菜单交互
+      const supportDropdown = document.getElementById('supportDropdown');
+      const toolsDropdown = document.getElementById('toolsDropdown');
+      if (supportDropdown) {
+        const trigger = supportDropdown.querySelector('.nav-dropdown-trigger');
+        trigger.addEventListener('click', (e) => {
+          if (window.innerWidth > 768) {
+            e.preventDefault();
+            supportDropdown.classList.toggle('is-open');
+          }
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (supportDropdown && !supportDropdown.contains(e.target)) {
+          supportDropdown.classList.remove('is-open');
+        }
+        if (toolsDropdown && !toolsDropdown.contains(e.target)) {
+          toolsDropdown.classList.remove('is-open');
+        }
+      });
+
+      // 配置 pdf.js worker
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      }
+
+      // DOM 引用
+      const modePills = document.querySelectorAll('.mode-pill');
+      const mergePanel = document.getElementById('mergePanel');
+      const splitPanel = document.getElementById('splitPanel');
+      const dropzone = document.getElementById('dropzone');
+      const pdfInput = document.getElementById('pdfInput');
+      const appendPdfBtn = document.getElementById('appendPdfBtn');
+      const loadDemoBtn = document.getElementById('loadDemoBtn');
+      const uploadMainText = document.getElementById('uploadMainText');
+      const uploadSubText = document.getElementById('uploadSubText');
+
+      const sortAscBtn = document.getElementById('sortAscBtn');
+      const reverseBtn = document.getElementById('reverseBtn');
+      const restoreBtn = document.getElementById('restoreBtn');
+      const pageListEl = document.getElementById('pageList');
+
+      const splitTypeGroup = document.getElementById('splitTypeGroup');
+      const rangeInputWrap = document.getElementById('rangeInputWrap');
+      const singleSplitNote = document.getElementById('singleSplitNote');
+      const pageRangeInput = document.getElementById('pageRangeInput');
+      const rangeHintText = document.getElementById('rangeHintText');
+      const oddPagesBtn = document.getElementById('oddPagesBtn');
+      const evenPagesBtn = document.getElementById('evenPagesBtn');
+      const firstHalfBtn = document.getElementById('firstHalfBtn');
+
+      const outputCountLabel = document.getElementById('outputCountLabel');
+      const stageFloatPill = document.getElementById('stageFloatPill');
+      const thumbGrid = document.getElementById('thumbGrid');
+      const stageEmpty = document.getElementById('stageEmpty');
+      const stageEmptyText = document.getElementById('stageEmptyText');
+      const exportBtn = document.getElementById('exportBtn');
+      const exportBtnText = document.getElementById('exportBtnText');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const toastEl = document.getElementById('toast');
+
+      // 核心状态
+      let nextDocId = 1;
+      let nextPageUid = 1;
+      const state = {
+        mode: 'merge',       // 'merge' | 'split'
+        splitType: 'range',  // 'range' | 'single'
+        docs: new Map(),     // docId -> { id, name, bytes, pageCount, isDemo }
+        pages: [],           // active pages: [{ uid, docId, fileName, sourcePageIndex, rotation, thumbUrl }]
+        deletedPages: [],    // deleted pages for restore
+        isExporting: false,
+        replaceOnNextSelect: false
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2300);
+      }
+
+      // 动态生成两份共 4 页示例 PDF（纯内存 pdf-lib 绘制，ASCII 安全字符 + 矢量排版）
+      async function loadDemoDocuments() {
+        state.docs.clear();
+        state.pages = [];
+        state.deletedPages = [];
+        pageRangeInput.value = '';
+
+        const specs = [
+          {
+            name: '项目合作协议_示例.pdf',
+            pages: [
+              { code: 'DOC A · 01', heading: 'SERVICE AGREEMENT', sub: 'SECTION 01 · OVERVIEW & TERMS', accent: [0.06, 0.72, 0.51] },
+              { code: 'DOC A · 02', heading: 'DELIVERY & SCHEDULE', sub: 'SECTION 02 · MILESTONES & SIGN', accent: [0.06, 0.72, 0.51] }
+            ]
+          },
+          {
+            name: '费用报价清单_示例.pdf',
+            pages: [
+              { code: 'DOC B · 01', heading: 'BUDGET SUMMARY', sub: 'APPENDIX 01 · COST BREAKDOWN', accent: [0.06, 0.58, 0.45] },
+              { code: 'DOC B · 02', heading: 'INVOICE DETAILS', sub: 'APPENDIX 02 · BANK & RECEIPT', accent: [0.06, 0.58, 0.45] }
+            ]
+          }
+        ];
+
+        for (const spec of specs) {
+          let bytes = null;
+          if (window.PDFLib) {
+            try {
+              const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+              const pdfDoc = await PDFDocument.create();
+              const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+              const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+              for (const p of spec.pages) {
+                const page = pdfDoc.addPage([595, 842]);
+                // 顶栏色带
+                page.drawRectangle({ x: 0, y: 782, width: 595, height: 60, color: rgb(0.97, 0.98, 0.99) });
+                page.drawRectangle({ x: 0, y: 782, width: 595, height: 3, color: rgb(...p.accent) });
+
+                // 标签与标题
+                page.drawRectangle({ x: 48, y: 798, width: 88, height: 22, color: rgb(...p.accent) });
+                page.drawText(p.code, { x: 58, y: 805, size: 10, font: fontBold, color: rgb(1, 1, 1) });
+                page.drawText(p.heading, { x: 48, y: 726, size: 24, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+                page.drawText(p.sub, { x: 48, y: 700, size: 11, font: fontReg, color: rgb(0.39, 0.45, 0.55) });
+
+                // 模拟文档内容块
+                page.drawRectangle({ x: 48, y: 540, width: 499, height: 126, color: rgb(0.97, 0.98, 0.99), borderColor: rgb(0.89, 0.91, 0.94), borderWidth: 1 });
+                for (let row = 0; row < 4; row++) {
+                  const y = 634 - row * 24;
+                  const w = row === 3 ? 310 : 440;
+                  page.drawRectangle({ x: 70, y, width: w, height: 8, color: row === 0 ? rgb(0.75, 0.89, 0.84) : rgb(0.84, 0.88, 0.92) });
+                }
+
+                // 模拟表格与明细行
+                for (let row = 0; row < 6; row++) {
+                  const y = 478 - row * 48;
+                  page.drawRectangle({ x: 48, y, width: 499, height: 34, color: row % 2 === 0 ? rgb(1, 1, 1) : rgb(0.98, 0.99, 1), borderColor: rgb(0.9, 0.92, 0.95), borderWidth: 1 });
+                  page.drawRectangle({ x: 64, y: y + 13, width: 140 + (row % 3) * 45, height: 7, color: rgb(0.8, 0.84, 0.89) });
+                  page.drawRectangle({ x: 448, y: y + 13, width: 78, height: 7, color: rgb(0.78, 0.91, 0.86) });
+                }
+
+                // 页脚
+                page.drawLine({ start: { x: 48, y: 74 }, end: { x: 547, y: 74 }, thickness: 1, color: rgb(0.89, 0.91, 0.94) });
+                page.drawText('LOCAL PDF TOOLKIT DEMO · ZERO SERVER UPLOAD', { x: 48, y: 52, size: 9.5, font: fontReg, color: rgb(0.58, 0.64, 0.72) });
+              }
+              bytes = await pdfDoc.save();
+            } catch (err) {
+              bytes = null;
+            }
+          }
+
+          const docId = nextDocId++;
+          state.docs.set(docId, {
+            id: docId,
+            name: spec.name,
+            bytes,
+            pageCount: spec.pages.length,
+            isDemo: true
+          });
+
+          for (let i = 0; i < spec.pages.length; i++) {
+            state.pages.push({
+              uid: nextPageUid++,
+              docId,
+              fileName: spec.name,
+              sourcePageIndex: i,
+              rotation: 0,
+              thumbUrl: null
+            });
+          }
+          if (bytes) {
+            renderThumbnailsForDoc(docId, bytes);
+          }
+        }
+
+        updateUploadSummary();
+        renderAll();
+      }
+
+      // 利用 pdf.js 异步渲染真实页面缩略图（若不可用则平滑降级为精致矢量页卡）
+      async function renderThumbnailsForDoc(docId, bytes) {
+        if (!window.pdfjsLib || !bytes) return;
+        try {
+          const loadingTask = window.pdfjsLib.getDocument({ data: bytes.slice(0) });
+          const pdf = await loadingTask.promise;
+          for (let pNum = 1; pNum <= pdf.numPages; pNum++) {
+            const page = await pdf.getPage(pNum);
+            const vp0 = page.getViewport({ scale: 1 });
+            const scale = Math.min(260 / vp0.width, 340 / vp0.height);
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(viewport.width));
+            canvas.height = Math.max(1, Math.round(viewport.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+            let updated = false;
+            state.pages.forEach((item) => {
+              if (item.docId === docId && item.sourcePageIndex === pNum - 1) {
+                item.thumbUrl = dataUrl;
+                updated = true;
+              }
+            });
+            state.deletedPages.forEach((item) => {
+              if (item.docId === docId && item.sourcePageIndex === pNum - 1) {
+                item.thumbUrl = dataUrl;
+              }
+            });
+            if (updated) renderPreviewGrid();
+          }
+        } catch (err) {
+          // 离线或 worker 受限时保留矢量页卡，不阻断核心功能
+        }
+      }
+
+      // 导入本地 PDF 文件
+      async function importPdfFiles(fileList, replaceExisting) {
+        const files = Array.from(fileList || []).filter((f) =>
+          f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+        );
+        if (files.length === 0) {
+          showToast('请选择有效的 .pdf 格式文件');
+          return;
+        }
+        if (!window.PDFLib) {
+          showToast('PDF 引擎尚未就绪，请检查网络或刷新重试');
+          return;
+        }
+
+        // 如果当前仅加载了示例文档，首次导入用户文件自动替换示例
+        const allDemo = state.pages.length > 0 && Array.from(state.docs.values()).every((d) => d.isDemo);
+        if (replaceExisting || allDemo) {
+          state.docs.clear();
+          state.pages = [];
+          state.deletedPages = [];
+        }
+
+        let addedPages = 0;
+        let failedCount = 0;
+
+        for (const file of files) {
+          try {
+            const buffer = await file.arrayBuffer();
+            const bytes = new Uint8Array(buffer);
+            const pdfDoc = await window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: false });
+            const pageCount = pdfDoc.getPageCount();
+            const docId = nextDocId++;
+
+            state.docs.set(docId, {
+              id: docId,
+              name: file.name,
+              bytes,
+              pageCount,
+              isDemo: false
+            });
+
+            for (let i = 0; i < pageCount; i++) {
+              state.pages.push({
+                uid: nextPageUid++,
+                docId,
+                fileName: file.name,
+                sourcePageIndex: i,
+                rotation: 0,
+                thumbUrl: null
+              });
+              addedPages++;
+            }
+            renderThumbnailsForDoc(docId, bytes);
+          } catch (err) {
+            failedCount++;
+          }
+        }
+
+        updateUploadSummary();
+        renderAll();
+
+        if (addedPages > 0 && failedCount === 0) {
+          showToast(`已成功导入 ${files.length} 份 PDF（共 ${addedPages} 页）`);
+        } else if (addedPages > 0 && failedCount > 0) {
+          showToast(`已导入 ${addedPages} 页，另有 ${failedCount} 份加密或损坏 PDF 未加载`);
+        } else {
+          showToast('未能解析所选 PDF，请确认文件未设置打开密码');
+        }
+      }
+
+      function updateUploadSummary() {
+        const docCount = state.docs.size;
+        const total = state.pages.length;
+        if (docCount === 0) {
+          uploadMainText.textContent = '点击多选或拖拽 PDF 文件到此处';
+          uploadSubText.textContent = '支持多份 PDF 合并与重排 · 纯浏览器本地解析';
+          return;
+        }
+        const allDemo = Array.from(state.docs.values()).every((d) => d.isDemo);
+        if (allDemo) {
+          uploadMainText.textContent = `已加载 ${docCount} 份内置示例文档（共 ${total} 页）`;
+          uploadSubText.textContent = '点击此处选择本地 PDF 将自动替换示例，或点击上方「追加 PDF」';
+        } else {
+          uploadMainText.textContent = `已导入 ${docCount} 份本地 PDF（当前保留 ${total} 页）`;
+          uploadSubText.textContent = '可继续拖拽追加更多 PDF 文件，全程浏览器本地处理';
+        }
+      }
+
+      // 解析拆分模式下的页码范围字符串（例如 "1-2, 4"）
+      function parsePageRange(inputStr, maxPages) {
+        if (maxPages <= 0) return { indices: [], error: '' };
+        const trimmed = (inputStr || '').trim();
+        if (!trimmed) {
+          // 留空时默认选取全部页面
+          return { indices: Array.from({ length: maxPages }, (_, i) => i), error: '' };
+        }
+        const normalized = trimmed.replace(/[，、；;]+/g, ',').replace(/[—–~至到]+/g, '-');
+        const tokens = normalized.split(',').map((s) => s.trim()).filter(Boolean);
+        const result = [];
+        const seen = new Set();
+
+        for (const tok of tokens) {
+          if (/^\d+$/.test(tok)) {
+            const n = parseInt(tok, 10);
+            if (n < 1 || n > maxPages) {
+              return { indices: [], error: `页码 ${n} 超出范围（1-${maxPages}）` };
+            }
+            if (!seen.has(n - 1)) {
+              seen.add(n - 1);
+              result.push(n - 1);
+            }
+          } else if (/^\d+\s*-\s*\d+$/.test(tok)) {
+            const parts = tok.split('-').map((s) => parseInt(s.trim(), 10));
+            const start = parts[0];
+            const end = parts[1];
+            if (start < 1 || end < 1 || start > maxPages || end > maxPages) {
+              return { indices: [], error: `区间 ${start}-${end} 超出范围（1-${maxPages}）` };
+            }
+            const step = start <= end ? 1 : -1;
+            for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
+              if (!seen.has(n - 1)) {
+                seen.add(n - 1);
+                result.push(n - 1);
+              }
+            }
+          } else {
+            return { indices: [], error: `格式无效：“${tok}”，请使用如 1-2, 4` };
+          }
+        }
+        return { indices: result, error: '' };
+      }
+
+      // 获取当前模式下最终将被输出的页面列表
+      function getOutputPages() {
+        if (state.mode === 'merge') {
+          return { list: state.pages.slice(), error: '' };
+        }
+        if (state.splitType === 'single') {
+          return { list: state.pages.slice(), error: '' };
+        }
+        const parsed = parsePageRange(pageRangeInput.value, state.pages.length);
+        if (parsed.error) {
+          return { list: [], error: parsed.error };
+        }
+        return {
+          list: parsed.indices.map((idx) => state.pages[idx]).filter(Boolean),
+          error: ''
+        };
+      }
+
+      // 渲染左侧页面清单
+      function renderPageList() {
+        restoreBtn.disabled = state.deletedPages.length === 0;
+        sortAscBtn.disabled = state.pages.length < 2;
+        reverseBtn.disabled = state.pages.length < 2;
+
+        if (state.pages.length === 0) {
+          pageListEl.innerHTML = '<div class="empty-list-tip">当前无页面，请导入 PDF 或点击「加载示例文档」</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        state.pages.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'page-row';
+
+          const left = document.createElement('div');
+          left.className = 'page-row-left';
+
+          const badge = document.createElement('span');
+          badge.className = 'page-idx-badge';
+          badge.textContent = `#${idx + 1}`;
+          left.appendChild(badge);
+
+          const name = document.createElement('span');
+          name.className = 'page-row-name';
+          name.textContent = `${p.fileName} · 第 ${p.sourcePageIndex + 1} 页`;
+          name.title = name.textContent;
+          left.appendChild(name);
+
+          if (p.rotation % 360 !== 0) {
+            const rot = document.createElement('span');
+            rot.className = 'page-rot-badge';
+            rot.textContent = `${p.rotation % 360}°`;
+            left.appendChild(rot);
+          }
+
+          const ops = document.createElement('div');
+          ops.className = 'page-row-ops';
+
+          // 上移
+          ops.appendChild(makeIconBtn(
+            '上移',
+            idx === 0,
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>',
+            () => {
+              if (idx > 0) {
+                const tmp = state.pages[idx - 1];
+                state.pages[idx - 1] = state.pages[idx];
+                state.pages[idx] = tmp;
+                renderAll();
+              }
+            }
+          ));
+
+          // 下移
+          ops.appendChild(makeIconBtn(
+            '下移',
+            idx === state.pages.length - 1,
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+            () => {
+              if (idx < state.pages.length - 1) {
+                const tmp = state.pages[idx + 1];
+                state.pages[idx + 1] = state.pages[idx];
+                state.pages[idx] = tmp;
+                renderAll();
+              }
+            }
+          ));
+
+          // 顺时针旋转 90°
+          ops.appendChild(makeIconBtn(
+            '顺时针旋转 90°',
+            false,
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+            () => {
+              p.rotation = (p.rotation + 90) % 360;
+              renderAll();
+            }
+          ));
+
+          // 删除该页
+          const delBtn = makeIconBtn(
+            '删除该页',
+            false,
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+            () => {
+              const removed = state.pages.splice(idx, 1)[0];
+              state.deletedPages.push(removed);
+              updateUploadSummary();
+              renderAll();
+            }
+          );
+          delBtn.classList.add('is-danger');
+          ops.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(ops);
+          frag.appendChild(row);
+        });
+
+        pageListEl.innerHTML = '';
+        pageListEl.appendChild(frag);
+      }
+
+      function makeIconBtn(title, disabled, svgHtml, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-op-btn';
+        btn.title = title;
+        btn.setAttribute('aria-label', title);
+        btn.disabled = disabled;
+        btn.innerHTML = svgHtml;
+        btn.addEventListener('click', onClick);
+        return btn;
+      }
+
+      // 渲染右侧 390px 预览网格与状态统计
+      function renderPreviewGrid() {
+        const { list, error } = getOutputPages();
+
+        if (state.mode === 'split' && state.splitType === 'range') {
+          if (error) {
+            rangeHintText.textContent = error;
+            rangeHintText.classList.add('is-error');
+          } else {
+            rangeHintText.textContent = `当前共 ${state.pages.length} 页可选 · 已匹配 ${list.length} 页`;
+            rangeHintText.classList.remove('is-error');
+          }
+        }
+
+        const count = list.length;
+        if (state.mode === 'split' && state.splitType === 'single') {
+          outputCountLabel.textContent = `预计拆分 ${count} 份 PDF`;
+          stageFloatPill.textContent = `拆分预览 · 共 ${count} 份`;
+          exportBtnText.textContent = count > 1 ? '导出逐页拆分 ZIP 包' : '导出处理后的 PDF';
+        } else {
+          outputCountLabel.textContent = `预计输出 ${count} 页`;
+          stageFloatPill.textContent = `输出预览 · 共 ${count} 页`;
+          exportBtnText.textContent = '导出处理后的 PDF';
+        }
+
+        exportBtn.disabled = state.isExporting || count === 0;
+
+        if (count === 0) {
+          thumbGrid.innerHTML = '';
+          thumbGrid.classList.add('is-hidden');
+          stageEmpty.classList.remove('is-hidden');
+          stageEmptyText.textContent = error || '暂无可输出的页面，请导入 PDF 或调整页码范围';
+          return;
+        }
+
+        thumbGrid.classList.remove('is-hidden');
+        stageEmpty.classList.add('is-hidden');
+
+        const frag = document.createDocumentFragment();
+        list.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'pdf-card';
+
+          const paper = document.createElement('div');
+          paper.className = 'pdf-paper';
+
+          if (p.thumbUrl) {
+            const img = document.createElement('img');
+            img.src = p.thumbUrl;
+            img.alt = `第 ${idx + 1} 页缩略图`;
+            if (p.rotation % 360 !== 0) {
+              const scale = (p.rotation % 180 !== 0) ? 0.72 : 1;
+              img.style.transform = `rotate(${p.rotation}deg) scale(${scale})`;
+            }
+            paper.appendChild(img);
+          } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'pdf-vector-fallback';
+            if (p.rotation % 360 !== 0) {
+              const scale = (p.rotation % 180 !== 0) ? 0.74 : 1;
+              fallback.style.transform = `rotate(${p.rotation}deg) scale(${scale})`;
+            }
+            fallback.innerHTML = `
+              <div class="pv-top">
+                <span class="pv-tag">PDF</span>
+                <span class="pv-num">P.${p.sourcePageIndex + 1}</span>
+              </div>
+              <div class="pv-watermark">${idx + 1}</div>
+              <div class="pv-lines">
+                <span class="pv-line is-accent"></span>
+                <span class="pv-line"></span>
+                <span class="pv-line is-short"></span>
+              </div>
+            `;
+            paper.appendChild(fallback);
+          }
+
+          const foot = document.createElement('div');
+          foot.className = 'pdf-card-foot';
+
+          const order = document.createElement('span');
+          order.className = 'pdf-card-order';
+          order.textContent = p.rotation % 360 !== 0 ? `第 ${idx + 1} 页 (${p.rotation}°)` : `第 ${idx + 1} 页`;
+
+          const src = document.createElement('span');
+          src.className = 'pdf-card-src';
+          src.textContent = `${p.fileName} #${p.sourcePageIndex + 1}`;
+          src.title = src.textContent;
+
+          foot.appendChild(order);
+          foot.appendChild(src);
+          card.appendChild(paper);
+          card.appendChild(foot);
+          frag.appendChild(card);
+        });
+
+        thumbGrid.innerHTML = '';
+        thumbGrid.appendChild(frag);
+      }
+
+      function renderAll() {
+        renderPageList();
+        renderPreviewGrid();
+      }
+
+      // 模式切换
+      function setMode(mode) {
+        state.mode = mode;
+        modePills.forEach((pill) => {
+          const active = pill.dataset.mode === mode;
+          pill.classList.toggle('is-active', active);
+          pill.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        mergePanel.classList.toggle('is-hidden', mode !== 'merge');
+        splitPanel.classList.toggle('is-hidden', mode !== 'split');
+        renderPreviewGrid();
+      }
+
+      modePills.forEach((pill) => {
+        pill.addEventListener('click', () => setMode(pill.dataset.mode));
+      });
+
+      // 拆分方式切换
+      splitTypeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-split]');
+        if (!btn) return;
+        state.splitType = btn.dataset.split;
+        splitTypeGroup.querySelectorAll('.opt-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+        rangeInputWrap.classList.toggle('is-hidden', state.splitType !== 'range');
+        singleSplitNote.classList.toggle('is-hidden', state.splitType !== 'single');
+        renderPreviewGrid();
+      });
+
+      pageRangeInput.addEventListener('input', renderPreviewGrid);
+
+      // 快捷选页胶囊
+      oddPagesBtn.addEventListener('click', () => {
+        const nums = [];
+        for (let i = 1; i <= state.pages.length; i += 2) nums.push(i);
+        pageRangeInput.value = nums.join(', ');
+        renderPreviewGrid();
+      });
+
+      evenPagesBtn.addEventListener('click', () => {
+        const nums = [];
+        for (let i = 2; i <= state.pages.length; i += 2) nums.push(i);
+        pageRangeInput.value = nums.join(', ');
+        renderPreviewGrid();
+      });
+
+      firstHalfBtn.addEventListener('click', () => {
+        const half = Math.max(1, Math.ceil(state.pages.length / 2));
+        pageRangeInput.value = half === 1 ? '1' : `1-${half}`;
+        renderPreviewGrid();
+      });
+
+      // 快捷排序与恢复
+      sortAscBtn.addEventListener('click', () => {
+        state.pages.sort((a, b) => {
+          const cmp = a.fileName.localeCompare(b.fileName, 'zh-CN');
+          return cmp !== 0 ? cmp : a.sourcePageIndex - b.sourcePageIndex;
+        });
+        renderAll();
+        showToast('已按文件名正序排列');
+      });
+
+      reverseBtn.addEventListener('click', () => {
+        state.pages.reverse();
+        renderAll();
+        showToast('已倒序排列全部页面');
+      });
+
+      restoreBtn.addEventListener('click', () => {
+        if (state.deletedPages.length === 0) return;
+        state.pages.push(...state.deletedPages);
+        state.deletedPages = [];
+        updateUploadSummary();
+        renderAll();
+        showToast('已恢复全部被删除的页面');
+      });
+
+      // 文件选择与拖拽
+      appendPdfBtn.addEventListener('click', () => {
+        state.replaceOnNextSelect = false;
+        pdfInput.click();
+      });
+
+      dropzone.addEventListener('click', () => {
+        state.replaceOnNextSelect = false;
+      });
+
+      pdfInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          importPdfFiles(e.target.files, state.replaceOnNextSelect);
+        }
+        pdfInput.value = '';
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          importPdfFiles(e.dataTransfer.files, false);
+        }
+      });
+
+      loadDemoBtn.addEventListener('click', async () => {
+        await loadDemoDocuments();
+        showToast('已重新加载 2 份示例 PDF（共 4 页）');
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        state.docs.clear();
+        state.pages = [];
+        state.deletedPages = [];
+        pageRangeInput.value = '';
+        updateUploadSummary();
+        renderAll();
+        showToast('已清空当前文档列表');
+      });
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      // 导出处理后的 PDF（纯本地 pdf-lib 重组；逐页拆分多文件自动打包 ZIP）
+      exportBtn.addEventListener('click', async () => {
+        const { list, error } = getOutputPages();
+        if (error || list.length === 0) {
+          showToast(error || '没有可导出的页面');
+          return;
+        }
+        if (!window.PDFLib) {
+          showToast('PDF 引擎未加载，请检查网络连接后重试');
+          return;
+        }
+
+        state.isExporting = true;
+        exportBtn.disabled = true;
+        const prevText = exportBtnText.textContent;
+        exportBtnText.textContent = '正在本地生成...';
+
+        try {
+          const { PDFDocument, degrees } = window.PDFLib;
+          const loadedCache = new Map();
+
+          async function getLoadedDoc(docId) {
+            if (loadedCache.has(docId)) return loadedCache.get(docId);
+            const docMeta = state.docs.get(docId);
+            if (!docMeta || !docMeta.bytes) {
+              throw new Error('缺少原始 PDF 二进制数据');
+            }
+            const loaded = await PDFDocument.load(docMeta.bytes);
+            loadedCache.set(docId, loaded);
+            return loaded;
+          }
+
+          if (state.mode === 'split' && state.splitType === 'single' && list.length > 1) {
+            // 每页独立拆分为多个 PDF，优先打包 ZIP
+            if (window.JSZip) {
+              const zip = new window.JSZip();
+              for (let i = 0; i < list.length; i++) {
+                const item = list[i];
+                const srcDoc = await getLoadedDoc(item.docId);
+                const singleDoc = await PDFDocument.create();
+                const [copied] = await singleDoc.copyPages(srcDoc, [item.sourcePageIndex]);
+                if (item.rotation % 360 !== 0) {
+                  const baseRot = copied.getRotation().angle || 0;
+                  copied.setRotation(degrees((baseRot + item.rotation) % 360));
+                }
+                singleDoc.addPage(copied);
+                const outBytes = await singleDoc.save();
+                const numStr = String(i + 1).padStart(2, '0');
+                const safeBase = item.fileName.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]/g, '_');
+                zip.file(`${numStr}_${safeBase}_P${item.sourcePageIndex + 1}.pdf`, outBytes);
+              }
+              const zipBlob = await zip.generateAsync({ type: 'blob' });
+              triggerDownload(zipBlob, `PDF逐页拆分_${list.length}页.zip`);
+              showToast(`已打包导出 ${list.length} 份独立 PDF（ZIP）`);
+            } else {
+              for (let i = 0; i < list.length; i++) {
+                const item = list[i];
+                const srcDoc = await getLoadedDoc(item.docId);
+                const singleDoc = await PDFDocument.create();
+                const [copied] = await singleDoc.copyPages(srcDoc, [item.sourcePageIndex]);
+                if (item.rotation % 360 !== 0) {
+                  const baseRot = copied.getRotation().angle || 0;
+                  copied.setRotation(degrees((baseRot + item.rotation) % 360));
+                }
+                singleDoc.addPage(copied);
+                const outBytes = await singleDoc.save();
+                triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), `拆分_第${i + 1}页.pdf`);
+              }
+              showToast(`已导出 ${list.length} 份独立 PDF`);
+            }
+          } else {
+            // 合并 / 重排 / 提取指定页码为单个 PDF
+            const outDoc = await PDFDocument.create();
+            for (const item of list) {
+              const srcDoc = await getLoadedDoc(item.docId);
+              const [copied] = await outDoc.copyPages(srcDoc, [item.sourcePageIndex]);
+              if (item.rotation % 360 !== 0) {
+                const baseRot = copied.getRotation().angle || 0;
+                copied.setRotation(degrees((baseRot + item.rotation) % 360));
+              }
+              outDoc.addPage(copied);
+            }
+            const outBytes = await outDoc.save();
+            const fileName = state.mode === 'split'
+              ? `PDF提取_${list.length}页.pdf`
+              : `PDF合并重排_${list.length}页.pdf`;
+            triggerDownload(new Blob([outBytes], { type: 'application/pdf' }), fileName);
+            showToast(`已本地导出 ${list.length} 页 PDF 文档`);
+          }
+        } catch (err) {
+          showToast('导出失败：' + (err && err.message ? err.message : '请检查 PDF 文件'));
+        } finally {
+          state.isExporting = false;
+          exportBtnText.textContent = prevText;
+          renderPreviewGrid();
+        }
+      });
+
+      // 初始化：加载内置两份示例文档（共 4 页）
+      loadDemoDocuments();
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208p"></script>
+</body>
+</html>

@@ -89,6 +89,13 @@
       keywords: "隐私打码 马赛克 高斯模糊 聊天截图打码 照片定位抹除 清除EXIF 去GPS 脱敏 隐私遮挡"
     },
     {
+      name: "PDF 合并、拆分与页面重排",
+      category: "网页端",
+      desc: "纯本地合并多份 PDF、按页码拆分提取，支持调整页面顺序、旋转与删页",
+      url: "./pdf-toolkit.html",
+      keywords: "PDF合并 PDF拆分 PDF重排 PDF删页 PDF旋转 合同合并 文档合并 拆分PDF 提取PDF页面"
+    },
+    {
       name: "思维导图工作台",
       category: "桌面端",
       desc: "本地离线思维导图桌面工具，支持多级节点编辑与高清导出",

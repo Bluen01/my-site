@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全部工具 · Bluen01</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-card: #E5E7EB;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --shadow-card: 0 12px 30px -18px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 20px 38px -18px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-link.is-active {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active {
+      background: rgba(15, 23, 42, 0.07);
+    }
+
+    .nav-dropdown-trigger {
+      gap: 4px;
+      padding-right: 6px;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger {
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger:hover {
+      background: transparent;
+    }
+
+    .nav-dropdown-caret {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px 6px 2px;
+      cursor: pointer;
+      border-radius: 0 9999px 9999px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-caret {
+      color: #0F172A;
+    }
+
+    .nav-dropdown-caret svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 244px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    @media (min-width: 769px) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .nav-dropdown:hover .nav-dropdown-caret svg {
+        transform: rotate(180deg);
+      }
+
+      .nav-dropdown-all {
+        display: none;
+      }
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-caret svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-all {
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 4px;
+      padding-bottom: 9px;
+      border-radius: 10px 10px 4px 4px;
+    }
+
+    .nav-dropdown-all .nav-dropdown-item-title {
+      color: #059669;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 40px 0 24px;
+    }
+
+    /* 页面头部与分类筛选 */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .filter-pill.is-active {
+      background-color: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* 4 列响应式工具卡片网格 */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .tool-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #D1D5DB;
+    }
+
+    .tool-card.is-hidden {
+      display: none;
+    }
+
+    /* 顶部 16:10 视觉缩略图区 */
+    .tool-thumb {
+      aspect-ratio: 16 / 10;
+      background-color: #F3F5F7;
+      border-bottom: 1px solid #EAECEF;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tool-thumb-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tool-card:hover .tool-thumb-inner {
+      transform: scale(1.03);
+    }
+
+    /* 缩略图 1：思维导图工作台 */
+    .thumb-mm {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .thumb-mm-root {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1.5px solid #10B981;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    .thumb-mm-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thumb-mm-node {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left: 2.5px solid #10B981;
+      font-size: 9.5px;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .thumb-mm-node.blue {
+      border-left-color: #3B82F6;
+    }
+
+    /* 缩略图 2：图片批量添加元素 */
+    .thumb-be {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thumb-be-poster {
+      position: relative;
+      width: 58px;
+      height: 76px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 7px;
+      overflow: hidden;
+    }
+
+    .thumb-be-l1 {
+      width: 70%;
+      height: 4px;
+      border-radius: 2px;
+      background-color: #0F172A;
+      opacity: 0.78;
+      margin-bottom: 4px;
+    }
+
+    .thumb-be-l2 {
+      width: 48%;
+      height: 4px;
+      border-radius: 2px;
+      background-color: #CBD5E1;
+    }
+
+    .thumb-be-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 7px;
+      border-right: 1px dashed #10B981;
+    }
+
+    .thumb-be-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 7px;
+      border-bottom: 1px dashed #10B981;
+    }
+
+    .thumb-be-qr {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      border: 1.5px solid #10B981;
+      background-color: #FFFFFF;
+    }
+
+    /* 缩略图 3：图片批量填字工具 */
+    .thumb-bt {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .thumb-bt-sheet {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 9.5px;
+      color: #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .thumb-bt-cert {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .thumb-bt-cert-t {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 4px;
+    }
+
+    .thumb-bt-slot {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+
+    /* 缩略图 4：屏幕自动点击工具 */
+    .thumb-pc {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .thumb-pc-box {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1.5px dashed #10B981;
+      background-color: rgba(16, 185, 129, 0.08);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #059669;
+    }
+
+    .thumb-pc-meta {
+      font-size: 9.5px;
+      color: #64748B;
+    }
+
+    /* 缩略图 5：IdleMeter */
+    .thumb-im {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .thumb-im-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .thumb-im-head span:last-child {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .thumb-im-track {
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      overflow: hidden;
+    }
+
+    .thumb-im-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    /* 中部分类与标题 */
+    .tool-body {
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .tool-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tool-cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      border: 1.5px solid #10B981;
+      flex-shrink: 0;
+    }
+
+    .tool-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .tool-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 底部元信息栏 */
+    .tool-foot {
+      padding: 11px 18px 14px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-mode {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tool-free-badge {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748B;
+      border: 1px solid #E5E7EB;
+      background-color: #F8FAFC;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding: 26px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 1024px) {
+      .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-dropdown-trigger {
+        padding-right: 4px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 24px 0 16px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown is-active" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html" aria-current="page">工具</a>
+          <button type="button" class="nav-dropdown-caret" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true" aria-label="展开工具菜单">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item nav-dropdown-all" href="./tools.html" role="menuitem">
+              <span class="nav-dropdown-item-title">查看全部工具总览 &rarr;</span>
+            </a>
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">全部工具</h1>
+          <p class="page-subtitle">纯本地运行 · 轻量高效的日常办公与创作辅助工具箱</p>
+        </div>
+        <div class="filter-pills" role="tablist" aria-label="按分类筛选工具">
+          <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" class="filter-pill" data-filter="图片批处理" role="tab" aria-selected="false">图片批处理</button>
+          <button type="button" class="filter-pill" data-filter="效率工作台" role="tab" aria-selected="false">效率工作台</button>
+          <button type="button" class="filter-pill" data-filter="桌面辅助" role="tab" aria-selected="false">桌面辅助</button>
+        </div>
+      </div>
+
+      <section class="tools-grid" aria-label="工具列表">
+        <!-- 1. 思维导图工作台 -->
+        <a class="tool-card" href="./mindmap-detail.html" data-category="效率工作台">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-mm">
+                <span class="thumb-mm-root">中心主题</span>
+                <div class="thumb-mm-col">
+                  <span class="thumb-mm-node">项目规划</span>
+                  <span class="thumb-mm-node blue">飞书导入</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+            <h2 class="tool-title">思维导图工作台</h2>
+            <p class="tool-sub">离线桌面版与网页版 · 实时自动保存</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">网页版 / 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+
+        <!-- 2. 图片批量添加元素 -->
+        <a class="tool-card" href="./batch-element-detail.html" data-category="图片批处理">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-be">
+                <div class="thumb-be-poster">
+                  <div class="thumb-be-l1"></div>
+                  <div class="thumb-be-l2"></div>
+                  <div class="thumb-be-v"></div>
+                  <div class="thumb-be-h"></div>
+                  <div class="thumb-be-qr"></div>
+                </div>
+                <div class="thumb-be-poster">
+                  <div class="thumb-be-l1"></div>
+                  <div class="thumb-be-l2"></div>
+                  <div class="thumb-be-v"></div>
+                  <div class="thumb-be-h"></div>
+                  <div class="thumb-be-qr"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+            <h2 class="tool-title">图片批量添加元素</h2>
+            <p class="tool-sub">批量叠加二维码、Logo 与参考线磁吸对齐</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">网页版 / 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+
+        <!-- 3. 图片批量填字工具 -->
+        <a class="tool-card" href="./batch-text-detail.html" data-category="图片批处理">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-bt">
+                <div class="thumb-bt-sheet">
+                  <span>林清远 · 01</span>
+                  <span>陈思琪 · 02</span>
+                </div>
+                <div class="thumb-bt-cert">
+                  <div class="thumb-bt-cert-t">荣誉证书</div>
+                  <span class="thumb-bt-slot">林清远</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+            <h2 class="tool-title">图片批量填字工具</h2>
+            <p class="tool-sub">导入 Excel / CSV 名单表格一键套版出图</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">网页版 / 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+
+        <!-- 4. 屏幕自动点击工具 -->
+        <a class="tool-card" href="./pulse-click-detail.html" data-category="桌面辅助">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-pc">
+                <span class="thumb-pc-box">识别框触发点击</span>
+                <span class="thumb-pc-meta">画面变化 / 颜色触发 · 毫秒级连点</span>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>桌面自动化</span>
+            <h2 class="tool-title">屏幕自动点击工具</h2>
+            <p class="tool-sub">监测屏幕颜色与静止状态自动点击归位</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">Windows 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+
+        <!-- 5. IdleMeter · 摸鱼小工具 -->
+        <a class="tool-card" href="./idlemeter.html" data-category="桌面辅助">
+          <div class="tool-thumb" aria-hidden="true">
+            <div class="tool-thumb-inner">
+              <div class="thumb-im">
+                <div class="thumb-im-head"><span>下班进度</span><span>85%</span></div>
+                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 85%;"></div></div>
+                <div class="thumb-im-head"><span>发薪倒计时</span><span>74%</span></div>
+                <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 74%;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-body">
+            <span class="tool-cat"><span class="tool-cat-dot"></span>桌面辅助</span>
+            <h2 class="tool-title">IdleMeter · 摸鱼小工具</h2>
+            <p class="tool-sub">下班发薪进度条、今日结算单与节假日历</p>
+          </div>
+          <div class="tool-foot">
+            <span class="tool-mode">Windows 桌面版</span>
+            <span class="tool-free-badge">免费</span>
+          </div>
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const pills = document.querySelectorAll(".filter-pill");
+      const cards = document.querySelectorAll(".tool-card");
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const cat = pill.dataset.filter;
+          pills.forEach((p) => {
+            const active = p === pill;
+            p.classList.toggle("is-active", active);
+            p.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          cards.forEach((card) => {
+            const match = cat === "all" || card.dataset.category === cat;
+            card.classList.toggle("is-hidden", !match);
+          });
+        });
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

@@ -93,33 +93,56 @@
       position: relative;
       display: inline-flex;
       align-items: center;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active {
+      background: rgba(15, 23, 42, 0.07);
     }
 
     .nav-dropdown-trigger {
-      appearance: none;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
       gap: 4px;
-      background: rgba(15, 23, 42, 0.07);
+      padding-right: 6px;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-trigger {
       color: #0F172A;
       font-weight: 600;
     }
 
-    .nav-dropdown-trigger svg {
-      transition: transform 0.2s ease;
+    .nav-dropdown.is-active .nav-dropdown-trigger:hover {
+      background: transparent;
     }
 
-    .nav-dropdown.is-open .nav-dropdown-trigger svg {
-      transform: rotate(180deg);
+    .nav-dropdown-caret {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px 6px 2px;
+      cursor: pointer;
+      border-radius: 0 9999px 9999px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-dropdown.is-active .nav-dropdown-caret {
+      color: #0F172A;
+    }
+
+    .nav-dropdown-caret svg {
+      transition: transform 0.2s ease;
     }
 
     .nav-dropdown-menu {
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 236px;
-      background-color: var(--surface);
+      min-width: 244px;
+      background-color: var(--surface, #FFFFFF);
       border: 1px solid #EAECEF;
       border-radius: 14px;
       padding: 6px;
@@ -132,11 +155,42 @@
       z-index: 60;
     }
 
+    .nav-dropdown-menu::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    @media (min-width: 769px) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .nav-dropdown:hover .nav-dropdown-caret svg {
+        transform: rotate(180deg);
+      }
+
+      .nav-dropdown-all {
+        display: none;
+      }
+    }
+
     .nav-dropdown.is-open .nav-dropdown-menu {
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
       pointer-events: auto;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-caret svg {
+      transform: rotate(180deg);
     }
 
     .nav-dropdown-item {
@@ -153,6 +207,16 @@
       background-color: #F8FAFC;
     }
 
+    .nav-dropdown-all {
+      border-bottom: 1px solid #F1F5F9;
+      margin-bottom: 4px;
+      padding-bottom: 9px;
+      border-radius: 10px 10px 4px 4px;
+    }
+
+    .nav-dropdown-all .nav-dropdown-item-title {
+      color: #059669;
+    }
     .nav-dropdown-item-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -685,14 +749,17 @@
   <header>
     <nav class="nav-links" aria-label="主导航">
       <a class="nav-link" href="/">首页</a>
-      <div class="nav-dropdown" id="toolsDropdown">
-        <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
-          <span>工具</span>
+      <div class="nav-dropdown is-active" id="toolsDropdown">
+        <a class="nav-link nav-dropdown-trigger" href="./tools.html">工具</a>
+        <button type="button" class="nav-dropdown-caret" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true" aria-label="展开工具菜单">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
         <div class="nav-dropdown-menu" role="menu">
+          <a class="nav-dropdown-item nav-dropdown-all" href="./tools.html" role="menuitem">
+            <span class="nav-dropdown-item-title">查看全部工具总览 &rarr;</span>
+          </a>
           <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
             <span class="nav-dropdown-item-title">思维导图工作台</span>
             <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>

@@ -1619,6 +1619,27 @@
     .tq-dot { background: #0F172A; border-radius: 2px; }
     .tq-dot.off { background: transparent; }
 
+
+    /* 专属示意图 8：沉浸白噪音 & 专注声景 */
+    .thumb-whitenoise {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .tw-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 2px 7px; border-radius: 9999px;
+    }
+    .tw-bars { display: flex; align-items: flex-end; justify-content: center; gap: 7px; height: 34px; margin-top: 6px; }
+    .tw-bar-col { width: 8px; border-radius: 9999px; background: #10B981; }
+    .tw-slider-track {
+      position: relative; width: 112px; height: 5px; border-radius: 9999px; background: #E2E8F0;
+    }
+    .tw-slider-fill { width: 64%; height: 100%; border-radius: 9999px; background: #10B981; }
+    .tw-slider-dot {
+      position: absolute; left: 64%; top: 50%; width: 11px; height: 11px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; transform: translate(-50%, -50%);
+    }
+
   </style>
 </head>
 <body>
@@ -1686,6 +1707,10 @@
               <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
                 <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
                 <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
               </a>
             </div>
           </div>
@@ -1960,6 +1985,34 @@
               <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
               <h3 class="tool-title">高清二维码 &amp; Wi-Fi 码</h3>
               <p class="tool-sub">纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+          <!-- 沉浸白噪音 & 专注声景 -->
+          <a class="tool-card" href="./white-noise.html">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-whitenoise">
+                  <span class="tw-badge">8 轨混音</span>
+                  <div class="tw-bars">
+                    <span class="tw-bar-col" style="height:20px;opacity:0.65;"></span>
+                    <span class="tw-bar-col" style="height:32px;"></span>
+                    <span class="tw-bar-col" style="height:24px;opacity:0.8;"></span>
+                  </div>
+                  <div class="tw-slider-track">
+                    <div class="tw-slider-fill"></div>
+                    <span class="tw-slider-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">沉浸白噪音 &amp; 专注声景</h3>
+              <p class="tool-sub">纯本地算法实时合成雨声、海浪与壁炉等 8 种环境白噪音，支持多轨混音与定时渐弱。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
@@ -2559,6 +2612,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208b"></script>
+  <script src="./assets/site-search.js?v=20261208c"></script>
 </body>
 </html>

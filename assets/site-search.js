@@ -1,6 +1,13 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "沉浸白噪音 & 专注声景",
+      category: "网页端",
+      desc: "纯本地算法实时合成雨声、海浪与壁炉等 8 种环境白噪音，支持多轨混音与定时渐弱",
+      url: "./white-noise.html",
+      keywords: "白噪音 助眠 专注 雨声 海浪 壁炉 环境音 学习 计时 声景"
+    },
+    {
       name: "高清二维码 & Wi-Fi 码",
       category: "网页端",
       desc: "纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出",

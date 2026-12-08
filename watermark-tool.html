@@ -128,7 +128,8 @@
     .mode-panel { display: none; padding: 24px; }
     .mode-panel.is-active { display: block; }
 
-    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+    .preview-col { display: flex; flex-direction: column; justify-content: space-between; }
 
     .ctrl-block { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; }
     .ctrl-block:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
@@ -141,11 +142,29 @@
     }
     .upload-btn-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-    .input-text {
-      width: 100%; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+    .input-text, .input-textarea {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; font-family: inherit; font-size: 13.5px; color: var(--text-primary); outline: none;
     }
-    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+    .input-text { height: 40px; padding: 0 14px; }
+    .input-textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    .input-text:focus, .input-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .label-with-tools {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .label-with-tools .ctrl-label { margin-bottom: 0; }
+    .align-toolbar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .align-group {
+      display: inline-flex; align-items: center; background: #F1F5F9; padding: 2px; border-radius: 8px; border: 1px solid #E2E8F0;
+    }
+    .align-btn {
+      appearance: none; border: none; background: transparent; color: #64748B;
+      width: 26px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .align-btn:hover { color: #0F172A; }
+    .align-btn.is-active { background: #FFFFFF; color: #10B981; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
 
     .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .opt-pill {
@@ -156,14 +175,68 @@
     .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
     .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
 
-    .color-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .color-pills {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px;
+    }
     .color-pill {
-      appearance: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #E2E8F0;
-      background-color: #FFFFFF; color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 500;
-      padding: 6px 12px; border-radius: 9999px; cursor: pointer;
+      appearance: none; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
     }
     .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
-    .swatch { width: 13px; height: 13px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); }
+    .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); flex-shrink: 0; }
+    .color-gamut-btn {
+      appearance: none; width: 50px; height: 34px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .color-gamut-btn.is-active { border-color: #10B981; background-color: rgba(16, 185, 129, 0.06); }
+    .gamut-core {
+      width: 34px; height: 20px; border-radius: 999px; display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 64%),
+        conic-gradient(from 0deg, #22C55E, #EAB308, #EF4444, #EC4899, #3B82F6, #06B6D4, #22C55E);
+    }
+
+    /* 独立悬浮 PS 调色小窗（脱离文档流） */
+    .floating-popover {
+      display: none; position: fixed; z-index: 60; width: 310px; max-width: calc(100vw - 24px);
+      background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18); flex-direction: column; gap: 10px;
+    }
+    .floating-popover.is-open { display: flex; }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .pop-close {
+      appearance: none; border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px;
+      border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+    }
+    .pop-close:hover { background: #E2E8F0; color: #0F172A; }
+    .sv-box { position: relative; width: 100%; height: 132px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    #svCanvas { width: 100%; height: 100%; display: block; }
+    .sv-cursor {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px #0F172A; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-hex-row { display: flex; align-items: center; gap: 10px; }
+    .hue-slider {
+      flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .hue-slider:hover, .hue-slider:active, .hue-slider:focus, .hue-slider:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .hex-input {
+      width: 88px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+    }
+    .hex-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+    .slider-row.is-disabled { opacity: 0.48; pointer-events: none; }
 
     .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
     .slider-row { display: flex; flex-direction: column; gap: 5px; }
@@ -205,9 +278,45 @@
     .range-input:focus-visible::-moz-range-thumb { background: #10B981; box-shadow: none; filter: none; }
 
     .preview-stage {
-      background-color: #E8EDF3; border: 1px solid #DCE3EC; border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      position: relative;
+      width: 100%;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
     }
+    .preview-stage.is-can-pan { cursor: grab; }
+    .preview-stage.is-panning { cursor: grabbing !important; }
+    .preview-stage-tools {
+      position: absolute; top: 10px; right: 10px; z-index: 10;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .zoom-pill {
+      font-size: 11.5px; font-weight: 600; color: #059669;
+      background-color: rgba(255, 255, 255, 0.92); border: 1px solid #E2E8F0;
+      padding: 3px 9px; border-radius: 9999px; backdrop-filter: blur(4px);
+    }
+    .btn-mini-reset {
+      appearance: none; border: 1px solid #CBD5E1; background-color: rgba(255, 255, 255, 0.94); color: var(--text-primary);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;
+    }
+    .btn-mini-reset:hover { border-color: #10B981; color: #059669; }
+    .doc-view-layer {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      transform-origin: center center;
+    }
+    .doc-view-layer.is-smooth { transition: transform 0.18s ease; }
     .preview-stage.is-checker {
       background-color: #FFFFFF;
       background-image:
@@ -219,7 +328,7 @@
       background-position: 0 0, 0 9px, 9px -9px, -9px 0;
     }
 
-    canvas { max-width: 100%; height: auto; border-radius: 10px; display: block; }
+    canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; display: block; }
 
     .btn-export {
       appearance: none; width: 100%; height: 44px; border: none; border-radius: 9999px;
@@ -259,6 +368,8 @@
       .mode-tabs { width: 100%; }
       .mode-tab { padding: 9px 10px; font-size: 13px; }
       .mode-panel { padding: 16px; }
+      .color-pills { flex-wrap: wrap; }
+      .preview-stage { height: 320px; min-height: 320px; max-height: 320px; }
       .sliders-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -394,6 +505,7 @@
                   <button type="button" class="color-pill" data-color="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白</button>
                   <button type="button" class="color-pill" data-color="#DC2626"><span class="swatch" style="background:#DC2626;"></span>警示红</button>
                   <button type="button" class="color-pill" data-color="#0F172A"><span class="swatch" style="background:#0F172A;"></span>炭黑</button>
+                  <button type="button" class="color-gamut-btn" id="docCustomColorBtn" data-color="custom" title="自定义颜色" aria-label="自定义颜色"><span class="gamut-core" aria-hidden="true"></span></button>
                 </div>
 
                 <div class="sliders-grid">
@@ -417,11 +529,26 @@
               </div>
             </div>
 
-            <div>
-              <div class="preview-stage">
-                <canvas id="docCanvas" width="900" height="580"></canvas>
+            <div class="preview-col">
+              <div class="preview-stage" id="docPreviewStage">
+                <div class="preview-stage-tools">
+                  <span class="zoom-pill" id="docZoomBadge">100%</span>
+                  <button type="button" class="btn-mini-reset" id="docResetViewBtn" title="复位预览视图">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <span>复位</span>
+                  </button>
+                </div>
+                <div class="doc-view-layer" id="docViewLayer">
+                  <canvas id="docCanvas" width="900" height="580"></canvas>
+                </div>
               </div>
-              <button type="button" class="btn-export" id="exportDocBtn" style="margin-top:14px;">导出带水印高清图片</button>
+              <div>
+                <button type="button" class="btn-export" id="exportDocBtn" style="margin-top:14px;">导出带水印高清图片</button>
+                <div class="helper-row">纯本地浏览器绘制，按原图 100% 原始分辨率无损导出（滚轮放大细节 · 拖拽平移）</div>
+              </div>
             </div>
           </div>
         </div>
@@ -431,8 +558,34 @@
           <div class="workbench">
             <div>
               <div class="ctrl-block">
-                <label class="ctrl-label" for="stampTextInput">1. 署名 / 工作室 / 版权文字</label>
-                <input type="text" class="input-text" id="stampTextInput" value="Bluen01 · 原创作品" />
+                <div class="label-with-tools">
+                  <label class="ctrl-label" for="stampTextInput">1. 署名 / 工作室 / 版权文字</label>
+                  <div class="align-toolbar" aria-label="文字对齐方式">
+                    <div class="align-group" id="stampHAlignGroup" role="group" aria-label="水平对齐">
+                      <button type="button" class="align-btn" data-halign="left" title="左对齐" aria-label="左对齐">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+                      </button>
+                      <button type="button" class="align-btn is-active" data-halign="center" title="水平居中" aria-label="水平居中">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                      </button>
+                      <button type="button" class="align-btn" data-halign="right" title="右对齐" aria-label="右对齐">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+                      </button>
+                    </div>
+                    <div class="align-group" id="stampVAlignGroup" role="group" aria-label="垂直对齐">
+                      <button type="button" class="align-btn" data-valign="top" title="顶对齐" aria-label="顶对齐">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="4"/><polyline points="8 11 12 7 16 11"/><line x1="12" y1="7" x2="12" y2="20"/></svg>
+                      </button>
+                      <button type="button" class="align-btn is-active" data-valign="middle" title="垂直居中" aria-label="垂直居中">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="9 6 12 9 15 6"/><polyline points="9 18 12 15 15 18"/></svg>
+                      </button>
+                      <button type="button" class="align-btn" data-valign="bottom" title="底对齐" aria-label="底对齐">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><polyline points="8 13 12 17 16 13"/><line x1="12" y1="4" x2="12" y2="17"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <textarea class="input-textarea" id="stampTextInput" rows="3" placeholder="支持按 Enter 换行输入多行署名或版权声明">Bluen01 · 原创作品</textarea>
               </div>
 
               <div class="ctrl-block">
@@ -441,33 +594,43 @@
                   <button type="button" class="opt-pill is-active" data-style="rect">极简矩形印章</button>
                   <button type="button" class="opt-pill" data-style="pill">圆角标签章</button>
                   <button type="button" class="opt-pill" data-style="circle">圆形印章</button>
+                  <button type="button" class="opt-pill" data-style="plain">纯文字水印</button>
                   <button type="button" class="opt-pill" data-style="slash">斜向签名水印</button>
                 </div>
               </div>
 
               <div class="ctrl-block">
-                <span class="ctrl-label">3. 印章颜色与边框粗细</span>
+                <span class="ctrl-label">3. 印章颜色与样式调节</span>
                 <div class="color-pills" id="stampColorGroup" style="margin-bottom:14px;">
                   <button type="button" class="color-pill is-active" data-color="#0F172A"><span class="swatch" style="background:#0F172A;"></span>深炭黑</button>
                   <button type="button" class="color-pill" data-color="#10B981"><span class="swatch" style="background:#10B981;"></span>翡翠绿</button>
                   <button type="button" class="color-pill" data-color="#DC2626"><span class="swatch" style="background:#DC2626;"></span>朱砂红</button>
                   <button type="button" class="color-pill" data-color="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白（深底用）</button>
+                  <button type="button" class="color-gamut-btn" id="stampCustomColorBtn" data-color="custom" title="自定义颜色" aria-label="自定义颜色"><span class="gamut-core" aria-hidden="true"></span></button>
                 </div>
 
-                <div class="slider-row">
-                  <div class="slider-head"><span>边框粗细</span><span id="stampStrokeVal">4px</span></div>
-                  <input type="range" class="range-input" id="stampStroke" min="2" max="10" value="4" />
+                <div class="sliders-grid">
+                  <div class="slider-row">
+                    <div class="slider-head"><span>字体大小</span><span id="stampFontSizeVal">28px</span></div>
+                    <input type="range" class="range-input" id="stampFontSize" min="18" max="64" value="28" />
+                  </div>
+                  <div class="slider-row" id="stampStrokeRow">
+                    <div class="slider-head"><span>边框粗细</span><span id="stampStrokeVal">4px</span></div>
+                    <input type="range" class="range-input" id="stampStroke" min="1" max="10" value="4" />
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div>
+            <div class="preview-col">
               <div class="preview-stage is-checker">
                 <canvas id="stampCanvas" width="480" height="320"></canvas>
               </div>
-              <button type="button" class="btn-export" id="exportStampBtn" style="margin-top:14px;">导出透明背景 PNG 印章</button>
-              <div class="helper-row">
-                <a class="link-helper" href="./batch-element-detail.html">需要将水印批量盖到多张图片上？了解图片批量添加元素工具 &rarr;</a>
+              <div>
+                <button type="button" class="btn-export" id="exportStampBtn" style="margin-top:14px;">导出透明背景 PNG 印章</button>
+                <div class="helper-row">
+                  <a class="link-helper" href="./batch-element-detail.html">需要将水印批量盖到多张图片上？了解图片批量添加元素工具 &rarr;</a>
+                </div>
               </div>
             </div>
           </div>
@@ -493,6 +656,22 @@
       </section>
     </div>
   </main>
+
+  <!-- 独立悬浮小窗：PS 风格自定义颜色（双模式共享，脱离文档流） -->
+  <div class="floating-popover" id="customColorPopover" role="dialog" aria-label="自定义颜色">
+    <div class="pop-head">
+      <span class="pop-title">自定义颜色</span>
+      <button type="button" class="pop-close" id="closeColorPopBtn" aria-label="关闭">&times;</button>
+    </div>
+    <div class="sv-box" id="svBox">
+      <canvas id="svCanvas" width="260" height="132"></canvas>
+      <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
+    </div>
+    <div class="hue-hex-row">
+      <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
+      <input type="text" class="hex-input" id="hexInput" value="#3B82F6" maxlength="7" aria-label="HEX色值" />
+    </div>
+  </div>
 
   <footer>
     <div class="container">
@@ -624,9 +803,95 @@
         const btn = e.target.closest("button");
         if (!btn) return;
         document.querySelectorAll("#docColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (btn.dataset.color === "custom") {
+          openColorPopover("doc", btn, docState.color);
+          return;
+        }
+        customColorPopover.classList.remove("is-open");
         docState.color = btn.dataset.color;
         renderDocCanvas();
       });
+
+      // 模式一预览区：滚轮放大 100%~400%、左键/中键拖拽平移、缩小至 100% 自动居中适配
+      const docPreviewStage = document.getElementById("docPreviewStage");
+      const docViewLayer = document.getElementById("docViewLayer");
+      const docZoomBadge = document.getElementById("docZoomBadge");
+      const docResetViewBtn = document.getElementById("docResetViewBtn");
+      const docView = { zoom: 1, x: 0, y: 0 };
+
+      function applyDocViewTransform(smooth = false) {
+        docViewLayer.classList.toggle("is-smooth", smooth);
+        docViewLayer.style.transform = `translate(${docView.x}px, ${docView.y}px) scale(${docView.zoom})`;
+        docZoomBadge.textContent = `${Math.round(docView.zoom * 100)}%`;
+        docPreviewStage.classList.toggle("is-can-pan", docView.zoom > 1.01);
+      }
+
+      function resetDocView(smooth = true) {
+        docView.zoom = 1;
+        docView.x = 0;
+        docView.y = 0;
+        applyDocViewTransform(smooth);
+      }
+
+      docResetViewBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetDocView(true);
+      });
+
+      docPreviewStage.addEventListener("mousedown", (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+      docPreviewStage.addEventListener("auxclick", (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
+      docPreviewStage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = docPreviewStage.getBoundingClientRect();
+        const mx = e.clientX - (rect.left + rect.width / 2);
+        const my = e.clientY - (rect.top + rect.height / 2);
+        const oldZoom = docView.zoom;
+        const nextZoom = Number(Math.min(4.0, Math.max(1.0, oldZoom + (e.deltaY < 0 ? 0.2 : -0.2))).toFixed(2));
+        if (nextZoom <= 1.0) {
+          resetDocView(true);
+          return;
+        }
+        if (nextZoom !== oldZoom) {
+          const px = (mx - docView.x) / oldZoom;
+          const py = (my - docView.y) / oldZoom;
+          docView.zoom = nextZoom;
+          docView.x = mx - px * nextZoom;
+          docView.y = my - py * nextZoom;
+          applyDocViewTransform(false);
+        }
+      }, { passive: false });
+
+      let docDragging = false, docLastX = 0, docLastY = 0;
+      docPreviewStage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".preview-stage-tools")) return;
+        if (e.button === 1) e.preventDefault();
+        if (docView.zoom <= 1.01) return;
+        if (e.button !== 0 && e.button !== 1) return;
+        docDragging = true;
+        docLastX = e.clientX;
+        docLastY = e.clientY;
+        docPreviewStage.classList.add("is-panning");
+        docPreviewStage.setPointerCapture(e.pointerId);
+      });
+      docPreviewStage.addEventListener("pointermove", (e) => {
+        if (!docDragging) return;
+        docView.x += e.clientX - docLastX;
+        docView.y += e.clientY - docLastY;
+        docLastX = e.clientX;
+        docLastY = e.clientY;
+        applyDocViewTransform(false);
+      });
+      function endDocDrag() {
+        docDragging = false;
+        docPreviewStage.classList.remove("is-panning");
+      }
+      docPreviewStage.addEventListener("pointerup", endDocDrag);
+      docPreviewStage.addEventListener("pointercancel", endDocDrag);
 
       document.getElementById("docAlpha").addEventListener("input", (e) => {
         docState.alpha = Number(e.target.value) / 100;
@@ -658,16 +923,29 @@
         link.click();
       });
 
-      // 模式二：透明背景水印章生成器
+      // 模式二：透明背景水印章生成器（多行 + 水平/垂直六向对齐 + 纯文字水印）
       const stampState = {
         text: "Bluen01 · 原创作品",
         style: "rect",
         color: "#0F172A",
-        stroke: 4
+        fontSize: 28,
+        stroke: 4,
+        hAlign: "center",
+        vAlign: "middle"
       };
 
       const stampCanvas = document.getElementById("stampCanvas");
       const sctx = stampCanvas.getContext("2d");
+      const stampStrokeInput = document.getElementById("stampStroke");
+      const stampStrokeVal = document.getElementById("stampStrokeVal");
+      const stampStrokeRow = document.getElementById("stampStrokeRow");
+
+      function syncStampStrokeDisabled() {
+        const noBorder = stampState.style === "plain" || stampState.style === "slash";
+        stampStrokeInput.disabled = noBorder;
+        stampStrokeRow.classList.toggle("is-disabled", noBorder);
+        stampStrokeVal.textContent = noBorder ? "无边框样式" : `${stampState.stroke}px`;
+      }
 
       function renderStampCanvas() {
         const W = 480, H = 320;
@@ -675,19 +953,27 @@
         stampCanvas.height = H;
         sctx.clearRect(0, 0, W, H);
 
-        const text = stampState.text.trim() || "Bluen01";
+        const rawLines = stampState.text.replace(/\r/g, "").split("\n");
+        const lines = rawLines.some((l) => l.trim().length > 0) ? rawLines : ["Bluen01"];
+        const fontSize = stampState.fontSize;
+        const lineHeight = Math.round(fontSize * 1.32);
+        const blockH = lines.length * lineHeight;
+
         sctx.strokeStyle = stampState.color;
         sctx.fillStyle = stampState.color;
         sctx.lineWidth = stampState.stroke;
 
+        const isSlash = stampState.style === "slash";
+        sctx.font = `700 ${fontSize}px ${isSlash ? '"Songti SC", Georgia, serif' : '"Inter", "PingFang SC", sans-serif'}`;
+        const maxLineW = Math.max(20, ...lines.map((l) => sctx.measureText(l).width));
+
         if (stampState.style === "rect" || stampState.style === "pill") {
-          sctx.font = '700 30px "Inter", "PingFang SC", sans-serif';
-          const tw = sctx.measureText(text).width;
-          const bw = Math.min(W - 40, Math.max(180, tw + 56));
-          const bh = 74;
+          const padX = 24, padY = 18;
+          const bw = Math.min(W - 32, Math.max(210, maxLineW + padX * 2));
+          const bh = Math.min(H - 32, Math.max(112, blockH + padY * 2 + 24));
           const bx = (W - bw) / 2;
           const by = (H - bh) / 2;
-          const r = stampState.style === "pill" ? bh / 2 : 8;
+          const r = stampState.style === "pill" ? Math.min(bh / 2, 38) : 10;
 
           sctx.beginPath();
           sctx.moveTo(bx + r, by);
@@ -702,11 +988,15 @@
           sctx.closePath();
           sctx.stroke();
 
-          sctx.textAlign = "center";
-          sctx.textBaseline = "middle";
-          sctx.fillText(text, W / 2, H / 2);
+          sctx.textAlign = stampState.hAlign;
+          sctx.textBaseline = "top";
+          const tx = stampState.hAlign === "left" ? bx + padX : (stampState.hAlign === "right" ? bx + bw - padX : bx + bw / 2);
+          const startY = stampState.vAlign === "top"
+            ? by + padY
+            : (stampState.vAlign === "bottom" ? by + bh - padY - blockH : by + (bh - blockH) / 2);
+          lines.forEach((line, idx) => sctx.fillText(line, tx, startY + idx * lineHeight));
         } else if (stampState.style === "circle") {
-          const cx = W / 2, cy = H / 2, r = 112;
+          const cx = W / 2, cy = H / 2, r = 128;
           sctx.beginPath();
           sctx.arc(cx, cy, r, 0, Math.PI * 2);
           sctx.stroke();
@@ -718,24 +1008,44 @@
           sctx.stroke();
           sctx.restore();
 
-          sctx.font = '700 22px "Inter", "PingFang SC", sans-serif';
-          sctx.textAlign = "center";
-          sctx.textBaseline = "middle";
-          sctx.fillText(text, cx, cy);
+          const safePadX = 36, safePadY = 30;
+          const innerW = r * 2 - safePadX * 2;
+          const innerH = r * 2 - safePadY * 2;
+          const bx = cx - innerW / 2;
+          const by = cy - innerH / 2;
+          sctx.textAlign = stampState.hAlign;
+          sctx.textBaseline = "top";
+          const tx = stampState.hAlign === "left" ? bx : (stampState.hAlign === "right" ? bx + innerW : cx);
+          const startY = stampState.vAlign === "top"
+            ? by
+            : (stampState.vAlign === "bottom" ? by + innerH - blockH : cy - blockH / 2);
+          lines.forEach((line, idx) => sctx.fillText(line, tx, startY + idx * lineHeight));
+        } else if (stampState.style === "plain") {
+          const padX = 28, padY = 24;
+          sctx.textAlign = stampState.hAlign;
+          sctx.textBaseline = "top";
+          const tx = stampState.hAlign === "left" ? padX : (stampState.hAlign === "right" ? W - padX : W / 2);
+          const startY = stampState.vAlign === "top"
+            ? padY
+            : (stampState.vAlign === "bottom" ? H - padY - blockH : (H - blockH) / 2);
+          lines.forEach((line, idx) => sctx.fillText(line, tx, startY + idx * lineHeight));
         } else {
           // 斜向签名水印
           sctx.save();
           sctx.translate(W / 2, H / 2);
           sctx.rotate((-14 * Math.PI) / 180);
-          sctx.font = '700 34px "Songti SC", Georgia, serif';
-          sctx.textAlign = "center";
-          sctx.textBaseline = "middle";
-          sctx.fillText(text, 0, 0);
-          const tw = sctx.measureText(text).width;
-          sctx.lineWidth = Math.max(2, stampState.stroke * 0.6);
+          sctx.textAlign = stampState.hAlign;
+          sctx.textBaseline = "top";
+          const halfW = maxLineW / 2;
+          const tx = stampState.hAlign === "left" ? -halfW : (stampState.hAlign === "right" ? halfW : 0);
+          const startY = stampState.vAlign === "top"
+            ? -blockH / 2 - 14
+            : (stampState.vAlign === "bottom" ? -blockH / 2 + 14 : -blockH / 2);
+          lines.forEach((line, idx) => sctx.fillText(line, tx, startY + idx * lineHeight));
+          sctx.lineWidth = Math.max(2, fontSize * 0.08);
           sctx.beginPath();
-          sctx.moveTo(-tw / 2, 26);
-          sctx.lineTo(tw / 2, 26);
+          sctx.moveTo(-halfW, startY + blockH + 6);
+          sctx.lineTo(halfW, startY + blockH + 6);
           sctx.stroke();
           sctx.restore();
         }
@@ -746,11 +1056,28 @@
         renderStampCanvas();
       });
 
+      document.getElementById("stampHAlignGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#stampHAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        stampState.hAlign = btn.dataset.halign;
+        renderStampCanvas();
+      });
+
+      document.getElementById("stampVAlignGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#stampVAlignGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        stampState.vAlign = btn.dataset.valign;
+        renderStampCanvas();
+      });
+
       document.getElementById("stampStyleGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
         document.querySelectorAll("#stampStyleGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         stampState.style = btn.dataset.style;
+        syncStampStrokeDisabled();
         renderStampCanvas();
       });
 
@@ -758,13 +1085,24 @@
         const btn = e.target.closest("button");
         if (!btn) return;
         document.querySelectorAll("#stampColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (btn.dataset.color === "custom") {
+          openColorPopover("stamp", btn, stampState.color);
+          return;
+        }
+        customColorPopover.classList.remove("is-open");
         stampState.color = btn.dataset.color;
         renderStampCanvas();
       });
 
-      document.getElementById("stampStroke").addEventListener("input", (e) => {
+      document.getElementById("stampFontSize").addEventListener("input", (e) => {
+        stampState.fontSize = Number(e.target.value);
+        document.getElementById("stampFontSizeVal").textContent = `${e.target.value}px`;
+        renderStampCanvas();
+      });
+
+      stampStrokeInput.addEventListener("input", (e) => {
         stampState.stroke = Number(e.target.value);
-        document.getElementById("stampStrokeVal").textContent = `${e.target.value}px`;
+        stampStrokeVal.textContent = `${e.target.value}px`;
         renderStampCanvas();
       });
 
@@ -776,6 +1114,105 @@
         link.click();
       });
 
+      // 双模式共享 PS 风格自定义调色浮层
+      const customColorPopover = document.getElementById("customColorPopover");
+      const closeColorPopBtn = document.getElementById("closeColorPopBtn");
+      const svBox = document.getElementById("svBox");
+      const svCanvas = document.getElementById("svCanvas");
+      const svCtx = svCanvas.getContext("2d");
+      const svCursor = document.getElementById("svCursor");
+      const hueRange = document.getElementById("hueRange");
+      const hexInput = document.getElementById("hexInput");
+      let activeColorTarget = "doc", activeColorAnchor = null;
+      let curHue = 217, curSat = 0.76, curVal = 0.96;
+
+      function hsvToRgb(h, s, v) {
+        const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+        return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+      function drawSvPalette() {
+        const w = svCanvas.width, h = svCanvas.height;
+        svCtx.fillStyle = `hsl(${curHue}, 100%, 50%)`;
+        svCtx.fillRect(0, 0, w, h);
+        const wg = svCtx.createLinearGradient(0, 0, w, 0);
+        wg.addColorStop(0, "rgba(255,255,255,1)"); wg.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = wg; svCtx.fillRect(0, 0, w, h);
+        const bg = svCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "rgba(0,0,0,0)"); bg.addColorStop(1, "rgba(0,0,0,1)");
+        svCtx.fillStyle = bg; svCtx.fillRect(0, 0, w, h);
+      }
+      function applyCustomColorHex(hex) {
+        hexInput.value = hex;
+        if (activeColorTarget === "doc") {
+          docState.color = hex;
+          renderDocCanvas();
+        } else {
+          stampState.color = hex;
+          renderStampCanvas();
+        }
+      }
+      function positionColorPopover(anchor) {
+        const r = anchor.getBoundingClientRect();
+        const popW = Math.min(310, window.innerWidth - 24);
+        customColorPopover.style.width = `${popW}px`;
+        const popH = customColorPopover.offsetHeight || 240;
+        let left = r.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        let top = r.bottom + 8;
+        if (top + popH > window.innerHeight - 12) top = Math.max(12, r.top - popH - 8);
+        customColorPopover.style.left = `${Math.round(left)}px`;
+        customColorPopover.style.top = `${Math.round(top)}px`;
+      }
+      function openColorPopover(target, anchor, currentHex) {
+        activeColorTarget = target;
+        activeColorAnchor = anchor;
+        hexInput.value = currentHex;
+        drawSvPalette();
+        customColorPopover.classList.add("is-open");
+        positionColorPopover(anchor);
+      }
+
+      let svDragging = false;
+      function updateFromSv(clientX, clientY) {
+        const rect = svBox.getBoundingClientRect();
+        curSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        curVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+        svCursor.style.left = `${curSat * 100}%`;
+        svCursor.style.top = `${(1 - curVal) * 100}%`;
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        applyCustomColorHex(rgbToHex(r, g, b));
+      }
+      svBox.addEventListener("pointerdown", (e) => {
+        svDragging = true;
+        svBox.setPointerCapture(e.pointerId);
+        updateFromSv(e.clientX, e.clientY);
+      });
+      svBox.addEventListener("pointermove", (e) => { if (svDragging) updateFromSv(e.clientX, e.clientY); });
+      svBox.addEventListener("pointerup", () => { svDragging = false; });
+      hueRange.addEventListener("input", () => {
+        curHue = Number(hueRange.value);
+        drawSvPalette();
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        applyCustomColorHex(rgbToHex(r, g, b));
+      });
+      hexInput.addEventListener("input", () => {
+        const v = hexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) applyCustomColorHex(v.toUpperCase());
+      });
+      closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
+      document.addEventListener("click", (e) => {
+        if (customColorPopover.classList.contains("is-open") &&
+            !customColorPopover.contains(e.target) &&
+            !(activeColorAnchor && activeColorAnchor.contains(e.target))) {
+          customColorPopover.classList.remove("is-open");
+        }
+      });
+
+      syncStampStrokeDisabled();
       renderDocCanvas();
       renderStampCanvas();
     })();

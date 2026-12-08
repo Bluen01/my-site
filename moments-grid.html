@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>朋友圈九宫格创意切图 &amp; 心形拼图 - 纯本地零上传</title>
+  <meta name="description" content="100% 浏览器本地 Canvas 运算，支持朋友圈九宫格/六宫格/四宫格无缝缝隙补偿切图，以及单图/多图心形九宫格拼图，按 01-09 顺序命名一键本地打包 ZIP 导出。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 18px 0 30px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 14px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    .workbench {
+      padding: 18px 24px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .controls-col, .preview-col {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+
+    .ctrl-block { padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    .mode-pane { display: none; flex-direction: column; gap: 10px; }
+    .mode-pane.is-active { display: flex; }
+
+    /* 虚线上传框 */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      background-color: #F8FAFC;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .drop-zone:hover, .drop-zone.is-dragover {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.04);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+    .drop-icon { color: #10B981; flex-shrink: 0; }
+    .drop-text-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .drop-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sub-label { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    /* 开关控件 */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none;
+      font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    }
+    .toggle-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: relative; width: 34px; height: 19px; border-radius: 9999px;
+      background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 14px; height: 14px;
+      border-radius: 9999px; background-color: #FFFFFF; transition: transform 0.18s ease;
+    }
+    .toggle-pill input:checked + .toggle-track { background-color: #10B981; }
+    .toggle-pill input:checked + .toggle-track::after { transform: translateX(15px); }
+
+    /* 心形模式：多图缩略图条 */
+    .heart-multi-bar {
+      display: none; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+      padding: 4px 2px; scrollbar-width: none;
+    }
+    .heart-multi-bar.is-active { display: flex; }
+    .heart-multi-bar::-webkit-scrollbar { display: none; }
+    .hm-slot {
+      position: relative; width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0;
+      border: 1.5px solid #E2E8F0; background-color: #F8FAFC; overflow: hidden; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+    .hm-slot:hover { border-color: #10B981; }
+    .hm-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hm-slot-idx {
+      position: absolute; bottom: 1px; right: 2px; font-size: 9px; font-weight: 700; color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.72); padding: 0 3px; border-radius: 4px; line-height: 1.25;
+    }
+
+    /* 心形外围留白底色胶囊 */
+    .color-pills {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px;
+    }
+    .color-pill {
+      appearance: none; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
+    .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); flex-shrink: 0; }
+    .color-gamut-btn {
+      appearance: none; width: 48px; height: 32px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .color-gamut-btn.is-active { border-color: #10B981; background-color: rgba(16, 185, 129, 0.06); }
+    .gamut-core {
+      width: 34px; height: 18px; border-radius: 999px; display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 64%),
+        conic-gradient(from 0deg, #22C55E, #EAB308, #EF4444, #EC4899, #3B82F6, #06B6D4, #22C55E);
+    }
+
+    /* 恒定翡翠绿滑块（无悬停高亮） */
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none; cursor: pointer; margin: 4px 0;
+    }
+    .range-input:hover, .range-input:active, .range-input:focus, .range-input:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4.5px; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .range-input:hover::-webkit-slider-thumb, .range-input:active::-webkit-slider-thumb, .range-input:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .range-input::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .range-input::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;
+      cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    /* 独立悬浮 PS 调色小窗 */
+    .floating-popover {
+      display: none; position: fixed; z-index: 80; width: 300px; max-width: calc(100vw - 24px);
+      background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18); flex-direction: column; gap: 10px;
+    }
+    .floating-popover.is-open { display: flex; }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .pop-close {
+      appearance: none; border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px;
+      border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+    }
+    .pop-close:hover { background: #E2E8F0; color: #0F172A; }
+    .sv-box { position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    #svCanvas { width: 100%; height: 100%; display: block; }
+    .sv-cursor {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px #0F172A; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-hex-row { display: flex; align-items: center; gap: 10px; }
+    .hue-slider {
+      flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer;
+    }
+    .hex-input {
+      width: 86px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+    }
+    .hex-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    /* 右侧固定 390px 朋友圈仿真预览舞台 */
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-badge {
+      position: absolute; top: 10px; right: 12px; z-index: 5;
+      font-size: 11px; font-weight: 600; color: #059669;
+      background-color: rgba(255, 255, 255, 0.94); border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 3px 10px; border-radius: 9999px; pointer-events: none;
+    }
+
+    .moments-mock {
+      width: 318px;
+      max-width: 100%;
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16);
+      padding: 14px 16px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .mm-avatar {
+      width: 34px; height: 34px; border-radius: 7px; flex-shrink: 0;
+      background: linear-gradient(135deg, #10B981, #059669);
+      display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+    }
+    .mm-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .mm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mm-nick { font-size: 13px; font-weight: 700; color: #576B95; }
+    .mm-hint { font-size: 10.5px; color: #94A3B8; }
+    .mm-text { font-size: 12px; color: #0F172A; line-height: 1.4; }
+
+    .mm-grid {
+      display: grid;
+      gap: 5px;
+      width: 240px;
+      max-width: 100%;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+    .mm-grid:active { cursor: grabbing; }
+    .mm-grid.is-3x3 { grid-template-columns: repeat(3, 1fr); }
+    .mm-grid.is-3x2 { grid-template-columns: repeat(3, 1fr); }
+    .mm-grid.is-2x2 { grid-template-columns: repeat(2, 1fr); width: 174px; }
+
+    .mm-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background-color: #F1F5F9;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .mm-cell canvas {
+      width: 100%; height: 100%; display: block; pointer-events: none;
+    }
+    .mm-cell-num {
+      position: absolute; top: 4px; left: 4px;
+      padding: 1px 5px; border-radius: 9999px;
+      background-color: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1.35;
+      pointer-events: none;
+    }
+    .mm-grid.hide-nums .mm-cell-num { display: none; }
+
+    .mm-foot {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 2px;
+      font-size: 10.5px; color: #94A3B8;
+    }
+
+    .export-row { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 10px; }
+    .btn-em {
+      appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover { background-color: var(--emerald-hover); }
+    .btn-outline {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+    .helper-row { text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    /* 逐张查看 / 保存轻量浮层 */
+    .slices-modal {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background-color: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .slices-modal.is-open { display: flex; }
+    .slices-dialog {
+      width: 540px; max-width: 100%; max-height: 90vh; overflow-y: auto;
+      background-color: #FFFFFF; border-radius: 18px; border: 1px solid #E2E8F0;
+      padding: 18px 20px; box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .slices-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .slices-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .slices-tip { font-size: 12px; color: var(--text-muted); }
+    .slices-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .slices-grid.is-2x2 { grid-template-columns: repeat(2, 1fr); }
+    .slice-item {
+      border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px; background: #F8FAFC;
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
+    .slice-item img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 6px;
+      background: #FFFFFF; border: 1px solid #E2E8F0; display: block;
+    }
+    .slice-item-foot {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .slice-name { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .slice-dl-btn {
+      appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--text-primary);
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px;
+      cursor: pointer; text-decoration: none;
+    }
+    .slice-dl-btn:hover { border-color: #10B981; color: #059669; }
+
+    footer { margin-top: 38px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-stage { height: 350px; min-height: 350px; max-height: 350px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
+      .mode-header, .workbench { padding: 14px; }
+      .export-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 心形拼图</span>
+                <span class="nav-dropdown-item-sub">无缝缝隙补偿切图与心形拼图</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./about.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地 Canvas 裁剪与 ZIP 打包，照片绝不经过任何服务器，安全隐私无忧</span>
+      </div>
+
+      <section class="tool-shell" aria-label="朋友圈九宫格创意切图与心形拼图">
+        <div class="mode-header">
+          <h1 class="mode-title">朋友圈九宫格创意切图 &amp; 心形拼图</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换切图模式">
+            <button type="button" class="mode-tab is-active" data-mode="grid" role="tab" aria-selected="true">多宫格无缝切图</button>
+            <button type="button" class="mode-tab" data-mode="heart" role="tab" aria-selected="false">心形九宫格拼图</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">1. 图片上传与模式参数</span>
+                <div class="mini-actions">
+                  <button type="button" class="btn-ghost-sm" id="restoreDemoBtn">恢复示例图</button>
+                  <button type="button" class="btn-ghost-sm" id="resetPosBtn">重置构图</button>
+                </div>
+              </div>
+
+              <!-- 模式 A：多宫格无缝切图 -->
+              <div class="mode-pane is-active" id="gridPane">
+                <label class="drop-zone" id="gridDropZone">
+                  <input type="file" id="gridFileInput" accept="image/*" />
+                  <svg class="drop-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <div class="drop-text-wrap">
+                    <span class="drop-title" id="gridFileTitle">点击选图或拖拽图片到此处</span>
+                    <span class="drop-sub" id="gridFileSub">当前使用内置极简示例图，支持 JPG / PNG / WebP</span>
+                  </div>
+                </label>
+
+                <div class="sub-row">
+                  <span class="sub-label">网格规格</span>
+                  <div class="pill-group" id="gridSpecGroup">
+                    <button type="button" class="opt-pill is-active" data-spec="3x3">九宫格 (3×3)</button>
+                    <button type="button" class="opt-pill" data-spec="3x2">六宫格 (3×2)</button>
+                    <button type="button" class="opt-pill" data-spec="2x2">四宫格 (2×2)</button>
+                  </div>
+                </div>
+
+                <div class="switch-row">
+                  <label class="toggle-pill" title="按微信朋友圈白边间距比例自动扣除缝隙像素再裁剪">
+                    <input type="checkbox" id="gapCompCheckbox" checked />
+                    <span class="toggle-track"></span>
+                    <span>无缝缝隙补偿（对齐白边不割裂）</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 模式 B：心形九宫格拼图 -->
+              <div class="mode-pane" id="heartPane">
+                <div class="sub-row">
+                  <span class="sub-label">心形填充</span>
+                  <div class="pill-group" id="heartSubModeGroup">
+                    <button type="button" class="opt-pill is-active" data-hmode="single">单图切心形</button>
+                    <button type="button" class="opt-pill" data-hmode="multi">多图填心形 (1~9张)</button>
+                  </div>
+                </div>
+
+                <label class="drop-zone" id="heartDropZone">
+                  <input type="file" id="heartFileInput" accept="image/*" />
+                  <svg class="drop-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  <div class="drop-text-wrap">
+                    <span class="drop-title" id="heartFileTitle">点击或拖拽上传 1 张照片切心形</span>
+                    <span class="drop-sub" id="heartFileSub">自动按心形九宫格矩阵分布，支持拖拽与缩放构图</span>
+                  </div>
+                </label>
+
+                <div class="heart-multi-bar" id="heartMultiBar" aria-label="心形九宫格单格替换"></div>
+                <input type="file" id="heartSlotReplaceInput" accept="image/*" style="display:none;" />
+
+                <div class="sub-row">
+                  <span class="sub-label">外围底色</span>
+                  <div class="color-pills" id="heartBgGroup">
+                    <button type="button" class="color-pill is-active" data-hbg="#FFFFFF">
+                      <span class="swatch" style="background:#FFFFFF;"></span>纯白
+                    </button>
+                    <button type="button" class="color-pill" data-hbg="#F1F5F9">
+                      <span class="swatch" style="background:#F1F5F9;"></span>柔灰
+                    </button>
+                    <button type="button" class="color-pill" data-hbg="blur">原图高斯模糊</button>
+                    <button type="button" class="color-gamut-btn" id="heartCustomColorBtn" data-hbg="custom" title="自定义底色" aria-label="打开自定义底色调色板">
+                      <span class="gamut-core"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 2 步 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 构图缩放与辅助显示</span>
+                <span class="sub-label" id="panHintLabel">右侧网格可直接拖拽 / 滚轮缩放</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>画面缩放比例</span>
+                  <span id="zoomValText">100%</span>
+                </div>
+                <input type="range" class="range-input" id="zoomRange" min="50" max="250" step="1" value="100" />
+              </div>
+
+              <div class="switch-row">
+                <label class="toggle-pill">
+                  <input type="checkbox" id="showOrderCheckbox" checked />
+                  <span class="toggle-track"></span>
+                  <span>预览显示 01~09 发送序号角标</span>
+                </label>
+                <label class="toggle-pill">
+                  <input type="checkbox" id="hdExportCheckbox" checked />
+                  <span class="toggle-track"></span>
+                  <span>高清原画质导出</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧朋友圈仿真预览舞台与导出 -->
+          <div class="preview-col">
+            <div class="preview-stage" id="previewStage">
+              <span class="stage-badge" id="stageBadge">九宫格 · 缝隙补偿已开启</span>
+
+              <div class="moments-mock" aria-label="微信朋友圈仿真预览">
+                <div class="mm-avatar" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                  </svg>
+                </div>
+                <div class="mm-body">
+                  <div class="mm-head">
+                    <span class="mm-nick">朋友圈预览</span>
+                    <span class="mm-hint">拖拽平移 · 滚轮缩放</span>
+                  </div>
+                  <div class="mm-text" id="mmCaption">按 01→09 顺序选图发送，白边完美衔接</div>
+                  <div class="mm-grid is-3x3" id="mmGrid" title="按住拖拽调整构图，滚动滚轮缩放"></div>
+                  <div class="mm-foot">
+                    <span>刚刚</span>
+                    <span id="mmCountHint">共 9 张切片</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="export-row">
+              <button type="button" class="btn-em" id="exportZipBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>一键打包下载全部切片 (.zip)</span>
+              </button>
+              <button type="button" class="btn-outline" id="viewSlicesBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>逐张查看 / 保存</span>
+              </button>
+            </div>
+            <div class="helper-row">纯本地浏览器裁剪 · 照片绝不上传服务器 · 按 01→09 顺序发送</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 独立悬浮 PS 调色小窗（脱离文档流） -->
+  <div class="floating-popover" id="customColorPopover" role="dialog" aria-label="自定义心形外围底色">
+    <div class="pop-head">
+      <span class="pop-title">自定义外围底色</span>
+      <button type="button" class="pop-close" id="closeColorPopBtn" aria-label="关闭调色板">×</button>
+    </div>
+    <div class="sv-box" id="svBox">
+      <canvas id="svCanvas" width="268" height="126"></canvas>
+      <span class="sv-cursor" id="svCursor" style="left: 100%; top: 0%;"></span>
+    </div>
+    <div class="hue-hex-row">
+      <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="158" aria-label="色相调节" />
+      <input type="text" class="hex-input" id="hexInput" value="#FFFFFF" maxlength="7" aria-label="十六进制颜色值" />
+    </div>
+  </div>
+
+  <!-- 逐张查看 / 保存轻量浮层 -->
+  <div class="slices-modal" id="slicesModal" role="dialog" aria-modal="true" aria-label="逐张查看与保存切片">
+    <div class="slices-dialog">
+      <div class="slices-head">
+        <div>
+          <div class="slices-title">逐张查看与保存（按 01→09 顺序发送）</div>
+          <div class="slices-tip">手机端或微信内可长按图片保存，桌面端可点击单张下载</div>
+        </div>
+        <button type="button" class="pop-close" id="closeSlicesModalBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="slices-grid" id="slicesGrid"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
+  </footer>
+
+  <script>
+    (() => {
+      const GAP_RATIO = 0.048; // 微信朋友圈真实白边间距占单格边长比例
+      const PREVIEW_CELL_PX = 160;
+
+      const state = {
+        mode: "grid",          // "grid" | "heart"
+        gridSpec: "3x3",       // "3x3" | "3x2" | "2x2"
+        gapComp: true,
+        heartSubMode: "single",// "single" | "multi"
+        heartBgMode: "#FFFFFF",// "#FFFFFF" | "#F1F5F9" | "blur" | "custom"
+        heartCustomColor: "#ECFDF5",
+        zoom: 1.0,
+        offsetX: 0,
+        offsetY: 0,
+        showOrder: true,
+        hdExport: true,
+        singleImg: null,
+        multiImgs: new Array(9).fill(null)
+      };
+
+      let demoImage = null;
+      let activeReplaceSlot = -1;
+
+      const mmGrid = document.getElementById("mmGrid");
+      const stageBadge = document.getElementById("stageBadge");
+      const mmCaption = document.getElementById("mmCaption");
+      const mmCountHint = document.getElementById("mmCountHint");
+      const zoomRange = document.getElementById("zoomRange");
+      const zoomValText = document.getElementById("zoomValText");
+      const gapCompCheckbox = document.getElementById("gapCompCheckbox");
+      const showOrderCheckbox = document.getElementById("showOrderCheckbox");
+      const hdExportCheckbox = document.getElementById("hdExportCheckbox");
+      const gridFileInput = document.getElementById("gridFileInput");
+      const heartFileInput = document.getElementById("heartFileInput");
+      const heartSlotReplaceInput = document.getElementById("heartSlotReplaceInput");
+      const heartMultiBar = document.getElementById("heartMultiBar");
+
+      // 生成内置极简亮白 + 翡翠绿几何艺术示例图
+      function buildDemoImage() {
+        const c = document.createElement("canvas");
+        c.width = 1080;
+        c.height = 1080;
+        const ctx = c.getContext("2d");
+
+        // 亮白底色渐变
+        const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+        bg.addColorStop(0, "#FFFFFF");
+        bg.addColorStop(0.55, "#F0FDF4");
+        bg.addColorStop(1, "#ECFDF5");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1080, 1080);
+
+        // 柔和网格辅助线（便于直观对比无缝缝隙补偿对齐效果）
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.14)";
+        ctx.lineWidth = 2;
+        for (let i = 90; i < 1080; i += 90) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1080); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1080, i); ctx.stroke();
+        }
+
+        // 装饰性翡翠绿几何圆环
+        ctx.strokeStyle = "#10B981";
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.arc(540, 480, 290, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(540, 480, 230, -Math.PI * 0.15, Math.PI * 1.15);
+        ctx.stroke();
+
+        // 极简山峰几何图形
+        ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(140, 860);
+        ctx.lineTo(420, 460);
+        ctx.lineTo(660, 740);
+        ctx.lineTo(800, 560);
+        ctx.lineTo(960, 860);
+        ctx.closePath();
+        ctx.fill();
+
+        // 中心高亮圆点与斜线（跨九宫格边界）
+        ctx.fillStyle = "#10B981";
+        ctx.beginPath();
+        ctx.arc(540, 480, 68, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(180, 220);
+        ctx.lineTo(900, 820);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "700 42px Inter, PingFang SC, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("MOMENTS GRID", 540, 955);
+
+        const img = new Image();
+        img.src = c.toDataURL("image/png");
+        return new Promise((resolve) => {
+          img.onload = () => resolve(img);
+        });
+      }
+
+      function getGridDims() {
+        if (state.mode === "heart") return { cols: 3, rows: 3, count: 9 };
+        if (state.gridSpec === "3x2") return { cols: 3, rows: 2, count: 6 };
+        if (state.gridSpec === "2x2") return { cols: 2, rows: 2, count: 4 };
+        return { cols: 3, rows: 3, count: 9 };
+      }
+
+      // 构建连续的心形矢量路径（覆盖 3×3 虚拟总画布）
+      function traceHeartPath(ctx, totalW, totalH) {
+        const cx = totalW * 0.5;
+        const topY = totalH * 0.27;
+        const bottomY = totalH * 0.87;
+        const w = totalW * 0.88;
+        const h = bottomY - topY;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, topY + h * 0.17);
+        // 右半心形
+        ctx.bezierCurveTo(
+          cx + w * 0.09, topY - h * 0.14,
+          cx + w * 0.54, topY - h * 0.08,
+          cx + w * 0.50, topY + h * 0.34
+        );
+        ctx.bezierCurveTo(
+          cx + w * 0.47, topY + h * 0.62,
+          cx + w * 0.18, topY + h * 0.82,
+          cx, bottomY
+        );
+        // 左半心形
+        ctx.bezierCurveTo(
+          cx - w * 0.18, topY + h * 0.82,
+          cx - w * 0.47, topY + h * 0.62,
+          cx - w * 0.50, topY + h * 0.34
+        );
+        ctx.bezierCurveTo(
+          cx - w * 0.54, topY - h * 0.08,
+          cx - w * 0.09, topY - h * 0.14,
+          cx, topY + h * 0.17
+        );
+        ctx.closePath();
+      }
+
+      function drawImageCover(ctx, img, boxW, boxH, zoom, offsetX, offsetY) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const baseScale = Math.max(boxW / iw, boxH / ih);
+        const scale = baseScale * zoom;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (boxW - dw) * 0.5 + offsetX * boxW;
+        const dy = (boxH - dh) * 0.5 + offsetY * boxH;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      // 渲染单个切片 Canvas（预览和导出共用同一算法，保证所见即所得）
+      function renderSliceCanvas(cellIndex, cellSize) {
+        const { cols, rows } = getGridDims();
+        const col = cellIndex % cols;
+        const row = Math.floor(cellIndex / cols);
+
+        const gapPx = (state.mode === "grid" ? state.gapComp : true) ? cellSize * GAP_RATIO : 0;
+        const totalW = cols * cellSize + (cols - 1) * gapPx;
+        const totalH = rows * cellSize + (rows - 1) * gapPx;
+        const cellX = col * (cellSize + gapPx);
+        const cellY = row * (cellSize + gapPx);
+
+        const out = document.createElement("canvas");
+        out.width = cellSize;
+        out.height = cellSize;
+        const ctx = out.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        if (state.mode === "grid") {
+          const img = state.singleImg || demoImage;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, cellSize, cellSize);
+          if (img) {
+            ctx.save();
+            ctx.translate(-cellX, -cellY);
+            drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+            ctx.restore();
+          }
+          return out;
+        }
+
+        // 心形九宫格拼图模式
+        const bgImg = state.singleImg || demoImage;
+        // 1. 绘制心形外围底色
+        if (state.heartBgMode === "blur" && bgImg) {
+          ctx.save();
+          ctx.fillStyle = "#F1F5F9";
+          ctx.fillRect(0, 0, cellSize, cellSize);
+          ctx.filter = `blur(${Math.max(10, Math.round(cellSize * 0.08))}px) brightness(1.06)`;
+          ctx.translate(-cellX, -cellY);
+          drawImageCover(ctx, bgImg, totalW, totalH, Math.max(1.08, state.zoom), state.offsetX, state.offsetY);
+          ctx.restore();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+          ctx.fillRect(0, 0, cellSize, cellSize);
+        } else {
+          ctx.fillStyle = state.heartBgMode === "custom" ? state.heartCustomColor : state.heartBgMode;
+          ctx.fillRect(0, 0, cellSize, cellSize);
+        }
+
+        // 2. 在全局 3×3 坐标系中裁出心形区域并填充照片
+        ctx.save();
+        ctx.translate(-cellX, -cellY);
+        traceHeartPath(ctx, totalW, totalH);
+        ctx.clip();
+
+        if (state.heartSubMode === "single") {
+          const img = state.singleImg || demoImage;
+          if (img) {
+            drawImageCover(ctx, img, totalW, totalH, state.zoom, state.offsetX, state.offsetY);
+          }
+        } else {
+          // 多图填心形：仅填充当前单元格
+          const validImgs = state.multiImgs.filter(Boolean);
+          let slotImg = state.multiImgs[cellIndex];
+          if (!slotImg && validImgs.length > 0) {
+            slotImg = validImgs[cellIndex % validImgs.length];
+          }
+          slotImg = slotImg || demoImage;
+          if (slotImg) {
+            ctx.translate(cellX, cellY);
+            drawImageCover(ctx, slotImg, cellSize, cellSize, state.zoom, state.offsetX, state.offsetY);
+          }
+        }
+        ctx.restore();
+
+        return out;
+      }
+
+      function rebuildGridDom() {
+        const { count } = getGridDims();
+        mmGrid.className = "mm-grid " + (state.mode === "heart" ? "is-3x3" : "is-" + state.gridSpec);
+        if (!state.showOrder) mmGrid.classList.add("hide-nums");
+        mmGrid.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const cell = document.createElement("div");
+          cell.className = "mm-cell";
+          const c = document.createElement("canvas");
+          c.width = PREVIEW_CELL_PX;
+          c.height = PREVIEW_CELL_PX;
+          const num = document.createElement("span");
+          num.className = "mm-cell-num";
+          num.textContent = String(i + 1).padStart(2, "0");
+          cell.appendChild(c);
+          cell.appendChild(num);
+          mmGrid.appendChild(cell);
+        }
+      }
+
+      function updateStageMeta() {
+        const { count } = getGridDims();
+        mmCountHint.textContent = `共 ${count} 张切片`;
+        if (state.mode === "grid") {
+          const specLabel = state.gridSpec === "3x3" ? "九宫格" : state.gridSpec === "3x2" ? "六宫格" : "四宫格";
+          stageBadge.textContent = `${specLabel} · ${state.gapComp ? "缝隙补偿已开启" : "等分均切"}`;
+          mmCaption.textContent = `按 01→0${count} 顺序选图发送，${state.gapComp ? "白边完美衔接" : "等分均切预览"}`;
+        } else {
+          const sub = state.heartSubMode === "single" ? "单图切心形" : "多图填心形";
+          stageBadge.textContent = `心形九宫格 · ${sub}`;
+          mmCaption.textContent = "按 01→09 顺序发送，在朋友圈拼出对称爱心";
+        }
+      }
+
+      function renderPreview() {
+        const cells = mmGrid.querySelectorAll(".mm-cell canvas");
+        const { count } = getGridDims();
+        if (cells.length !== count) {
+          rebuildGridDom();
+        }
+        const updatedCells = mmGrid.querySelectorAll(".mm-cell canvas");
+        updatedCells.forEach((canvas, idx) => {
+          const rendered = renderSliceCanvas(idx, PREVIEW_CELL_PX);
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(rendered, 0, 0);
+        });
+        mmGrid.classList.toggle("hide-nums", !state.showOrder);
+        updateStageMeta();
+      }
+
+      function renderMultiSlotsBar() {
+        const isMulti = state.mode === "heart" && state.heartSubMode === "multi";
+        heartMultiBar.classList.toggle("is-active", isMulti);
+        if (!isMulti) return;
+
+        heartMultiBar.innerHTML = "";
+        const validImgs = state.multiImgs.filter(Boolean);
+        for (let i = 0; i < 9; i++) {
+          const slot = document.createElement("button");
+          slot.type = "button";
+          slot.className = "hm-slot";
+          slot.title = `点击替换第 ${String(i + 1).padStart(2, "0")} 格图片`;
+          const img = state.multiImgs[i] || (validImgs.length ? validImgs[i % validImgs.length] : demoImage);
+          if (img) {
+            const thumb = document.createElement("img");
+            thumb.src = img.src;
+            thumb.alt = `第${i + 1}格`;
+            slot.appendChild(thumb);
+          }
+          const badge = document.createElement("span");
+          badge.className = "hm-slot-idx";
+          badge.textContent = String(i + 1).padStart(2, "0");
+          slot.appendChild(badge);
+          slot.addEventListener("click", () => {
+            activeReplaceSlot = i;
+            heartSlotReplaceInput.click();
+          });
+          heartMultiBar.appendChild(slot);
+        }
+      }
+
+      function loadFileAsImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleSingleImageUpload(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const img = await loadFileAsImage(file);
+        state.singleImg = img;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        const meta = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+        document.getElementById("gridFileTitle").textContent = meta;
+        document.getElementById("gridFileSub").textContent = "已加载本地照片 · 可在右侧拖拽平移与缩放";
+        if (state.heartSubMode === "single") {
+          document.getElementById("heartFileTitle").textContent = meta;
+          document.getElementById("heartFileSub").textContent = "已加载本地照片 · 自动切分为心形九宫格";
+        }
+        renderPreview();
+      }
+
+      async function handleMultiImageUpload(files) {
+        const list = Array.from(files || []).filter((f) => f.type.startsWith("image/")).slice(0, 9);
+        if (!list.length) return;
+        const loaded = await Promise.all(list.map(loadFileAsImage));
+        const next = new Array(9).fill(null);
+        for (let i = 0; i < 9; i++) {
+          next[i] = loaded[i % loaded.length];
+        }
+        state.multiImgs = next;
+        document.getElementById("heartFileTitle").textContent = `已导入 ${list.length} 张照片（自动补齐 9 格）`;
+        document.getElementById("heartFileSub").textContent = "点击下方任意缩略图可单独替换该格";
+        renderMultiSlotsBar();
+        renderPreview();
+      }
+
+      // 模式切换
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const mode = tab.dataset.mode;
+          state.mode = mode;
+          document.querySelectorAll(".mode-tab").forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("is-active", act);
+            t.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          document.getElementById("gridPane").classList.toggle("is-active", mode === "grid");
+          document.getElementById("heartPane").classList.toggle("is-active", mode === "heart");
+          rebuildGridDom();
+          renderMultiSlotsBar();
+          renderPreview();
+        });
+      });
+
+      // 网格规格切换
+      document.getElementById("gridSpecGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#gridSpecGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.gridSpec = btn.dataset.spec;
+        rebuildGridDom();
+        renderPreview();
+      });
+
+      // 缝隙补偿开关
+      gapCompCheckbox.addEventListener("change", () => {
+        state.gapComp = gapCompCheckbox.checked;
+        renderPreview();
+      });
+
+      // 心形子模式切换（单图 vs 多图）
+      document.getElementById("heartSubModeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#heartSubModeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.heartSubMode = btn.dataset.hmode;
+        if (state.heartSubMode === "multi") {
+          heartFileInput.multiple = true;
+          document.getElementById("heartFileTitle").textContent = "点击或拖拽选择 1~9 张照片填心形";
+          document.getElementById("heartFileSub").textContent = "不足 9 张时自动循环补齐，支持点击缩略图替换";
+        } else {
+          heartFileInput.multiple = false;
+          document.getElementById("heartFileTitle").textContent = state.singleImg ? "已载入单张照片（点击可更换）" : "点击或拖拽上传 1 张照片切心形";
+          document.getElementById("heartFileSub").textContent = "自动按心形九宫格矩阵分布，支持拖拽与缩放构图";
+        }
+        renderMultiSlotsBar();
+        renderPreview();
+      });
+
+      // 文件上传与拖拽绑定
+      gridFileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) handleSingleImageUpload(e.target.files[0]);
+      });
+      heartFileInput.addEventListener("change", (e) => {
+        if (!e.target.files.length) return;
+        if (state.heartSubMode === "multi") handleMultiImageUpload(e.target.files);
+        else handleSingleImageUpload(e.target.files[0]);
+      });
+      heartSlotReplaceInput.addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (!f || activeReplaceSlot < 0) return;
+        state.multiImgs[activeReplaceSlot] = await loadFileAsImage(f);
+        activeReplaceSlot = -1;
+        heartSlotReplaceInput.value = "";
+        renderMultiSlotsBar();
+        renderPreview();
+      });
+
+      [["gridDropZone", (files) => handleSingleImageUpload(files[0])],
+       ["heartDropZone", (files) => state.heartSubMode === "multi" ? handleMultiImageUpload(files) : handleSingleImageUpload(files[0])]]
+        .forEach(([id, fn]) => {
+          const el = document.getElementById(id);
+          el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-dragover"); });
+          el.addEventListener("dragleave", () => el.classList.remove("is-dragover"));
+          el.addEventListener("drop", (e) => {
+            e.preventDefault();
+            el.classList.remove("is-dragover");
+            if (e.dataTransfer && e.dataTransfer.files.length) fn(e.dataTransfer.files);
+          });
+        });
+
+      // 恢复示例图 & 重置构图
+      document.getElementById("restoreDemoBtn").addEventListener("click", () => {
+        state.singleImg = null;
+        state.multiImgs = new Array(9).fill(null);
+        state.zoom = 1.0;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        zoomRange.value = "100";
+        zoomValText.textContent = "100%";
+        syncRangeTracks();
+        document.getElementById("gridFileTitle").textContent = "点击选图或拖拽图片到此处";
+        document.getElementById("gridFileSub").textContent = "当前使用内置极简示例图，支持 JPG / PNG / WebP";
+        document.getElementById("heartFileTitle").textContent = state.heartSubMode === "multi" ? "点击或拖拽选择 1~9 张照片填心形" : "点击或拖拽上传 1 张照片切心形";
+        renderMultiSlotsBar();
+        renderPreview();
+      });
+
+      document.getElementById("resetPosBtn").addEventListener("click", () => {
+        state.zoom = 1.0;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        zoomRange.value = "100";
+        zoomValText.textContent = "100%";
+        syncRangeTracks();
+        renderPreview();
+      });
+
+      // 缩放滑块 & 辅助开关
+      zoomRange.addEventListener("input", () => {
+        state.zoom = Number(zoomRange.value) / 100;
+        zoomValText.textContent = `${zoomRange.value}%`;
+        syncRangeTracks();
+        renderPreview();
+      });
+      showOrderCheckbox.addEventListener("change", () => {
+        state.showOrder = showOrderCheckbox.checked;
+        renderPreview();
+      });
+      hdExportCheckbox.addEventListener("change", () => {
+        state.hdExport = hdExportCheckbox.checked;
+      });
+
+      // 右侧预览网格直接拖拽平移与滚轮缩放
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      mmGrid.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        mmGrid.setPointerCapture(e.pointerId);
+      });
+      mmGrid.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = mmGrid.getBoundingClientRect();
+        const dx = (e.clientX - lastX) / Math.max(1, rect.width);
+        const dy = (e.clientY - lastY) / Math.max(1, rect.height);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.offsetX = Math.max(-0.8, Math.min(0.8, state.offsetX + dx));
+        state.offsetY = Math.max(-0.8, Math.min(0.8, state.offsetY + dy));
+        renderPreview();
+      });
+      mmGrid.addEventListener("pointerup", () => { dragging = false; });
+      mmGrid.addEventListener("pointercancel", () => { dragging = false; });
+      mmGrid.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 6 : -6;
+        const nextPct = Math.max(50, Math.min(250, Math.round(state.zoom * 100) + delta));
+        state.zoom = nextPct / 100;
+        zoomRange.value = String(nextPct);
+        zoomValText.textContent = `${nextPct}%`;
+        syncRangeTracks();
+        renderPreview();
+      }, { passive: false });
+
+      // 心形外围底色 + 独立悬浮 PS 调色小窗
+      const customColorPopover = document.getElementById("customColorPopover");
+      const heartCustomColorBtn = document.getElementById("heartCustomColorBtn");
+      const closeColorPopBtn = document.getElementById("closeColorPopBtn");
+      const svBox = document.getElementById("svBox");
+      const svCanvas = document.getElementById("svCanvas");
+      const svCtx = svCanvas.getContext("2d");
+      const svCursor = document.getElementById("svCursor");
+      const hueRange = document.getElementById("hueRange");
+      const hexInput = document.getElementById("hexInput");
+      let curHue = 158, curSat = 0.12, curVal = 0.99;
+
+      function hsvToRgb(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+      function drawSvPalette() {
+        const w = svCanvas.width, h = svCanvas.height;
+        const [r, g, b] = hsvToRgb(curHue, 1, 1);
+        svCtx.fillStyle = `rgb(${r},${g},${b})`;
+        svCtx.fillRect(0, 0, w, h);
+        const whiteGrad = svCtx.createLinearGradient(0, 0, w, 0);
+        whiteGrad.addColorStop(0, "#FFFFFF");
+        whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = whiteGrad;
+        svCtx.fillRect(0, 0, w, h);
+        const blackGrad = svCtx.createLinearGradient(0, 0, 0, h);
+        blackGrad.addColorStop(0, "rgba(0,0,0,0)");
+        blackGrad.addColorStop(1, "#000000");
+        svCtx.fillStyle = blackGrad;
+        svCtx.fillRect(0, 0, w, h);
+      }
+      function positionPopover(anchor) {
+        const r = anchor.getBoundingClientRect();
+        const popW = Math.min(300, window.innerWidth - 24);
+        customColorPopover.style.width = `${popW}px`;
+        const popH = customColorPopover.offsetHeight || 235;
+        let left = r.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        let top = r.bottom + 8;
+        if (top + popH > window.innerHeight - 12) top = Math.max(12, r.top - popH - 8);
+        customColorPopover.style.left = `${Math.round(left)}px`;
+        customColorPopover.style.top = `${Math.round(top)}px`;
+      }
+
+      document.getElementById("heartBgGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#heartBgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.heartBgMode = btn.dataset.hbg;
+        if (state.heartBgMode === "custom") {
+          drawSvPalette();
+          hexInput.value = state.heartCustomColor;
+          customColorPopover.classList.add("is-open");
+          positionPopover(btn);
+        } else {
+          customColorPopover.classList.remove("is-open");
+        }
+        renderPreview();
+      });
+
+      let svDragging = false;
+      function updateFromSv(clientX, clientY) {
+        const rect = svBox.getBoundingClientRect();
+        curSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        curVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+        svCursor.style.left = `${curSat * 100}%`;
+        svCursor.style.top = `${(1 - curVal) * 100}%`;
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        state.heartBgMode = "custom";
+        state.heartCustomColor = hex;
+        renderPreview();
+      }
+      svBox.addEventListener("pointerdown", (e) => {
+        svDragging = true;
+        svBox.setPointerCapture(e.pointerId);
+        updateFromSv(e.clientX, e.clientY);
+      });
+      svBox.addEventListener("pointermove", (e) => { if (svDragging) updateFromSv(e.clientX, e.clientY); });
+      svBox.addEventListener("pointerup", () => { svDragging = false; });
+      hueRange.addEventListener("input", () => {
+        curHue = Number(hueRange.value);
+        drawSvPalette();
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        state.heartBgMode = "custom";
+        state.heartCustomColor = hex;
+        renderPreview();
+      });
+      hexInput.addEventListener("input", () => {
+        const v = hexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          state.heartBgMode = "custom";
+          state.heartCustomColor = v.toUpperCase();
+          renderPreview();
+        }
+      });
+      closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
+      document.addEventListener("click", (e) => {
+        if (customColorPopover.classList.contains("is-open") &&
+            !customColorPopover.contains(e.target) &&
+            !heartCustomColorBtn.contains(e.target)) {
+          customColorPopover.classList.remove("is-open");
+        }
+      });
+
+      // 纯原生 JS 浏览器本地 ZIP 打包器（Store 模式，零外部依赖）
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildZipBlob(entries) {
+        // entries: [{ name: string, data: Uint8Array }]
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.name);
+          const data = entry.data;
+          const crc = crc32(data);
+
+          const lh = new DataView(new ArrayBuffer(30));
+          lh.setUint32(0, 0x04034B50, true);
+          lh.setUint16(4, 20, true);
+          lh.setUint16(6, 0x0800, true);
+          lh.setUint16(8, 0, true);
+          lh.setUint16(10, 0, true);
+          lh.setUint16(12, 0, true);
+          lh.setUint32(14, crc, true);
+          lh.setUint32(18, data.length, true);
+          lh.setUint32(22, data.length, true);
+          lh.setUint16(26, nameBytes.length, true);
+          lh.setUint16(28, 0, true);
+          localParts.push(new Uint8Array(lh.buffer), nameBytes, data);
+
+          const ch = new DataView(new ArrayBuffer(46));
+          ch.setUint32(0, 0x02014B50, true);
+          ch.setUint16(4, 20, true);
+          ch.setUint16(6, 20, true);
+          ch.setUint16(8, 0x0800, true);
+          ch.setUint16(10, 0, true);
+          ch.setUint16(12, 0, true);
+          ch.setUint16(14, 0, true);
+          ch.setUint32(16, crc, true);
+          ch.setUint32(20, data.length, true);
+          ch.setUint32(24, data.length, true);
+          ch.setUint16(28, nameBytes.length, true);
+          ch.setUint16(30, 0, true);
+          ch.setUint16(32, 0, true);
+          ch.setUint16(34, 0, true);
+          ch.setUint16(36, 0, true);
+          ch.setUint32(38, 0, true);
+          ch.setUint32(42, offset, true);
+          centralParts.push(new Uint8Array(ch.buffer), nameBytes);
+
+          offset += 30 + nameBytes.length + data.length;
+        }
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new DataView(new ArrayBuffer(22));
+        eocd.setUint32(0, 0x06054B50, true);
+        eocd.setUint16(4, 0, true);
+        eocd.setUint16(6, 0, true);
+        eocd.setUint16(8, entries.length, true);
+        eocd.setUint16(10, entries.length, true);
+        eocd.setUint32(12, centralSize, true);
+        eocd.setUint32(16, offset, true);
+        eocd.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd.buffer)], { type: "application/zip" });
+      }
+
+      function canvasToPngUint8(canvas) {
+        return new Promise((resolve) => {
+          canvas.toBlob(async (blob) => {
+            const buf = await blob.arrayBuffer();
+            resolve(new Uint8Array(buf));
+          }, "image/png");
+        });
+      }
+
+      // 一键打包下载全部切片 (.zip)
+      document.getElementById("exportZipBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("exportZipBtn");
+        const label = btn.querySelector("span");
+        const oldText = label.textContent;
+        label.textContent = "正在本地打包...";
+        btn.disabled = true;
+
+        try {
+          const { count } = getGridDims();
+          const exportCellSize = state.hdExport ? 1080 : 600;
+          const entries = [];
+          for (let i = 0; i < count; i++) {
+            const c = renderSliceCanvas(i, exportCellSize);
+            const data = await canvasToPngUint8(c);
+            const name = `${String(i + 1).padStart(2, "0")}.png`;
+            entries.push({ name, data });
+          }
+          const zipBlob = buildZipBlob(entries);
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = state.mode === "heart" ? "朋友圈心形九宫格_01-09.zip" : `朋友圈${state.gridSpec}切图_01-0${count}.zip`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } finally {
+          label.textContent = oldText;
+          btn.disabled = false;
+        }
+      });
+
+      // 逐张查看 / 保存浮层
+      const slicesModal = document.getElementById("slicesModal");
+      const slicesGrid = document.getElementById("slicesGrid");
+      document.getElementById("viewSlicesBtn").addEventListener("click", () => {
+        const { count, cols } = getGridDims();
+        const exportCellSize = state.hdExport ? 1080 : 600;
+        slicesGrid.className = "slices-grid" + (cols === 2 ? " is-2x2" : "");
+        slicesGrid.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const c = renderSliceCanvas(i, exportCellSize);
+          const dataUrl = c.toDataURL("image/png");
+          const fileName = `${String(i + 1).padStart(2, "0")}.png`;
+
+          const item = document.createElement("div");
+          item.className = "slice-item";
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = fileName;
+          const foot = document.createElement("div");
+          foot.className = "slice-item-foot";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "slice-name";
+          nameSpan.textContent = fileName;
+          const dlLink = document.createElement("a");
+          dlLink.className = "slice-dl-btn";
+          dlLink.href = dataUrl;
+          dlLink.download = fileName;
+          dlLink.textContent = "保存";
+          foot.appendChild(nameSpan);
+          foot.appendChild(dlLink);
+          item.appendChild(img);
+          item.appendChild(foot);
+          slicesGrid.appendChild(item);
+        }
+        slicesModal.classList.add("is-open");
+      });
+
+      document.getElementById("closeSlicesModalBtn").addEventListener("click", () => {
+        slicesModal.classList.remove("is-open");
+      });
+      slicesModal.addEventListener("click", (e) => {
+        if (e.target === slicesModal) slicesModal.classList.remove("is-open");
+      });
+
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+
+      // 初始化
+      buildDemoImage().then((img) => {
+        demoImage = img;
+        syncRangeTracks();
+        rebuildGridDom();
+        renderPreview();
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208d"></script>
+</body>
+</html>

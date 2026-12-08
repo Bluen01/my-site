@@ -912,6 +912,32 @@
       background: #10B981; border: 2px solid #FFFFFF; transform: translate(-50%, -50%);
     }
 
+    /* 专属示意图 9：朋友圈九宫格 & 心形拼图 */
+    .thumb-momentsgrid {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .tmg-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 2px 7px; border-radius: 9999px;
+    }
+    .tmg-grid {
+      width: 68px; height: 68px; padding: 5px; border-radius: 8px; border: 1px solid #E2E8F0; background: #F8FAFC;
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px;
+    }
+    .tmg-cell {
+      border-radius: 3px; background: #E2E8F0;
+    }
+    .tmg-cell.is-heart {
+      background: #10B981;
+    }
+    .web-tools-grid .tool-sub.is-two-line {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+      line-height: 1.48;
+    }
+
   </style>
 </head>
 <body>
@@ -983,6 +1009,10 @@
               <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
                 <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
                 <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 心形拼图</span>
+                <span class="nav-dropdown-item-sub">无缝缝隙补偿切图与心形拼图</span>
               </a>
             </div>
           </div>
@@ -1265,6 +1295,36 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
+          <!-- 朋友圈九宫格 & 心形拼图 -->
+          <a class="tool-card" href="./moments-grid.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-momentsgrid">
+                  <span class="tmg-badge">九宫格 / 心形</span>
+                  <div class="tmg-grid">
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">朋友圈九宫格 &amp; 心形拼图</h3>
+              <p class="tool-sub is-two-line">纯本地朋友圈九宫格无缝缝隙补偿切图与心形拼图，按序命名一键打包导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
         </section>
       </div>
 
@@ -1455,6 +1515,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208c"></script>
+  <script src="./assets/site-search.js?v=20261208d"></script>
 </body>
 </html>

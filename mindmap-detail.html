@@ -222,6 +222,15 @@
       background: #1E293B;
     }
 
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
     main {
       padding: 40px 0 12px;
     }
@@ -948,7 +957,7 @@
                 <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
               </a>
               <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
-                <span class="nav-dropdown-item-title">证件照制作与换底色</span>
+                <span class="nav-dropdown-item-title">证件照编辑</span>
                 <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
               </a>
               <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
@@ -958,10 +967,15 @@
             </div>
           </div>
         </div>
-        <a class="nav-link" href="./image-compress-pdf.html">图片压缩/转PDF</a>
-        <a class="nav-link" href="./text-card-wallpaper.html">文字图文/壁纸</a>
         <a class="nav-link" href="./help.html">帮助</a>
       </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
       <a class="nav-contact-btn" href="./about.html">
         <span>联系开发者</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -969,6 +983,7 @@
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
       </a>
+      </div>
     </div>
   </header>
 
@@ -1244,5 +1259,6 @@
         .catch(() => {});
     })();
   </script>
+  <script src="./assets/site-search.js"></script>
 </body>
 </html>

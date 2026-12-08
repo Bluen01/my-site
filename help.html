@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>帮助与智能需求向导 · Bluen01</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #EAECEF;
+      --border-strong: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --shadow-card: 0 24px 48px -24px rgba(15, 23, 42, 0.08), 0 4px 14px -4px rgba(15, 23, 42, 0.03);
+      --shadow-soft: 0 12px 30px -18px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-link.is-active {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-dropdown-trigger {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      gap: 4px;
+    }
+
+    .nav-dropdown-trigger svg {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
+
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      background-color: var(--surface);
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-dropdown-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .nav-dropdown-item:hover {
+      background-color: #F8FAFC;
+    }
+
+    .nav-dropdown-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown-item-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: #0F172A;
+      border: none;
+      border-radius: 9999px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #1E293B;
+    }
+
+    main {
+      padding: 36px 0 12px;
+    }
+
+    /* 智能需求向导模块 */
+    .wizard-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .wizard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid #EAECEF;
+      background-color: #FFFFFF;
+    }
+
+    .wizard-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .wizard-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wizard-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .wizard-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wizard-reset-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .wizard-reset-btn:hover {
+      color: var(--text-primary);
+      background-color: #F1F5F9;
+    }
+
+    .wizard-messages {
+      padding: 20px 24px;
+      background-color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 210px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .wizard-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 86%;
+    }
+
+    .wizard-msg.is-bot {
+      align-self: flex-start;
+    }
+
+    .wizard-msg.is-user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .wizard-bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .wizard-msg.is-bot .wizard-bubble {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      color: var(--text-primary);
+      border-top-left-radius: 4px;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    .wizard-msg.is-user .wizard-bubble {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-top-right-radius: 4px;
+    }
+
+    .wizard-typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .wizard-typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #10B981;
+      animation: wizardPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes wizardPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .wizard-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wizard-pill {
+      appearance: none;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .wizard-pill:hover {
+      border-color: #10B981;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .wizard-rec-card {
+      margin-top: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wizard-rec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wizard-rec-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .wizard-rec-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.12);
+      padding: 2px 9px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .wizard-rec-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .wizard-rec-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .wizard-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .wizard-act-btn.is-primary {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid #0F172A;
+    }
+
+    .wizard-act-btn.is-primary:hover {
+      background-color: #1E293B;
+      border-color: #1E293B;
+    }
+
+    .wizard-act-btn.is-emerald {
+      background-color: #10B981;
+      color: #FFFFFF;
+      border: 1px solid #10B981;
+    }
+
+    .wizard-act-btn.is-emerald:hover {
+      background-color: #059669;
+      border-color: #059669;
+    }
+
+    .wizard-act-btn.is-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid #E2E8F0;
+    }
+
+    .wizard-act-btn.is-secondary:hover {
+      background-color: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+
+    .wizard-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      background-color: #FFFFFF;
+      border-top: 1px solid #EAECEF;
+    }
+
+    .wizard-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .wizard-input:focus {
+      border-color: #10B981;
+      background-color: #FFFFFF;
+    }
+
+    .wizard-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .wizard-submit-btn {
+      appearance: none;
+      height: 42px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 9999px;
+      background-color: #10B981;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .wizard-submit-btn:hover {
+      background-color: #059669;
+      transform: translateY(-1px);
+    }
+
+    /* 下半部分：常见使用场景示意 */
+    .scenes-section {
+      margin-top: 48px;
+    }
+
+    .scenes-head {
+      margin-bottom: 22px;
+    }
+
+    .scenes-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .scenes-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .scene-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .scene-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .scene-visual {
+      background-color: #F8FAFC;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 示意 1：批量海报 + 二维码参考线磁吸 */
+    .mini-be {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mini-poster {
+      position: relative;
+      width: 66px;
+      height: 86px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .mini-poster-line {
+      width: 72%;
+      height: 5px;
+      border-radius: 3px;
+      background-color: #0F172A;
+      opacity: 0.78;
+      margin-bottom: 4px;
+    }
+
+    .mini-poster-line.sub {
+      width: 50%;
+      background-color: #CBD5E1;
+    }
+
+    .mini-snap-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 8px;
+      border-right: 1px dashed #10B981;
+    }
+
+    .mini-snap-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      border-bottom: 1px dashed #10B981;
+    }
+
+    .mini-qr {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #10B981;
+      background-color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .mini-qr span {
+      border: 1px solid #0F172A;
+      border-radius: 1px;
+    }
+
+    .mini-qr span:last-child {
+      background-color: #10B981;
+      border-color: #10B981;
+    }
+
+    /* 示意 2：表格姓名列自动填入证书模板 */
+    .mini-bt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mini-table {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      overflow: hidden;
+      font-size: 11px;
+      width: 112px;
+    }
+
+    .mini-table-row {
+      padding: 5px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-table-row:last-child {
+      border-bottom: none;
+    }
+
+    .mini-table-row.head {
+      background-color: #F1F5F9;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .mini-arrow-em {
+      color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .mini-cert {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .mini-cert-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .mini-cert-slot {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* 示意 3：文本大纲一键展开为多级分支节点 */
+    .mini-mm {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mini-outline {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .mini-nodes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-node-root {
+      background-color: #FFFFFF;
+      border: 1.5px solid #10B981;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .mini-node-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mini-node-leaf {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-left: 2.5px solid #10B981;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-node-leaf.blue {
+      border-left-color: #3B82F6;
+    }
+
+    /* 示意 4：屏幕识别框触发点击 & 下班进度条小票 */
+    .mini-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .mini-dual-box {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .mini-click-target {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1.5px dashed #10B981;
+      background-color: rgba(16, 185, 129, 0.08);
+      color: #059669;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mini-meter-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #F1F5F9;
+      overflow: hidden;
+    }
+
+    .mini-meter-fill {
+      width: 82%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: #10B981;
+    }
+
+    .mini-dual-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .scene-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scene-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scene-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .scene-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .scene-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: #059669;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .scene-link:hover {
+      color: #047857;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding: 26px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-copy {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94A3B8;
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .nav {
+        height: 54px;
+      }
+
+      .nav-link {
+        padding: 5px 12px;
+        font-size: 13.5px;
+      }
+
+      .nav-contact-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 22px 0 8px;
+      }
+
+      .wizard-header {
+        padding: 14px 16px;
+      }
+
+      .wizard-title {
+        font-size: 14.5px;
+      }
+
+      .wizard-subtitle {
+        font-size: 12px;
+      }
+
+      .wizard-messages {
+        padding: 16px;
+      }
+
+      .wizard-msg {
+        max-width: 96%;
+      }
+
+      .wizard-input-bar {
+        padding: 12px 14px;
+        gap: 8px;
+      }
+
+      .wizard-input {
+        height: 40px;
+        padding: 0 14px;
+        font-size: 13px;
+      }
+
+      .wizard-submit-btn {
+        height: 40px;
+        padding: 0 16px;
+        font-size: 13px;
+      }
+
+      .scenes-section {
+        margin-top: 34px;
+      }
+
+      .scenes-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .scene-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
+
+      .mini-dual {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <button type="button" class="nav-link nav-dropdown-trigger" id="toolsDropdownBtn" aria-expanded="false" aria-haspopup="true">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">思维导图工作台</span>
+              <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+            </a>
+            <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+              <span class="nav-dropdown-item-title">IdleMeter</span>
+              <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量填字工具</span>
+              <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+            </a>
+            <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+              <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+            </a>
+            <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+              <span class="nav-dropdown-item-title">图片批量添加元素</span>
+              <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link is-active" href="./help.html" aria-current="page">帮助</a>
+      </nav>
+      <a class="nav-contact-btn" href="./about.html">
+        <span>联系开发者</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- 上半部分：智能需求向导 -->
+      <section aria-labelledby="wizard-heading">
+        <div class="wizard-card">
+          <div class="wizard-header">
+            <div class="wizard-header-left">
+              <div class="wizard-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  <path d="M12 7v4"></path>
+                  <path d="M10 9h4"></path>
+                </svg>
+              </div>
+              <div>
+                <h1 class="wizard-title" id="wizard-heading">不知道用哪个？说说你想解决的麻烦</h1>
+                <p class="wizard-subtitle">输入具体需求，本地引擎即时匹配最合适的工具</p>
+              </div>
+            </div>
+            <button type="button" class="wizard-reset-btn" id="wizardResetBtn">重置对话</button>
+          </div>
+
+          <div class="wizard-messages" id="wizardMessages" aria-live="polite"></div>
+
+          <form class="wizard-input-bar" id="wizardForm">
+            <input
+              type="text"
+              class="wizard-input"
+              id="wizardInput"
+              placeholder="例如：怎么给 100 张照片批量加上我的 Logo..."
+              autocomplete="off"
+              aria-label="输入你的需求"
+            />
+            <button type="submit" class="wizard-submit-btn">匹配工具</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 下半部分：常见使用场景示意 -->
+      <section class="scenes-section" aria-labelledby="scenes-heading">
+        <div class="scenes-head">
+          <h2 class="scenes-title" id="scenes-heading">常见使用场景示意</h2>
+          <p class="scenes-subtitle">对照以下典型工作流，快速找到适合你的本地工具</p>
+        </div>
+
+        <div class="scenes-grid">
+          <!-- 场景 1 -->
+          <article class="scene-card">
+            <div class="scene-visual" aria-hidden="true">
+              <div class="mini-be">
+                <div class="mini-poster">
+                  <div class="mini-poster-line"></div>
+                  <div class="mini-poster-line sub"></div>
+                  <div class="mini-snap-v"></div>
+                  <div class="mini-snap-h"></div>
+                  <div class="mini-qr"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="mini-poster">
+                  <div class="mini-poster-line"></div>
+                  <div class="mini-poster-line sub"></div>
+                  <div class="mini-snap-v"></div>
+                  <div class="mini-snap-h"></div>
+                  <div class="mini-qr"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="mini-poster">
+                  <div class="mini-poster-line"></div>
+                  <div class="mini-poster-line sub"></div>
+                  <div class="mini-snap-v"></div>
+                  <div class="mini-snap-h"></div>
+                  <div class="mini-qr"><span></span><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="scene-body">
+              <h3 class="scene-title">批量给海报加二维码或水印</h3>
+              <p class="scene-desc">导入整文件夹宣传图后固定二维码或 Logo 位置，参考线磁吸对齐并一键批量高清导出。</p>
+            </div>
+            <div class="scene-foot">
+              <a class="scene-link" href="./batch-element-detail.html">了解详情 &rarr;</a>
+            </div>
+          </article>
+
+          <!-- 场景 2 -->
+          <article class="scene-card">
+            <div class="scene-visual" aria-hidden="true">
+              <div class="mini-bt">
+                <div class="mini-table">
+                  <div class="mini-table-row head">姓名 / 编号</div>
+                  <div class="mini-table-row">林清远 · 01</div>
+                  <div class="mini-table-row">陈思琪 · 02</div>
+                </div>
+                <svg class="mini-arrow-em" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <div class="mini-cert">
+                  <div class="mini-cert-title">荣誉证书模板</div>
+                  <span class="mini-cert-slot">林清远</span>
+                </div>
+              </div>
+            </div>
+            <div class="scene-body">
+              <h3 class="scene-title">用 Excel 名单批量生成证书 / 席卡</h3>
+              <p class="scene-desc">读取 Excel 或 CSV 名单表格，将姓名与编号自动套版填入证书或席卡模板并按姓名命名导出。</p>
+            </div>
+            <div class="scene-foot">
+              <a class="scene-link" href="./batch-text-detail.html">了解详情 &rarr;</a>
+            </div>
+          </article>
+
+          <!-- 场景 3 -->
+          <article class="scene-card">
+            <div class="scene-visual" aria-hidden="true">
+              <div class="mini-mm">
+                <div class="mini-outline">
+                  - 项目规划<br />
+                  - 研发测试<br />
+                  - 上线发布
+                </div>
+                <svg class="mini-arrow-em" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <div class="mini-nodes">
+                  <span class="mini-node-root">中心主题</span>
+                  <div class="mini-node-col">
+                    <span class="mini-node-leaf">项目规划</span>
+                    <span class="mini-node-leaf blue">研发测试</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="scene-body">
+              <h3 class="scene-title">把零散大纲或飞书文档理成思维导图</h3>
+              <p class="scene-desc">支持飞书及本地文本大纲一键导入，实时自动保存为结构化多级分支导图并导出高清大图。</p>
+            </div>
+            <div class="scene-foot">
+              <a class="scene-link" href="./mindmap-detail.html">了解详情 &rarr;</a>
+            </div>
+          </article>
+
+          <!-- 场景 4 -->
+          <article class="scene-card">
+            <div class="scene-visual" aria-hidden="true">
+              <div class="mini-dual">
+                <div class="mini-dual-box">
+                  <span class="mini-click-target">识别框触发点击</span>
+                  <span class="mini-dual-label">颜色变化自动点击</span>
+                </div>
+                <div class="mini-dual-box">
+                  <div class="mini-meter-bar"><div class="mini-meter-fill"></div></div>
+                  <span class="mini-dual-label">下班进度 82% · 今日结算单</span>
+                </div>
+              </div>
+            </div>
+            <div class="scene-body">
+              <h3 class="scene-title">网页防掉线自动点击 &amp; 桌面下班倒计时</h3>
+              <p class="scene-desc">既可框选屏幕区域监测变化自动点击，也可在桌面常驻查看下班/发薪进度与热敏小票结算单。</p>
+            </div>
+            <div class="scene-foot">
+              <a class="scene-link" href="./pulse-click-detail.html">自动点击详情 &rarr;</a>
+              <a class="scene-link" href="./idlemeter.html">IdleMeter 详情 &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const dropdown = document.getElementById("toolsDropdown");
+      const trigger = document.getElementById("toolsDropdownBtn");
+      if (dropdown && trigger) {
+        function setOpen(open) {
+          dropdown.classList.toggle("is-open", open);
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setOpen(!dropdown.classList.contains("is-open"));
+        });
+        document.addEventListener("click", (e) => {
+          if (!dropdown.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") setOpen(false);
+        });
+      }
+
+      const messagesEl = document.getElementById("wizardMessages");
+      const formEl = document.getElementById("wizardForm");
+      const inputEl = document.getElementById("wizardInput");
+      const resetBtn = document.getElementById("wizardResetBtn");
+      if (!messagesEl || !formEl || !inputEl || !resetBtn) return;
+
+      const QUICK_PAIN_POINTS = [
+        "几百张海报统一加二维码或水印",
+        "用 Excel 名单批量生成带名字的证书",
+        "网页挂机防掉线或定时自动点击",
+        "把零散想法或飞书文档理成思维导图",
+        "桌面看下班倒计时和发薪日进度"
+      ];
+
+      const WIZARD_TOOLS = [
+        {
+          id: "batch-element",
+          name: "图片批量添加元素",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合给整文件夹海报、商品图批量叠加二维码、Logo、角标或水印，支持 PS 级定界框缩放与参考线磁吸对齐。",
+          detailUrl: "./batch-element-detail.html",
+          webUrl: "./batch-element.html",
+          downloadUrl: "https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe",
+          keywords: [
+            { k: "二维码", w: 4 },
+            { k: "水印", w: 4 },
+            { k: "logo", w: 4 },
+            { k: "角标", w: 3 },
+            { k: "印章", w: 3 },
+            { k: "贴图", w: 3 },
+            { k: "叠加", w: 3 },
+            { k: "批量加图", w: 4 },
+            { k: "透明底", w: 3 },
+            { k: "参考线", w: 2 },
+            { k: "海报", w: 2 },
+            { k: "加图", w: 2 },
+            { k: "徽标", w: 2 },
+            { k: "照片", w: 1 },
+            { k: "批量", w: 1 }
+          ]
+        },
+        {
+          id: "batch-text",
+          name: "图片批量填字工具",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合导入 Excel / CSV 名单表格，一键将姓名、编号、奖项等字段批量套版填入证书、奖状、席卡或证件模板。",
+          detailUrl: "./batch-text-detail.html",
+          webUrl: "./batch-text.html",
+          downloadUrl: "https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe",
+          keywords: [
+            { k: "填字", w: 4 },
+            { k: "excel", w: 4 },
+            { k: "csv", w: 4 },
+            { k: "证书", w: 4 },
+            { k: "奖状", w: 4 },
+            { k: "席卡", w: 4 },
+            { k: "名单", w: 3 },
+            { k: "套版", w: 3 },
+            { k: "证件", w: 3 },
+            { k: "表格", w: 3 },
+            { k: "姓名", w: 2 },
+            { k: "编号", w: 2 },
+            { k: "名字", w: 2 },
+            { k: "写字", w: 2 },
+            { k: "文字", w: 1 },
+            { k: "批量", w: 1 }
+          ]
+        },
+        {
+          id: "pulse-click",
+          name: "屏幕自动点击工具",
+          badge: "Windows 桌面端",
+          fitDesc: "适合框选屏幕区域监测画面变化、指定颜色或静止状态，实现毫秒级自动点击、网页挂机防掉线或定时签到。",
+          detailUrl: "./pulse-click-detail.html",
+          webUrl: null,
+          downloadUrl: "https://github.com/Bluen01/PulseClick/releases/latest/download/PulseClick.exe",
+          keywords: [
+            { k: "自动点击", w: 5 },
+            { k: "连点", w: 4 },
+            { k: "防掉线", w: 4 },
+            { k: "颜色变化", w: 4 },
+            { k: "屏幕触发", w: 4 },
+            { k: "定时点击", w: 4 },
+            { k: "挂机", w: 3 },
+            { k: "签到", w: 3 },
+            { k: "鼠标", w: 2 },
+            { k: "重复", w: 2 },
+            { k: "点击", w: 2 },
+            { k: "屏幕", w: 1 }
+          ]
+        },
+        {
+          id: "mindmap",
+          name: "思维导图工作台",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合整理零散灵感、项目拆解与会议纪要，支持飞书及本地文件一键导入生成导图、同级智能配色与高清导出。",
+          detailUrl: "./mindmap-detail.html",
+          webUrl: "./mindmap.html",
+          downloadUrl: "https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe",
+          keywords: [
+            { k: "思维导图", w: 5 },
+            { k: "导图", w: 4 },
+            { k: "脑图", w: 4 },
+            { k: "飞书", w: 4 },
+            { k: "会议纪要", w: 4 },
+            { k: "大纲", w: 3 },
+            { k: "梳理", w: 3 },
+            { k: "拆解", w: 3 },
+            { k: "笔记", w: 2 },
+            { k: "思路", w: 2 },
+            { k: "规划", w: 2 },
+            { k: "结构", w: 2 },
+            { k: "想法", w: 1 }
+          ]
+        },
+        {
+          id: "idlemeter",
+          name: "IdleMeter（摸鱼小工具）",
+          badge: "Windows 桌面端",
+          fitDesc: "适合在桌面常驻查看下班、周末与发薪日进度条，内置热敏小票风「今日结算单」、节假日倒计时日历与闹钟提醒。",
+          detailUrl: "./idlemeter.html",
+          webUrl: null,
+          downloadUrl: "https://github.com/Bluen01/PayTick-Releases/releases/latest/download/IdleMeter.exe",
+          keywords: [
+            { k: "idlemeter", w: 5 },
+            { k: "摸鱼", w: 4 },
+            { k: "下班", w: 4 },
+            { k: "发薪", w: 4 },
+            { k: "结算单", w: 4 },
+            { k: "桌面组件", w: 4 },
+            { k: "倒计时", w: 3 },
+            { k: "工资", w: 3 },
+            { k: "节假日", w: 3 },
+            { k: "调休", w: 3 },
+            { k: "进度条", w: 3 },
+            { k: "闹钟", w: 2 },
+            { k: "桌面", w: 1 }
+          ]
+        }
+      ];
+
+      let matchTimer = null;
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function matchTool(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) return null;
+
+        let bestTool = null;
+        let bestScore = 0;
+
+        WIZARD_TOOLS.forEach((tool) => {
+          let score = 0;
+          tool.keywords.forEach((item) => {
+            if (q.includes(item.k)) {
+              score += item.w;
+            }
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            bestTool = tool;
+          }
+        });
+
+        return bestScore > 0 ? bestTool : null;
+      }
+
+      function appendWelcome() {
+        messagesEl.innerHTML = "";
+        const msg = document.createElement("div");
+        msg.className = "wizard-msg is-bot";
+
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+        bubble.textContent = "你好！可以把你手头正在处理的繁琐任务告诉我，或者直接点击下方常见场景体验：";
+
+        const pills = document.createElement("div");
+        pills.className = "wizard-pills";
+        QUICK_PAIN_POINTS.forEach((text) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wizard-pill";
+          btn.textContent = text;
+          btn.addEventListener("click", () => handleQuery(text));
+          pills.appendChild(btn);
+        });
+
+        msg.appendChild(bubble);
+        msg.appendChild(pills);
+        messagesEl.appendChild(msg);
+      }
+
+      function appendUserMessage(text) {
+        const msg = document.createElement("div");
+        msg.className = "wizard-msg is-user";
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+        bubble.textContent = text;
+        msg.appendChild(bubble);
+        messagesEl.appendChild(msg);
+        scrollToBottom();
+      }
+
+      function createActionLink(label, href, variantClass, isExternal) {
+        const a = document.createElement("a");
+        a.className = `wizard-act-btn ${variantClass}`;
+        a.href = href;
+        a.textContent = label;
+        if (isExternal) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        return a;
+      }
+
+      function buildMatchReplyBubble(tool) {
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+
+        if (tool) {
+          const lead = document.createElement("p");
+          lead.textContent = "为你匹配到最契合的工具：";
+          bubble.appendChild(lead);
+
+          const card = document.createElement("div");
+          card.className = "wizard-rec-card";
+
+          const head = document.createElement("div");
+          head.className = "wizard-rec-head";
+          const title = document.createElement("span");
+          title.className = "wizard-rec-title";
+          title.textContent = tool.name;
+          const badge = document.createElement("span");
+          badge.className = "wizard-rec-badge";
+          badge.textContent = tool.badge;
+          head.appendChild(title);
+          head.appendChild(badge);
+
+          const desc = document.createElement("p");
+          desc.className = "wizard-rec-desc";
+          desc.textContent = tool.fitDesc;
+
+          const actions = document.createElement("div");
+          actions.className = "wizard-rec-actions";
+          actions.appendChild(createActionLink("了解详情", tool.detailUrl, "is-secondary", false));
+          if (tool.webUrl) {
+            actions.appendChild(createActionLink("网页版", tool.webUrl, "is-primary", false));
+            actions.appendChild(createActionLink("桌面版", tool.downloadUrl, "is-emerald", true));
+          } else {
+            actions.appendChild(createActionLink("桌面版", tool.downloadUrl, "is-primary", true));
+          }
+
+          card.appendChild(head);
+          card.appendChild(desc);
+          card.appendChild(actions);
+          bubble.appendChild(card);
+        } else {
+          const p = document.createElement("p");
+          p.textContent = "暂未识别到完全匹配的现有工具。目前站内主要覆盖「图片批处理、思维导图、屏幕自动点击、桌面进度条」四大方向，欢迎告诉我你的具体想法，或提交新工具建议：";
+          bubble.appendChild(p);
+
+          const actions = document.createElement("div");
+          actions.className = "wizard-rec-actions";
+          actions.style.marginTop = "10px";
+          actions.appendChild(createActionLink("联系开发者", "./about.html", "is-primary", false));
+          bubble.appendChild(actions);
+        }
+
+        return bubble;
+      }
+
+      function handleQuery(rawText) {
+        const text = rawText.trim();
+        if (!text) {
+          inputEl.focus();
+          return;
+        }
+
+        if (matchTimer) {
+          clearTimeout(matchTimer);
+          matchTimer = null;
+        }
+
+        appendUserMessage(text);
+        inputEl.value = "";
+
+        const botMsg = document.createElement("div");
+        botMsg.className = "wizard-msg is-bot";
+        const typingBubble = document.createElement("div");
+        typingBubble.className = "wizard-bubble";
+        typingBubble.innerHTML = '<span class="wizard-typing"><span class="wizard-typing-dot" aria-hidden="true"></span><span>正在匹配最合适的工具...</span></span>';
+        botMsg.appendChild(typingBubble);
+        messagesEl.appendChild(botMsg);
+        scrollToBottom();
+
+        const matched = matchTool(text);
+        matchTimer = setTimeout(() => {
+          matchTimer = null;
+          botMsg.replaceChild(buildMatchReplyBubble(matched), typingBubble);
+          scrollToBottom();
+        }, 250);
+      }
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleQuery(inputEl.value);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (matchTimer) {
+          clearTimeout(matchTimer);
+          matchTimer = null;
+        }
+        inputEl.value = "";
+        appendWelcome();
+        inputEl.focus();
+      });
+
+      appendWelcome();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try {
+        if (sessionStorage.getItem(key)) return;
+      } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      })
+        .then((res) => {
+          if (res.ok) {
+            try { sessionStorage.setItem(key, "1"); } catch {}
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

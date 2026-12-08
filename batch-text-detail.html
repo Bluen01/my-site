@@ -602,14 +602,13 @@
         border-radius: 18px;
       }
     }
-
     /* 场景效果模拟 */
     .sim-section {
       margin-top: 48px;
     }
 
     .sim-card {
-      background-color: var(--surface);
+      background-color: var(--surface, #FFFFFF);
       border: 1px solid var(--border);
       border-radius: 24px;
       box-shadow: var(--shadow-card);
@@ -639,6 +638,9 @@
     }
 
     .sim-tabs {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -646,9 +648,13 @@
       border-radius: 9999px;
       background-color: #F1F5F9;
       border: 1px solid #EAECEF;
+      flex-wrap: wrap;
     }
 
-    .sim-tab {
+    .sim-tab-btn {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       appearance: none;
       border: none;
       background: transparent;
@@ -663,7 +669,7 @@
       transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .sim-tab.is-active {
+    .sim-tab-btn.is-active {
       background-color: #0F172A;
       color: #FFFFFF;
       font-weight: 600;
@@ -679,53 +685,17 @@
 
     .sim-panel {
       display: none;
-      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sim-panel.is-active {
       display: block;
     }
 
-    @keyframes simFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     .sim-bt-before {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       gap: 18px;
       align-items: stretch;
-    }
-
-    .sim-cert-blank {
-      background-color: #FFFFFF;
-      border: 1px solid #EAECEF;
-      border-radius: 14px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-align: center;
-    }
-
-    .sim-cert-heading {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: 0.08em;
-    }
-
-    .sim-cert-placeholder {
-      padding: 5px 14px;
-      border-radius: 8px;
-      border: 1.5px dashed #10B981;
-      background-color: rgba(16, 185, 129, 0.06);
-      color: #059669;
-      font-size: 12.5px;
-      font-weight: 600;
     }
 
     .sim-sheet-card {
@@ -737,50 +707,95 @@
 
     .sim-sheet-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 10px 16px;
+      grid-template-columns: 0.9fr 1.1fr 1fr;
+      padding: 10px 14px;
       font-size: 12.5px;
       border-bottom: 1px solid #F1F5F9;
       color: var(--text-secondary);
     }
 
-    .sim-sheet-row:last-child {
-      border-bottom: none;
-    }
-
+    .sim-sheet-row:last-child { border-bottom: none; }
     .sim-sheet-row.is-head {
       background-color: #F8FAFC;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-primary);
     }
 
-    .sim-bt-after {
+    .sim-cert-blank {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .sim-cert-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.08em;
+    }
+
+    .sim-cert-placeholder {
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1.5px dashed #10B981;
+      background-color: rgba(16, 185, 129, 0.06);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sim-bt-after-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
     .sim-cert-done {
+      appearance: none;
+      text-align: center;
       background-color: #FFFFFF;
-      border: 1px solid #EAECEF;
+      border: 1.5px solid #EAECEF;
       border-radius: 14px;
-      padding: 18px 16px;
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      text-align: center;
-      box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.08);
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sim-cert-done:hover {
+      border-color: #CBD5E1;
+      transform: translateY(-2px);
+    }
+
+    .sim-cert-done.is-selected {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.03);
     }
 
     .sim-cert-name {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
     }
 
+    .sim-cert-award {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
     .sim-cert-code {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -795,24 +810,30 @@
       border-radius: 9999px;
     }
 
+    .sim-cert-preview-bar {
+      margin-top: 14px;
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .sim-cert-preview-bar strong {
+      color: var(--text-primary);
+    }
+
     @media (max-width: 767px) {
-      .sim-section {
-        margin-top: 32px;
-      }
-
-      .sim-card {
-        padding: 20px 16px;
-        border-radius: 20px;
-      }
-
-      .sim-stage {
-        padding: 14px;
-      }
-
-      .sim-bt-before,
-      .sim-bt-after {
-        grid-template-columns: 1fr;
-      }
+      .sim-section { margin-top: 32px; }
+      .sim-card { padding: 20px 16px; border-radius: 20px; }
+      .sim-stage { padding: 14px; }
+      .sim-bt-before, .sim-bt-after-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -927,48 +948,56 @@
               <p class="sim-subtitle">点击切换对比，直观查看处理前后的变化</p>
             </div>
             <div class="sim-tabs" role="tablist" aria-label="处理前后对比">
-              <button type="button" class="sim-tab is-active" data-sim-target="before" role="tab" aria-selected="true">处理前 · 原始素材</button>
-              <button type="button" class="sim-tab" data-sim-target="after" role="tab" aria-selected="false">一键处理后 · 批量成品</button>
+              <button type="button" class="sim-tab-btn is-active" data-mode="before" role="tab" aria-selected="true">处理前 · 原始状态</button>
+              <button type="button" class="sim-tab-btn" data-mode="after" role="tab" aria-selected="false">处理后 · 批量成品</button>
             </div>
           </div>
 
           <div class="sim-stage">
             <div class="sim-panel is-active" data-sim-panel="before">
               <div class="sim-bt-before">
-                <div class="sim-cert-blank">
-                  <span class="sim-cert-heading">荣誉证书模板</span>
-                  <span class="sim-cert-placeholder">{{姓名}}</span>
-                  <span class="sim-cert-placeholder">{{编号}}</span>
-                </div>
                 <div class="sim-sheet-card">
-                  <div class="sim-sheet-row is-head"><span>姓名</span><span>编号</span></div>
-                  <div class="sim-sheet-row"><span>林清远</span><span>NO.202601</span></div>
-                  <div class="sim-sheet-row"><span>陈思琪</span><span>NO.202602</span></div>
-                  <div class="sim-sheet-row"><span>周子轩</span><span>NO.202603</span></div>
+                  <div class="sim-sheet-row is-head"><span>姓名</span><span>奖项</span><span>编号</span></div>
+                  <div class="sim-sheet-row"><span>林知夏</span><span>一等奖</span><span>NO.202601</span></div>
+                  <div class="sim-sheet-row"><span>陈默</span><span>二等奖</span><span>NO.202602</span></div>
+                  <div class="sim-sheet-row"><span>苏瑾</span><span>三等奖</span><span>NO.202603</span></div>
+                </div>
+                <div class="sim-cert-blank">
+                  <span class="sim-cert-heading">荣誉证书底图</span>
+                  <span class="sim-cert-placeholder">{姓名}</span>
+                  <span class="sim-cert-placeholder">{奖项}</span>
+                  <span class="sim-cert-placeholder">{编号}</span>
                 </div>
               </div>
             </div>
 
             <div class="sim-panel" data-sim-panel="after">
-              <div class="sim-bt-after">
-                <div class="sim-cert-done">
+              <div class="sim-bt-after-grid">
+                <button type="button" class="sim-cert-done is-selected" data-cert-info="林知夏 · 一等奖 · NO.202601（导出文件：林知夏-NO.202601.png）">
                   <span class="sim-cert-heading">荣誉证书</span>
-                  <span class="sim-cert-name">林清远</span>
+                  <span class="sim-cert-name">林知夏</span>
+                  <span class="sim-cert-award">一等奖</span>
                   <span class="sim-cert-code">NO.202601</span>
-                  <span class="sim-cert-tag">已合成 · 林清远.png</span>
-                </div>
-                <div class="sim-cert-done">
+                  <span class="sim-cert-tag">点击预览排版</span>
+                </button>
+                <button type="button" class="sim-cert-done" data-cert-info="陈默 · 二等奖 · NO.202602（导出文件：陈默-NO.202602.png）">
                   <span class="sim-cert-heading">荣誉证书</span>
-                  <span class="sim-cert-name">陈思琪</span>
+                  <span class="sim-cert-name">陈默</span>
+                  <span class="sim-cert-award">二等奖</span>
                   <span class="sim-cert-code">NO.202602</span>
-                  <span class="sim-cert-tag">已合成 · 陈思琪.png</span>
-                </div>
-                <div class="sim-cert-done">
+                  <span class="sim-cert-tag">点击预览排版</span>
+                </button>
+                <button type="button" class="sim-cert-done" data-cert-info="苏瑾 · 三等奖 · NO.202603（导出文件：苏瑾-NO.202603.png）">
                   <span class="sim-cert-heading">荣誉证书</span>
-                  <span class="sim-cert-name">周子轩</span>
+                  <span class="sim-cert-name">苏瑾</span>
+                  <span class="sim-cert-award">三等奖</span>
                   <span class="sim-cert-code">NO.202603</span>
-                  <span class="sim-cert-tag">已合成 · 周子轩.png</span>
-                </div>
+                  <span class="sim-cert-tag">点击预览排版</span>
+                </button>
+              </div>
+              <div class="sim-cert-preview-bar">
+                <span>当前高清排版预览：<strong id="btSelectedPreview">林知夏 · 一等奖 · NO.202601（导出文件：林知夏-NO.202601.png）</strong></span>
+                <span>3 / 3 张已完成</span>
               </div>
             </div>
           </div>
@@ -1046,35 +1075,34 @@
     </div>
   </footer>
   <script>
-    (() => {
-        trigger.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setOpen(!dropdown.classList.contains("is-open"));
-        });
-        document.addEventListener("click", (e) => {
-          if (!dropdown.contains(e.target)) setOpen(false);
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") setOpen(false);
-        });
-      }
+    document.addEventListener("DOMContentLoaded", () => {
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".sim-tab-btn");
+        if (btn) {
+          const container = btn.closest(".sim-card");
+          if (!container) return;
+          const mode = btn.dataset.mode;
+          container.querySelectorAll(".sim-tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          container.querySelectorAll(".sim-panel").forEach((panel) => {
+            panel.classList.toggle("is-active", panel.dataset.simPanel === mode);
+          });
+          return;
+        }
 
-      const simTabs = document.querySelectorAll(".sim-tab");
-      const simPanels = document.querySelectorAll(".sim-panel");
-      simTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const target = tab.dataset.simTarget;
-          simTabs.forEach((t) => {
-            const active = t === tab;
-            t.classList.toggle("is-active", active);
-            t.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          simPanels.forEach((p) => {
-            p.classList.toggle("is-active", p.dataset.simPanel === target);
-          });
-        });
+        const certCard = e.target.closest(".sim-cert-done");
+        if (certCard) {
+          document.querySelectorAll(".sim-cert-done").forEach((c) => c.classList.toggle("is-selected", c === certCard));
+          const info = document.getElementById("btSelectedPreview");
+          if (info && certCard.dataset.certInfo) {
+            info.textContent = certCard.dataset.certInfo;
+          }
+        }
       });
-    })();
+    });
   </script>
   <script>
     (() => {

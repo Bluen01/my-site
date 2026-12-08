@@ -845,6 +845,9 @@
     }
 
     .sim-tabs {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -855,7 +858,10 @@
       flex-wrap: wrap;
     }
 
-    .sim-tab {
+    .sim-tab-btn {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       appearance: none;
       border: none;
       background: transparent;
@@ -870,7 +876,7 @@
       transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .sim-tab.is-active {
+    .sim-tab-btn.is-active {
       background-color: #0F172A;
       color: #FFFFFF;
       font-weight: 600;
@@ -1149,9 +1155,9 @@
               <p class="sim-subtitle">点击切换对比，直观查看各核心视图的实时状态</p>
             </div>
             <div class="sim-tabs" role="tablist" aria-label="IdleMeter 视图切换">
-              <button type="button" class="sim-tab is-active" data-sim-target="progress" role="tab" aria-selected="true">下班与发薪进度条</button>
-              <button type="button" class="sim-tab" data-sim-target="receipt" role="tab" aria-selected="false">热敏小票风今日结算单</button>
-              <button type="button" class="sim-tab" data-sim-target="holiday" role="tab" aria-selected="false">节假日调休倒计时</button>
+              <button type="button" class="sim-tab-btn is-active" data-mode="progress" role="tab" aria-selected="true">桌面进度条</button>
+              <button type="button" class="sim-tab-btn" data-mode="receipt" role="tab" aria-selected="false">今日结算单</button>
+              <button type="button" class="sim-tab-btn" data-mode="holiday" role="tab" aria-selected="false">节假倒计时</button>
             </div>
           </div>
 
@@ -1456,16 +1462,23 @@
         });
       }
 
-      const simTabs = document.querySelectorAll(".sim-tab");
-      const simPanels = document.querySelectorAll(".sim-panel");
-      simTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const target = tab.dataset.simTarget;
-          simTabs.forEach((t) => {
-            const active = t === tab;
-            t.classList.toggle("is-active", active);
-            t.setAttribute("aria-selected", active ? "true" : "false");
+      document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".sim-tab-btn");
+          if (!btn) return;
+          const container = btn.closest(".sim-card");
+          if (!container) return;
+          const mode = btn.dataset.mode;
+          container.querySelectorAll(".sim-tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
           });
+          container.querySelectorAll(".sim-panel").forEach((panel) => {
+            panel.classList.toggle("is-active", panel.dataset.simPanel === mode);
+          });
+        });
+      });
           simPanels.forEach((p) => {
             p.classList.toggle("is-active", p.dataset.simPanel === target);
           });

@@ -683,14 +683,13 @@
         border-radius: 18px;
       }
     }
-
     /* 场景效果模拟 */
     .sim-section {
       margin-top: 48px;
     }
 
     .sim-card {
-      background-color: var(--surface);
+      background-color: var(--surface, #FFFFFF);
       border: 1px solid var(--border);
       border-radius: 24px;
       box-shadow: var(--shadow-card);
@@ -720,6 +719,9 @@
     }
 
     .sim-tabs {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -727,9 +729,13 @@
       border-radius: 9999px;
       background-color: #F1F5F9;
       border: 1px solid #EAECEF;
+      flex-wrap: wrap;
     }
 
-    .sim-tab {
+    .sim-tab-btn {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
       appearance: none;
       border: none;
       background: transparent;
@@ -744,7 +750,7 @@
       transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .sim-tab.is-active {
+    .sim-tab-btn.is-active {
       background-color: #0F172A;
       color: #FFFFFF;
       font-weight: 600;
@@ -760,16 +766,10 @@
 
     .sim-panel {
       display: none;
-      animation: simFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sim-panel.is-active {
       display: block;
-    }
-
-    @keyframes simFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .sim-raw-doc {
@@ -779,7 +779,7 @@
       padding: 18px 20px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
-      line-height: 1.8;
+      line-height: 1.85;
       color: var(--text-secondary);
       white-space: pre-line;
     }
@@ -788,45 +788,54 @@
       background-color: #FFFFFF;
       border: 1px solid #EAECEF;
       border-radius: 14px;
-      padding: 20px;
+      padding: 22px 20px;
       background-image:
         linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
       background-size: 20px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow-x: auto;
     }
 
     .sim-mm-tree {
       display: flex;
       align-items: center;
-      gap: 28px;
+      justify-content: center;
+      gap: 26px;
+      min-width: 520px;
     }
 
     .sim-mm-root {
-      background-color: #FFFFFF;
-      border: 2px solid #10B981;
+      background-color: #0F172A;
+      color: #FFFFFF;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13.5px;
+      padding: 11px 18px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--text-primary);
-      box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.35);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .sim-mm-branches {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .sim-mm-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .sim-mm-wire {
+      width: 18px;
+      height: 2px;
+      background-color: #10B981;
+      flex-shrink: 0;
+    }
+
+    .sim-mm-wire.is-slate {
+      background-color: #94A3B8;
     }
 
     .sim-mm-l1 {
@@ -836,60 +845,32 @@
       border-radius: 9px;
       padding: 6px 12px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;
     }
 
-    .sim-mm-l1.is-blue {
-      border-left-color: #3B82F6;
-    }
-
-    .sim-mm-l1.is-amber {
-      border-left-color: #F59E0B;
-    }
-
-    .sim-mm-l2-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .sim-mm-l1.is-slate {
+      border-left-color: #64748B;
     }
 
     .sim-mm-l2 {
       background-color: #F8FAFC;
       border: 1px solid #E2E8F0;
-      border-radius: 7px;
-      padding: 4px 10px;
-      font-size: 11.5px;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
       color: var(--text-secondary);
       white-space: nowrap;
     }
 
     @media (max-width: 767px) {
-      .sim-section {
-        margin-top: 32px;
-      }
-
-      .sim-card {
-        padding: 20px 16px;
-        border-radius: 20px;
-      }
-
-      .sim-stage {
-        padding: 14px;
-      }
-
-      .sim-mm-tree {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-      }
-
-      .sim-mm-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
+      .sim-section { margin-top: 32px; }
+      .sim-card { padding: 20px 16px; border-radius: 20px; }
+      .sim-stage { padding: 14px; }
+      .sim-mm-tree { flex-direction: column; align-items: flex-start; min-width: 0; gap: 14px; }
+      .sim-mm-row { flex-wrap: wrap; }
+      .sim-mm-wire { display: none; }
     }
   </style>
 </head>
@@ -1025,45 +1006,41 @@
               <p class="sim-subtitle">点击切换对比，直观查看处理前后的变化</p>
             </div>
             <div class="sim-tabs" role="tablist" aria-label="处理前后对比">
-              <button type="button" class="sim-tab is-active" data-sim-target="before" role="tab" aria-selected="true">处理前 · 零散纪要</button>
-              <button type="button" class="sim-tab" data-sim-target="after" role="tab" aria-selected="false">一键处理后 · 结构化导图</button>
+              <button type="button" class="sim-tab-btn is-active" data-mode="before" role="tab" aria-selected="true">处理前 · 原始状态</button>
+              <button type="button" class="sim-tab-btn" data-mode="after" role="tab" aria-selected="false">处理后 · 批量成品</button>
             </div>
           </div>
 
           <div class="sim-stage">
             <div class="sim-panel is-active" data-sim-panel="before">
-              <div class="sim-raw-doc">会议纪要与待办清单（未整理纯文本）：
-- 下周版本上线前需要先把首页交互改完，还要确认测试清单
-- 设计那边要统一图标规范，不能用彩色表情，全部改成线性矢量
-- 开发这边把导出大图和飞书文档导入顺便测一遍，周五前给结果
-- 运营需要准备更新说明文档，顺便把官网下载链接核对一下</div>
+              <div class="sim-raw-doc">会议纪要（未整理混杂纯文本）：
+前端组周四前完成首页改版和适配检查；后端接口组把导出压缩超时修一下，顺便把版本号同步好；运营同学这周准备上线公告图和更新日志；客服团队把常见问题回复话术整理一份发群里，还有记得周五前全员走查一遍线上链接。</div>
             </div>
 
             <div class="sim-panel" data-sim-panel="after">
               <div class="sim-mm-canvas">
                 <div class="sim-mm-tree">
-                  <div class="sim-mm-root">版本上线规划</div>
+                  <div class="sim-mm-root">下周版本上线准备</div>
                   <div class="sim-mm-branches">
                     <div class="sim-mm-row">
-                      <div class="sim-mm-l1">设计规范</div>
-                      <div class="sim-mm-l2-list">
-                        <span class="sim-mm-l2">统一极简亮白风格</span>
-                        <span class="sim-mm-l2">单色线性矢量图标</span>
-                      </div>
+                      <span class="sim-mm-wire"></span>
+                      <span class="sim-mm-l1">前端研发</span>
+                      <span class="sim-mm-l2">完成首页改版与响应式检查</span>
                     </div>
                     <div class="sim-mm-row">
-                      <div class="sim-mm-l1 is-blue">研发与测试</div>
-                      <div class="sim-mm-l2-list">
-                        <span class="sim-mm-l2">飞书大纲导入验证</span>
-                        <span class="sim-mm-l2">高清大图导出压测</span>
-                      </div>
+                      <span class="sim-mm-wire is-slate"></span>
+                      <span class="sim-mm-l1 is-slate">后端接口</span>
+                      <span class="sim-mm-l2">修复导出超时并同步版本号</span>
                     </div>
                     <div class="sim-mm-row">
-                      <div class="sim-mm-l1 is-amber">上线发布</div>
-                      <div class="sim-mm-l2-list">
-                        <span class="sim-mm-l2">更新说明文档</span>
-                        <span class="sim-mm-l2">核对官网下载直链</span>
-                      </div>
+                      <span class="sim-mm-wire"></span>
+                      <span class="sim-mm-l1">运营推广</span>
+                      <span class="sim-mm-l2">准备上线公告图与更新日志</span>
+                    </div>
+                    <div class="sim-mm-row">
+                      <span class="sim-mm-wire is-slate"></span>
+                      <span class="sim-mm-l1 is-slate">客服支持</span>
+                      <span class="sim-mm-l2">整理常见问题回复话术</span>
                     </div>
                   </div>
                 </div>
@@ -1167,16 +1144,23 @@
         });
       }
 
-      const simTabs = document.querySelectorAll(".sim-tab");
-      const simPanels = document.querySelectorAll(".sim-panel");
-      simTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const target = tab.dataset.simTarget;
-          simTabs.forEach((t) => {
-            const active = t === tab;
-            t.classList.toggle("is-active", active);
-            t.setAttribute("aria-selected", active ? "true" : "false");
+      document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".sim-tab-btn");
+          if (!btn) return;
+          const container = btn.closest(".sim-card");
+          if (!container) return;
+          const mode = btn.dataset.mode;
+          container.querySelectorAll(".sim-tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
           });
+          container.querySelectorAll(".sim-panel").forEach((panel) => {
+            panel.classList.toggle("is-active", panel.dataset.simPanel === mode);
+          });
+        });
+      });
           simPanels.forEach((p) => {
             p.classList.toggle("is-active", p.dataset.simPanel === target);
           });

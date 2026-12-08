@@ -1442,6 +1442,93 @@
       .tools-grid { grid-template-columns: 1fr; }
     }
 
+
+    .web-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    /* 专属示意图 1：图片压缩 / 转 PDF */
+    .thumb-compress {
+      width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 14px;
+    }
+    .tc-jpg-stack { position: relative; width: 74px; height: 64px; flex-shrink: 0; }
+    .tc-jpg-card {
+      position: absolute; width: 52px; height: 58px; border-radius: 7px; background: #F8FAFC;
+      border: 1.5px solid #CBD5E1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      color: #64748B; font-size: 9px; font-weight: 700;
+    }
+    .tc-jpg-card.is-back { left: 0; top: 4px; transform: rotate(-7deg); background: #F1F5F9; }
+    .tc-jpg-card.is-front { right: 0; top: 0; transform: rotate(4deg); background: #FFFFFF; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06); }
+    .tc-arrow { color: #10B981; display: inline-flex; flex-shrink: 0; }
+    .tc-pdf-card {
+      width: 82px; height: 68px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #10B981;
+      padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.28); flex-shrink: 0;
+    }
+    .tc-pdf-top { display: flex; justify-content: flex-end; }
+    .tc-pdf-badge { font-size: 9px; font-weight: 800; color: #FFFFFF; background: #10B981; padding: 1px 6px; border-radius: 4px; letter-spacing: 0.03em; }
+    .tc-pdf-lines { display: flex; flex-direction: column; gap: 4px; }
+    .tc-pdf-line { height: 4px; border-radius: 2px; background: #E2E8F0; }
+    .tc-pdf-size { font-size: 10px; font-weight: 700; color: #059669; }
+
+    /* 专属示意图 2：文字图文 / 壁纸生成器 */
+    .thumb-textcard {
+      width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+    }
+    .tt-top { display: flex; align-items: center; justify-content: space-between; }
+    .tt-quote { color: #94A3B8; display: inline-flex; }
+    .tt-ratio { font-size: 9.5px; font-weight: 700; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; padding: 2px 7px; border-radius: 9999px; }
+    .tt-lines { display: flex; flex-direction: column; gap: 7px; margin: 4px 0; }
+    .tt-line { height: 7px; border-radius: 4px; background: #E2E8F0; width: 88%; }
+    .tt-line.is-hl { width: 76%; height: 14px; border-radius: 4px; background: rgba(16, 185, 129, 0.20); border-left: 3px solid #10B981; display: flex; align-items: center; padding: 0 6px; }
+    .tt-line.is-hl::after { content: ""; width: 85%; height: 4px; border-radius: 2px; background: #065F46; opacity: 0.65; }
+    .tt-line.is-short { width: 56%; }
+
+    /* 专属示意图 3：证件照编辑 */
+    .thumb-idphoto {
+      width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 16px; display: flex; align-items: center; justify-content: center; gap: 16px;
+    }
+    .ti-frame {
+      position: relative; width: 64px; height: 84px; border-radius: 7px; background: #F8FAFC;
+      border: 1.5px solid #CBD5E1; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex-shrink: 0;
+    }
+    .ti-guide-top { position: absolute; left: 8px; right: 8px; top: 10px; border-top: 1.5px dashed #10B981; }
+    .ti-guide-eye { position: absolute; left: 10px; right: 10px; top: 34px; border-top: 1.5px dashed #10B981; }
+    .ti-swatches { display: flex; flex-direction: column; gap: 7px; }
+    .ti-dot { width: 14px; height: 14px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); }
+    .ti-dot.is-checker {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(45deg, #CBD5E1 25%, transparent 25%), linear-gradient(-45deg, #CBD5E1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #CBD5E1 75%), linear-gradient(-45deg, transparent 75%, #CBD5E1 75%);
+      background-size: 6px 6px; background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+    }
+
+    /* 专属示意图 4：证件全屏水印 / 印章 */
+    .thumb-watermark {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px; overflow: hidden;
+    }
+    .tw-avatar { width: 38px; height: 48px; border-radius: 6px; background: #E2E8F0; flex-shrink: 0; }
+    .tw-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+    .tw-bar { height: 7px; border-radius: 4px; background: #E2E8F0; width: 78%; }
+    .tw-bar.short { width: 52%; }
+    .tw-overlay {
+      position: absolute; inset: -16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      transform: rotate(-18deg); pointer-events: none;
+    }
+    .tw-mark { font-size: 10px; font-weight: 700; color: rgba(100, 116, 139, 0.34); letter-spacing: 0.04em; white-space: nowrap; }
+    .tw-stamp {
+      position: absolute; right: 10px; bottom: 8px; padding: 3px 8px; border-radius: 5px;
+      border: 1.5px solid #10B981; background: rgba(255, 255, 255, 0.92);
+      font-size: 9.5px; font-weight: 700; color: #059669;
+    }
+    @media (max-width: 767px) {
+      .web-tools-grid { grid-template-columns: 1fr; gap: 14px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1564,21 +1651,34 @@
           <p class="section-subtitle">100% 浏览器本地运算 · 零上传免费使用</p>
         </div>
 
-        <div class="tools-grid">
+        <div class="web-tools-grid">
+          <!-- 图片压缩 / 转 PDF -->
           <a class="tool-card" href="./image-compress-pdf.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-im">
-                  <div class="thumb-im-head"><span>压缩至 200 KB 以内</span><span>-78%</span></div>
-                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 78%;"></div></div>
-                  <div class="thumb-im-head"><span>多图合并转 PDF</span><span>A4 / 自适应</span></div>
+                <div class="thumb-compress">
+                  <div class="tc-jpg-stack">
+                    <div class="tc-jpg-card is-back">JPG</div>
+                    <div class="tc-jpg-card is-front">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      <span>JPG</span>
+                    </div>
+                  </div>
+                  <span class="tc-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </span>
+                  <div class="tc-pdf-card">
+                    <div class="tc-pdf-top"><span class="tc-pdf-badge">PDF</span></div>
+                    <div class="tc-pdf-lines"><span class="tc-pdf-line"></span><span class="tc-pdf-line" style="width:72%;"></span></div>
+                    <div class="tc-pdf-size">186 KB</div>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="tool-body">
               <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
               <h3 class="tool-title">图片压缩 / 转 PDF</h3>
-              <p class="tool-sub">指定 KB 批量缩小体积、多图排序合并转 PDF</p>
+              <p class="tool-sub">按目标 KB 精确压缩证件照与照片体积，并支持多图拖拽排序一键合并导出标准 PDF 文档</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
@@ -1586,20 +1686,29 @@
             </div>
           </a>
 
+          <!-- 文字图文 / 壁纸生成器 -->
           <a class="tool-card" href="./text-card-wallpaper.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-im">
-                  <div class="thumb-im-head"><span>极简书摘 / 手机壁纸</span><span>1080px</span></div>
-                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 88%;"></div></div>
-                  <div class="thumb-im-head"><span>支持荧光笔高亮</span><span>3:4 / 9:16</span></div>
+                <div class="thumb-textcard">
+                  <div class="tt-top">
+                    <span class="tt-quote">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+                    </span>
+                    <span class="tt-ratio">3:4 / 9:16</span>
+                  </div>
+                  <div class="tt-lines">
+                    <div class="tt-line"></div>
+                    <div class="tt-line is-hl"></div>
+                    <div class="tt-line is-short"></div>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="tool-body">
               <span class="tool-cat"><span class="tool-cat-dot"></span>图文排版</span>
-              <h3 class="tool-title">文字图文与壁纸</h3>
-              <p class="tool-sub">纯文字排版卡片、9:16 锁屏壁纸与书摘长图导出</p>
+              <h3 class="tool-title">文字图文 / 壁纸生成器</h3>
+              <p class="tool-sub">内置极简书摘卡片与 9:16 手机锁屏壁纸模板，支持重点句荧光笔高亮与 1080px 无水印高清导出</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
@@ -1607,20 +1716,29 @@
             </div>
           </a>
 
+          <!-- 证件照编辑 -->
           <a class="tool-card" href="./id-photo.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-im">
-                  <div class="thumb-im-head"><span>一寸 / 二寸换底色</span><span>蓝 / 红 / 透明</span></div>
-                  <div class="thumb-im-track"><div class="thumb-im-fill" style="width: 82%;"></div></div>
-                  <div class="thumb-im-head"><span>6 寸相纸排版</span><span>1200×1800px</span></div>
+                <div class="thumb-idphoto">
+                  <div class="ti-frame">
+                    <span class="ti-guide-top"></span>
+                    <span class="ti-guide-eye"></span>
+                    <svg width="46" height="58" viewBox="0 0 64 76" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="12" fill="#E2E8F0"/><path d="M10 74 C12 52 22 46 32 46 C42 46 52 52 54 74" fill="#E2E8F0"/></svg>
+                  </div>
+                  <div class="ti-swatches">
+                    <span class="ti-dot" style="background:#438EDB;" title="蓝底"></span>
+                    <span class="ti-dot" style="background:#D9383A;" title="红底"></span>
+                    <span class="ti-dot" style="background:#FFFFFF;" title="白底"></span>
+                    <span class="ti-dot is-checker" title="透明底"></span>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="tool-body">
               <span class="tool-cat"><span class="tool-cat-dot"></span>证件处理</span>
               <h3 class="tool-title">证件照编辑</h3>
-              <p class="tool-sub">纯本地 AI 抠图换底、透明 PNG 与 6 寸冲印排版</p>
+              <p class="tool-sub">纯本地 AI 人像抠图换蓝/红/白/透明底色，支持吸管去杂边、人像投影与一寸二寸 6 寸冲印排版</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
@@ -1628,19 +1746,29 @@
             </div>
           </a>
 
+          <!-- 证件全屏水印 / 印章 -->
           <a class="tool-card" href="./watermark-tool.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
-                <div class="thumb-pc">
-                  <span class="thumb-pc-box">仅供办理XX业务使用</span>
-                  <span class="thumb-pc-meta">全屏防盗水印 · 透明 PNG 印章</span>
+                <div class="thumb-watermark">
+                  <div class="tw-avatar"></div>
+                  <div class="tw-lines">
+                    <span class="tw-bar"></span>
+                    <span class="tw-bar short"></span>
+                    <span class="tw-bar" style="width:66%;"></span>
+                  </div>
+                  <div class="tw-overlay">
+                    <span class="tw-mark">仅供办理XX业务使用</span>
+                    <span class="tw-mark">仅供办理XX业务使用</span>
+                  </div>
+                  <span class="tw-stamp">Bluen01</span>
                 </div>
               </div>
             </div>
             <div class="tool-body">
               <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
               <h3 class="tool-title">证件全屏水印 / 印章</h3>
-              <p class="tool-sub">身份证件防盗斜向水印与透明背景印章生成</p>
+              <p class="tool-sub">身份证与合同全屏斜向防盗水印铺设，并支持多行排版、六向对齐的透明背景个人印章 PNG 导出</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>

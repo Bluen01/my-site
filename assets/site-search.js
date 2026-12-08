@@ -5,35 +5,40 @@
       category: "网页端",
       desc: "纯本地 AI 抠图换底色、一寸二寸裁剪、透明 PNG 与 6 寸相纸排版",
       url: "./id-photo.html",
-      keywords: "证件照 一寸 二寸 大一寸 小二寸 换底色 蓝底 红底 白底 灰底 透明PNG 6寸排版 考公 教资 吸管去杂边 人像投影 证件照换底色"
-    },
-    {
-      name: "图片压缩 / 转 PDF",
-      category: "网页端",
-      desc: "指定 KB 批量缩小图片体积，支持多图排序合并生成 PDF",
-      url: "./image-compress-pdf.html",
-      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩"
+      keywords: "证件照 一寸 二寸 大一寸 小二寸 换底色 蓝底 红底 白底 灰底 透明PNG 6寸排版 考公 教资 吸管去杂边 人像投影 证件照换底色",
+      popular: true
     },
     {
       name: "证件全屏水印 / 印章",
       category: "网页端",
       desc: "身份证件全屏斜向防盗水印铺设与透明背景个人印章生成",
       url: "./watermark-tool.html",
-      keywords: "身份证防盗 身份证防盗水印 全屏水印 透明印章 透明水印章 签名水印 仅供办理 防盗水印"
+      keywords: "身份证防盗 身份证 身份证防盗水印 全屏水印 透明印章 透明水印章 签名水印 仅供办理 防盗水印",
+      popular: true
     },
     {
-      name: "文字图文与壁纸",
+      name: "图片压缩 / 转 PDF",
+      category: "网页端",
+      desc: "指定 KB 批量缩小图片体积，支持多图排序合并生成 PDF",
+      url: "./image-compress-pdf.html",
+      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩",
+      popular: true
+    },
+    {
+      name: "文字图文 / 壁纸生成器",
       category: "网页端",
       desc: "纯文字排版卡片、3:4 竖版图文、9:16 手机壁纸与荧光笔高亮",
       url: "./text-card-wallpaper.html",
-      keywords: "书摘卡片 文字壁纸 手机壁纸 荧光笔高亮 文字排版 文字背景图 图文生成"
+      keywords: "书摘卡片 文字壁纸 壁纸 手机壁纸 荧光笔高亮 文字排版 文字背景图 图文生成",
+      popular: true
     },
     {
       name: "思维导图工作台",
       category: "桌面端",
       desc: "本地离线思维导图桌面工具，支持多级节点编辑与高清导出",
       url: "./mindmap-detail.html",
-      keywords: "思维导图 脑图 离线桌面版 大纲 飞书导入 本地导出"
+      keywords: "思维导图 脑图 离线桌面版 大纲 飞书导入 本地导出",
+      popular: true
     },
     {
       name: "IdleMeter",
@@ -65,135 +70,216 @@
     }
   ];
 
-  const QUICK_QUERIES = [
-    "证件照换底色",
-    "压缩到200KB",
-    "身份证防盗水印",
-    "思维导图",
-    "文字壁纸"
-  ];
-
   const STYLE_TEXT = `
-    .site-search-backdrop {
-      position: fixed; inset: 0; z-index: 9999;
-      background: rgba(15, 23, 42, 0.36);
-      backdrop-filter: blur(4px);
-      display: none; align-items: flex-start; justify-content: center;
-      padding: 84px 16px 24px;
+    .nav-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 36px;
+      flex-shrink: 0;
     }
-    .site-search-backdrop.is-open { display: flex; }
-    .site-search-modal {
-      width: 100%; max-width: 580px;
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px;
-      box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.22);
-      overflow: hidden; font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    .nav-search-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
     }
-    .site-search-head {
-      display: flex; align-items: center; gap: 10px;
-      padding: 14px 16px; border-bottom: 1px solid #F1F5F9;
+    .nav-search-pill:hover {
+      border-color: #10B981;
     }
-    .site-search-icon { color: #10B981; flex-shrink: 0; display: inline-flex; }
-    .site-search-input {
-      flex: 1; border: none; outline: none; background: transparent;
-      font-family: inherit; font-size: 15px; color: #0F172A; min-width: 0;
+    .nav-search-wrap.is-open .nav-search-pill {
+      width: 250px;
+      border-color: #10B981;
     }
-    .site-search-input::placeholder { color: #94A3B8; }
-    .site-search-esc {
-      font-size: 11px; font-weight: 600; color: #64748B;
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
-      padding: 2px 7px; cursor: pointer; flex-shrink: 0;
+    .nav-search-icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.16s ease;
     }
-    .site-search-esc:hover { color: #0F172A; border-color: #CBD5E1; }
-    .site-search-body {
-      max-height: 380px; overflow-y: auto; padding: 12px;
-      display: flex; flex-direction: column; gap: 6px;
+    .nav-search-pill:hover .nav-search-icon-btn,
+    .nav-search-wrap.is-open .nav-search-icon-btn {
+      color: #10B981;
     }
-    .site-search-section-label {
-      font-size: 11.5px; font-weight: 600; color: #94A3B8;
-      padding: 2px 6px 4px;
+    .nav-search-input {
+      width: 0;
+      min-width: 0;
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      color: #0F172A;
+      opacity: 0;
+      padding: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
     }
-    .site-search-chips {
-      display: flex; flex-wrap: wrap; gap: 7px; padding: 2px 4px 6px;
+    .nav-search-input::placeholder { color: #94A3B8; }
+    .nav-search-wrap.is-open .nav-search-input {
+      opacity: 1;
+      padding-right: 4px;
+      pointer-events: auto;
     }
-    .site-search-chip {
-      appearance: none; border: 1px solid #E2E8F0; background: #F8FAFC; color: #475569;
-      font-family: inherit; font-size: 12.5px; font-weight: 500;
-      padding: 5px 12px; border-radius: 9999px; cursor: pointer; transition: all 0.15s ease;
+    .nav-search-clear {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 0;
+      height: 28px;
+      padding: 0;
+      color: #94A3B8;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: color 0.15s ease, opacity 0.15s ease;
     }
-    .site-search-chip:hover { border-color: #10B981; color: #059669; background: rgba(16, 185, 129, 0.06); }
-    .site-search-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 12px; border-radius: 12px; text-decoration: none; color: inherit;
-      border: 1px solid transparent; transition: all 0.14s ease;
+    .nav-search-clear:hover { color: #0F172A; }
+    .nav-search-wrap.is-open .nav-search-clear {
+      width: 28px;
+      opacity: 1;
+      pointer-events: auto;
     }
-    .site-search-item:hover,
-    .site-search-item.is-active {
-      background: #F8FAFC; border-color: rgba(16, 185, 129, 0.35);
+
+    .nav-search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      padding: 8px;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-    .site-search-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .site-search-item-title {
-      font-size: 13.5px; font-weight: 700; color: #0F172A;
-      display: flex; align-items: center; gap: 8px;
+    .nav-search-wrap.is-open .nav-search-dropdown {
+      display: flex;
     }
-    .site-search-item-desc {
-      font-size: 12px; color: #64748B;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .nav-search-dd-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94A3B8;
+      padding: 4px 8px 3px;
     }
-    .site-search-badge {
-      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; flex-shrink: 0;
+    .nav-search-dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #0F172A;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
     }
-    .site-search-badge.is-web {
-      color: #059669; background: rgba(16, 185, 129, 0.10);
+    .nav-search-dd-item:hover,
+    .nav-search-dd-item.is-active {
+      background-color: #F8FAFC;
+      border-color: rgba(16, 185, 129, 0.35);
     }
-    .site-search-badge.is-desktop {
-      color: #475569; background: #F1F5F9;
+    .nav-search-dd-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .site-search-empty {
-      padding: 26px 12px; text-align: center; font-size: 13px; color: #64748B;
+    .nav-search-dd-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .nav-search-dd-badge.is-web {
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.10);
+    }
+    .nav-search-dd-badge.is-desktop {
+      color: #475569;
+      background-color: #F1F5F9;
+    }
+    .nav-search-dd-empty {
+      padding: 16px 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #64748B;
+    }
+    @media (max-width: 767px) {
+      .nav-search-wrap.is-open .nav-search-pill {
+        width: min(210px, calc(100vw - 140px));
+      }
     }
   `;
 
   function initSiteSearch() {
-    if (document.getElementById("siteSearchBackdrop")) return;
+    const triggerBtn = document.querySelector("[data-site-search-trigger], .nav-search-btn");
+    if (!triggerBtn || document.getElementById("navSearchWrap")) return;
 
     const styleEl = document.createElement("style");
     styleEl.textContent = STYLE_TEXT;
     document.head.appendChild(styleEl);
 
-    const backdrop = document.createElement("div");
-    backdrop.id = "siteSearchBackdrop";
-    backdrop.className = "site-search-backdrop";
-    backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-label", "搜索全站工具");
-
-    backdrop.innerHTML = `
-      <div class="site-search-modal">
-        <div class="site-search-head">
-          <span class="site-search-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </span>
-          <input type="text" id="siteSearchInput" class="site-search-input" placeholder="搜索工具名称或用途（如：证件照、200KB、水印、思维导图）..." autocomplete="off" />
-          <button type="button" id="siteSearchEscBtn" class="site-search-esc">ESC</button>
-        </div>
-        <div class="site-search-body" id="siteSearchBody"></div>
+    const wrap = document.createElement("div");
+    wrap.id = "navSearchWrap";
+    wrap.className = "nav-search-wrap";
+    wrap.innerHTML = `
+      <div class="nav-search-pill">
+        <button type="button" class="nav-search-icon-btn" id="navSearchToggleBtn" title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" class="nav-search-input" id="navSearchInput" placeholder="搜索工具或用途..." autocomplete="off" aria-label="搜索全站工具" />
+        <button type="button" class="nav-search-clear" id="navSearchClearBtn" title="清空或收起" aria-label="清空或收起">&times;</button>
       </div>
+      <div class="nav-search-dropdown" id="navSearchDropdown" role="listbox" aria-label="工具推荐列表"></div>
     `;
-    document.body.appendChild(backdrop);
 
-    const input = document.getElementById("siteSearchInput");
-    const body = document.getElementById("siteSearchBody");
-    const escBtn = document.getElementById("siteSearchEscBtn");
+    triggerBtn.replaceWith(wrap);
 
-    let filtered = SEARCH_ITEMS.slice();
+    const toggleBtn = document.getElementById("navSearchToggleBtn");
+    const input = document.getElementById("navSearchInput");
+    const clearBtn = document.getElementById("navSearchClearBtn");
+    const dropdown = document.getElementById("navSearchDropdown");
+
+    let filtered = [];
     let activeIdx = 0;
 
     function filterItems(query) {
       const q = query.trim().toLowerCase();
-      if (!q) return SEARCH_ITEMS.slice();
+      if (!q) return SEARCH_ITEMS.filter((item) => item.popular);
       const tokens = q.split(/\s+/).filter(Boolean);
       return SEARCH_ITEMS.filter((item) => {
         const hay = `${item.name} ${item.category} ${item.desc} ${item.keywords}`.toLowerCase();
@@ -201,70 +287,68 @@
       });
     }
 
-    function renderResults() {
+    function renderDropdown() {
       const q = input.value.trim();
       filtered = filterItems(q);
       if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
 
-      let html = "";
-      if (!q) {
-        html += `<div class="site-search-section-label">常用快捷搜索</div>`;
-        html += `<div class="site-search-chips">${QUICK_QUERIES.map((kw) => `<button type="button" class="site-search-chip" data-kw="${kw}">${kw}</button>`).join("")}</div>`;
-        html += `<div class="site-search-section-label">全部工具</div>`;
-      }
-
+      let html = `<div class="nav-search-dd-label">${q ? "匹配工具" : "常用工具推荐"}</div>`;
       if (!filtered.length) {
-        html += `<div class="site-search-empty">未找到与「${q.replace(/[<>&"]/g, "")}」匹配的工具，请尝试更换关键词</div>`;
+        html += `<div class="nav-search-dd-empty">未找到匹配工具，可尝试“证件照”“200KB”“水印”</div>`;
       } else {
         html += filtered.map((item, idx) => `
-          <a class="site-search-item${idx === activeIdx ? " is-active" : ""}" href="${item.url}" data-idx="${idx}">
-            <div class="site-search-item-main">
-              <div class="site-search-item-title">${item.name}</div>
-              <div class="site-search-item-desc">${item.desc}</div>
-            </div>
-            <span class="site-search-badge ${item.category === "网页端" ? "is-web" : "is-desktop"}">${item.category}</span>
+          <a class="nav-search-dd-item${idx === activeIdx ? " is-active" : ""}" href="${item.url}" role="option" aria-selected="${idx === activeIdx ? "true" : "false"}">
+            <span class="nav-search-dd-name">${item.name}</span>
+            <span class="nav-search-dd-badge ${item.category === "网页端" ? "is-web" : "is-desktop"}">${item.category}</span>
           </a>
         `).join("");
       }
-      body.innerHTML = html;
+      dropdown.innerHTML = html;
     }
 
     function openSearch() {
-      backdrop.classList.add("is-open");
-      input.value = "";
+      wrap.classList.add("is-open");
       activeIdx = 0;
-      renderResults();
-      setTimeout(() => input.focus(), 10);
+      renderDropdown();
+      setTimeout(() => input.focus(), 40);
     }
 
     function closeSearch() {
-      backdrop.classList.remove("is-open");
+      wrap.classList.remove("is-open");
+      input.blur();
     }
 
-    document.addEventListener("click", (e) => {
-      const trigger = e.target.closest("[data-site-search-trigger], .nav-search-btn");
-      if (trigger) {
-        e.preventDefault();
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!wrap.classList.contains("is-open")) {
         openSearch();
-        return;
-      }
-      const chip = e.target.closest(".site-search-chip");
-      if (chip) {
-        input.value = chip.dataset.kw || "";
-        activeIdx = 0;
-        renderResults();
+      } else {
         input.focus();
       }
     });
 
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) closeSearch();
+    clearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (input.value.trim()) {
+        input.value = "";
+        activeIdx = 0;
+        renderDropdown();
+        input.focus();
+      } else {
+        closeSearch();
+      }
     });
-    escBtn.addEventListener("click", closeSearch);
+
+    input.addEventListener("focus", () => {
+      if (!wrap.classList.contains("is-open")) {
+        wrap.classList.add("is-open");
+      }
+      renderDropdown();
+    });
 
     input.addEventListener("input", () => {
       activeIdx = 0;
-      renderResults();
+      renderDropdown();
     });
 
     input.addEventListener("keydown", (e) => {
@@ -272,26 +356,34 @@
         e.preventDefault();
         if (filtered.length) {
           activeIdx = (activeIdx + 1) % filtered.length;
-          renderResults();
+          renderDropdown();
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (filtered.length) {
           activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
-          renderResults();
+          renderDropdown();
         }
       } else if (e.key === "Enter" && filtered[activeIdx]) {
         e.preventDefault();
         window.location.href = filtered[activeIdx].url;
+      } else if (e.key === "Escape") {
+        closeSearch();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (wrap.classList.contains("is-open") && !wrap.contains(e.target)) {
+        closeSearch();
       }
     });
 
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (backdrop.classList.contains("is-open")) closeSearch();
+        if (wrap.classList.contains("is-open")) closeSearch();
         else openSearch();
-      } else if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+      } else if (e.key === "Escape" && wrap.classList.contains("is-open")) {
         closeSearch();
       }
     });

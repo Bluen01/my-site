@@ -169,29 +169,137 @@
     .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
     .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
 
-    /* 紧凑触发按钮行（不撑高左侧主卡片） */
-    .despill-trigger-row {
+    /* 左侧常驻吸管去杂边控件 */
+    .inline-despill-box {
       margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .inline-despill-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inline-despill-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .inline-despill-hex {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748B;
+      font-family: ui-monospace, monospace;
+    }
+    .inline-despill-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-eyedropper-inline {
+      appearance: none;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+    .btn-eyedropper-inline:hover { border-color: #10B981; color: #059669; background-color: rgba(16, 185, 129, 0.06); }
+    .btn-eyedropper-inline.is-active { background-color: #10B981; border-color: #10B981; color: #FFFFFF; }
+    .btn-reset-sm {
+      appearance: none;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-reset-sm:hover { border-color: #CBD5E1; color: #0F172A; }
+
+    /* 紧凑触发按钮行（人像投影设置，不撑高左侧主卡片） */
+    .shadow-trigger-row {
+      margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .btn-despill-trigger {
+    .btn-shadow-trigger {
       appearance: none; width: 100%; height: 38px; padding: 0 14px; border-radius: 12px;
       border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-primary);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
       transition: all 0.16s ease;
     }
-    .btn-despill-trigger:hover { border-color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
-    .despill-trigger-left { display: inline-flex; align-items: center; gap: 7px; }
-    .despill-status-pill {
-      display: none; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
-      color: #059669; background-color: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 9999px;
+    .btn-shadow-trigger:hover { border-color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+    .shadow-trigger-left { display: inline-flex; align-items: center; gap: 7px; }
+    .shadow-status-text {
+      font-size: 11.5px; font-weight: 600; color: #64748B;
+      background-color: #E2E8F0; padding: 2px 9px; border-radius: 9999px;
     }
-    .despill-status-pill.is-on { display: inline-flex; }
-    .despill-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: #10B981; }
+    .shadow-status-text.is-on {
+      color: #059669; background-color: rgba(16, 185, 129, 0.12);
+    }
+
+    /* PS 风格人像投影弹窗控件 */
+    .shadow-switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; background-color: #F8FAFC; border: 1px solid #EAECEF;
+      font-size: 12.5px; font-weight: 600; color: var(--text-primary);
+    }
+    .em-switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+    .em-switch input { opacity: 0; width: 0; height: 0; }
+    .em-switch-track {
+      position: absolute; inset: 0; background-color: #CBD5E1; border-radius: 9999px; cursor: pointer; transition: background-color 0.18s ease;
+    }
+    .em-switch-track::before {
+      content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+      background-color: #FFFFFF; border-radius: 9999px; transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .em-switch input:checked + .em-switch-track { background-color: #10B981; }
+    .em-switch input:checked + .em-switch-track::before { transform: translateX(16px); }
+    .shadow-angle-row { display: flex; align-items: center; gap: 10px; }
+    .angle-dial {
+      position: relative; width: 32px; height: 32px; border-radius: 9999px;
+      border: 1.5px solid #CBD5E1; background-color: #F8FAFC; flex-shrink: 0;
+    }
+    .angle-dial::after {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
+      border-radius: 9999px; background-color: #0F172A; transform: translate(-50%, -50%);
+    }
+    .angle-needle {
+      position: absolute; left: 50%; top: 50%; width: 13px; height: 2px;
+      background-color: #10B981; transform-origin: 0 50%; border-radius: 2px;
+    }
+    .shadow-orig-note {
+      display: none; font-size: 11.5px; color: #B45309; background-color: #FEF3C7;
+      border: 1px solid #FDE68A; border-radius: 8px; padding: 6px 10px;
+    }
+    .shadow-orig-note.is-visible { display: block; }
 
     /* 独立悬浮小窗（固定在左侧上方，绝不遮挡右侧证件照预览） */
     .floating-popover {
@@ -284,9 +392,16 @@
     .btn-mini-pill:hover { border-color: #94A3B8; background-color: #F8FAFC; }
     .btn-mini-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; }
 
+    .preview-main-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
     .preview-stage {
       position: relative;
-      height: 420px;
+      flex: 1;
+      min-height: 440px;
       background-color: #E8EDF3;
       border: 1px solid #DCE3EC;
       border-radius: 16px;
@@ -382,7 +497,10 @@
     .btn-primary-em:hover { background-color: var(--emerald-hover); transform: translateY(-1px); }
     .btn-secondary-dark { background-color: #0F172A; color: #FFFFFF; }
     .btn-secondary-dark:hover { background-color: #1E293B; transform: translateY(-1px); }
-    .format-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
+    .format-row {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; text-align: center; font-size: 12.5px; color: var(--text-muted);
+    }
     .link-helper { color: #059669; font-weight: 600; text-decoration: none; }
     .link-helper:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -398,7 +516,7 @@
 
     @media (max-width: 960px) {
       .workbench { grid-template-columns: 1fr; }
-      .preview-stage { height: 360px; }
+      .preview-stage { flex: none; min-height: 360px; height: 360px; }
       .faq-grid { grid-template-columns: 1fr; }
     }
 
@@ -545,13 +663,13 @@
               </div>
 
               <div class="color-pills" id="bgGroup">
-                <button type="button" class="color-pill is-active" data-bg="original"><span class="swatch" style="background:linear-gradient(135deg,#E2E8F0,#CBD5E1);"></span>保留原背景</button>
-                <button type="button" class="color-pill" data-bg="#438EDB"><span class="swatch" style="background:#438EDB;"></span>标准证件蓝</button>
-                <button type="button" class="color-pill" data-bg="#D9383A"><span class="swatch" style="background:#D9383A;"></span>证件红</button>
-                <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>纯白底</button>
-                <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>浅灰底</button>
-                <button type="button" class="color-pill" data-bg="transparent"><span class="swatch swatch-checker"></span>透明背景</button>
-                <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义颜色</button>
+                <button type="button" class="color-pill is-active" data-bg="original"><span class="swatch" style="background:linear-gradient(135deg,#E2E8F0,#CBD5E1);"></span>原图背景</button>
+                <button type="button" class="color-pill" data-bg="#438EDB"><span class="swatch" style="background:#438EDB;"></span>蓝色</button>
+                <button type="button" class="color-pill" data-bg="#D9383A"><span class="swatch" style="background:#D9383A;"></span>红色</button>
+                <button type="button" class="color-pill" data-bg="#FFFFFF"><span class="swatch" style="background:#FFFFFF;"></span>白色</button>
+                <button type="button" class="color-pill" data-bg="#E2E8F0"><span class="swatch" style="background:#E2E8F0;"></span>灰色</button>
+                <button type="button" class="color-pill" data-bg="transparent"><span class="swatch swatch-checker"></span>透明</button>
+                <button type="button" class="color-pill" id="customColorToggleBtn" data-bg="custom"><span class="swatch" id="customColorSwatch" style="background:#3B82F6;"></span>自定义</button>
               </div>
 
               <div class="seg-status" id="segStatus" style="display:none;">
@@ -569,23 +687,53 @@
                 <input type="range" class="range-input" id="shrinkRange" min="-5" max="5" step="1" value="0" />
               </div>
 
-              <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-row">
                 <div class="slider-head"><span>边缘柔和羽化（抗锯齿平滑）</span><span id="featherLabel">2 px</span></div>
                 <input type="range" class="range-input" id="featherRange" min="0" max="5" step="1" value="2" />
               </div>
 
-              <!-- 一行紧凑触发按钮（独立悬浮精修窗） -->
-              <div class="despill-trigger-row">
-                <button type="button" class="btn-despill-trigger" id="despillPopoverBtn">
-                  <span class="despill-trigger-left">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m2 22 1-1h3l9-9"></path>
-                      <path d="M3 21v-3l9-9"></path>
-                      <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
-                    </svg>
-                    <span>边缘杂色净化（吸管去杂色）</span>
+              <!-- 左侧常驻内联：吸管去杂边 -->
+              <div class="inline-despill-box" id="inlineDespillBox">
+                <div class="inline-despill-head">
+                  <span class="inline-despill-title-wrap">
+                    <span>吸管去杂边</span>
+                    <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
+                    <span class="inline-despill-hex" id="despillColorLabel">未取色</span>
                   </span>
-                  <span class="despill-status-pill" id="despillActiveBadge"><span class="despill-dot"></span>已启用</span>
+                  <span class="inline-despill-actions">
+                    <button type="button" class="btn-eyedropper-inline" id="eyedropperPickBtn">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m2 22 1-1h3l9-9"></path>
+                        <path d="M3 21v-3l9-9"></path>
+                        <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
+                      </svg>
+                      <span>吸取边缘色</span>
+                    </button>
+                    <button type="button" class="btn-reset-sm" id="despillDefaultBtn">重置</button>
+                  </span>
+                </div>
+                <div class="slider-row" style="margin-bottom:0;">
+                  <div class="slider-head"><span>边缘范围</span><span id="edgeRadiusLabel">4 px</span></div>
+                  <input type="range" class="range-input" id="edgeRadiusRange" min="1" max="12" step="1" value="4" />
+                </div>
+                <div class="slider-row" style="margin-bottom:0;">
+                  <div class="slider-head"><span>净化强度</span><span id="despillLabel">65%</span></div>
+                  <input type="range" class="range-input" id="despillRange" min="0" max="100" step="1" value="65" />
+                </div>
+              </div>
+
+              <!-- 紧凑入口按钮：人像投影设置（弹出非遮挡式悬浮窗） -->
+              <div class="shadow-trigger-row">
+                <button type="button" class="btn-shadow-trigger" id="shadowPopoverBtn">
+                  <span class="shadow-trigger-left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="9" r="4"></circle>
+                      <path d="M5 20a6 6 0 0 1 12 0"></path>
+                      <path d="M16 14a5 5 0 0 1 4 5" opacity="0.5"></path>
+                    </svg>
+                    <span>人像投影设置</span>
+                  </span>
+                  <span class="shadow-status-text" id="shadowStatusText">已关闭</span>
                 </button>
               </div>
             </div>
@@ -615,49 +763,56 @@
             </div>
           </div>
 
-          <!-- 独立悬浮小窗 2：边缘杂色净化（仅保留吸管取色模式，非遮挡式） -->
-          <div class="floating-popover" id="despillPopover" role="dialog" aria-label="边缘杂色净化精修">
+          <!-- 独立悬浮小窗 2：PS 风格人像投影设置（非遮挡式，绝不挡住右侧预览） -->
+          <div class="floating-popover" id="shadowPopover" role="dialog" aria-label="人像投影设置">
             <div class="pop-head">
-              <span class="pop-title">边缘杂色净化（肤色与主体保护）</span>
-              <button type="button" class="pop-close" id="closeDespillPopBtn" aria-label="关闭">&times;</button>
+              <span class="pop-title">人像投影设置</span>
+              <button type="button" class="pop-close" id="closeShadowPopBtn" aria-label="关闭">&times;</button>
             </div>
 
-            <button type="button" class="btn-eyedropper-pick" id="eyedropperPickBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m2 22 1-1h3l9-9"></path>
-                <path d="M3 21v-3l9-9"></path>
-                <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"></path>
-              </svg>
-              <span>吸取边缘残留色</span>
-            </button>
+            <div class="shadow-orig-note" id="shadowOriginalNotice">当前为原图背景，切换纯色或透明背景后投影生效</div>
 
-            <div class="eyedropper-sample-bar is-visible" id="eyedropperSampleBar">
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <span class="swatch" id="despillSwatch" style="background:transparent;"></span>
-                <span id="despillColorLabel">点击上方按钮，在右侧画布边缘吸取杂色</span>
-              </span>
+            <div class="shadow-switch-row">
+              <span>启用人像投影</span>
+              <label class="em-switch">
+                <input type="checkbox" id="shadowEnabledToggle" />
+                <span class="em-switch-track"></span>
+              </label>
             </div>
 
             <div class="slider-row" style="margin-bottom:0;">
-              <div class="slider-head"><span>边缘作用范围</span><span id="edgeRadiusLabel">4 px</span></div>
-              <input type="range" class="range-input" id="edgeRadiusRange" min="1" max="12" step="1" value="4" />
+              <div class="slider-head"><span>投影角度</span><span id="shadowAngleLabel">45°</span></div>
+              <div class="shadow-angle-row">
+                <div class="angle-dial" aria-hidden="true"><span class="angle-needle" id="shadowAngleNeedle" style="transform:translate(0,-50%) rotate(45deg);"></span></div>
+                <input type="range" class="range-input" id="shadowAngleRange" min="-180" max="180" step="1" value="45" />
+              </div>
             </div>
 
             <div class="slider-row" style="margin-bottom:0;">
-              <div class="slider-head"><span>净化强度</span><span id="despillLabel">65%</span></div>
-              <input type="range" class="range-input" id="despillRange" min="0" max="100" step="1" value="65" />
+              <div class="slider-head"><span>投影距离</span><span id="shadowDistanceLabel">8 px</span></div>
+              <input type="range" class="range-input" id="shadowDistanceRange" min="0" max="30" step="1" value="8" />
+            </div>
+
+            <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-head"><span>羽化程度</span><span id="shadowBlurLabel">14 px</span></div>
+              <input type="range" class="range-input" id="shadowBlurRange" min="0" max="40" step="1" value="14" />
+            </div>
+
+            <div class="slider-row" style="margin-bottom:0;">
+              <div class="slider-head"><span>不透明度</span><span id="shadowOpacityLabel">35%</span></div>
+              <input type="range" class="range-input" id="shadowOpacityRange" min="0" max="100" step="1" value="35" />
             </div>
 
             <div class="pop-foot">
-              <button type="button" class="btn-pop-ghost" id="despillDefaultBtn">恢复默认</button>
-              <button type="button" class="btn-pop-done" id="despillDoneBtn">完成关闭</button>
+              <button type="button" class="btn-pop-ghost" id="shadowDefaultBtn">恢复默认</button>
+              <button type="button" class="btn-pop-done" id="shadowDoneBtn">完成关闭</button>
             </div>
           </div>
         </section>
 
         <!-- 右侧：固定舞台预览 + 导出区 -->
         <aside class="preview-card" aria-label="证件照实时裁剪预览与导出">
-          <div>
+          <div class="preview-main-wrap">
             <div class="preview-top-bar">
               <span class="preview-hint" id="specBadge">295 × 413 px</span>
               <div class="stage-tools">
@@ -771,6 +926,13 @@
         despillStrength: 65,
         despillColor: null,
         eyedropperActive: false,
+        shadow: {
+          enabled: false,
+          angle: 45,
+          distance: 8,
+          blur: 14,
+          opacity: 35
+        },
         rawImg: null,
         rawCanvas: null,
         rawPixels: null,
@@ -821,10 +983,6 @@
       const hueRange = document.getElementById("hueRange");
       const hexInput = document.getElementById("hexInput");
 
-      const despillPopoverBtn = document.getElementById("despillPopoverBtn");
-      const despillActiveBadge = document.getElementById("despillActiveBadge");
-      const despillPopover = document.getElementById("despillPopover");
-      const closeDespillPopBtn = document.getElementById("closeDespillPopBtn");
       const eyedropperPickBtn = document.getElementById("eyedropperPickBtn");
       const eyedropperLoupe = document.getElementById("eyedropperLoupe");
       const despillSwatch = document.getElementById("despillSwatch");
@@ -834,7 +992,23 @@
       const despillRange = document.getElementById("despillRange");
       const despillLabel = document.getElementById("despillLabel");
       const despillDefaultBtn = document.getElementById("despillDefaultBtn");
-      const despillDoneBtn = document.getElementById("despillDoneBtn");
+      const shadowPopoverBtn = document.getElementById("shadowPopoverBtn");
+      const shadowStatusText = document.getElementById("shadowStatusText");
+      const shadowPopover = document.getElementById("shadowPopover");
+      const closeShadowPopBtn = document.getElementById("closeShadowPopBtn");
+      const shadowOriginalNotice = document.getElementById("shadowOriginalNotice");
+      const shadowEnabledToggle = document.getElementById("shadowEnabledToggle");
+      const shadowAngleNeedle = document.getElementById("shadowAngleNeedle");
+      const shadowAngleRange = document.getElementById("shadowAngleRange");
+      const shadowAngleLabel = document.getElementById("shadowAngleLabel");
+      const shadowDistanceRange = document.getElementById("shadowDistanceRange");
+      const shadowDistanceLabel = document.getElementById("shadowDistanceLabel");
+      const shadowBlurRange = document.getElementById("shadowBlurRange");
+      const shadowBlurLabel = document.getElementById("shadowBlurLabel");
+      const shadowOpacityRange = document.getElementById("shadowOpacityRange");
+      const shadowOpacityLabel = document.getElementById("shadowOpacityLabel");
+      const shadowDefaultBtn = document.getElementById("shadowDefaultBtn");
+      const shadowDoneBtn = document.getElementById("shadowDoneBtn");
       const jpgFormatLabel = document.getElementById("jpgFormatLabel");
       const fmtJpgRadio = document.getElementById("fmtJpgRadio");
       const fmtPngRadio = document.getElementById("fmtPngRadio");
@@ -973,20 +1147,17 @@
       closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
       drawSvPalette();
 
-      // 边缘杂色净化悬浮窗控制（仅保留吸管吸取杂色）
-      function updateDespillBadge() {
-        const active = state.despillStrength > 0 && Boolean(state.despillColor);
-        despillActiveBadge.classList.toggle("is-on", active);
-      }
-
+      // 常驻吸管去杂边与人像投影悬浮窗控制
       function setEyedropperActive(on) {
         state.eyedropperActive = on;
         previewStage.classList.toggle("is-eyedropper", on);
         eyedropperPickBtn.classList.toggle("is-active", on);
         if (on) {
-          despillColorLabel.textContent = "请在右侧画布边缘点击吸取残留杂色";
-        } else if (!state.despillColor) {
-          despillColorLabel.textContent = "点击上方按钮，在右侧画布边缘吸取杂色";
+          despillColorLabel.textContent = "请点右侧边缘";
+        } else if (state.despillColor) {
+          despillColorLabel.textContent = rgbToHex(state.despillColor[0], state.despillColor[1], state.despillColor[2]);
+        } else {
+          despillColorLabel.textContent = "未取色";
         }
         if (!on) eyedropperLoupe.classList.remove("is-visible");
       }
@@ -1005,21 +1176,27 @@
         }
       }
 
-      despillPopoverBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        customColorPopover.classList.remove("is-open");
-        despillPopover.classList.toggle("is-open");
-      });
-
-      closeDespillPopBtn.addEventListener("click", () => {
-        setEyedropperActive(false);
-        despillPopover.classList.remove("is-open");
-      });
-
-      despillDoneBtn.addEventListener("click", () => {
-        setEyedropperActive(false);
-        despillPopover.classList.remove("is-open");
-      });
+      function updateShadowUI() {
+        const s = state.shadow;
+        shadowEnabledToggle.checked = s.enabled;
+        shadowAngleRange.value = String(s.angle);
+        shadowAngleLabel.textContent = `${s.angle}°`;
+        shadowAngleNeedle.style.transform = `translate(0, -50%) rotate(${s.angle}deg)`;
+        shadowDistanceRange.value = String(s.distance);
+        shadowDistanceLabel.textContent = `${s.distance} px`;
+        shadowBlurRange.value = String(s.blur);
+        shadowBlurLabel.textContent = `${s.blur} px`;
+        shadowOpacityRange.value = String(s.opacity);
+        shadowOpacityLabel.textContent = `${s.opacity}%`;
+        shadowOriginalNotice.classList.toggle("is-visible", state.bg === "original");
+        if (s.enabled && s.opacity > 0) {
+          shadowStatusText.textContent = `距离 ${s.distance}px · ${s.angle}°`;
+          shadowStatusText.classList.add("is-on");
+        } else {
+          shadowStatusText.textContent = "已关闭";
+          shadowStatusText.classList.remove("is-on");
+        }
+      }
 
       eyedropperPickBtn.addEventListener("click", () => {
         setEyedropperActive(!state.eyedropperActive);
@@ -1035,7 +1212,6 @@
       despillRange.addEventListener("input", () => {
         state.despillStrength = Number(despillRange.value);
         despillLabel.textContent = `${state.despillStrength}%`;
-        updateDespillBadge();
         buildProcessedImage();
         renderCanvas();
       });
@@ -1050,17 +1226,57 @@
         despillLabel.textContent = "65%";
         despillSwatch.style.background = "transparent";
         setEyedropperActive(false);
-        updateDespillBadge();
         buildProcessedImage();
         renderCanvas();
       });
 
-      // 点击外部自动关闭悬浮窗（使用吸管时不关闭）
+      shadowPopoverBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        customColorPopover.classList.remove("is-open");
+        updateShadowUI();
+        shadowPopover.classList.toggle("is-open");
+      });
+
+      closeShadowPopBtn.addEventListener("click", () => shadowPopover.classList.remove("is-open"));
+      shadowDoneBtn.addEventListener("click", () => shadowPopover.classList.remove("is-open"));
+
+      shadowEnabledToggle.addEventListener("change", () => {
+        state.shadow.enabled = shadowEnabledToggle.checked;
+        updateShadowUI();
+        renderCanvas();
+      });
+
+      [
+        [shadowAngleRange, "angle"],
+        [shadowDistanceRange, "distance"],
+        [shadowBlurRange, "blur"],
+        [shadowOpacityRange, "opacity"]
+      ].forEach(([el, key]) => {
+        el.addEventListener("input", () => {
+          state.shadow[key] = Number(el.value);
+          if (!state.shadow.enabled) state.shadow.enabled = true;
+          updateShadowUI();
+          renderCanvas();
+        });
+      });
+
+      shadowDefaultBtn.addEventListener("click", () => {
+        state.shadow = { enabled: false, angle: 45, distance: 8, blur: 14, opacity: 35 };
+        updateShadowUI();
+        renderCanvas();
+      });
+
+      // 点击外部自动关闭悬浮窗
       document.addEventListener("click", (e) => {
         if (customColorPopover.classList.contains("is-open") &&
             !customColorPopover.contains(e.target) &&
             !customColorToggleBtn.contains(e.target)) {
           customColorPopover.classList.remove("is-open");
+        }
+        if (shadowPopover.classList.contains("is-open") &&
+            !shadowPopover.contains(e.target) &&
+            !shadowPopoverBtn.contains(e.target)) {
+          shadowPopover.classList.remove("is-open");
         }
       });
 
@@ -1316,21 +1532,16 @@
           edgeEroded = morphAlpha(alpha, sw, sh, -state.despillEdgePx);
         }
 
-        const isTransparent = state.bg === "transparent";
-        const [tr, tg, tb] = isTransparent ? [0, 0, 0] : hexToRgb(state.bg);
         const despillStr = state.despillStrength / 100;
         const [er, eg, eb] = state.despillColor || [0, 0, 0];
 
+        // 统一输出带直通 Alpha 的纯净人像前景层，由 renderCanvas 叠加底色与人像投影
         for (let i = 0; i < alpha.length; i++) {
           const i4 = i * 4;
           const a = alpha[i];
 
           if (a <= 0.01) {
-            if (isTransparent) {
-              out[i4] = 0; out[i4 + 1] = 0; out[i4 + 2] = 0; out[i4 + 3] = 0;
-            } else {
-              out[i4] = tr; out[i4 + 1] = tg; out[i4 + 2] = tb; out[i4 + 3] = 255;
-            }
+            out[i4] = 0; out[i4 + 1] = 0; out[i4 + 2] = 0; out[i4 + 3] = 0;
             continue;
           }
 
@@ -1360,17 +1571,10 @@
             }
           }
 
-          if (isTransparent) {
-            out[i4] = Math.round(r);
-            out[i4 + 1] = Math.round(g);
-            out[i4 + 2] = Math.round(b);
-            out[i4 + 3] = Math.round(a * 255);
-          } else {
-            out[i4] = Math.round(r * a + tr * (1 - a));
-            out[i4 + 1] = Math.round(g * a + tg * (1 - a));
-            out[i4 + 2] = Math.round(b * a + tb * (1 - a));
-            out[i4 + 3] = 255;
-          }
+          out[i4] = Math.round(r);
+          out[i4 + 1] = Math.round(g);
+          out[i4 + 2] = Math.round(b);
+          out[i4 + 3] = Math.round(a * 255);
         }
 
         octx.putImageData(outImg, 0, 0);
@@ -1407,7 +1611,17 @@
         const dh = src.height * baseScale * state.zoom;
         const dx = (state.w - dw) / 2 + state.offsetX;
         const dy = (state.h - dh) / 2 + state.offsetY;
+
+        ctx.save();
+        if (state.bg !== "original" && state.rawAlpha && state.shadow.enabled && state.shadow.opacity > 0) {
+          const rad = (state.shadow.angle * Math.PI) / 180;
+          ctx.shadowColor = `rgba(15, 23, 42, ${(state.shadow.opacity / 100).toFixed(3)})`;
+          ctx.shadowBlur = state.shadow.blur;
+          ctx.shadowOffsetX = Math.cos(rad) * state.shadow.distance;
+          ctx.shadowOffsetY = Math.sin(rad) * state.shadow.distance;
+        }
         ctx.drawImage(src, dx, dy, dw, dh);
+        ctx.restore();
       }
 
       document.getElementById("specGroup").addEventListener("click", (e) => {
@@ -1438,7 +1652,7 @@
         if (!btn) return;
         document.querySelectorAll("#bgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         if (btn.dataset.bg === "custom") {
-          despillPopover.classList.remove("is-open");
+          shadowPopover.classList.remove("is-open");
           customColorPopover.classList.add("is-open");
           state.bg = state.customHex;
         } else {
@@ -1446,6 +1660,7 @@
           state.bg = btn.dataset.bg;
         }
         syncFormatWithBackground();
+        updateShadowUI();
         await prepareSegmentationIfNeeded();
         buildProcessedImage();
         renderCanvas();
@@ -1585,9 +1800,8 @@
             state.despillColor = rgb;
             const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
             despillSwatch.style.background = hex;
-            despillColorLabel.textContent = `已吸取 ${hex}`;
+            despillColorLabel.textContent = hex;
             setEyedropperActive(false);
-            updateDespillBadge();
             buildProcessedImage();
             renderCanvas();
           }
@@ -1692,7 +1906,7 @@
 
       window.addEventListener("resize", updateCropBoxAspect);
       syncFormatWithBackground();
-      updateDespillBadge();
+      updateShadowUI();
       renderCanvas();
       updateViewTransform();
     })();

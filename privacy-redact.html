@@ -6,6 +6,7 @@
   <title>图片打码 &amp; 照片定位抹除 — 纯本地安全脱敏工具</title>
   <meta name="description" content="纯本地图片打码与照片定位抹除工具，支持自由画笔涂抹、矩形框选马赛克/高斯模糊/纯色遮挡与实时样式切换，自动解析并剥离照片 GPS 经纬度与 EXIF 元数据。" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script src="./assets/piexif.min.js"></script>
   <style>
     :root {
       --bg-page: #FFFFFF;
@@ -867,6 +868,195 @@
       transform: translateX(16px);
     }
 
+    /* EXIF 抹除/编辑分段胶囊与紧凑编辑表单 */
+    .sub-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      flex-shrink: 0;
+    }
+
+    .sub-seg-btn {
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .sub-seg-btn.is-active {
+      background-color: #10B981;
+      color: #FFFFFF;
+    }
+
+    .exif-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .exif-edit-card {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .exif-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exif-edit-inputs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .exif-input {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .exif-input:focus {
+      border-color: #10B981;
+      background-color: #FFFFFF;
+    }
+
+    .exif-input.is-coord {
+      width: 96px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exif-input.is-full {
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .exif-input.is-time {
+      width: 152px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exif-mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .exif-mini-btn:hover {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #ECFDF5;
+    }
+
+    .city-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .city-pill {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .city-pill:hover {
+      border-color: #10B981;
+      color: #059669;
+      background-color: #ECFDF5;
+    }
+
+    .lens-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .lens-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .lens-cell label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    .lens-cell .exif-input {
+      width: 100%;
+      height: 26px;
+      padding: 0 6px;
+      font-size: 11.5px;
+    }
+
+    .stage-meta-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      max-width: calc(100% - 20px);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.94);
+      border: 1px solid #10B981;
+      color: #047857;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.18);
+      z-index: 8;
+      pointer-events: none;
+    }
+
     /* 第 3 步：隐私安全状态与导出规格 */
     .status-box {
       margin-top: auto;
@@ -1540,7 +1730,7 @@
               </div>
             </div>
 
-            <!-- 第 2 步：模式 B（照片定位 / EXIF 抹除） -->
+            <!-- 第 2 步：模式 B（照片定位 / EXIF 抹除与编辑） -->
             <div class="ctrl-box is-hidden" id="exifPanel">
               <div class="ctrl-head">
                 <span class="ctrl-title">
@@ -1550,72 +1740,139 @@
                   </svg>
                   <span>2. 本地二进制 EXIF / GPS 元数据检测</span>
                 </span>
+                <div class="sub-seg" id="exifSubModeGroup" role="tablist" aria-label="EXIF 处理方式">
+                  <button type="button" class="sub-seg-btn is-active" data-exif-sub="strip" role="tab" aria-selected="true">彻底抹除隐私</button>
+                  <button type="button" class="sub-seg-btn" data-exif-sub="edit" role="tab" aria-selected="false">编辑修改 EXIF</button>
+                </div>
               </div>
 
-              <div class="exif-list">
-                <div class="exif-item">
-                  <span class="exif-key">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="2" y1="12" x2="22" y2="12"></line>
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    <span>GPS 拍摄经纬度</span>
-                  </span>
-                  <div class="exif-val-wrap">
-                    <span class="risk-badge is-danger" id="gpsStatusBadge">已检测到位置坐标 · 存在泄露风险</span>
-                    <span class="exif-val" id="gpsCoordText">31.2304° N, 121.4737° E</span>
+              <!-- 子模式 A：彻底抹除隐私 -->
+              <div id="exifStripView">
+                <div class="exif-list">
+                  <div class="exif-item">
+                    <span class="exif-key">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                      </svg>
+                      <span>GPS 拍摄经纬度</span>
+                    </span>
+                    <div class="exif-val-wrap">
+                      <span class="risk-badge is-danger" id="gpsStatusBadge">已检测到位置坐标 · 存在泄露风险</span>
+                      <span class="exif-val" id="gpsCoordText">31.2304° N, 121.4737° E</span>
+                    </div>
+                  </div>
+
+                  <div class="exif-item">
+                    <span class="exif-key">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                      </svg>
+                      <span>拍摄设备型号</span>
+                    </span>
+                    <span class="exif-val" id="exifDeviceText">Phone 15 Pro（示例元数据）</span>
+                  </div>
+
+                  <div class="exif-item">
+                    <span class="exif-key">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      <span>拍摄原始时间</span>
+                    </span>
+                    <span class="exif-val" id="exifTimeText">2026:12:08 18:42:15</span>
+                  </div>
+
+                  <div class="exif-item">
+                    <span class="exif-key">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                      <span>相机镜头参数</span>
+                    </span>
+                    <span class="exif-val" id="exifLensText">24mm · f/1.8 · 1/120s · ISO 100</span>
                   </div>
                 </div>
 
-                <div class="exif-item">
-                  <span class="exif-key">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="5" y="2" width="14" height="20" rx="2"></rect>
-                      <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                    </svg>
-                    <span>拍摄设备型号</span>
-                  </span>
-                  <span class="exif-val" id="exifDeviceText">Phone 15 Pro（示例元数据）</span>
+                <div class="toggle-row" style="margin-top:8px;">
+                  <span class="toggle-label">同时清除全部 EXIF 拍摄参数</span>
+                  <label class="switch-wrap" aria-label="同时清除全部 EXIF 拍摄参数">
+                    <input type="checkbox" id="stripAllExifToggle" checked />
+                    <span class="switch-slider"></span>
+                  </label>
                 </div>
 
-                <div class="exif-item">
-                  <span class="exif-key">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    <span>拍摄原始时间</span>
-                  </span>
-                  <span class="exif-val" id="exifTimeText">2026:12:08 18:42:15</span>
-                </div>
-
-                <div class="exif-item">
-                  <span class="exif-key">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="3"></circle>
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span>相机镜头参数</span>
-                  </span>
-                  <span class="exif-val" id="exifLensText">24mm · f/1.8 · 1/120s · ISO 100</span>
+                <div class="param-row" style="margin-top:8px;">
+                  <span class="param-label">输出格式</span>
+                  <div class="pill-group" id="exportFormatGroup">
+                    <button type="button" class="opt-pill is-active" data-format="original">原格式输出</button>
+                    <button type="button" class="opt-pill" data-format="jpeg">JPG</button>
+                    <button type="button" class="opt-pill" data-format="png">PNG</button>
+                  </div>
                 </div>
               </div>
 
-              <div class="toggle-row">
-                <span class="toggle-label">同时清除全部 EXIF 拍摄参数</span>
-                <label class="switch-wrap" aria-label="同时清除全部 EXIF 拍摄参数">
-                  <input type="checkbox" id="stripAllExifToggle" checked />
-                  <span class="switch-slider"></span>
-                </label>
-              </div>
+              <!-- 子模式 B：编辑修改 EXIF -->
+              <div class="exif-edit-list is-hidden" id="exifEditView">
+                <div class="exif-edit-card">
+                  <div class="exif-edit-row">
+                    <span class="exif-key"><span>GPS 拍摄经纬度</span></span>
+                    <div class="exif-edit-inputs">
+                      <input type="number" class="exif-input is-coord" id="editLatInput" min="-90" max="90" step="0.0001" placeholder="纬度 -90~90" aria-label="纬度" />
+                      <input type="number" class="exif-input is-coord" id="editLngInput" min="-180" max="180" step="0.0001" placeholder="经度 -180~180" aria-label="经度" />
+                    </div>
+                  </div>
+                  <div class="city-pills" id="cityPresets">
+                    <button type="button" class="city-pill" data-lat="39.9042" data-lng="116.4074">北京</button>
+                    <button type="button" class="city-pill" data-lat="31.2304" data-lng="121.4737">上海</button>
+                    <button type="button" class="city-pill" data-lat="29.5630" data-lng="106.5516">重庆</button>
+                    <button type="button" class="city-pill" data-lat="30.5728" data-lng="104.0668">成都</button>
+                    <button type="button" class="city-pill" data-clear-gps="1">清空定位</button>
+                  </div>
+                </div>
 
-              <div class="param-row">
-                <span class="param-label">输出格式</span>
-                <div class="pill-group" id="exportFormatGroup">
-                  <button type="button" class="opt-pill is-active" data-format="original">原格式输出</button>
-                  <button type="button" class="opt-pill" data-format="jpeg">JPG</button>
-                  <button type="button" class="opt-pill" data-format="png">PNG</button>
+                <div class="exif-edit-card">
+                  <div class="exif-edit-row">
+                    <span class="exif-key"><span>拍摄设备型号</span></span>
+                    <div class="exif-edit-inputs">
+                      <input type="text" class="exif-input is-full" id="editDeviceInput" placeholder="如 Apple iPhone 16 Pro / Sony ILCE-7M4" aria-label="拍摄设备型号" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="exif-edit-card">
+                  <div class="exif-edit-row">
+                    <span class="exif-key"><span>拍摄原始时间</span></span>
+                    <div class="exif-edit-inputs">
+                      <input type="text" class="exif-input is-time" id="editTimeInput" placeholder="YYYY:MM:DD HH:MM:SS" aria-label="拍摄原始时间" />
+                      <button type="button" class="exif-mini-btn" id="setNowTimeBtn">设为当前时间</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="exif-edit-card">
+                  <div class="lens-grid">
+                    <div class="lens-cell">
+                      <label for="editFocalInput">焦距 (mm)</label>
+                      <input type="number" class="exif-input" id="editFocalInput" min="1" max="2000" step="1" placeholder="24" />
+                    </div>
+                    <div class="lens-cell">
+                      <label for="editFnumInput">光圈 (f/)</label>
+                      <input type="number" class="exif-input" id="editFnumInput" min="0.7" max="64" step="0.1" placeholder="1.8" />
+                    </div>
+                    <div class="lens-cell">
+                      <label for="editShutterInput">快门</label>
+                      <input type="text" class="exif-input" id="editShutterInput" placeholder="1/120" />
+                    </div>
+                    <div class="lens-cell">
+                      <label for="editIsoInput">ISO</label>
+                      <input type="number" class="exif-input" id="editIsoInput" min="25" max="102400" step="1" placeholder="100" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1647,6 +1904,7 @@
 
             <div class="preview-stage" id="previewStage">
               <span class="compare-tag" id="compareTag">正在对比原始未打码画面</span>
+              <span class="stage-meta-badge is-hidden" id="stageMetaBadge"></span>
               <div class="canvas-wrap" id="canvasWrap">
                 <canvas id="displayCanvas" width="900" height="1080"></canvas>
                 <div class="brush-cursor" id="brushCursor"></div>
@@ -1661,7 +1919,7 @@
                   <polyline points="7 10 12 15 17 10"></polyline>
                   <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                <span>导出脱敏高清图</span>
+                <span id="exportBtnText">导出脱敏高清图</span>
               </button>
               <button type="button" class="btn-secondary" id="resetImageBtn">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1737,6 +1995,21 @@
       const exifLensText = document.getElementById('exifLensText');
       const stripAllExifToggle = document.getElementById('stripAllExifToggle');
       const exportFormatGroup = document.getElementById('exportFormatGroup');
+      const exifSubModeGroup = document.getElementById('exifSubModeGroup');
+      const exifStripView = document.getElementById('exifStripView');
+      const exifEditView = document.getElementById('exifEditView');
+      const editLatInput = document.getElementById('editLatInput');
+      const editLngInput = document.getElementById('editLngInput');
+      const cityPresets = document.getElementById('cityPresets');
+      const editDeviceInput = document.getElementById('editDeviceInput');
+      const editTimeInput = document.getElementById('editTimeInput');
+      const setNowTimeBtn = document.getElementById('setNowTimeBtn');
+      const editFocalInput = document.getElementById('editFocalInput');
+      const editFnumInput = document.getElementById('editFnumInput');
+      const editShutterInput = document.getElementById('editShutterInput');
+      const editIsoInput = document.getElementById('editIsoInput');
+      const stageMetaBadge = document.getElementById('stageMetaBadge');
+      const exportBtnText = document.getElementById('exportBtnText');
 
       const privacyStatusText = document.getElementById('privacyStatusText');
       const resolutionLabel = document.getElementById('resolutionLabel');
@@ -1764,6 +2037,7 @@
       // 状态管理
       const state = {
         mode: 'redact',          // 'redact' | 'exif'
+        exifSubMode: 'strip',    // 'strip' | 'edit'
         tool: 'brush',           // 'brush' | 'rect'
         style: 'mosaic',         // 'mosaic' | 'blur' | 'solid'
         solidColor: '#0F172A',
@@ -1772,6 +2046,7 @@
         stripAllExif: true,
         sourceMime: 'image/png',
         sourceFileName: 'privacy-demo.png',
+        originalJpegDataUrl: null,
         isDemo: true,
         width: 900,
         height: 1080,
@@ -1919,14 +2194,21 @@
         state.height = h;
         state.sourceMime = 'image/png';
         state.sourceFileName = 'privacy-demo.png';
+        state.originalJpegDataUrl = null;
         state.isDemo = true;
         state.operations = [];
         state.redoStack = [];
         state.exif = {
           hasGps: true,
+          lat: 31.2304,
+          lng: 121.4737,
           gpsText: '31.2304° N, 121.4737° E',
-          device: 'Phone 15 Pro（示例元数据）',
+          device: 'Phone 15 Pro',
           dateTime: '2026:12:08 18:42:15',
+          focal: '24',
+          fnum: '1.8',
+          shutter: '1/120',
+          iso: '100',
           lens: '24mm · f/1.8 · 1/120s · ISO 100'
         };
 
@@ -1934,6 +2216,8 @@
         fileNameLabel.textContent = '已加载内置隐私示例卡片';
         fileMetaLabel.textContent = '可点击此处替换为本地 JPG / PNG / WebP 图片';
         updateExifUI();
+        populateEditFormFromExif();
+        updateEditStagePreview();
         updateResolutionUI();
         syncActionButtons();
         renderAll();
@@ -2020,9 +2304,15 @@
       function parseTiff(view, tiffStart) {
         const result = {
           hasGps: false,
+          lat: null,
+          lng: null,
           gpsText: '',
           device: '',
           dateTime: '',
+          focal: '',
+          fnum: '',
+          shutter: '',
+          iso: '',
           lens: ''
         };
         if (tiffStart + 8 > view.byteLength) return result;
@@ -2055,18 +2345,24 @@
           }
           const parts = [];
           if (typeof exifIfd[0x920A] === 'number' && exifIfd[0x920A] > 0) {
-            parts.push(`${Math.round(exifIfd[0x920A])}mm`);
+            result.focal = String(Math.round(exifIfd[0x920A]));
+            parts.push(`${result.focal}mm`);
           }
           if (typeof exifIfd[0x829D] === 'number' && exifIfd[0x829D] > 0) {
-            parts.push(`f/${Number(exifIfd[0x829D].toFixed(1))}`);
+            result.fnum = String(Number(exifIfd[0x829D].toFixed(1)));
+            parts.push(`f/${result.fnum}`);
           }
           if (typeof exifIfd[0x829A] === 'number' && exifIfd[0x829A] > 0) {
             const exp = exifIfd[0x829A];
-            parts.push(exp < 1 ? `1/${Math.round(1 / exp)}s` : `${Number(exp.toFixed(1))}s`);
+            result.shutter = exp < 1 ? `1/${Math.round(1 / exp)}` : String(Number(exp.toFixed(1)));
+            parts.push(`${result.shutter}s`);
           }
           if (exifIfd[0x8827]) {
             const iso = Array.isArray(exifIfd[0x8827]) ? exifIfd[0x8827][0] : exifIfd[0x8827];
-            if (iso) parts.push(`ISO ${iso}`);
+            if (iso) {
+              result.iso = String(iso);
+              parts.push(`ISO ${iso}`);
+            }
           }
           if (exifIfd[0xA434]) {
             const lensModel = String(exifIfd[0xA434]).trim();
@@ -2083,11 +2379,13 @@
           const latRef = (gpsIfd[0x0001] || 'N').toString().trim().toUpperCase();
           const lngRef = (gpsIfd[0x0003] || 'E').toString().trim().toUpperCase();
           if (Array.isArray(latArr) && latArr.length >= 3 && Array.isArray(lngArr) && lngArr.length >= 3) {
-            const lat = latArr[0] + latArr[1] / 60 + latArr[2] / 3600;
-            const lng = lngArr[0] + lngArr[1] / 60 + lngArr[2] / 3600;
-            if (isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0)) {
+            const latAbs = latArr[0] + latArr[1] / 60 + latArr[2] / 3600;
+            const lngAbs = lngArr[0] + lngArr[1] / 60 + lngArr[2] / 3600;
+            if (isFinite(latAbs) && isFinite(lngAbs) && (latAbs !== 0 || lngAbs !== 0)) {
               result.hasGps = true;
-              result.gpsText = `${lat.toFixed(4)}° ${latRef || 'N'}, ${lng.toFixed(4)}° ${lngRef || 'E'}`;
+              result.lat = latRef === 'S' ? -latAbs : latAbs;
+              result.lng = lngRef === 'W' ? -lngAbs : lngAbs;
+              result.gpsText = `${latAbs.toFixed(4)}° ${latRef || 'N'}, ${lngAbs.toFixed(4)}° ${lngRef || 'E'}`;
             }
           }
         }
@@ -2577,6 +2875,67 @@
       });
 
       // 模式切换
+      function syncModeAndActionUI() {
+        const isEditExif = state.mode === 'exif' && state.exifSubMode === 'edit';
+        exportBtnText.textContent = isEditExif ? '写入新 EXIF 并导出' : '导出脱敏高清图';
+        stageMetaBadge.classList.toggle('is-hidden', !isEditExif);
+        if (isEditExif) {
+          privacyStatusText.textContent = '写入新 EXIF / GPS 元数据（原 JPG 无打码时无损直写）';
+          previewHint.textContent = '左侧修改坐标与设备信息后，点击下方按钮即可写入导出';
+          updateEditStagePreview();
+        } else if (state.mode === 'exif') {
+          privacyStatusText.textContent = state.stripAllExif
+            ? '导出时自动剥离全部 GPS 定位与 EXIF 元数据'
+            : '导出时自动剥离全部 GPS 拍摄定位坐标';
+          previewHint.textContent = '导出时自动重绘剥离全部 GPS 经纬度与 EXIF 元数据';
+        } else {
+          privacyStatusText.textContent = '导出时自动剥离全部 GPS 定位与 EXIF 元数据';
+          previewHint.textContent = state.tool === 'brush'
+            ? '拖动涂抹需要遮挡的隐私区域'
+            : '按住拖动拉出规整矩形遮挡框';
+        }
+      }
+
+      function populateEditFormFromExif() {
+        const ex = state.exif || {};
+        editLatInput.value = typeof ex.lat === 'number' && isFinite(ex.lat) ? ex.lat.toFixed(4) : '';
+        editLngInput.value = typeof ex.lng === 'number' && isFinite(ex.lng) ? ex.lng.toFixed(4) : '';
+        editDeviceInput.value = ex.device || '';
+        editTimeInput.value = ex.dateTime || '';
+        editFocalInput.value = ex.focal || '';
+        editFnumInput.value = ex.fnum || '';
+        editShutterInput.value = ex.shutter || '';
+        editIsoInput.value = ex.iso || '';
+      }
+
+      function updateEditStagePreview() {
+        const latVal = parseFloat(editLatInput.value);
+        const lngVal = parseFloat(editLngInput.value);
+        const dev = (editDeviceInput.value || '').trim();
+        const parts = [];
+        if (isFinite(latVal) && isFinite(lngVal) && latVal >= -90 && latVal <= 90 && lngVal >= -180 && lngVal <= 180) {
+          const latRef = latVal >= 0 ? 'N' : 'S';
+          const lngRef = lngVal >= 0 ? 'E' : 'W';
+          parts.push(`${Math.abs(latVal).toFixed(4)}° ${latRef}, ${Math.abs(lngVal).toFixed(4)}° ${lngRef}`);
+        } else {
+          parts.push('无 GPS 定位');
+        }
+        if (dev) parts.push(dev);
+        stageMetaBadge.textContent = `将写入：${parts.join(' · ')}`;
+      }
+
+      function setExifSubMode(sub) {
+        state.exifSubMode = sub;
+        exifSubModeGroup.querySelectorAll('.sub-seg-btn').forEach((btn) => {
+          const active = btn.dataset.exifSub === sub;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        exifStripView.classList.toggle('is-hidden', sub !== 'strip');
+        exifEditView.classList.toggle('is-hidden', sub !== 'edit');
+        syncModeAndActionUI();
+      }
+
       function setMode(mode) {
         state.mode = mode;
         modePills.forEach((pill) => {
@@ -2588,10 +2947,37 @@
         exifPanel.classList.toggle('is-hidden', mode !== 'exif');
         brushCursor.style.display = 'none';
         updateCanvasCursorClass();
-        previewHint.textContent = mode === 'redact'
-          ? (state.tool === 'brush' ? '拖动涂抹需要遮挡的隐私区域' : '按住拖动拉出规整矩形遮挡框')
-          : '导出时自动重绘剥离全部 GPS 经纬度与 EXIF 元数据';
+        syncModeAndActionUI();
       }
+
+      exifSubModeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-exif-sub]');
+        if (btn) setExifSubMode(btn.dataset.exifSub);
+      });
+
+      cityPresets.addEventListener('click', (e) => {
+        const btn = e.target.closest('.city-pill');
+        if (!btn) return;
+        if (btn.dataset.clearGps) {
+          editLatInput.value = '';
+          editLngInput.value = '';
+        } else {
+          editLatInput.value = btn.dataset.lat;
+          editLngInput.value = btn.dataset.lng;
+        }
+        updateEditStagePreview();
+      });
+
+      setNowTimeBtn.addEventListener('click', () => {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        editTimeInput.value = `${d.getFullYear()}:${pad(d.getMonth() + 1)}:${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        updateEditStagePreview();
+      });
+
+      [editLatInput, editLngInput, editDeviceInput, editTimeInput, editFocalInput, editFnumInput, editShutterInput, editIsoInput].forEach((el) => {
+        el.addEventListener('input', updateEditStagePreview);
+      });
 
       function updateCanvasCursorClass() {
         displayCanvas.classList.remove('is-rect-mode', 'is-exif-mode');
@@ -2733,6 +3119,15 @@
             state.height = img.naturalHeight;
             state.sourceMime = file.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
             state.sourceFileName = file.name;
+            state.originalJpegDataUrl = null;
+            if (state.sourceMime === 'image/jpeg' || ext === 'jpg' || ext === 'jpeg') {
+              const u8 = new Uint8Array(buffer);
+              const chunks = [];
+              for (let i = 0; i < u8.length; i += 0x8000) {
+                chunks.push(String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)));
+              }
+              state.originalJpegDataUrl = 'data:image/jpeg;base64,' + btoa(chunks.join(''));
+            }
             state.isDemo = false;
             state.operations = [];
             state.redoStack = [];
@@ -2743,6 +3138,8 @@
             fileNameLabel.textContent = file.name;
             fileMetaLabel.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${sizeKb} KB · 纯本地加载`;
             updateExifUI();
+            populateEditFormFromExif();
+            updateEditStagePreview();
             updateResolutionUI();
             syncActionButtons();
             renderAll();
@@ -2800,9 +3197,121 @@
         }
       });
 
-      // 导出脱敏高清图（Canvas 重绘自动剥离全部 GPS / EXIF APP1 字段）
+      // 解析快门字符串（如 "1/120" 或 "0.5"）为 EXIF RATIONAL [num, den]
+      function parseShutterRational(str) {
+        const s = (str || '').trim().replace(/s$/i, '');
+        if (!s) return null;
+        if (s.includes('/')) {
+          const parts = s.split('/').map((x) => parseFloat(x.trim()));
+          if (parts.length === 2 && isFinite(parts[0]) && isFinite(parts[1]) && parts[0] > 0 && parts[1] > 0) {
+            return [Math.round(parts[0]), Math.round(parts[1])];
+          }
+          return null;
+        }
+        const v = parseFloat(s);
+        if (!isFinite(v) || v <= 0) return null;
+        return [Math.round(v * 1000), 1000];
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      // 导出脱敏高清图 / 写入新 EXIF 并导出
       exportBtn.addEventListener('click', () => {
         renderAll();
+        const baseName = state.sourceFileName.replace(/\.[^.]+$/, '') || 'image';
+
+        // 分支 1：编辑修改 EXIF 模式（原 JPG 无打码时无损直写，否则高质量 JPEG 注入）
+        if (state.mode === 'exif' && state.exifSubMode === 'edit') {
+          if (!window.piexif) {
+            showToast('本地 EXIF 写入引擎未就绪，请刷新重试');
+            return;
+          }
+          const exifObj = { '0th': {}, Exif: {}, GPS: {} };
+          const device = (editDeviceInput.value || '').trim();
+          const dateTime = (editTimeInput.value || '').trim();
+          const focal = parseFloat(editFocalInput.value);
+          const fnum = parseFloat(editFnumInput.value);
+          const shutterRat = parseShutterRational(editShutterInput.value);
+          const iso = parseInt(editIsoInput.value, 10);
+          const latRaw = (editLatInput.value || '').trim();
+          const lngRaw = (editLngInput.value || '').trim();
+
+          if (device) exifObj['0th'][window.piexif.ImageIFD.Model] = device;
+          if (dateTime) {
+            exifObj['0th'][window.piexif.ImageIFD.DateTime] = dateTime;
+            exifObj.Exif[window.piexif.ExifIFD.DateTimeOriginal] = dateTime;
+            exifObj.Exif[window.piexif.ExifIFD.DateTimeDigitized] = dateTime;
+          }
+          if (isFinite(focal) && focal > 0) {
+            exifObj.Exif[window.piexif.ExifIFD.FocalLength] = [Math.round(focal * 10), 10];
+          }
+          if (isFinite(fnum) && fnum > 0) {
+            exifObj.Exif[window.piexif.ExifIFD.FNumber] = [Math.round(fnum * 10), 10];
+          }
+          if (shutterRat) {
+            exifObj.Exif[window.piexif.ExifIFD.ExposureTime] = shutterRat;
+          }
+          if (isFinite(iso) && iso > 0) {
+            exifObj.Exif[window.piexif.ExifIFD.ISOSpeedRatings] = iso;
+          }
+
+          if (latRaw !== '' || lngRaw !== '') {
+            const lat = parseFloat(latRaw);
+            const lng = parseFloat(lngRaw);
+            if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+              showToast('请输入有效的经纬度（纬度 -90~90，经度 -180~180）');
+              return;
+            }
+            exifObj.GPS[window.piexif.GPSIFD.GPSVersionID] = [2, 3, 0, 0];
+            exifObj.GPS[window.piexif.GPSIFD.GPSLatitudeRef] = lat >= 0 ? 'N' : 'S';
+            exifObj.GPS[window.piexif.GPSIFD.GPSLatitude] = window.piexif.GPSHelper.degToDmsRational(lat);
+            exifObj.GPS[window.piexif.GPSIFD.GPSLongitudeRef] = lng >= 0 ? 'E' : 'W';
+            exifObj.GPS[window.piexif.GPSIFD.GPSLongitude] = window.piexif.GPSHelper.degToDmsRational(lng);
+          }
+
+          try {
+            const exifBytes = window.piexif.dump(exifObj);
+            const isLossless = Boolean(state.originalJpegDataUrl && state.operations.length === 0 && !state.isDemo);
+            let targetJpegDataUrl = state.originalJpegDataUrl;
+
+            if (!isLossless) {
+              const jpgCanvas = document.createElement('canvas');
+              jpgCanvas.width = state.width;
+              jpgCanvas.height = state.height;
+              const jctx = jpgCanvas.getContext('2d');
+              jctx.fillStyle = '#FFFFFF';
+              jctx.fillRect(0, 0, state.width, state.height);
+              jctx.drawImage(resultCanvas, 0, 0);
+              targetJpegDataUrl = jpgCanvas.toDataURL('image/jpeg', 0.95);
+            }
+
+            const outDataUrl = window.piexif.insert(exifBytes, targetJpegDataUrl);
+            const blob = dataUrlToBlob(outDataUrl);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${baseName}_EXIF已修改.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(isLossless
+              ? '已无损直写新 EXIF/GPS 并导出（像素零重压缩）'
+              : '已编码高质量 JPG 并写入新 EXIF/GPS 元数据');
+          } catch (err) {
+            showToast('EXIF 写入失败，请检查输入格式');
+          }
+          return;
+        }
+
+        // 分支 2：彻底抹除隐私（Canvas 重绘自动剥离全部 GPS / EXIF APP1 字段）
         let outMime = state.sourceMime || 'image/png';
         if (state.exportFormat === 'jpeg') outMime = 'image/jpeg';
         else if (state.exportFormat === 'png') outMime = 'image/png';
@@ -2810,7 +3319,6 @@
 
         const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
         const ext = extMap[outMime] || 'png';
-        const baseName = state.sourceFileName.replace(/\.[^.]+$/, '') || 'image';
         const downloadName = `${baseName}_脱敏.${ext}`;
 
         // 若输出为 JPG，先铺白底避免透明像素变黑
@@ -2849,6 +3357,6 @@
       createDemoImage();
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208r"></script>
+  <script src="./assets/site-search.js?v=20261208s"></script>
 </body>
 </html>

@@ -1201,17 +1201,6 @@
 
   <script>
     (() => {
-        trigger.addEventListener("click", (e) => {
-          e.stopPropagation();
-          setOpen(!dropdown.classList.contains("is-open"));
-        });
-        document.addEventListener("click", (e) => {
-          if (!dropdown.contains(e.target)) setOpen(false);
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") setOpen(false);
-        });
-      }
 
       const messagesEl = document.getElementById("wizardMessages");
       const formEl = document.getElementById("wizardForm");

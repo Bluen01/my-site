@@ -182,17 +182,13 @@
     .custom-count-unit { font-size: 11.5px; font-weight: 600; color: #64748B; }
 
     .custom-time-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-    .textarea-shell {
-      width: 100%; height: 86px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
-      background-color: #F8FAFC; display: flex; flex-direction: column; justify-content: center;
-      cursor: text; overflow-y: auto; transition: border-color 0.16s ease, background-color 0.16s ease;
+    .timer-title-textarea {
+      width: 100%; height: 86px; padding: 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13px; line-height: 20px;
+      color: var(--text-primary); outline: none; resize: none; overflow-y: auto; text-align: center;
+      box-sizing: border-box; transition: border-color 0.16s ease, background-color 0.16s ease;
     }
-    .textarea-shell:focus-within { border-color: var(--emerald); background-color: #FFFFFF; }
-    .textarea-inner {
-      width: 100%; border: none; outline: none; background: transparent; padding: 0; margin: 0;
-      font-family: inherit; font-size: 13px; line-height: 1.45; color: var(--text-primary);
-      resize: none; overflow: hidden; text-align: center;
-    }
+    .timer-title-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
     .align-toolbar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .align-group {
       display: inline-flex; align-items: center; background: #F1F5F9; padding: 2px; border-radius: 8px; border: 1px solid #E2E8F0;
@@ -394,9 +390,16 @@
     }
 
     .btn-fullscreen-corner { position: absolute; top: 14px; right: 14px; z-index: 30; pointer-events: auto; }
-    .stage-card:fullscreen .btn-fullscreen-corner { top: 20px; right: 24px; z-index: 30; pointer-events: auto; }
+    .stage-card:fullscreen .btn-fullscreen-corner {
+      display: inline-flex !important; opacity: 1 !important; visibility: visible !important;
+      position: absolute; top: 20px; right: 24px; z-index: 30; pointer-events: auto;
+    }
+    .stage-card:fullscreen .stage-center {
+      position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; padding: 48px 64px;
+    }
     .timer-stage-title-box {
-      width: 100%; max-width: 480px; min-height: 54px; display: flex; flex-direction: column;
+      width: 100%; max-width: 480px; min-height: 46px; display: flex; flex-direction: column;
       justify-content: center; margin-bottom: 6px; padding: 0 12px;
     }
     .timer-stage-title {
@@ -404,19 +407,23 @@
       white-space: pre-wrap; word-break: break-word; text-align: center;
     }
     .stage-card:fullscreen .timer-stage-title-box:not(.is-fs-center-above) {
-      position: absolute; inset: 0; max-width: none; width: auto; min-height: 0; margin: 0;
-      padding: 48px 64px; pointer-events: none; z-index: 10; display: flex; flex-direction: row;
+      position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; margin: 0;
+      padding: 48px 64px; box-sizing: border-box; pointer-events: none; z-index: 15;
+      display: flex; flex-direction: row;
     }
-    .stage-card:fullscreen .timer-stage-title-box[data-halign="left"]:not(.is-fs-center-above) { justify-content: flex-start; }
-    .stage-card:fullscreen .timer-stage-title-box[data-halign="center"]:not(.is-fs-center-above) { justify-content: center; }
-    .stage-card:fullscreen .timer-stage-title-box[data-halign="right"]:not(.is-fs-center-above) { justify-content: flex-end; }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="left"]:not(.is-fs-center-above) { justify-content: flex-start; text-align: left; }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="center"]:not(.is-fs-center-above) { justify-content: center; text-align: center; }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="right"]:not(.is-fs-center-above) { justify-content: flex-end; text-align: right; }
     .stage-card:fullscreen .timer-stage-title-box[data-valign="top"]:not(.is-fs-center-above) { align-items: flex-start; }
     .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) { align-items: center; }
     .stage-card:fullscreen .timer-stage-title-box[data-valign="bottom"]:not(.is-fs-center-above) { align-items: flex-end; }
     .stage-card:fullscreen .timer-stage-title-box.is-fs-top-right { padding-top: 76px; }
-    .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) .timer-stage-title { max-width: 26vw; }
+    .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) .timer-stage-title {
+      max-width: 24vw; word-break: break-word;
+    }
     .stage-card:fullscreen .timer-stage-title-box.is-fs-center-above {
-      position: static; max-width: 720px; min-height: 0; margin-bottom: 24px; justify-content: center; align-items: center;
+      position: static; max-width: 720px; min-height: 0; margin-bottom: 28px;
+      justify-content: center; align-items: center; z-index: 15;
     }
     .stage-card:fullscreen .timer-stage-title { font-size: 32px; max-width: 720px; }
 
@@ -682,9 +689,7 @@
                   </div>
                 </div>
               </div>
-              <div class="textarea-shell" id="timerTitleShell">
-                <textarea class="textarea-inner" id="timerTitleInput" rows="1" placeholder="输入会议或课堂计时主题（支持 Enter 换行）">小组讨论与发言倒计时</textarea>
-              </div>
+              <textarea class="timer-title-textarea" id="timerTitleInput" placeholder="输入会议或课堂计时主题（支持 Enter 换行）">小组讨论与发言倒计时</textarea>
             </div>
 
             <div class="ctrl-block">
@@ -1098,7 +1103,6 @@
       updatePickerStats();
 
       // 模式二：限时倒计时 + Web Audio API 三音阶提示音
-      const timerTitleShell = document.getElementById("timerTitleShell");
       const timerTitleInput = document.getElementById("timerTitleInput");
       const timerStageTitleBox = document.getElementById("timerStageTitleBox");
       const timerStageTitle = document.getElementById("timerStageTitle");
@@ -1130,20 +1134,29 @@
         timerStageTitle.textContent = val.trim() ? val : "限时倒计时";
         timerTitleInput.style.textAlign = timerState.hAlign;
         timerStageTitle.style.textAlign = timerState.hAlign;
-        const jc = timerState.vAlign === "top" ? "flex-start" : (timerState.vAlign === "bottom" ? "flex-end" : "center");
-        timerTitleShell.style.justifyContent = jc;
-        timerStageTitleBox.style.justifyContent = jc;
+
+        // 精准计算原生 <textarea> 内容高度并设置 padding-top / padding-bottom
+        const boxH = timerTitleInput.clientHeight || 86;
+        timerTitleInput.style.paddingTop = "0px";
+        timerTitleInput.style.paddingBottom = "0px";
+        timerTitleInput.style.height = "1px";
+        const textH = timerTitleInput.scrollHeight;
+        timerTitleInput.style.height = "86px";
+
+        let padTop = 12;
+        if (timerState.vAlign === "middle") {
+          padTop = Math.max(12, Math.floor((boxH - textH) / 2));
+        } else if (timerState.vAlign === "bottom") {
+          padTop = Math.max(12, boxH - textH - 12);
+        }
+        timerTitleInput.style.paddingTop = `${padTop}px`;
+        timerTitleInput.style.paddingBottom = "12px";
+
         timerStageTitleBox.dataset.halign = timerState.hAlign;
         timerStageTitleBox.dataset.valign = timerState.vAlign;
         timerStageTitleBox.classList.toggle("is-fs-center-above", timerState.hAlign === "center" && timerState.vAlign === "middle");
         timerStageTitleBox.classList.toggle("is-fs-top-right", timerState.hAlign === "right" && timerState.vAlign === "top");
-        timerTitleInput.style.height = "auto";
-        timerTitleInput.style.height = `${Math.min(68, Math.max(20, timerTitleInput.scrollHeight))}px`;
       }
-
-      timerTitleShell.addEventListener("click", (e) => {
-        if (e.target !== timerTitleInput) timerTitleInput.focus();
-      });
 
       document.getElementById("timerHAlignGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");

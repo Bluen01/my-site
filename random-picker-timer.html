@@ -402,8 +402,19 @@
       font-size: 19px; font-weight: 700; color: var(--text-secondary); line-height: 1.35;
       white-space: pre-wrap; word-break: break-word; text-align: center;
     }
-    .stage-card:fullscreen .timer-stage-title-box { max-width: 720px; min-height: 82px; margin-bottom: 14px; }
-    .stage-card:fullscreen .timer-stage-title { font-size: 32px; }
+    .stage-card:fullscreen .timer-stage-title-box:not(.is-fs-center-above) {
+      position: absolute; inset: 0; max-width: none; width: auto; min-height: 0; margin: 0;
+      padding: 48px 64px; pointer-events: none; display: flex; flex-direction: row;
+    }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="left"]:not(.is-fs-center-above) { justify-content: flex-start; }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="center"]:not(.is-fs-center-above) { justify-content: center; }
+    .stage-card:fullscreen .timer-stage-title-box[data-halign="right"]:not(.is-fs-center-above) { justify-content: flex-end; }
+    .stage-card:fullscreen .timer-stage-title-box[data-valign="top"]:not(.is-fs-center-above) { align-items: flex-start; }
+    .stage-card:fullscreen .timer-stage-title-box[data-valign="middle"]:not(.is-fs-center-above) { align-items: center; }
+    .stage-card:fullscreen .timer-stage-title-box[data-valign="bottom"]:not(.is-fs-center-above) { align-items: flex-end; }
+    .stage-card:fullscreen .timer-stage-title-box.is-fs-top-right { padding-top: 72px; }
+    .stage-card:fullscreen .timer-stage-title-box.is-fs-center-above { max-width: 720px; min-height: 0; margin-bottom: 18px; }
+    .stage-card:fullscreen .timer-stage-title { font-size: 32px; max-width: 720px; }
 
     /* 倒计时大屏展示 */
     .timer-digits {
@@ -1114,6 +1125,10 @@
         const jc = timerState.vAlign === "top" ? "flex-start" : (timerState.vAlign === "bottom" ? "flex-end" : "center");
         timerTitleShell.style.justifyContent = jc;
         timerStageTitleBox.style.justifyContent = jc;
+        timerStageTitleBox.dataset.halign = timerState.hAlign;
+        timerStageTitleBox.dataset.valign = timerState.vAlign;
+        timerStageTitleBox.classList.toggle("is-fs-center-above", timerState.hAlign === "center" && timerState.vAlign === "middle");
+        timerStageTitleBox.classList.toggle("is-fs-top-right", timerState.hAlign === "right" && timerState.vAlign === "top");
         timerTitleInput.style.height = "auto";
         timerTitleInput.style.height = `${Math.min(68, Math.max(20, timerTitleInput.scrollHeight))}px`;
       }

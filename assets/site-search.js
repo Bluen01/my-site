@@ -299,6 +299,15 @@
       font-size: 12.5px;
       color: #64748B;
     }
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .nav-dropdown.is-open .nav-dropdown-trigger svg {
+      transform: rotate(180deg);
+    }
     @media (max-width: 767px) {
       .nav-search-wrap.is-open .nav-search-pill {
         width: min(210px, calc(100vw - 140px));
@@ -445,6 +454,23 @@
         closeSearch();
       }
     });
+
+    // 支持 ▾ 导航点击逻辑：桌面端仅切换展开/收起下拉菜单，手机端直接跳转帮助中心 help.html
+    const supDrop = document.getElementById("supportDropdown");
+    const supTrigger = supDrop && supDrop.querySelector(".nav-dropdown-trigger");
+    if (supDrop && supTrigger) {
+      supTrigger.addEventListener("click", (e) => {
+        if (window.innerWidth > 768) {
+          e.preventDefault();
+          supDrop.classList.toggle("is-open");
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (supDrop.classList.contains("is-open") && !supDrop.contains(e.target)) {
+          supDrop.classList.remove("is-open");
+        }
+      });
+    }
   }
 
   if (document.readyState === "loading") {

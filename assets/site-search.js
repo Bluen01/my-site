@@ -1,6 +1,13 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "微信名单清洗转表格 & 公示海报",
+      category: "网页端",
+      desc: "微信群接龙去重分列导出 Excel/CSV 表格，一键生成高清公示海报",
+      url: "./list-poster-tool.html",
+      keywords: "接龙 微信接龙 名单整理 名单清洗 导出Excel Excel CSV 公示海报 去重 分列"
+    },
+    {
       name: "证件照抠图/换背景",
       category: "网页端",
       desc: "纯本地 AI 抠图换底色、一寸二寸裁剪、透明 PNG 与 6 寸相纸排版",

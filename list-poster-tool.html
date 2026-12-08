@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信名单清洗转表格 &amp; 公示海报 - 纯本地免费在线工具</title>
+  <meta name="description" content="纯浏览器本地运行的微信群接龙名单清洗工具，自动去序号、分列提取姓名与备注、去重并导出 Excel/CSV 表格，一键生成高清极简公示海报。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 20px 0 32px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 16px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    .workbench {
+      padding: 20px 24px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .controls-col, .preview-col {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+
+    .ctrl-block { padding-bottom: 14px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    .raw-textarea {
+      width: 100%; height: 150px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background-color: #F8FAFC;
+      font-family: inherit; font-size: 13px; line-height: 1.55; color: var(--text-primary);
+      outline: none; resize: none;
+    }
+    .raw-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .rule-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .rule-pill {
+      appearance: none; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .rule-pill.is-active {
+      border-color: #10B981; background-color: rgba(16, 185, 129, 0.08); color: #065F46; font-weight: 600;
+    }
+    .rule-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: #CBD5E1; }
+    .rule-pill.is-active .rule-dot { background-color: #10B981; }
+
+    .mode-params { display: none; flex-direction: column; gap: 10px; }
+    .mode-params.is-active { display: flex; }
+
+    .field-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+    .input-text {
+      width: 100%; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13px; color: var(--text-primary); outline: none;
+    }
+    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .stats-badge {
+      font-size: 12px; font-weight: 600; color: #059669;
+      background-color: rgba(16, 185, 129, 0.10); padding: 6px 12px; border-radius: 9999px; white-space: nowrap;
+    }
+    .dup-note { font-size: 12px; color: #059669; font-weight: 500; }
+
+    .poster-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    /* 右侧表格视图 */
+    .table-box {
+      height: 390px;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      overflow-y: auto;
+    }
+    .clean-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .clean-table th {
+      position: sticky; top: 0; z-index: 2;
+      background-color: #F8FAFC; color: #475569; font-size: 12px; font-weight: 700;
+      text-align: left; padding: 9px 10px; border-bottom: 1px solid #E2E8F0;
+    }
+    .clean-table td {
+      padding: 6px 10px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; color: var(--text-primary);
+    }
+    .clean-table tr:hover td { background-color: #F8FAFC; }
+    .cell-idx { width: 48px; color: #64748B; font-weight: 600; font-size: 12px; }
+    .cell-input {
+      width: 100%; border: 1px solid transparent; background: transparent; border-radius: 6px;
+      padding: 4px 6px; font-family: inherit; font-size: 13px; color: var(--text-primary); outline: none;
+    }
+    .cell-input:focus { border-color: #10B981; background-color: #FFFFFF; }
+    .btn-row-del {
+      appearance: none; border: none; background: transparent; color: #94A3B8;
+      width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-row-del:hover { background: #FEE2E2; color: #DC2626; }
+    .table-empty {
+      height: 100%; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 13px; padding: 24px;
+    }
+
+    /* 右侧海报舞台 */
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+    .preview-stage.is-can-pan { cursor: grab; }
+    .preview-stage.is-panning { cursor: grabbing !important; }
+    .preview-stage-tools {
+      position: absolute; top: 10px; right: 10px; z-index: 10;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .zoom-pill {
+      font-size: 11.5px; font-weight: 600; color: #059669;
+      background-color: rgba(255, 255, 255, 0.92); border: 1px solid #E2E8F0;
+      padding: 3px 9px; border-radius: 9999px;
+    }
+    .btn-mini-reset {
+      appearance: none; border: 1px solid #CBD5E1; background-color: rgba(255, 255, 255, 0.94); color: var(--text-primary);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-mini-reset:hover { border-color: #10B981; color: #059669; }
+    .poster-view-layer {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; transform-origin: center center;
+    }
+    .poster-view-layer.is-smooth { transition: transform 0.18s ease; }
+    #posterCanvas { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; display: block; box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.25); }
+
+    .right-view { display: none; flex-direction: column; justify-content: space-between; gap: 12px; flex: 1; }
+    .right-view.is-active { display: flex; }
+
+    .export-actions-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn-em {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover { background-color: var(--emerald-hover); }
+    .btn-dark {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: none;
+      background-color: #0F172A; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+    .btn-dark:hover { background-color: #1E293B; }
+    .btn-outline {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+    .helper-row { text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    footer { margin-top: 40px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-stage, .table-box { height: 340px; min-height: 340px; max-height: 340px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
+      .mode-header, .workbench { padding: 14px; }
+      .poster-fields-grid, .export-actions-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./about.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地清洗与渲染，名单文本仅在当前设备内存中处理，绝不上传任何服务器</span>
+      </div>
+
+      <section class="tool-shell" aria-label="微信名单清洗转表格与公示海报">
+        <div class="mode-header">
+          <h1 class="mode-title">微信名单清洗转表格 &amp; 公示海报</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换工具模式">
+            <button type="button" class="mode-tab is-active" data-mode="table" role="tab" aria-selected="true">名单清洗转表格</button>
+            <button type="button" class="mode-tab" data-mode="poster" role="tab" aria-selected="false">生成公示海报</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <label class="ctrl-label" for="rawInput">1. 粘贴微信接龙原始文本</label>
+                <div class="mini-actions">
+                  <button type="button" class="btn-ghost-sm" id="fillDemoBtn">填入示例</button>
+                  <button type="button" class="btn-ghost-sm" id="clearRawBtn">清空</button>
+                </div>
+              </div>
+              <textarea class="raw-textarea" id="rawInput" placeholder="直接粘贴微信群接龙内容，例如：&#10;1. 张三 已报名&#10;2、李四 / 提升班&#10;③ 王五 - 摄影组"></textarea>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 智能清洗规则</span>
+                <span class="dup-note" id="dupInfoText"></span>
+              </div>
+              <div class="rule-pills" id="ruleGroup">
+                <button type="button" class="rule-pill is-active" data-rule="stripIndex"><span class="rule-dot"></span>去除接龙序号</button>
+                <button type="button" class="rule-pill is-active" data-rule="splitCols"><span class="rule-dot"></span>自动分列提取</button>
+                <button type="button" class="rule-pill is-active" data-rule="dedupe"><span class="rule-dot"></span>过滤重复姓名</button>
+                <button type="button" class="rule-pill is-active" data-rule="stripNoise"><span class="rule-dot"></span>剔除干扰词</button>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <!-- 模式一专属参数 -->
+              <div class="mode-params is-active" id="tableParams">
+                <div class="ctrl-head" style="margin-bottom:4px;">
+                  <label class="ctrl-label" for="exportFileNameInput">3. 导出文件名与统计</label>
+                  <span class="stats-badge" id="tableCountBadge">共提取 0 人</span>
+                </div>
+                <input type="text" class="input-text" id="exportFileNameInput" value="清洗后名单" placeholder="输入导出表格文件名" />
+              </div>
+
+              <!-- 模式二专属参数 -->
+              <div class="mode-params" id="posterParams">
+                <div class="ctrl-head" style="margin-bottom:4px;">
+                  <span class="ctrl-label">3. 海报标题、主题与分栏</span>
+                </div>
+                <div class="poster-fields-grid">
+                  <input type="text" class="input-text" id="posterTitleInput" value="活动入选名单公示" placeholder="海报主标题" />
+                  <input type="text" class="input-text" id="posterFooterInput" value="2026年12月 · 公示无误后生效" placeholder="落款 / 时间" />
+                </div>
+                <div class="pill-group" id="posterThemeGroup">
+                  <button type="button" class="opt-pill is-active" data-theme="light">极简亮白</button>
+                  <button type="button" class="opt-pill" data-theme="emerald">翡翠绿边框</button>
+                  <button type="button" class="opt-pill" data-theme="dark">深炭黑商务</button>
+                </div>
+                <div class="pill-group" id="posterColsGroup">
+                  <button type="button" class="opt-pill" data-cols="1">单列</button>
+                  <button type="button" class="opt-pill is-active" data-cols="2">双列</button>
+                  <button type="button" class="opt-pill" data-cols="3">三列</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧预览与导出区 -->
+          <div class="preview-col">
+            <!-- 右侧视图一：可编辑洁净表格 -->
+            <div class="right-view is-active" id="rightTableView">
+              <div class="table-box" id="tableBox">
+                <table class="clean-table" aria-label="清洗后名单表格预览">
+                  <thead>
+                    <tr>
+                      <th style="width:52px;">序号</th>
+                      <th>姓名</th>
+                      <th>组别 / 备注</th>
+                      <th style="width:40px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableBody"></tbody>
+                </table>
+              </div>
+              <div>
+                <div class="export-actions-row">
+                  <button type="button" class="btn-outline" id="copyTextBtn">复制纯文本名单</button>
+                  <button type="button" class="btn-em" id="exportXlsxBtn">导出表格 (.xlsx)</button>
+                  <button type="button" class="btn-dark" id="exportCsvBtn">导出表格 (.csv)</button>
+                </div>
+                <div class="helper-row" style="margin-top:8px;">支持点击单元格直接修改错别字 · CSV 含 UTF-8 BOM、XLSX 原生兼容 WPS 与 Excel</div>
+              </div>
+            </div>
+
+            <!-- 右侧视图二：公示海报预览 -->
+            <div class="right-view" id="rightPosterView">
+              <div class="preview-stage" id="posterPreviewStage">
+                <div class="preview-stage-tools">
+                  <span class="zoom-pill" id="posterZoomBadge">100%</span>
+                  <button type="button" class="btn-mini-reset" id="posterResetViewBtn" title="复位预览">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <span>复位</span>
+                  </button>
+                </div>
+                <div class="poster-view-layer" id="posterViewLayer">
+                  <canvas id="posterCanvas" width="900" height="1200"></canvas>
+                </div>
+              </div>
+              <div>
+                <button type="button" class="btn-em" id="exportPosterBtn" style="width:100%;">导出高清 PNG 公示海报</button>
+                <div class="helper-row" style="margin-top:8px;">滚轮放大 100%~300% 查看文字细节 · 导出 2 倍超清无水印 PNG</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const DEMO_TEXT = [
+        "#接龙",
+        "1. 张三 已报名",
+        "2、李四 / 提升班",
+        "3. 王五 - 摄影组 收到",
+        "4、赵六 / 基础班",
+        "5. 陈七 已报名",
+        "6. 张三 / 提升班",
+        "7、周八 / 摄影组",
+        "8. 吴九 - 基础班 参加",
+        "9、郑十 / 提升班",
+        "10. 刘一 / 摄影组",
+        "11、孙二 已报名",
+        "12. 钱三 / 基础班"
+      ].join("\n");
+
+      const state = {
+        mode: "table",
+        rules: {
+          stripIndex: true,
+          splitCols: true,
+          dedupe: true,
+          stripNoise: true
+        },
+        rows: [],
+        dupCount: 0,
+        posterTheme: "light",
+        posterCols: 2
+      };
+
+      const rawInput = document.getElementById("rawInput");
+      const dupInfoText = document.getElementById("dupInfoText");
+      const tableCountBadge = document.getElementById("tableCountBadge");
+      const tableBody = document.getElementById("tableBody");
+      const exportFileNameInput = document.getElementById("exportFileNameInput");
+      const posterTitleInput = document.getElementById("posterTitleInput");
+      const posterFooterInput = document.getElementById("posterFooterInput");
+      const posterCanvas = document.getElementById("posterCanvas");
+      const pctx = posterCanvas.getContext("2d");
+
+      function cleanListFromRaw() {
+        const lines = rawInput.value.replace(/\r/g, "").split("\n");
+        const parsed = [];
+        const seen = new Set();
+        let dupCount = 0;
+
+        for (let raw of lines) {
+          let line = raw.trim();
+          if (!line) continue;
+          if (/^#?接龙\b|^例[：:]/i.test(line)) continue;
+
+          if (state.rules.stripIndex) {
+            line = line.replace(/^[\s]*(?:[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]|[\(（]?\d{1,3}[\)）]?[\.、\s:：\-]?)\s*/, "");
+          }
+
+          if (state.rules.stripNoise) {
+            line = line
+              .replace(/(?:\s+|[,，/|]+)?(?:已报名|报名成功|报名|接龙|收到|确认参加|参加|已交费|已交|\+1)\s*$/g, "")
+              .replace(/\b(?:已报名|接龙|收到)\b/g, "")
+              .trim();
+          }
+
+          if (!line) continue;
+
+          let name = line;
+          let note = "";
+          if (state.rules.splitCols) {
+            const sepMatch = line.match(/^([^\s\/\-—|]+)\s*(?:[\/\-—|]|\s+)\s*(.+)$/);
+            if (sepMatch) {
+              name = sepMatch[1].trim();
+              note = sepMatch[2].trim();
+            }
+          }
+
+          if (state.rules.stripNoise && note) {
+            note = note.replace(/(?:已报名|接龙|收到|参加)\s*$/g, "").trim();
+          }
+
+          if (!name) continue;
+          if (state.rules.dedupe) {
+            const key = name.toLowerCase();
+            if (seen.has(key)) {
+              dupCount++;
+              continue;
+            }
+            seen.add(key);
+          }
+
+          parsed.push({ name, note });
+        }
+
+        state.rows = parsed;
+        state.dupCount = dupCount;
+        renderOutputs();
+      }
+
+      function renderOutputs() {
+        tableCountBadge.textContent = `共提取 ${state.rows.length} 人`;
+        dupInfoText.textContent = state.dupCount > 0 ? `已自动合并 ${state.dupCount} 项重复` : "";
+        renderTable();
+        renderPoster();
+      }
+
+      function renderTable() {
+        if (!state.rows.length) {
+          tableBody.innerHTML = `<tr><td colspan="4"><div class="table-empty">请在左侧粘贴微信接龙文本，或点击「填入示例」体验</div></td></tr>`;
+          return;
+        }
+        tableBody.innerHTML = state.rows.map((row, idx) => `
+          <tr data-idx="${idx}">
+            <td class="cell-idx">${idx + 1}</td>
+            <td><input type="text" class="cell-input" data-field="name" value="${escapeHtml(row.name)}" aria-label="姓名" /></td>
+            <td><input type="text" class="cell-input" data-field="note" value="${escapeHtml(row.note)}" placeholder="—" aria-label="组别或备注" /></td>
+            <td><button type="button" class="btn-row-del" title="删除此行" aria-label="删除此行">&times;</button></td>
+          </tr>
+        `).join("");
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      tableBody.addEventListener("input", (e) => {
+        const inp = e.target.closest(".cell-input");
+        if (!inp) return;
+        const tr = inp.closest("tr");
+        const idx = Number(tr.dataset.idx);
+        if (state.rows[idx]) {
+          state.rows[idx][inp.dataset.field] = inp.value;
+          renderPoster();
+        }
+      });
+
+      tableBody.addEventListener("click", (e) => {
+        const del = e.target.closest(".btn-row-del");
+        if (!del) return;
+        const tr = del.closest("tr");
+        const idx = Number(tr.dataset.idx);
+        state.rows.splice(idx, 1);
+        renderOutputs();
+      });
+
+      // 模式切换
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      const tableParams = document.getElementById("tableParams");
+      const posterParams = document.getElementById("posterParams");
+      const rightTableView = document.getElementById("rightTableView");
+      const rightPosterView = document.getElementById("rightPosterView");
+
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          modeTabs.forEach((t) => {
+            const on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          tableParams.classList.toggle("is-active", state.mode === "table");
+          posterParams.classList.toggle("is-active", state.mode === "poster");
+          rightTableView.classList.toggle("is-active", state.mode === "table");
+          rightPosterView.classList.toggle("is-active", state.mode === "poster");
+          if (state.mode === "poster") renderPoster();
+        });
+      });
+
+      // 清洗规则开关
+      document.getElementById("ruleGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".rule-pill");
+        if (!btn) return;
+        const r = btn.dataset.rule;
+        state.rules[r] = !state.rules[r];
+        btn.classList.toggle("is-active", state.rules[r]);
+        cleanListFromRaw();
+      });
+
+      rawInput.addEventListener("input", cleanListFromRaw);
+      document.getElementById("fillDemoBtn").addEventListener("click", () => {
+        rawInput.value = DEMO_TEXT;
+        cleanListFromRaw();
+      });
+      document.getElementById("clearRawBtn").addEventListener("click", () => {
+        rawInput.value = "";
+        cleanListFromRaw();
+      });
+
+      // 复制纯文本名单
+      const copyTextBtn = document.getElementById("copyTextBtn");
+      copyTextBtn.addEventListener("click", async () => {
+        const text = state.rows.map((r, i) => `${i + 1}. ${r.name}${r.note ? "  " + r.note : ""}`).join("\n");
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyTextBtn.textContent = "已复制名单";
+          setTimeout(() => { copyTextBtn.textContent = "复制纯文本名单"; }, 1600);
+        } catch {
+          copyTextBtn.textContent = "复制失败";
+          setTimeout(() => { copyTextBtn.textContent = "复制纯文本名单"; }, 1600);
+        }
+      });
+
+      // 导出 UTF-8 BOM CSV
+      function getSafeFileName() {
+        return (exportFileNameInput.value || "清洗后名单").trim().replace(/[\\/:*?"<>|]/g, "_");
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (!state.rows.length) return;
+        const csvEsc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = ["序号,姓名,组别/备注", ...state.rows.map((r, i) => [i + 1, r.name, r.note].map(csvEsc).join(","))];
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${getSafeFileName()}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+
+      // 纯前端零依赖原生 .xlsx (OpenXML + Stored ZIP) 生成器
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          c ^= bytes[i];
+          for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        const enc = new TextEncoder();
+        const fileParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.name);
+          const dataBytes = enc.encode(entry.content);
+          const crc = crc32(dataBytes);
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lh.set(nameBytes, 30);
+          fileParts.push(lh, dataBytes);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + dataBytes.length;
+        }
+
+        const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...fileParts, ...centralParts, eocd], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+      }
+
+      function buildXlsxBlob(rows) {
+        const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        const allRows = [["序号", "姓名", "组别/备注"], ...rows.map((r, i) => [String(i + 1), r.name, r.note || ""])];
+        const colLetters = ["A", "B", "C"];
+        const sheetRowsXml = allRows.map((cols, rIdx) => {
+          const cells = cols.map((val, cIdx) => {
+            const ref = `${colLetters[cIdx]}${rIdx + 1}`;
+            if (rIdx > 0 && cIdx === 0) return `<c r="${ref}"><v>${Number(val)}</v></c>`;
+            return `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+          }).join("");
+          return `<row r="${rIdx + 1}">${cells}</row>`;
+        }).join("");
+
+        const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="10" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/><col min="3" max="3" width="28" customWidth="1"/></cols><sheetData>${sheetRowsXml}</sheetData></worksheet>`;
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`;
+        const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+        const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="清洗后名单" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+        const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`;
+
+        return buildZipBlob([
+          { name: "[Content_Types].xml", content: contentTypes },
+          { name: "_rels/.rels", content: rootRels },
+          { name: "xl/workbook.xml", content: workbook },
+          { name: "xl/_rels/workbook.xml.rels", content: wbRels },
+          { name: "xl/worksheets/sheet1.xml", content: sheetXml }
+        ]);
+      }
+
+      document.getElementById("exportXlsxBtn").addEventListener("click", () => {
+        if (!state.rows.length) return;
+        const blob = buildXlsxBlob(state.rows);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `${getSafeFileName()}.xlsx`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+
+      // 模式二：公示海报渲染
+      const THEMES = {
+        light: { bg: "#FFFFFF", border: "#E2E8F0", title: "#0F172A", sub: "#64748B", cardBg: "#F8FAFC", accent: "#10B981", idxBg: "#E2E8F0", idxText: "#334155", note: "#64748B" },
+        emerald: { bg: "#FFFFFF", border: "#10B981", title: "#065F46", sub: "#059669", cardBg: "#F0FDF4", accent: "#10B981", idxBg: "#10B981", idxText: "#FFFFFF", note: "#047857" },
+        dark: { bg: "#0F172A", border: "#334155", title: "#FFFFFF", sub: "#94A3B8", cardBg: "#1E293B", accent: "#10B981", idxBg: "#10B981", idxText: "#FFFFFF", note: "#CBD5E1" }
+      };
+
+      function drawPosterOnCanvas(canvas, ctx, scale = 1) {
+        const cols = state.posterCols;
+        const rowsCount = Math.max(1, Math.ceil(Math.max(1, state.rows.length) / cols));
+        const W = 900;
+        const rowH = 62;
+        const headerH = 220;
+        const footerH = 110;
+        const H = Math.max(760, headerH + rowsCount * rowH + footerH);
+
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        const th = THEMES[state.posterTheme] || THEMES.light;
+        ctx.fillStyle = th.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 外框装饰
+        ctx.strokeStyle = th.border;
+        ctx.lineWidth = state.posterTheme === "emerald" ? 8 : 2;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+
+        // 顶部翡翠绿强调线
+        ctx.fillStyle = th.accent;
+        ctx.fillRect(W / 2 - 36, 72, 72, 5);
+
+        // 标题
+        const title = (posterTitleInput.value || "活动入选名单公示").trim();
+        ctx.fillStyle = th.title;
+        ctx.font = '700 40px "Inter", "PingFang SC", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, W / 2, 124);
+
+        ctx.fillStyle = th.sub;
+        ctx.font = '500 18px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText(`共 ${state.rows.length} 人入选 · 排名不分先后`, W / 2, 168);
+
+        // 名单网格
+        const padX = 68;
+        const gap = 16;
+        const colW = (W - padX * 2 - gap * (cols - 1)) / cols;
+        const startY = headerH;
+
+        if (!state.rows.length) {
+          ctx.fillStyle = th.sub;
+          ctx.font = '500 22px "Inter", "PingFang SC", sans-serif';
+          ctx.fillText("请在左侧输入名单内容以预览公示海报", W / 2, H / 2);
+        } else {
+          state.rows.forEach((item, idx) => {
+            const c = idx % cols;
+            const r = Math.floor(idx / cols);
+            const x = padX + c * (colW + gap);
+            const y = startY + r * rowH;
+
+            ctx.fillStyle = th.cardBg;
+            ctx.beginPath();
+            ctx.roundRect(x, y, colW, rowH - 12, 10);
+            ctx.fill();
+
+            // 序号小圆点
+            ctx.fillStyle = th.idxBg;
+            ctx.beginPath();
+            ctx.arc(x + 24, y + (rowH - 12) / 2, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = th.idxText;
+            ctx.font = '700 13px "Inter", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillText(String(idx + 1), x + 24, y + (rowH - 12) / 2 + 0.5);
+
+            // 姓名
+            ctx.fillStyle = th.title;
+            ctx.font = '700 20px "Inter", "PingFang SC", sans-serif';
+            ctx.textAlign = "left";
+            ctx.fillText(item.name, x + 48, y + (rowH - 12) / 2 + 0.5);
+
+            // 备注
+            if (item.note) {
+              ctx.fillStyle = th.note;
+              ctx.font = '500 15px "Inter", "PingFang SC", sans-serif';
+              ctx.textAlign = "right";
+              ctx.fillText(item.note, x + colW - 16, y + (rowH - 12) / 2 + 0.5);
+            }
+          });
+        }
+
+        // 底部落款
+        const foot = (posterFooterInput.value || "").trim();
+        if (foot) {
+          ctx.fillStyle = th.sub;
+          ctx.font = '500 16px "Inter", "PingFang SC", sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText(foot, W / 2, H - 64);
+        }
+
+        ctx.restore();
+      }
+
+      function renderPoster() {
+        drawPosterOnCanvas(posterCanvas, pctx, 1);
+      }
+
+      posterTitleInput.addEventListener("input", renderPoster);
+      posterFooterInput.addEventListener("input", renderPoster);
+
+      document.getElementById("posterThemeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#posterThemeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.posterTheme = btn.dataset.theme;
+        renderPoster();
+      });
+
+      document.getElementById("posterColsGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#posterColsGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.posterCols = Number(btn.dataset.cols);
+        renderPoster();
+      });
+
+      // 海报舞台缩放 100%~300% & 拖拽平移
+      const posterPreviewStage = document.getElementById("posterPreviewStage");
+      const posterViewLayer = document.getElementById("posterViewLayer");
+      const posterZoomBadge = document.getElementById("posterZoomBadge");
+      const posterResetViewBtn = document.getElementById("posterResetViewBtn");
+      const pView = { zoom: 1, x: 0, y: 0 };
+
+      function applyPosterView(smooth = false) {
+        posterViewLayer.classList.toggle("is-smooth", smooth);
+        posterViewLayer.style.transform = `translate(${pView.x}px, ${pView.y}px) scale(${pView.zoom})`;
+        posterZoomBadge.textContent = `${Math.round(pView.zoom * 100)}%`;
+        posterPreviewStage.classList.toggle("is-can-pan", pView.zoom > 1.01);
+      }
+
+      function resetPosterView(smooth = true) {
+        pView.zoom = 1; pView.x = 0; pView.y = 0;
+        applyPosterView(smooth);
+      }
+
+      posterResetViewBtn.addEventListener("click", (e) => { e.stopPropagation(); resetPosterView(true); });
+      posterPreviewStage.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+      posterPreviewStage.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
+      posterPreviewStage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = posterPreviewStage.getBoundingClientRect();
+        const mx = e.clientX - (rect.left + rect.width / 2);
+        const my = e.clientY - (rect.top + rect.height / 2);
+        const oldZoom = pView.zoom;
+        const nextZoom = Number(Math.min(3.0, Math.max(1.0, oldZoom + (e.deltaY < 0 ? 0.2 : -0.2))).toFixed(2));
+        if (nextZoom <= 1.0) { resetPosterView(true); return; }
+        const px = (mx - pView.x) / oldZoom;
+        const py = (my - pView.y) / oldZoom;
+        pView.zoom = nextZoom;
+        pView.x = mx - px * nextZoom;
+        pView.y = my - py * nextZoom;
+        applyPosterView(false);
+      }, { passive: false });
+
+      let pDrag = false, pLastX = 0, pLastY = 0;
+      posterPreviewStage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".preview-stage-tools")) return;
+        if (e.button === 1) e.preventDefault();
+        if (pView.zoom <= 1.01 || (e.button !== 0 && e.button !== 1)) return;
+        pDrag = true; pLastX = e.clientX; pLastY = e.clientY;
+        posterPreviewStage.classList.add("is-panning");
+        posterPreviewStage.setPointerCapture(e.pointerId);
+      });
+      posterPreviewStage.addEventListener("pointermove", (e) => {
+        if (!pDrag) return;
+        pView.x += e.clientX - pLastX; pView.y += e.clientY - pLastY;
+        pLastX = e.clientX; pLastY = e.clientY;
+        applyPosterView(false);
+      });
+      function endPosterDrag() { pDrag = false; posterPreviewStage.classList.remove("is-panning"); }
+      posterPreviewStage.addEventListener("pointerup", endPosterDrag);
+      posterPreviewStage.addEventListener("pointercancel", endPosterDrag);
+
+      // 导出 2 倍高清 PNG 公示海报
+      document.getElementById("exportPosterBtn").addEventListener("click", () => {
+        const hiCanvas = document.createElement("canvas");
+        const hiCtx = hiCanvas.getContext("2d");
+        drawPosterOnCanvas(hiCanvas, hiCtx, 2);
+        const link = document.createElement("a");
+        const title = (posterTitleInput.value || "活动入选名单公示").trim().replace(/[\\/:*?"<>|]/g, "_");
+        link.download = `${title}.png`;
+        link.href = hiCanvas.toDataURL("image/png");
+        link.click();
+      });
+
+      rawInput.value = DEMO_TEXT;
+      cleanListFromRaw();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208"></script>
+</body>
+</html>

@@ -224,8 +224,67 @@
     }
     .bg-toggle-btn.is-active { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
 
-    .reset-actions-row {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    /* 画布比例单行紧凑胶囊 */
+    .canvas-preset-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    }
+    .canvas-preset-row::-webkit-scrollbar { display: none; }
+    .canvas-preset-row .opt-pill { padding: 4px 10px; flex-shrink: 0; }
+
+    /* 第 3 块参数浅灰圆角内框与统一左标签轴 */
+    .param-box {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 28px;
+    }
+    .param-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .param-label {
+      width: 30px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .param-row-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .param-box .opt-pill {
+      background-color: #FFFFFF;
+    }
+    .param-box .opt-pill.is-active {
+      background-color: #0F172A;
+    }
+    .param-box .subtitle-input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      background-color: #FFFFFF;
+      border-color: #E2E8F0;
+    }
+    .param-box .subtitle-input:focus {
+      border-color: #10B981;
     }
 
     /* 恒定翡翠绿滑块（全状态无高亮） */
@@ -402,6 +461,8 @@
       .preset-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .preset-tab { padding: 7px 6px; font-size: 11.5px; text-align: center; }
       .trim-grid { grid-template-columns: 1fr; gap: 8px; }
+      .param-row { flex-wrap: wrap; row-gap: 6px; }
+      .param-row-right { width: 100%; justify-content: flex-start; padding-left: 38px; }
       .export-row { grid-template-columns: 1fr; }
     }
 
@@ -628,22 +689,19 @@
               </div>
             </div>
 
-            <!-- 第 2 步：画布尺寸、比例预设与双还原按钮 -->
+            <!-- 第 2 步：画布尺寸、比例预设与底色 -->
             <div class="ctrl-block">
               <div class="ctrl-head">
                 <span class="ctrl-label">2. 输出画布尺寸与自由裁剪</span>
-                <div class="reset-actions-row">
-                  <button type="button" class="btn-ghost-sm" id="resetVideoFitBtn" title="保持画布尺寸不变，重置视频缩放与位置">还原视频尺寸</button>
-                  <button type="button" class="btn-ghost-sm" id="useNativeCanvasBtn" title="将输出画布设为原视频分辨率并居中适配">使用视频原本的尺寸画布</button>
-                </div>
+                <span class="sub-label">点「原视频比例」可一键复位</span>
               </div>
 
-              <div class="pill-group" id="canvasPresetGroup" role="group" aria-label="画布比例预设">
+              <div class="canvas-preset-row" id="canvasPresetGroup" role="group" aria-label="画布比例预设">
                 <button type="button" class="opt-pill is-active" data-cpreset="original">原视频比例</button>
-                <button type="button" class="opt-pill" data-cpreset="square">1:1 正方 (300×300)</button>
-                <button type="button" class="opt-pill" data-cpreset="16x9">16:9 横屏 (480×270)</button>
-                <button type="button" class="opt-pill" data-cpreset="9x16">9:16 竖屏 (270×480)</button>
-                <button type="button" class="opt-pill" data-cpreset="4x3">4:3 经典 (400×300)</button>
+                <button type="button" class="opt-pill" data-cpreset="square">1:1 正方</button>
+                <button type="button" class="opt-pill" data-cpreset="16x9">16:9 横屏</button>
+                <button type="button" class="opt-pill" data-cpreset="9x16">9:16 竖屏</button>
+                <button type="button" class="opt-pill" data-cpreset="4x3">4:3 经典</button>
                 <button type="button" class="opt-pill" data-cpreset="custom">自定义</button>
               </div>
 
@@ -663,49 +721,64 @@
               </div>
             </div>
 
-            <!-- 第 3 步：帧率、画质增强、速度与字幕 -->
+            <!-- 第 3 步：帧率、高画质渲染与配文 -->
             <div class="ctrl-block">
               <div class="ctrl-head">
                 <span class="ctrl-label">3. 帧率、高画质渲染与配文</span>
                 <span class="sub-label" id="estFramesLabel">预计 36 帧</span>
               </div>
 
-              <div class="inline-ctrl-row">
-                <div class="pill-group" id="fpsGroup" role="group" aria-label="帧率">
-                  <button type="button" class="opt-pill" data-fps="8">8 fps</button>
-                  <button type="button" class="opt-pill is-active" data-fps="12">12 fps</button>
-                  <button type="button" class="opt-pill" data-fps="15">15 fps</button>
-                  <button type="button" class="opt-pill" data-fps="20">20 fps</button>
+              <div class="param-box">
+                <div class="param-row">
+                  <div class="param-row-left">
+                    <span class="param-label">帧率</span>
+                    <div class="pill-group" id="fpsGroup" role="group" aria-label="帧率">
+                      <button type="button" class="opt-pill" data-fps="8">8 fps</button>
+                      <button type="button" class="opt-pill is-active" data-fps="12">12 fps</button>
+                      <button type="button" class="opt-pill" data-fps="15">15 fps</button>
+                      <button type="button" class="opt-pill" data-fps="20">20 fps</button>
+                    </div>
+                  </div>
+                  <div class="param-row-right" aria-label="画质增强">
+                    <label class="toggle-pill" title="Atkinson 平滑误差扩散，消除肤色与渐变断层">
+                      <input type="checkbox" id="ditherCheckbox" checked />
+                      <span class="toggle-track"></span>
+                      <span>防断层抖动</span>
+                    </label>
+                    <label class="toggle-pill" title="3×3 轻度边缘锐化，提升缩放后细节清晰度">
+                      <input type="checkbox" id="sharpenCheckbox" checked />
+                      <span class="toggle-track"></span>
+                      <span>细节微锐化</span>
+                    </label>
+                  </div>
                 </div>
-                <div class="pill-group" aria-label="画质增强">
-                  <label class="toggle-pill" title="Atkinson 平滑误差扩散，消除肤色与渐变断层">
-                    <input type="checkbox" id="ditherCheckbox" checked />
-                    <span class="toggle-track"></span>
-                    <span>防断层抖动</span>
-                  </label>
-                  <label class="toggle-pill" title="3×3 轻度边缘锐化，提升缩放后细节清晰度">
-                    <input type="checkbox" id="sharpenCheckbox" checked />
-                    <span class="toggle-track"></span>
-                    <span>细节微锐化</span>
-                  </label>
+
+                <div class="param-row">
+                  <div class="param-row-left">
+                    <span class="param-label">倍速</span>
+                    <div class="pill-group" id="speedGroup" role="group" aria-label="播放速度">
+                      <button type="button" class="opt-pill" data-speed="0.5">0.5x</button>
+                      <button type="button" class="opt-pill is-active" data-speed="1">1.0x</button>
+                      <button type="button" class="opt-pill" data-speed="1.5">1.5x</button>
+                      <button type="button" class="opt-pill" data-speed="2">2.0x</button>
+                    </div>
+                  </div>
+                  <div class="param-row-right">
+                    <label class="toggle-pill" title="正放接倒放无缝循环 (Boomerang)">
+                      <input type="checkbox" id="boomerangCheckbox" />
+                      <span class="toggle-track"></span>
+                      <span>正反循环</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-row-left">
+                    <span class="param-label">配文</span>
+                    <input type="text" class="subtitle-input" id="subtitleInput" maxlength="40" placeholder="可选：输入底部表情包配文，留空则不加字幕" aria-label="底部表情包配文" />
+                  </div>
                 </div>
               </div>
-
-              <div class="inline-ctrl-row">
-                <div class="pill-group" id="speedGroup" role="group" aria-label="播放速度">
-                  <button type="button" class="opt-pill" data-speed="0.5">0.5x</button>
-                  <button type="button" class="opt-pill is-active" data-speed="1">1.0x</button>
-                  <button type="button" class="opt-pill" data-speed="1.5">1.5x</button>
-                  <button type="button" class="opt-pill" data-speed="2">2.0x</button>
-                </div>
-                <label class="toggle-pill" title="正放接倒放无缝循环">
-                  <input type="checkbox" id="boomerangCheckbox" />
-                  <span class="toggle-track"></span>
-                  <span>正反循环 (Boomerang)</span>
-                </label>
-              </div>
-
-              <input type="text" class="subtitle-input" id="subtitleInput" maxlength="40" placeholder="可选：输入底部表情包配文，留空则不加字幕" aria-label="底部表情包配文" />
             </div>
           </div>
 
@@ -1376,7 +1449,7 @@
         markDirty();
       });
 
-      // 画布比例预设胶囊
+      // 画布比例预设胶囊（点击「原视频比例」同步一键复位画布比例、100% 缩放与居中偏移）
       document.getElementById("canvasPresetGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
@@ -1386,6 +1459,9 @@
           const baseW = Math.min(state.videoW, 360);
           state.canvasW = baseW;
           state.canvasH = Math.max(60, Math.round(baseW * (state.videoH / Math.max(1, state.videoW))));
+          state.zoom = 1.0;
+          state.panX = 0;
+          state.panY = 0;
         } else if (cp === "square") {
           state.canvasW = 300; state.canvasH = 300;
         } else if (cp === "16x9") {
@@ -1418,25 +1494,6 @@
         if (!btn) return;
         document.querySelectorAll("#bgColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
         state.bgColor = btn.dataset.bg;
-        markDirty();
-      });
-
-      // 双还原按钮
-      document.getElementById("resetVideoFitBtn").addEventListener("click", () => {
-        state.zoom = 1.0;
-        state.panX = 0;
-        state.panY = 0;
-        markDirty();
-      });
-
-      document.getElementById("useNativeCanvasBtn").addEventListener("click", () => {
-        state.canvasW = state.videoW;
-        state.canvasH = state.videoH;
-        state.canvasPreset = "original";
-        state.zoom = 1.0;
-        state.panX = 0;
-        state.panY = 0;
-        syncCanvasControls();
         markDirty();
       });
 

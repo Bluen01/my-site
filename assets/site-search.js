@@ -94,7 +94,7 @@
       border-color: #10B981;
     }
     .nav-search-wrap.is-open .nav-search-pill {
-      width: 250px;
+      width: 260px;
       border-color: #10B981;
     }
     .nav-search-icon-btn {
@@ -167,14 +167,14 @@
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      width: 264px;
+      width: 260px;
       max-width: calc(100vw - 24px);
       background-color: #FFFFFF;
       border: 1px solid #E2E8F0;
-      border-radius: 14px;
+      border-radius: 12px;
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
       padding: 8px;
-      z-index: 80;
+      z-index: 90;
       display: flex;
       flex-direction: column;
       gap: 3px;

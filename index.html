@@ -1619,6 +1619,44 @@
     .tq-dot { background: #0F172A; border-radius: 2px; }
     .tq-dot.off { background: transparent; }
 
+    /* 专属示意图：朋友圈九宫格 & 创意抠图 */
+    .thumb-momentsgrid {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .tmg-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 2px 7px; border-radius: 9999px;
+    }
+    .tmg-grid {
+      width: 68px; height: 68px; padding: 5px; border-radius: 8px; border: 1px solid #E2E8F0; background: #F8FAFC;
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px;
+    }
+    .tmg-cell { border-radius: 3px; background: #E2E8F0; }
+    .tmg-cell.is-heart { background: #10B981; }
+
+    /* 专属示意图：视频转 GIF 动图生成器 */
+    .thumb-videogif {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 10px 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .tvg-badge {
+      position: absolute; top: 6px; right: 7px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 1.5px 6px; border-radius: 9999px;
+    }
+    .tvg-video-box {
+      width: 58px; height: 46px; border-radius: 7px; background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      display: flex; align-items: center; justify-content: center; color: #475569; flex-shrink: 0; margin-top: 8px;
+    }
+    .tvg-arrow { color: #10B981; display: inline-flex; flex-shrink: 0; margin-top: 8px; }
+    .tvg-gif-box {
+      width: 58px; height: 46px; border-radius: 7px; background: #ECFDF5; border: 1.5px solid #10B981;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 5px 12px -6px rgba(16, 185, 129, 0.32); flex-shrink: 0; margin-top: 8px;
+    }
+    .tvg-gif-text { font-size: 11px; font-weight: 800; color: #059669; letter-spacing: 0.04em; line-height: 1; }
+    .tvg-gif-sub { font-size: 8px; font-weight: 600; color: #10B981; }
+
 
     /* 专属示意图 8：沉浸白噪音 & 专注声景 */
     .thumb-whitenoise {
@@ -1728,7 +1766,7 @@
         flex-shrink: 0;
       }
       .tool-card:hover .tool-thumb-inner { transform: scale(0.56); }
-      .tq-badge, .tw-badge, .tmg-badge, .tt-ratio, .tw-stamp {
+      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .tt-ratio, .tw-stamp {
         font-size: 10px;
         padding: 2px 6px;
       }
@@ -1814,9 +1852,17 @@
             </div>
             <div class="nav-dropdown-group">
               <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
+              </a>
               <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
                 <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
                 <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
               </a>
               <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
                 <span class="nav-dropdown-item-title">文字图文与壁纸</span>
@@ -1845,14 +1891,6 @@
               <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
                 <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
                 <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
-              </a>
-              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
-                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
-                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
-              </a>
-              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
-                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
-                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
               </a>
             </div>
           </div>
@@ -1954,7 +1992,42 @@
         </div>
 
         <div class="web-tools-grid">
-          <!-- 图片压缩 / 转 PDF -->
+          <!-- 1. 视频转 GIF 动图生成器 -->
+          <a class="tool-card" href="./video-to-gif.html">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-videogif">
+                  <span class="tvg-badge">MP4 → GIF</span>
+                  <div class="tvg-video-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="8 5 19 12 8 19 8 5"></polygon>
+                    </svg>
+                  </div>
+                  <span class="tvg-arrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="13 6 19 12 13 18"></polyline>
+                    </svg>
+                  </span>
+                  <div class="tvg-gif-box">
+                    <span class="tvg-gif-text">GIF</span>
+                    <span class="tvg-gif-sub">LOOP</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>视频与动图</span>
+              <h3 class="tool-title">视频转 GIF 动图生成器</h3>
+              <p class="tool-sub">纯本地截取 MP4/MOV 视频转高清 GIF，支持画布自由裁剪、防断层与配文。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+
+          <!-- 2. 图片 / GIF 压缩 & 转 PDF -->
           <a class="tool-card" href="./image-compress-pdf.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
@@ -1988,7 +2061,38 @@
             </div>
           </a>
 
-          <!-- 文字图文 / 壁纸生成器 -->
+          <!-- 3. 朋友圈九宫格 & 创意抠图 -->
+          <a class="tool-card" href="./moments-grid.html">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-momentsgrid">
+                  <span class="tmg-badge">九宫格 / 抠图</span>
+                  <div class="tmg-grid">
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                    <span class="tmg-cell is-heart"></span>
+                    <span class="tmg-cell"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>图片批处理</span>
+              <h3 class="tool-title">朋友圈九宫格 &amp; 创意抠图</h3>
+              <p class="tool-sub">纯本地九宫格无缝切图、多款创意蒙版与 AI 人物抠图拼图，按序打包导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
+
+          <!-- 4. 文字图文 / 壁纸生成器 -->
           <a class="tool-card" href="./text-card-wallpaper.html">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
@@ -2011,66 +2115,6 @@
               <span class="tool-cat"><span class="tool-cat-dot"></span>图文排版</span>
               <h3 class="tool-title">文字图文 / 壁纸生成器</h3>
               <p class="tool-sub">纯文本一键排版留白书摘卡片与锁屏壁纸，支持荧光笔高亮。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-
-          <!-- 证件照编辑 -->
-          <a class="tool-card" href="./id-photo.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-idphoto">
-                  <div class="ti-frame">
-                    <span class="ti-guide-top"></span>
-                    <span class="ti-guide-eye"></span>
-                    <svg width="46" height="58" viewBox="0 0 64 76" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="12" fill="#E2E8F0"/><path d="M10 74 C12 52 22 46 32 46 C42 46 52 52 54 74" fill="#E2E8F0"/></svg>
-                  </div>
-                  <div class="ti-swatches">
-                    <span class="ti-dot" style="background:#438EDB;" title="蓝底"></span>
-                    <span class="ti-dot" style="background:#D9383A;" title="红底"></span>
-                    <span class="ti-dot" style="background:#FFFFFF;" title="白底"></span>
-                    <span class="ti-dot is-checker" title="透明底"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>证件处理</span>
-              <h3 class="tool-title">证件照抠图/换背景</h3>
-              <p class="tool-sub">纯本地一寸二寸裁剪换底，支持吸管去杂边、投影与透明导出。</p>
-            </div>
-            <div class="tool-foot">
-              <span class="tool-mode">网页版</span>
-              <span class="tool-free-badge">免费</span>
-            </div>
-          </a>
-
-          <!-- 证件全屏水印 / 印章 -->
-          <a class="tool-card" href="./watermark-tool.html">
-            <div class="tool-thumb" aria-hidden="true">
-              <div class="tool-thumb-inner">
-                <div class="thumb-watermark">
-                  <div class="tw-avatar"></div>
-                  <div class="tw-lines">
-                    <span class="tw-bar"></span>
-                    <span class="tw-bar short"></span>
-                    <span class="tw-bar" style="width:66%;"></span>
-                  </div>
-                  <div class="tw-overlay">
-                    <span class="tw-mark">仅供办理XX业务使用</span>
-                    <span class="tw-mark">仅供办理XX业务使用</span>
-                  </div>
-                  <span class="tw-stamp">Bluen01</span>
-                </div>
-              </div>
-            </div>
-            <div class="tool-body">
-              <span class="tool-cat"><span class="tool-cat-dot"></span>安全防护</span>
-              <h3 class="tool-title">证件全屏水印 / 印章</h3>
-              <p class="tool-sub">证件防盗全屏斜向水印与透明背景印章制作，纯本地零上传。</p>
             </div>
             <div class="tool-foot">
               <span class="tool-mode">网页版</span>
@@ -2670,6 +2714,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208j"></script>
+  <script src="./assets/site-search.js?v=20261208k"></script>
 </body>
 </html>

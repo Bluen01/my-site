@@ -3,9 +3,17 @@
     {
       name: "视频转 GIF 动图生成器",
       category: "网页端",
-      desc: "纯本地截取 MP4/MOV 视频转高清 GIF，支持画布自由裁剪缩放、倍速倒放与配文",
+      desc: "纯本地截取 MP4/MOV 视频转高清 GIF，支持画布自由裁剪、防断层与配文",
       url: "./video-to-gif.html",
       keywords: "视频转GIF MP4转GIF MOV转GIF GIF裁剪 高清动图 动图制作 表情包制作 视频截取动图 GIF生成 Boomerang"
+    },
+    {
+      name: "图片 / GIF 压缩 & 转 PDF",
+      category: "网页端",
+      desc: "纯本地批量压缩图片、GIF 动图抽帧瘦身及多图合并转 PDF，零上传秒处理",
+      url: "./image-compress-pdf.html",
+      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩 GIF压缩 动图压缩 表情包压缩 抽帧",
+      popular: true
     },
     {
       name: "朋友圈九宫格 & 创意抠图",
@@ -15,32 +23,12 @@
       keywords: "九宫格 朋友圈 切图 心形拼图 六宫格 四宫格 裁剪 拼图 缝隙补偿 抠图 破框而出 四叶草 猫爪 蒙版"
     },
     {
-      name: "沉浸白噪音 & 专注声景",
+      name: "文字图文 / 壁纸生成器",
       category: "网页端",
-      desc: "纯本地算法实时合成雨声、海浪与壁炉等 8 种环境白噪音，支持多轨混音与定时渐弱",
-      url: "./white-noise.html",
-      keywords: "白噪音 助眠 专注 雨声 海浪 壁炉 环境音 学习 计时 声景"
-    },
-    {
-      name: "高清二维码 & Wi-Fi 码",
-      category: "网页端",
-      desc: "纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出",
-      url: "./qr-code-generator.html",
-      keywords: "二维码 QR Wi-Fi码 WiFi 无线网 生成二维码 Logo二维码 透明二维码 SVG"
-    },
-    {
-      name: "大屏随机点名 & 限时倒计时",
-      category: "网页端",
-      desc: "支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示",
-      url: "./random-picker-timer.html",
-      keywords: "随机点名 点名 抽签 课堂点名 倒计时 限时计时 全屏大屏 教室投屏 计时器"
-    },
-    {
-      name: "微信名单清洗转表格 & 公示海报",
-      category: "网页端",
-      desc: "微信群接龙去重分列导出 Excel/CSV 表格，一键生成高清公示海报",
-      url: "./list-poster-tool.html",
-      keywords: "接龙 微信接龙 名单整理 名单清洗 导出Excel Excel CSV 公示海报 去重 分列"
+      desc: "纯文字排版卡片、3:4 竖版图文、9:16 手机壁纸与荧光笔高亮",
+      url: "./text-card-wallpaper.html",
+      keywords: "书摘卡片 文字壁纸 壁纸 手机壁纸 荧光笔高亮 文字排版 文字背景图 图文生成",
+      popular: true
     },
     {
       name: "证件照抠图/换背景",
@@ -59,20 +47,32 @@
       popular: true
     },
     {
-      name: "图片 / GIF 压缩 & 转 PDF",
+      name: "微信名单清洗转表格 & 公示海报",
       category: "网页端",
-      desc: "纯本地批量压缩图片、GIF 动图抽帧瘦身及多图合并转 PDF，零上传秒处理",
-      url: "./image-compress-pdf.html",
-      keywords: "图片压缩 缩小KB 200KB 压缩到200KB 100KB 图片转PDF 多图合并PDF 证件照压缩 GIF压缩 动图压缩 表情包压缩 抽帧",
-      popular: true
+      desc: "微信群接龙去重分列导出 Excel/CSV 表格，一键生成高清公示海报",
+      url: "./list-poster-tool.html",
+      keywords: "接龙 微信接龙 名单整理 名单清洗 导出Excel Excel CSV 公示海报 去重 分列"
     },
     {
-      name: "文字图文 / 壁纸生成器",
+      name: "大屏随机点名 & 限时倒计时",
       category: "网页端",
-      desc: "纯文字排版卡片、3:4 竖版图文、9:16 手机壁纸与荧光笔高亮",
-      url: "./text-card-wallpaper.html",
-      keywords: "书摘卡片 文字壁纸 壁纸 手机壁纸 荧光笔高亮 文字排版 文字背景图 图文生成",
-      popular: true
+      desc: "支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示",
+      url: "./random-picker-timer.html",
+      keywords: "随机点名 点名 抽签 课堂点名 倒计时 限时计时 全屏大屏 教室投屏 计时器"
+    },
+    {
+      name: "高清二维码 & Wi-Fi 码",
+      category: "网页端",
+      desc: "纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出",
+      url: "./qr-code-generator.html",
+      keywords: "二维码 QR Wi-Fi码 WiFi 无线网 生成二维码 Logo二维码 透明二维码 SVG"
+    },
+    {
+      name: "沉浸白噪音 & 专注声景",
+      category: "网页端",
+      desc: "纯本地算法实时合成雨声、海浪与壁炉等 8 种环境白噪音，支持多轨混音与定时渐弱",
+      url: "./white-noise.html",
+      keywords: "白噪音 助眠 专注 雨声 海浪 壁炉 环境音 学习 计时 声景"
     },
     {
       name: "思维导图工作台",

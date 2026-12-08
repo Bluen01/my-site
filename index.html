@@ -1319,6 +1319,374 @@
         padding: 32px 0 calc(64px + env(safe-area-inset-bottom, 0px));
       }
     }
+
+    /* 智能需求向导模块 */
+    .wizard-section {
+      margin-top: 32px;
+    }
+
+    .wizard-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .wizard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid #EAECEF;
+      background-color: #FFFFFF;
+    }
+
+    .wizard-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .wizard-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #10B981;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wizard-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .wizard-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wizard-reset-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .wizard-reset-btn:hover {
+      color: var(--text-primary);
+      background-color: #F1F5F9;
+    }
+
+    .wizard-messages {
+      padding: 20px 24px;
+      background-color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 196px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .wizard-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 86%;
+    }
+
+    .wizard-msg.is-bot {
+      align-self: flex-start;
+    }
+
+    .wizard-msg.is-user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .wizard-bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .wizard-msg.is-bot .wizard-bubble {
+      background-color: #FFFFFF;
+      border: 1px solid #EAECEF;
+      color: var(--text-primary);
+      border-top-left-radius: 4px;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    .wizard-msg.is-user .wizard-bubble {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-top-right-radius: 4px;
+    }
+
+    .wizard-typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .wizard-typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #10B981;
+      animation: wizardPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes wizardPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .wizard-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wizard-pill {
+      appearance: none;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .wizard-pill:hover {
+      border-color: #10B981;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .wizard-rec-card {
+      margin-top: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wizard-rec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wizard-rec-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .wizard-rec-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.12);
+      padding: 2px 9px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .wizard-rec-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .wizard-rec-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .wizard-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .wizard-act-btn.is-primary {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid #0F172A;
+    }
+
+    .wizard-act-btn.is-primary:hover {
+      background-color: #1E293B;
+      border-color: #1E293B;
+    }
+
+    .wizard-act-btn.is-emerald {
+      background-color: #10B981;
+      color: #FFFFFF;
+      border: 1px solid #10B981;
+    }
+
+    .wizard-act-btn.is-emerald:hover {
+      background-color: #059669;
+      border-color: #059669;
+    }
+
+    .wizard-act-btn.is-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid #E2E8F0;
+    }
+
+    .wizard-act-btn.is-secondary:hover {
+      background-color: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+
+    .wizard-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      background-color: #FFFFFF;
+      border-top: 1px solid #EAECEF;
+    }
+
+    .wizard-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .wizard-input:focus {
+      border-color: #10B981;
+      background-color: #FFFFFF;
+    }
+
+    .wizard-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .wizard-submit-btn {
+      appearance: none;
+      height: 42px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 9999px;
+      background-color: #10B981;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .wizard-submit-btn:hover {
+      background-color: #059669;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 767px) {
+      .wizard-section {
+        margin-top: 22px;
+      }
+
+      .wizard-header {
+        padding: 14px 16px;
+      }
+
+      .wizard-title {
+        font-size: 14.5px;
+      }
+
+      .wizard-subtitle {
+        font-size: 12px;
+      }
+
+      .wizard-messages {
+        padding: 16px;
+      }
+
+      .wizard-msg {
+        max-width: 96%;
+      }
+
+      .wizard-input-bar {
+        padding: 12px 14px;
+        gap: 8px;
+      }
+
+      .wizard-input {
+        height: 40px;
+        padding: 0 14px;
+        font-size: 13px;
+      }
+
+      .wizard-submit-btn {
+        height: 40px;
+        padding: 0 16px;
+        font-size: 13px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1401,6 +1769,41 @@
           </div>
 
           <div class="carousel-dots" id="carouselDots" aria-label="轮播进度"></div>
+        </div>
+      </section>
+
+      <section class="wizard-section" aria-labelledby="wizard-heading">
+        <div class="wizard-card">
+          <div class="wizard-header">
+            <div class="wizard-header-left">
+              <div class="wizard-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  <path d="M12 7v4"></path>
+                  <path d="M10 9h4"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="wizard-title" id="wizard-heading">不知道用哪个？说说你想解决的麻烦</h2>
+                <p class="wizard-subtitle">输入具体需求，本地引擎即时匹配最合适的工具</p>
+              </div>
+            </div>
+            <button type="button" class="wizard-reset-btn" id="wizardResetBtn">重置对话</button>
+          </div>
+
+          <div class="wizard-messages" id="wizardMessages" aria-live="polite"></div>
+
+          <form class="wizard-input-bar" id="wizardForm">
+            <input
+              type="text"
+              class="wizard-input"
+              id="wizardInput"
+              placeholder="例如：怎么给 100 张照片批量加上我的 Logo..."
+              autocomplete="off"
+              aria-label="输入你的需求"
+            />
+            <button type="submit" class="wizard-submit-btn">匹配工具</button>
+          </form>
         </div>
       </section>
     </div>
@@ -1997,6 +2400,332 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") setOpen(false);
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const messagesEl = document.getElementById("wizardMessages");
+      const formEl = document.getElementById("wizardForm");
+      const inputEl = document.getElementById("wizardInput");
+      const resetBtn = document.getElementById("wizardResetBtn");
+      if (!messagesEl || !formEl || !inputEl || !resetBtn) return;
+
+      const QUICK_PAIN_POINTS = [
+        "几百张海报统一加二维码或水印",
+        "用 Excel 名单批量生成带名字的证书",
+        "网页挂机防掉线或定时自动点击",
+        "把零散想法或飞书文档理成思维导图",
+        "桌面看下班倒计时和发薪日进度"
+      ];
+
+      const WIZARD_TOOLS = [
+        {
+          id: "batch-element",
+          name: "图片批量添加元素",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合给整文件夹海报、商品图批量叠加二维码、Logo、角标或水印，支持 PS 级定界框缩放与参考线磁吸对齐。",
+          detailUrl: "./batch-element-detail.html",
+          webUrl: "./batch-element.html",
+          downloadUrl: "https://github.com/Bluen01/BatchElement/releases/latest/download/BatchElement.exe",
+          keywords: [
+            { k: "二维码", w: 4 },
+            { k: "水印", w: 4 },
+            { k: "logo", w: 4 },
+            { k: "角标", w: 3 },
+            { k: "印章", w: 3 },
+            { k: "贴图", w: 3 },
+            { k: "叠加", w: 3 },
+            { k: "批量加图", w: 4 },
+            { k: "透明底", w: 3 },
+            { k: "参考线", w: 2 },
+            { k: "海报", w: 2 },
+            { k: "加图", w: 2 },
+            { k: "徽标", w: 2 },
+            { k: "照片", w: 1 },
+            { k: "批量", w: 1 }
+          ]
+        },
+        {
+          id: "batch-text",
+          name: "图片批量填字工具",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合导入 Excel / CSV 名单表格，一键将姓名、编号、奖项等字段批量套版填入证书、奖状、席卡或证件模板。",
+          detailUrl: "./batch-text-detail.html",
+          webUrl: "./batch-text.html",
+          downloadUrl: "https://github.com/Bluen01/BatchImageText/releases/latest/download/BatchImageText.exe",
+          keywords: [
+            { k: "填字", w: 4 },
+            { k: "excel", w: 4 },
+            { k: "csv", w: 4 },
+            { k: "证书", w: 4 },
+            { k: "奖状", w: 4 },
+            { k: "席卡", w: 4 },
+            { k: "名单", w: 3 },
+            { k: "套版", w: 3 },
+            { k: "证件", w: 3 },
+            { k: "表格", w: 3 },
+            { k: "姓名", w: 2 },
+            { k: "编号", w: 2 },
+            { k: "名字", w: 2 },
+            { k: "写字", w: 2 },
+            { k: "文字", w: 1 },
+            { k: "批量", w: 1 }
+          ]
+        },
+        {
+          id: "pulse-click",
+          name: "屏幕自动点击工具",
+          badge: "Windows 桌面端",
+          fitDesc: "适合框选屏幕区域监测画面变化、指定颜色或静止状态，实现毫秒级自动点击、网页挂机防掉线或定时签到。",
+          detailUrl: "./pulse-click-detail.html",
+          webUrl: null,
+          downloadUrl: "https://github.com/Bluen01/PulseClick/releases/latest/download/PulseClick.exe",
+          keywords: [
+            { k: "自动点击", w: 5 },
+            { k: "连点", w: 4 },
+            { k: "防掉线", w: 4 },
+            { k: "颜色变化", w: 4 },
+            { k: "屏幕触发", w: 4 },
+            { k: "定时点击", w: 4 },
+            { k: "挂机", w: 3 },
+            { k: "签到", w: 3 },
+            { k: "鼠标", w: 2 },
+            { k: "重复", w: 2 },
+            { k: "点击", w: 2 },
+            { k: "屏幕", w: 1 }
+          ]
+        },
+        {
+          id: "mindmap",
+          name: "思维导图工作台",
+          badge: "网页版 & 桌面版",
+          fitDesc: "适合整理零散灵感、项目拆解与会议纪要，支持飞书及本地文件一键导入生成导图、同级智能配色与高清导出。",
+          detailUrl: "./mindmap-detail.html",
+          webUrl: "./mindmap.html",
+          downloadUrl: "https://github.com/Bluen01/mindmap-workbench/releases/latest/download/MindMapWorkbench.exe",
+          keywords: [
+            { k: "思维导图", w: 5 },
+            { k: "导图", w: 4 },
+            { k: "脑图", w: 4 },
+            { k: "飞书", w: 4 },
+            { k: "会议纪要", w: 4 },
+            { k: "大纲", w: 3 },
+            { k: "梳理", w: 3 },
+            { k: "拆解", w: 3 },
+            { k: "笔记", w: 2 },
+            { k: "思路", w: 2 },
+            { k: "规划", w: 2 },
+            { k: "结构", w: 2 },
+            { k: "想法", w: 1 }
+          ]
+        },
+        {
+          id: "idlemeter",
+          name: "IdleMeter（摸鱼小工具）",
+          badge: "Windows 桌面端",
+          fitDesc: "适合在桌面常驻查看下班、周末与发薪日进度条，内置热敏小票风「今日结算单」、节假日倒计时日历与闹钟提醒。",
+          detailUrl: "./idlemeter.html",
+          webUrl: null,
+          downloadUrl: "https://github.com/Bluen01/PayTick-Releases/releases/latest/download/IdleMeter.exe",
+          keywords: [
+            { k: "idlemeter", w: 5 },
+            { k: "摸鱼", w: 4 },
+            { k: "下班", w: 4 },
+            { k: "发薪", w: 4 },
+            { k: "结算单", w: 4 },
+            { k: "桌面组件", w: 4 },
+            { k: "倒计时", w: 3 },
+            { k: "工资", w: 3 },
+            { k: "节假日", w: 3 },
+            { k: "调休", w: 3 },
+            { k: "进度条", w: 3 },
+            { k: "闹钟", w: 2 },
+            { k: "桌面", w: 1 }
+          ]
+        }
+      ];
+
+      let matchTimer = null;
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function matchTool(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) return null;
+
+        let bestTool = null;
+        let bestScore = 0;
+
+        WIZARD_TOOLS.forEach((tool) => {
+          let score = 0;
+          tool.keywords.forEach((item) => {
+            if (q.includes(item.k)) {
+              score += item.w;
+            }
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            bestTool = tool;
+          }
+        });
+
+        return bestScore > 0 ? bestTool : null;
+      }
+
+      function appendWelcome() {
+        messagesEl.innerHTML = "";
+        const msg = document.createElement("div");
+        msg.className = "wizard-msg is-bot";
+
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+        bubble.textContent = "你好！可以把你手头正在处理的繁琐任务告诉我，或者直接点击下方常见场景体验：";
+
+        const pills = document.createElement("div");
+        pills.className = "wizard-pills";
+        QUICK_PAIN_POINTS.forEach((text) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wizard-pill";
+          btn.textContent = text;
+          btn.addEventListener("click", () => handleQuery(text));
+          pills.appendChild(btn);
+        });
+
+        msg.appendChild(bubble);
+        msg.appendChild(pills);
+        messagesEl.appendChild(msg);
+      }
+
+      function appendUserMessage(text) {
+        const msg = document.createElement("div");
+        msg.className = "wizard-msg is-user";
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+        bubble.textContent = text;
+        msg.appendChild(bubble);
+        messagesEl.appendChild(msg);
+        scrollToBottom();
+      }
+
+      function createActionLink(label, href, variantClass, isExternal) {
+        const a = document.createElement("a");
+        a.className = `wizard-act-btn ${variantClass}`;
+        a.href = href;
+        a.textContent = label;
+        if (isExternal) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        return a;
+      }
+
+      function buildMatchReplyBubble(tool) {
+        const bubble = document.createElement("div");
+        bubble.className = "wizard-bubble";
+
+        if (tool) {
+          const lead = document.createElement("p");
+          lead.textContent = "为你匹配到最契合的工具：";
+          bubble.appendChild(lead);
+
+          const card = document.createElement("div");
+          card.className = "wizard-rec-card";
+
+          const head = document.createElement("div");
+          head.className = "wizard-rec-head";
+          const title = document.createElement("span");
+          title.className = "wizard-rec-title";
+          title.textContent = tool.name;
+          const badge = document.createElement("span");
+          badge.className = "wizard-rec-badge";
+          badge.textContent = tool.badge;
+          head.appendChild(title);
+          head.appendChild(badge);
+
+          const desc = document.createElement("p");
+          desc.className = "wizard-rec-desc";
+          desc.textContent = tool.fitDesc;
+
+          const actions = document.createElement("div");
+          actions.className = "wizard-rec-actions";
+          actions.appendChild(createActionLink("查看详情", tool.detailUrl, "is-secondary", false));
+          if (tool.webUrl) {
+            actions.appendChild(createActionLink("网页版", tool.webUrl, "is-primary", false));
+            actions.appendChild(createActionLink("桌面版", tool.downloadUrl, "is-emerald", true));
+          } else {
+            actions.appendChild(createActionLink("桌面版", tool.downloadUrl, "is-primary", true));
+          }
+
+          card.appendChild(head);
+          card.appendChild(desc);
+          card.appendChild(actions);
+          bubble.appendChild(card);
+        } else {
+          const p = document.createElement("p");
+          p.textContent = "暂未识别到完全匹配的现有工具。目前站内主要覆盖「图片批处理、思维导图、屏幕自动点击、桌面进度条」四大方向，欢迎告诉我你的具体想法，或提交新工具建议：";
+          bubble.appendChild(p);
+
+          const actions = document.createElement("div");
+          actions.className = "wizard-rec-actions";
+          actions.style.marginTop = "10px";
+          actions.appendChild(createActionLink("联系开发者", "./contact.html", "is-primary", false));
+          bubble.appendChild(actions);
+        }
+
+        return bubble;
+      }
+
+      function handleQuery(rawText) {
+        const text = rawText.trim();
+        if (!text) {
+          inputEl.focus();
+          return;
+        }
+
+        if (matchTimer) {
+          clearTimeout(matchTimer);
+          matchTimer = null;
+        }
+
+        appendUserMessage(text);
+        inputEl.value = "";
+
+        const botMsg = document.createElement("div");
+        botMsg.className = "wizard-msg is-bot";
+        const typingBubble = document.createElement("div");
+        typingBubble.className = "wizard-bubble";
+        typingBubble.innerHTML = '<span class="wizard-typing"><span class="wizard-typing-dot" aria-hidden="true"></span><span>正在匹配最合适的工具...</span></span>';
+        botMsg.appendChild(typingBubble);
+        messagesEl.appendChild(botMsg);
+        scrollToBottom();
+
+        const matched = matchTool(text);
+        matchTimer = setTimeout(() => {
+          matchTimer = null;
+          botMsg.replaceChild(buildMatchReplyBubble(matched), typingBubble);
+          scrollToBottom();
+        }, 250);
+      }
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleQuery(inputEl.value);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (matchTimer) {
+          clearTimeout(matchTimer);
+          matchTimer = null;
+        }
+        inputEl.value = "";
+        appendWelcome();
+        inputEl.focus();
+      });
+
+      appendWelcome();
     })();
   </script>
   <script>

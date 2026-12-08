@@ -167,7 +167,81 @@
 
     .slider-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
     .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-    .range-input { width: 100%; accent-color: #10B981; cursor: pointer; }
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none;
+      cursor: pointer;
+      margin: 5px 0;
+    }
+    .range-input:hover,
+    .range-input:active,
+    .range-input:focus,
+    .range-input:focus-visible {
+      outline: none;
+      box-shadow: none;
+      filter: none;
+    }
+    .range-input::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: transparent;
+    }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #10B981;
+      border: 2px solid #FFFFFF;
+      margin-top: -4.5px;
+      cursor: pointer;
+      box-shadow: none;
+      filter: none;
+      transition: none;
+    }
+    .range-input:hover::-webkit-slider-thumb,
+    .range-input:active::-webkit-slider-thumb,
+    .range-input:focus::-webkit-slider-thumb,
+    .range-input:focus-visible::-webkit-slider-thumb {
+      background: #10B981;
+      box-shadow: none;
+      filter: none;
+    }
+    .range-input::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+    .range-input::-moz-range-progress {
+      height: 6px;
+      border-radius: 9999px;
+      background: #10B981;
+    }
+    .range-input::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #10B981;
+      border: 2px solid #FFFFFF;
+      cursor: pointer;
+      box-shadow: none;
+      filter: none;
+      transition: none;
+    }
+    .range-input:hover::-moz-range-thumb,
+    .range-input:active::-moz-range-thumb,
+    .range-input:focus::-moz-range-thumb,
+    .range-input:focus-visible::-moz-range-thumb {
+      background: #10B981;
+      box-shadow: none;
+      filter: none;
+    }
 
     /* 左侧常驻吸管去杂边控件 */
     .inline-despill-box {
@@ -351,10 +425,17 @@
       flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
       background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
     }
+    .hue-slider:hover,
+    .hue-slider:active,
+    .hue-slider:focus,
+    .hue-slider:focus-visible { outline: none; box-shadow: none; filter: none; }
     .hue-slider::-webkit-slider-thumb {
-      appearance: none; width: 16px; height: 16px; border-radius: 9999px;
-      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer; box-shadow: none; filter: none;
     }
+    .hue-slider:hover::-webkit-slider-thumb,
+    .hue-slider:active::-webkit-slider-thumb,
+    .hue-slider:focus::-webkit-slider-thumb { background: #FFFFFF; box-shadow: none; filter: none; }
     .hex-input {
       width: 88px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
       background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
@@ -1235,6 +1316,7 @@
         despillLabel.textContent = "65%";
         despillSwatch.style.background = "transparent";
         setEyedropperActive(false);
+        syncRangeTracks();
         scheduleProcessAndRender();
       });
 
@@ -1319,6 +1401,7 @@
         state.offsetY = 0;
         zoomRange.value = "100";
         zoomLabel.textContent = "100%";
+        syncRangeTracks();
         resetViewOnly();
         renderCanvas();
       });
@@ -1984,9 +2067,25 @@
         link.click();
       });
 
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) {
+          syncRangeTracks();
+        }
+      });
+
       window.addEventListener("resize", updateCropBoxAspect);
       syncFormatWithBackground();
       updateShadowUI();
+      syncRangeTracks();
       renderCanvas();
       updateViewTransform();
     })();

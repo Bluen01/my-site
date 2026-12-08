@@ -407,10 +407,17 @@
       -webkit-appearance: none; appearance: none; cursor: pointer;
       background: linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
     }
+    .gamut-hue-slider:hover,
+    .gamut-hue-slider:active,
+    .gamut-hue-slider:focus,
+    .gamut-hue-slider:focus-visible { outline: none; box-shadow: none; filter: none; }
     .gamut-hue-slider::-webkit-slider-thumb {
       -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-      background: #fff; border: 2px solid #0f172a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      background: #fff; border: 2px solid #0f172a; box-shadow: none; filter: none;
     }
+    .gamut-hue-slider:hover::-webkit-slider-thumb,
+    .gamut-hue-slider:active::-webkit-slider-thumb,
+    .gamut-hue-slider:focus::-webkit-slider-thumb { background: #fff; box-shadow: none; filter: none; }
     .color-swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
     .color-swatch {
       height: 24px; border-radius: 5px; border: 1.5px solid rgba(15, 23, 42, 0.14);

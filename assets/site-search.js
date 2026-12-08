@@ -1,6 +1,13 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "高清二维码 & Wi-Fi 码",
+      category: "网页端",
+      desc: "纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出",
+      url: "./qr-code-generator.html",
+      keywords: "二维码 QR Wi-Fi码 WiFi 无线网 生成二维码 Logo二维码 透明二维码 SVG"
+    },
+    {
       name: "大屏随机点名 & 限时倒计时",
       category: "网页端",
       desc: "支持不放回随机抽签与课堂会议限时倒计时，一键沉浸全屏大字展示",

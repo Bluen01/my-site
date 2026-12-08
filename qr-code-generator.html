@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纯本地高清二维码 &amp; Wi-Fi 码生成器 - 静态码永久有效</title>
+  <meta name="description" content="纯浏览器本地生成高清静态二维码与 Wi-Fi 扫码直连码，支持圆点/液态码点、中心嵌 Logo、自定义前景色、真透明背景 PNG 与矢量 SVG 导出。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 18px 0 30px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 14px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    .workbench {
+      padding: 18px 24px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .controls-col, .preview-col {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+
+    .ctrl-block { padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    .mode-input-pane { display: none; flex-direction: column; gap: 8px; }
+    .mode-input-pane.is-active { display: flex; }
+
+    .qr-textarea {
+      width: 100%; height: 96px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background-color: #F8FAFC;
+      font-family: inherit; font-size: 13px; line-height: 1.5; color: var(--text-primary);
+      outline: none; resize: none;
+    }
+    .qr-textarea:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .wifi-row { display: flex; align-items: center; gap: 8px; }
+    .input-text {
+      width: 100%; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: inherit; font-size: 13px; color: var(--text-primary); outline: none;
+    }
+    .input-text:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); white-space: nowrap; cursor: pointer; user-select: none;
+    }
+    .check-pill input { accent-color: #10B981; }
+
+    .pwd-wrap { position: relative; flex: 1; }
+    .pwd-wrap .input-text { padding-right: 36px; }
+    .btn-eye {
+      appearance: none; border: none; background: transparent; color: #64748B;
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-eye:hover { color: #0F172A; }
+
+    .sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sub-row:last-child { margin-bottom: 0; }
+    .sub-label { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    .logo-upload-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-upload-sm {
+      position: relative; display: inline-flex; align-items: center; gap: 5px;
+      height: 30px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-size: 12px; font-weight: 600;
+      cursor: pointer; overflow: hidden;
+    }
+    .btn-upload-sm:hover { border-color: #10B981; color: #059669; }
+    .btn-upload-sm input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .logo-status { font-size: 11.5px; color: #059669; font-weight: 500; }
+
+    .color-pills {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 7px; margin-bottom: 10px;
+    }
+    .color-pill {
+      appearance: none; height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF; color: var(--text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 0 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .color-pill.is-active { border-color: #10B981; color: #0F172A; font-weight: 600; background-color: rgba(16, 185, 129, 0.06); }
+    .swatch { width: 11px; height: 11px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.18); flex-shrink: 0; }
+    .color-gamut-btn {
+      appearance: none; width: 48px; height: 32px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #E2E8F0; background-color: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .color-gamut-btn.is-active { border-color: #10B981; background-color: rgba(16, 185, 129, 0.06); }
+    .gamut-core {
+      width: 34px; height: 18px; border-radius: 999px; display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 64%),
+        conic-gradient(from 0deg, #22C55E, #EAB308, #EF4444, #EC4899, #3B82F6, #06B6D4, #22C55E);
+    }
+
+    .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .range-input {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none; cursor: pointer; margin: 4px 0;
+    }
+    .range-input:hover, .range-input:active, .range-input:focus, .range-input:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4.5px; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .range-input:hover::-webkit-slider-thumb, .range-input:active::-webkit-slider-thumb, .range-input:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .range-input::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .range-input::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;
+      cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    /* 独立悬浮 PS 调色小窗 */
+    .floating-popover {
+      display: none; position: fixed; z-index: 60; width: 300px; max-width: calc(100vw - 24px);
+      background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18); flex-direction: column; gap: 10px;
+    }
+    .floating-popover.is-open { display: flex; }
+    .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pop-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .pop-close {
+      appearance: none; border: none; background: #F1F5F9; color: #475569; width: 26px; height: 26px;
+      border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+    }
+    .pop-close:hover { background: #E2E8F0; color: #0F172A; }
+    .sv-box { position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden; cursor: crosshair; border: 1px solid rgba(15, 23, 42, 0.08); }
+    #svCanvas { width: 100%; height: 100%; display: block; }
+    .sv-cursor {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 0 0 1.5px #0F172A; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .hue-hex-row { display: flex; align-items: center; gap: 10px; }
+    .hue-slider {
+      flex: 1; height: 12px; border-radius: 9999px; appearance: none; outline: none; cursor: pointer;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 9999px;
+      background: #FFFFFF; border: 2px solid #0F172A; cursor: pointer;
+    }
+    .hex-input {
+      width: 86px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background-color: #F8FAFC; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--text-primary); outline: none;
+    }
+    .hex-input:focus { border-color: var(--emerald); background-color: #FFFFFF; }
+
+    /* 右侧固定 390px 舞台与导出按钮 */
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-stage.is-checker {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(-45deg, #F1F5F9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #F1F5F9 75%),
+        linear-gradient(-45deg, transparent 75%, #F1F5F9 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .stage-badge {
+      position: absolute; top: 12px; right: 12px; z-index: 5;
+      font-size: 11.5px; font-weight: 600; color: #059669;
+      background-color: rgba(255, 255, 255, 0.94); border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 3px 10px; border-radius: 9999px;
+    }
+    .qr-card-frame {
+      max-width: 100%; max-height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.22);
+    }
+    #qrCanvas {
+      width: 300px; height: 300px; max-width: 100%; max-height: 330px; display: block; object-fit: contain;
+    }
+
+    .export-row { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 10px; }
+    .btn-em {
+      appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover { background-color: var(--emerald-hover); }
+    .btn-outline {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+    .helper-row { text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    footer { margin-top: 38px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-stage { height: 340px; min-height: 340px; max-height: 340px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu { min-width: 260px; grid-template-columns: 1fr; }
+      .mode-header, .workbench { padding: 14px; }
+      .sliders-grid, .export-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片压缩 / 转 PDF</span>
+                <span class="nav-dropdown-item-sub">指定 KB 压缩与多图合并 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="nav-link" href="./help.html">帮助</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./about.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地编码，静态二维码永久有效，Wi-Fi 密码与网址绝不经过任何服务器</span>
+      </div>
+
+      <section class="tool-shell" aria-label="纯本地高清二维码与Wi-Fi码生成器">
+        <div class="mode-header">
+          <h1 class="mode-title">纯本地高清二维码 &amp; Wi-Fi 码生成器</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换二维码模式">
+            <button type="button" class="mode-tab is-active" data-mode="text" role="tab" aria-selected="true">网址 / 文本转码</button>
+            <button type="button" class="mode-tab" data-mode="wifi" role="tab" aria-selected="false">Wi-Fi 扫码直连</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label" id="step1Title">1. 输入网址或文本内容</span>
+                <div class="mini-actions" id="textQuickActions">
+                  <button type="button" class="btn-ghost-sm" id="fillTextDemoBtn">填入示例</button>
+                  <button type="button" class="btn-ghost-sm" id="clearTextBtn">清空</button>
+                </div>
+              </div>
+
+              <div class="mode-input-pane is-active" id="textInputPane">
+                <textarea class="qr-textarea" id="qrTextInput" placeholder="输入任意网址（https://...）、微信号、名片或纯文本"></textarea>
+              </div>
+
+              <div class="mode-input-pane" id="wifiInputPane">
+                <div class="wifi-row">
+                  <input type="text" class="input-text" id="wifiSsidInput" value="Office_5G" placeholder="Wi-Fi 名称 (SSID)" aria-label="Wi-Fi 名称" />
+                  <label class="check-pill">
+                    <input type="checkbox" id="wifiHiddenToggle" />
+                    <span>隐藏网络</span>
+                  </label>
+                </div>
+                <div class="wifi-row">
+                  <div class="pwd-wrap">
+                    <input type="password" class="input-text" id="wifiPassInput" value="88886666" placeholder="Wi-Fi 密码" aria-label="Wi-Fi 密码" />
+                    <button type="button" class="btn-eye" id="toggleWifiEyeBtn" title="显示/隐藏密码" aria-label="显示或隐藏密码">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="sub-row" style="margin-bottom:0;">
+                  <span class="sub-label">加密方式</span>
+                  <div class="pill-group" id="wifiEncGroup">
+                    <button type="button" class="opt-pill is-active" data-enc="WPA">WPA / WPA2</button>
+                    <button type="button" class="opt-pill" data-enc="WEP">WEP</button>
+                    <button type="button" class="opt-pill" data-enc="nopass">无密码</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 2 步 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head" style="margin-bottom:6px;">
+                <span class="ctrl-label">2. 码点样式、容错率与中心 Logo</span>
+              </div>
+              <div class="sub-row">
+                <span class="sub-label">码点样式</span>
+                <div class="pill-group" id="dotStyleGroup">
+                  <button type="button" class="opt-pill is-active" data-dot="square">经典方点</button>
+                  <button type="button" class="opt-pill" data-dot="dots">圆润圆点</button>
+                  <button type="button" class="opt-pill" data-dot="rounded">液态圆角</button>
+                </div>
+              </div>
+              <div class="sub-row">
+                <span class="sub-label">容错级别</span>
+                <div class="pill-group" id="eccGroup">
+                  <button type="button" class="opt-pill" data-ecc="L">L (7%)</button>
+                  <button type="button" class="opt-pill is-active" data-ecc="M">M (15%)</button>
+                  <button type="button" class="opt-pill" data-ecc="Q">Q (25%)</button>
+                  <button type="button" class="opt-pill" data-ecc="H">H (30% · 嵌标推荐)</button>
+                </div>
+              </div>
+              <div class="sub-row" style="margin-bottom:0;">
+                <span class="sub-label">中心 Logo</span>
+                <div class="logo-upload-row">
+                  <label class="btn-upload-sm">
+                    <input type="file" id="logoFileInput" accept="image/*" />
+                    <span>上传中心 Logo</span>
+                  </label>
+                  <button type="button" class="btn-ghost-sm" id="clearLogoBtn">清除</button>
+                  <span class="logo-status" id="logoStatusText"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 3 步 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head" style="margin-bottom:6px;">
+                <span class="ctrl-label">3. 前景色、背景底色与导出规格</span>
+              </div>
+              <div class="color-pills" id="fgColorGroup">
+                <button type="button" class="color-pill is-active" data-fg="#0F172A"><span class="swatch" style="background:#0F172A;"></span>深炭黑</button>
+                <button type="button" class="color-pill" data-fg="#10B981"><span class="swatch" style="background:#10B981;"></span>翡翠绿</button>
+                <button type="button" class="color-pill" data-fg="#2563EB"><span class="swatch" style="background:#2563EB;"></span>商务蓝</button>
+                <button type="button" class="color-pill" data-fg="#DC2626"><span class="swatch" style="background:#DC2626;"></span>警示红</button>
+                <button type="button" class="color-gamut-btn" id="qrCustomColorBtn" data-fg="custom" title="自定义前景色" aria-label="自定义前景色"><span class="gamut-core" aria-hidden="true"></span></button>
+              </div>
+              <div class="sub-row">
+                <span class="sub-label">背景底色</span>
+                <div class="pill-group" id="bgModeGroup">
+                  <button type="button" class="opt-pill is-active" data-bg="white">纯白底色</button>
+                  <button type="button" class="opt-pill" data-bg="transparent">透明背景</button>
+                </div>
+              </div>
+              <div class="sliders-grid">
+                <div class="slider-row">
+                  <div class="slider-head"><span>导出尺寸</span><span id="qrSizeVal">1024 px</span></div>
+                  <input type="range" class="range-input" id="qrSizeRange" min="512" max="2048" step="128" value="1024" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>留白边距</span><span id="qrMarginVal">2 格</span></div>
+                  <input type="range" class="range-input" id="qrMarginRange" min="1" max="4" step="1" value="2" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧预览舞台与导出区 -->
+          <div class="preview-col">
+            <div class="preview-stage" id="qrPreviewStage">
+              <span class="stage-badge">静态编码 · 永久有效</span>
+              <div class="qr-card-frame">
+                <canvas id="qrCanvas" width="1024" height="1024"></canvas>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="export-row">
+                <button type="button" class="btn-em" id="exportPngBtn">导出高清 PNG 二维码</button>
+                <button type="button" class="btn-outline" id="exportSvgBtn">导出矢量 SVG</button>
+              </div>
+              <div class="helper-row">纯本地浏览器编码 · 静态码永久不失效 · 零服务器上传</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 独立悬浮 PS 调色小窗 -->
+  <div class="floating-popover" id="customColorPopover" role="dialog" aria-label="自定义前景色">
+    <div class="pop-head">
+      <span class="pop-title">自定义前景色</span>
+      <button type="button" class="pop-close" id="closeColorPopBtn" aria-label="关闭">&times;</button>
+    </div>
+    <div class="sv-box" id="svBox">
+      <canvas id="svCanvas" width="260" height="126"></canvas>
+      <span class="sv-cursor" id="svCursor" style="left:75%;top:18%;"></span>
+    </div>
+    <div class="hue-hex-row">
+      <input type="range" class="hue-slider" id="hueRange" min="0" max="360" value="217" aria-label="色相调节" />
+      <input type="text" class="hex-input" id="hexInput" value="#0F172A" maxlength="7" aria-label="HEX色值" />
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+
+  <script src="./vendor/qrcode.js"></script>
+  <script>
+    (() => {
+      if (typeof qrcode === "function" && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) {
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      }
+
+      const DEMO_TEXT = "https://bluen01.ccwu.cc";
+      const state = {
+        mode: "text",
+        dotStyle: "square",
+        ecc: "M",
+        fgColor: "#0F172A",
+        bgMode: "white",
+        size: 1024,
+        margin: 2,
+        wifiEnc: "WPA",
+        logoImg: null,
+        logoDataUrl: ""
+      };
+
+      const qrCanvas = document.getElementById("qrCanvas");
+      const qctx = qrCanvas.getContext("2d");
+      const qrPreviewStage = document.getElementById("qrPreviewStage");
+      const qrTextInput = document.getElementById("qrTextInput");
+      const wifiSsidInput = document.getElementById("wifiSsidInput");
+      const wifiPassInput = document.getElementById("wifiPassInput");
+      const wifiHiddenToggle = document.getElementById("wifiHiddenToggle");
+      const toggleWifiEyeBtn = document.getElementById("toggleWifiEyeBtn");
+      const step1Title = document.getElementById("step1Title");
+      const textQuickActions = document.getElementById("textQuickActions");
+      const textInputPane = document.getElementById("textInputPane");
+      const wifiInputPane = document.getElementById("wifiInputPane");
+      const logoStatusText = document.getElementById("logoStatusText");
+
+      function escapeWifi(v) {
+        return String(v).replace(/([\\;,:"])/g, "\\$1");
+      }
+
+      function getQrPayload() {
+        if (state.mode === "wifi") {
+          const ssid = wifiSsidInput.value.trim() || "MyWiFi";
+          const pass = state.wifiEnc === "nopass" ? "" : wifiPassInput.value;
+          const hidden = wifiHiddenToggle.checked ? "true" : "false";
+          return `WIFI:T:${state.wifiEnc};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
+        }
+        return qrTextInput.value.trim() || DEMO_TEXT;
+      }
+
+      function buildQrMatrix() {
+        const payload = getQrPayload();
+        const qr = qrcode(0, state.ecc);
+        qr.addData(payload, "Byte");
+        qr.make();
+        return qr;
+      }
+
+      function isFinderModule(r, c, count) {
+        return (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function renderQrCanvas() {
+        const qr = buildQrMatrix();
+        const count = qr.getModuleCount();
+        const totalModules = count + state.margin * 2;
+        const size = state.size;
+        qrCanvas.width = size;
+        qrCanvas.height = size;
+
+        const isTransparent = state.bgMode === "transparent";
+        qrPreviewStage.classList.toggle("is-checker", isTransparent);
+        qctx.clearRect(0, 0, size, size);
+
+        if (!isTransparent) {
+          qctx.fillStyle = "#FFFFFF";
+          qctx.fillRect(0, 0, size, size);
+        }
+
+        const cell = size / totalModules;
+        const offset = state.margin * cell;
+        qctx.fillStyle = state.fgColor;
+
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (!qr.isDark(r, c)) continue;
+            const x = offset + c * cell;
+            const y = offset + r * cell;
+            const finder = isFinderModule(r, c, count);
+
+            if (state.dotStyle === "dots" && !finder) {
+              qctx.beginPath();
+              qctx.arc(x + cell / 2, y + cell / 2, cell * 0.43, 0, Math.PI * 2);
+              qctx.fill();
+            } else if (state.dotStyle === "rounded" || (state.dotStyle === "dots" && finder)) {
+              drawRoundedRectPath(qctx, x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.3);
+              qctx.fill();
+            } else {
+              qctx.fillRect(x, y, Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+
+        if (state.logoImg) {
+          const logoBox = size * 0.22;
+          const lx = (size - logoBox) / 2;
+          const ly = (size - logoBox) / 2;
+          const pad = logoBox * 0.12;
+          qctx.save();
+          qctx.fillStyle = "#FFFFFF";
+          drawRoundedRectPath(qctx, lx - pad, ly - pad, logoBox + pad * 2, logoBox + pad * 2, logoBox * 0.18);
+          qctx.fill();
+          drawRoundedRectPath(qctx, lx, ly, logoBox, logoBox, logoBox * 0.12);
+          qctx.clip();
+          qctx.drawImage(state.logoImg, lx, ly, logoBox, logoBox);
+          qctx.restore();
+        }
+      }
+
+      function buildQrSvgString() {
+        const qr = buildQrMatrix();
+        const count = qr.getModuleCount();
+        const total = count + state.margin * 2;
+        const vb = 1000;
+        const cell = vb / total;
+        const offset = state.margin * cell;
+        const shapes = [];
+
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (!qr.isDark(r, c)) continue;
+            const x = (offset + c * cell).toFixed(2);
+            const y = (offset + r * cell).toFixed(2);
+            const finder = isFinderModule(r, c, count);
+            if (state.dotStyle === "dots" && !finder) {
+              const cx = (offset + (c + 0.5) * cell).toFixed(2);
+              const cy = (offset + (r + 0.5) * cell).toFixed(2);
+              const rad = (cell * 0.43).toFixed(2);
+              shapes.push(`<circle cx="${cx}" cy="${cy}" r="${rad}"/>`);
+            } else if (state.dotStyle === "rounded" || (state.dotStyle === "dots" && finder)) {
+              const s = (cell * 0.92).toFixed(2);
+              const rad = (cell * 0.3).toFixed(2);
+              shapes.push(`<rect x="${(offset + c * cell + cell * 0.04).toFixed(2)}" y="${(offset + r * cell + cell * 0.04).toFixed(2)}" width="${s}" height="${s}" rx="${rad}"/>`);
+            } else {
+              const s = (cell + 0.15).toFixed(2);
+              shapes.push(`<rect x="${x}" y="${y}" width="${s}" height="${s}"/>`);
+            }
+          }
+        }
+
+        let logoPart = "";
+        if (state.logoDataUrl) {
+          const box = vb * 0.22;
+          const pad = box * 0.12;
+          const x = (vb - box) / 2;
+          logoPart = `<rect x="${(x - pad).toFixed(1)}" y="${(x - pad).toFixed(1)}" width="${(box + pad * 2).toFixed(1)}" height="${(box + pad * 2).toFixed(1)}" rx="${(box * 0.18).toFixed(1)}" fill="#FFFFFF"/><image href="${state.logoDataUrl}" x="${x.toFixed(1)}" y="${x.toFixed(1)}" width="${box.toFixed(1)}" height="${box.toFixed(1)}" preserveAspectRatio="xMidYMid slice"/>`;
+        }
+
+        const bgRect = state.bgMode === "transparent" ? "" : `<rect width="${vb}" height="${vb}" fill="#FFFFFF"/>`;
+        return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" width="${state.size}" height="${state.size}">${bgRect}<g fill="${state.fgColor}">${shapes.join("")}</g>${logoPart}</svg>`;
+      }
+
+      // 模式切换
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          modeTabs.forEach((t) => {
+            const on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          textInputPane.classList.toggle("is-active", state.mode === "text");
+          wifiInputPane.classList.toggle("is-active", state.mode === "wifi");
+          textQuickActions.style.display = state.mode === "text" ? "inline-flex" : "none";
+          step1Title.textContent = state.mode === "text" ? "1. 输入网址或文本内容" : "1. 配置 Wi-Fi 直连参数";
+          renderQrCanvas();
+        });
+      });
+
+      qrTextInput.addEventListener("input", renderQrCanvas);
+      wifiSsidInput.addEventListener("input", renderQrCanvas);
+      wifiPassInput.addEventListener("input", renderQrCanvas);
+      wifiHiddenToggle.addEventListener("change", renderQrCanvas);
+
+      document.getElementById("fillTextDemoBtn").addEventListener("click", () => {
+        qrTextInput.value = DEMO_TEXT;
+        renderQrCanvas();
+      });
+      document.getElementById("clearTextBtn").addEventListener("click", () => {
+        qrTextInput.value = "";
+        renderQrCanvas();
+      });
+
+      toggleWifiEyeBtn.addEventListener("click", () => {
+        wifiPassInput.type = wifiPassInput.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("wifiEncGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#wifiEncGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.wifiEnc = btn.dataset.enc;
+        wifiPassInput.disabled = state.wifiEnc === "nopass";
+        renderQrCanvas();
+      });
+
+      document.getElementById("dotStyleGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#dotStyleGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.dotStyle = btn.dataset.dot;
+        renderQrCanvas();
+      });
+
+      function setEccLevel(level) {
+        state.ecc = level;
+        document.querySelectorAll("#eccGroup button").forEach((b) => b.classList.toggle("is-active", b.dataset.ecc === level));
+      }
+
+      document.getElementById("eccGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        setEccLevel(btn.dataset.ecc);
+        renderQrCanvas();
+      });
+
+      document.getElementById("logoFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            state.logoImg = img;
+            state.logoDataUrl = String(reader.result || "");
+            logoStatusText.textContent = "已嵌入（容错已升至 H）";
+            setEccLevel("H");
+            renderQrCanvas();
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("clearLogoBtn").addEventListener("click", () => {
+        state.logoImg = null;
+        state.logoDataUrl = "";
+        logoStatusText.textContent = "";
+        renderQrCanvas();
+      });
+
+      // 自定义调色浮层
+      const customColorPopover = document.getElementById("customColorPopover");
+      const qrCustomColorBtn = document.getElementById("qrCustomColorBtn");
+      const closeColorPopBtn = document.getElementById("closeColorPopBtn");
+      const svBox = document.getElementById("svBox");
+      const svCanvas = document.getElementById("svCanvas");
+      const svCtx = svCanvas.getContext("2d");
+      const svCursor = document.getElementById("svCursor");
+      const hueRange = document.getElementById("hueRange");
+      const hexInput = document.getElementById("hexInput");
+      let curHue = 217, curSat = 0.76, curVal = 0.96;
+
+      function hsvToRgb(h, s, v) {
+        const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+        return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
+      }
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+      function drawSvPalette() {
+        const w = svCanvas.width, h = svCanvas.height;
+        svCtx.fillStyle = `hsl(${curHue}, 100%, 50%)`;
+        svCtx.fillRect(0, 0, w, h);
+        const wg = svCtx.createLinearGradient(0, 0, w, 0);
+        wg.addColorStop(0, "rgba(255,255,255,1)"); wg.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = wg; svCtx.fillRect(0, 0, w, h);
+        const bg = svCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "rgba(0,0,0,0)"); bg.addColorStop(1, "rgba(0,0,0,1)");
+        svCtx.fillStyle = bg; svCtx.fillRect(0, 0, w, h);
+      }
+      function positionPopover(anchor) {
+        const r = anchor.getBoundingClientRect();
+        const popW = Math.min(300, window.innerWidth - 24);
+        customColorPopover.style.width = `${popW}px`;
+        const popH = customColorPopover.offsetHeight || 235;
+        let left = r.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        let top = r.bottom + 8;
+        if (top + popH > window.innerHeight - 12) top = Math.max(12, r.top - popH - 8);
+        customColorPopover.style.left = `${Math.round(left)}px`;
+        customColorPopover.style.top = `${Math.round(top)}px`;
+      }
+
+      document.getElementById("fgColorGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#fgColorGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (btn.dataset.fg === "custom") {
+          drawSvPalette();
+          hexInput.value = state.fgColor;
+          customColorPopover.classList.add("is-open");
+          positionPopover(btn);
+          return;
+        }
+        customColorPopover.classList.remove("is-open");
+        state.fgColor = btn.dataset.fg;
+        renderQrCanvas();
+      });
+
+      let svDragging = false;
+      function updateFromSv(clientX, clientY) {
+        const rect = svBox.getBoundingClientRect();
+        curSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        curVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+        svCursor.style.left = `${curSat * 100}%`;
+        svCursor.style.top = `${(1 - curVal) * 100}%`;
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        state.fgColor = hex;
+        renderQrCanvas();
+      }
+      svBox.addEventListener("pointerdown", (e) => {
+        svDragging = true;
+        svBox.setPointerCapture(e.pointerId);
+        updateFromSv(e.clientX, e.clientY);
+      });
+      svBox.addEventListener("pointermove", (e) => { if (svDragging) updateFromSv(e.clientX, e.clientY); });
+      svBox.addEventListener("pointerup", () => { svDragging = false; });
+      hueRange.addEventListener("input", () => {
+        curHue = Number(hueRange.value);
+        drawSvPalette();
+        const [r, g, b] = hsvToRgb(curHue, curSat, curVal);
+        const hex = rgbToHex(r, g, b);
+        hexInput.value = hex;
+        state.fgColor = hex;
+        renderQrCanvas();
+      });
+      hexInput.addEventListener("input", () => {
+        const v = hexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          state.fgColor = v.toUpperCase();
+          renderQrCanvas();
+        }
+      });
+      closeColorPopBtn.addEventListener("click", () => customColorPopover.classList.remove("is-open"));
+      document.addEventListener("click", (e) => {
+        if (customColorPopover.classList.contains("is-open") &&
+            !customColorPopover.contains(e.target) &&
+            !qrCustomColorBtn.contains(e.target)) {
+          customColorPopover.classList.remove("is-open");
+        }
+      });
+
+      document.getElementById("bgModeGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#bgModeGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.bgMode = btn.dataset.bg;
+        renderQrCanvas();
+      });
+
+      const qrSizeRange = document.getElementById("qrSizeRange");
+      const qrSizeVal = document.getElementById("qrSizeVal");
+      const qrMarginRange = document.getElementById("qrMarginRange");
+      const qrMarginVal = document.getElementById("qrMarginVal");
+
+      qrSizeRange.addEventListener("input", () => {
+        state.size = Number(qrSizeRange.value);
+        qrSizeVal.textContent = `${state.size} px`;
+        renderQrCanvas();
+      });
+      qrMarginRange.addEventListener("input", () => {
+        state.margin = Number(qrMarginRange.value);
+        qrMarginVal.textContent = `${state.margin} 格`;
+        renderQrCanvas();
+      });
+
+      document.getElementById("exportPngBtn").addEventListener("click", () => {
+        renderQrCanvas();
+        const link = document.createElement("a");
+        link.download = state.mode === "wifi" ? `WiFi扫码_${wifiSsidInput.value.trim() || "network"}.png` : `二维码_${state.size}px.png`;
+        link.href = qrCanvas.toDataURL("image/png");
+        link.click();
+      });
+
+      document.getElementById("exportSvgBtn").addEventListener("click", () => {
+        const svgStr = buildQrSvgString();
+        const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = state.mode === "wifi" ? `WiFi扫码_${wifiSsidInput.value.trim() || "network"}.svg` : `二维码_矢量.svg`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("range-input")) syncRangeTracks();
+      });
+
+      qrTextInput.value = DEMO_TEXT;
+      syncRangeTracks();
+      renderQrCanvas();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208b"></script>
+</body>
+</html>

@@ -872,6 +872,25 @@
     .web-tools-grid .tp-timer-card { width: 80px; height: 62px; padding: 6px 8px; }
     .web-tools-grid .tp-digits { font-size: 13.5px; }
 
+
+    /* 专属示意图 7：高清二维码 & Wi-Fi 码 */
+    .thumb-qrcode {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .tq-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 2px 7px; border-radius: 9999px;
+    }
+    .tq-matrix {
+      width: 68px; height: 68px; padding: 6px; border-radius: 8px; border: 1px solid #E2E8F0; background: #F8FAFC;
+      display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 3px;
+    }
+    .tq-finder { border: 2.5px solid #10B981; border-radius: 3px; grid-column: span 2; grid-row: span 2; position: relative; }
+    .tq-finder::after { content: ""; position: absolute; inset: 3px; background: #10B981; border-radius: 1px; }
+    .tq-dot { background: #0F172A; border-radius: 2px; }
+    .tq-dot.off { background: transparent; }
+
   </style>
 </head>
 <body>
@@ -935,6 +954,10 @@
               <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
                 <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
                 <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
               </a>
             </div>
           </div>
@@ -1160,6 +1183,35 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
+          <!-- 高清二维码 & Wi-Fi 码 -->
+          <a class="tool-card" href="./qr-code-generator.html" data-category="效率工作台">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-qrcode">
+                  <span class="tq-badge">Wi-Fi / 永久有效</span>
+                  <div class="tq-matrix">
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot"></span>
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot off"></span>
+                    <span class="tq-dot"></span><span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
+                    <span class="tq-finder"></span>
+                    <span class="tq-dot"></span><span class="tq-dot off"></span><span class="tq-dot"></span>
+                    <span class="tq-dot off"></span><span class="tq-dot"></span><span class="tq-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>效率工作台</span>
+              <h3 class="tool-title">高清二维码 &amp; Wi-Fi 码</h3>
+              <p class="tool-sub">纯本地生成永久有效静态二维码与 Wi-Fi 直连码，支持嵌 Logo 与透明导出。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
         </section>
       </div>
 
@@ -1350,6 +1402,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208"></script>
+  <script src="./assets/site-search.js?v=20261208b"></script>
 </body>
 </html>

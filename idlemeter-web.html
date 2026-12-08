@@ -664,7 +664,8 @@
       background: transparent;
       color: #111827;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
-      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.12));
+      box-shadow: none;
+      filter: none;
       transform-origin: top center;
       flex-shrink: 0;
     }
@@ -1518,9 +1519,6 @@
         const py = padOuter + toothH;
 
         ctx.save();
-        ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 6;
         ctx.fillStyle = paperBg;
         ctx.beginPath();
         if (printed.serrated) {
@@ -1553,9 +1551,6 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
-        ctx.shadowColor = "transparent";
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
 
         let y = py + 28;
         ctx.textAlign = "center";

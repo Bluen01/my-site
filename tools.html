@@ -953,6 +953,34 @@
     }
     .tvg-gif-text { font-size: 11px; font-weight: 800; color: #059669; letter-spacing: 0.04em; line-height: 1; }
     .tvg-gif-sub { font-size: 8px; font-weight: 600; color: #10B981; }
+
+    /* 专属示意图 11：长图拼接 & 电影台词拼图 */
+    .thumb-stitch {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 12px 10px 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .ts-badge {
+      position: absolute; top: 6px; right: 7px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 1.5px 6px; border-radius: 9999px;
+    }
+    .ts-stack {
+      width: 116px; display: flex; flex-direction: column; gap: 3px; margin-top: 8px;
+    }
+    .ts-main {
+      height: 36px; border-radius: 5px; background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 4px 10px; gap: 3px;
+      color: #64748B;
+    }
+    .ts-main-sub {
+      width: 68%; height: 3px; border-radius: 9999px; background: #94A3B8;
+    }
+    .ts-strip {
+      height: 11px; border-radius: 3px; background: #ECFDF5; border: 1px solid rgba(16, 185, 129, 0.6);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ts-strip-line {
+      height: 3px; border-radius: 9999px; background: #10B981; opacity: 0.85;
+    }
     .web-tools-grid .tool-sub.is-two-line {
       white-space: normal;
       overflow: visible;
@@ -1038,7 +1066,7 @@
         flex-shrink: 0;
       }
       .tool-card:hover .tool-thumb-inner { transform: scale(0.56); }
-      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .tt-ratio, .tw-stamp {
+      .tq-badge, .tw-badge, .tmg-badge, .tvg-badge, .ts-badge, .tt-ratio, .tw-stamp {
         font-size: 10px;
         padding: 2px 6px;
       }
@@ -1163,6 +1191,10 @@
               <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
                 <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
                 <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
+                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
+                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
               </a>
             </div>
           </div>
@@ -1545,6 +1577,45 @@
               <span class="tool-free-badge">免费</span>
             </div>
           </a>
+          <!-- 长图拼接 & 电影台词拼图 -->
+          <a class="tool-card" href="./image-stitch.html" data-category="图片批处理">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-stitch">
+                  <span class="ts-badge">长图 / 台词</span>
+                  <div class="ts-stack">
+                    <div class="ts-main">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                        <circle cx="8.5" cy="9.5" r="1.4"></circle>
+                        <polyline points="21 15 16 10 6 18"></polyline>
+                      </svg>
+                      <span class="ts-main-sub"></span>
+                    </div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:62%;"></span></div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:74%;"></span></div>
+                    <div class="ts-strip"><span class="ts-strip-line" style="width:52%;"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="7" rx="1.5"></rect>
+                  <rect x="3" y="13" width="18" height="3.5" rx="1"></rect>
+                  <rect x="3" y="19" width="18" height="2.5" rx="1"></rect>
+                </svg>
+                <span>图片批处理</span>
+              </span>
+              <h3 class="tool-title">长图拼接 &amp; 电影台词拼图</h3>
+              <p class="tool-sub is-two-line">纯本地多图无缝竖横拼长图，支持电影截图自动截取底部字幕层叠拼接。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
         </section>
       </div>
 
@@ -1735,6 +1806,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208m"></script>
+  <script src="./assets/site-search.js?v=20261208n"></script>
 </body>
 </html>

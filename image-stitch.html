@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>长图拼接 &amp; 电影台词拼图 - 纯本地零上传</title>
+  <meta name="description" content="100% 浏览器本地 Canvas 拼接工具，支持电影截图自动截取底部字幕层叠拼图，以及多图竖向/横向无缝长图拼接，支持拖拽排序与 PNG/JPG 高清本地导出。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* 全站统一顶部导航栏 */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    /* 支持 ▾ 单列紧凑下拉菜单 */
+    .nav-dropdown-menu.is-support {
+      min-width: 196px; grid-template-columns: 1fr; gap: 2px; padding: 6px;
+      border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .nav-support-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
+      border-radius: 8px; text-decoration: none; transition: background-color 0.16s ease;
+    }
+    .nav-support-item:hover { background-color: #F8FAFC; }
+    .nav-support-icon { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; color: #64748B; }
+    .nav-support-icon.is-emerald { color: #10B981; }
+    .nav-support-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .nav-support-title { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.35; }
+    .nav-support-sub { font-size: 11px; color: #64748B; line-height: 1.35; white-space: nowrap; }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 16px 0 28px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 14px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    /* 主工具卡片 */
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 13px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 6.5px 16px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    /* 左右双栏等高工作台 */
+    .workbench {
+      padding: 18px 24px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .controls-col, .preview-col {
+      display: flex; flex-direction: column; gap: 14px; min-width: 0;
+    }
+
+    .ctrl-block { padding-bottom: 12px; border-bottom: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-block:last-child { padding-bottom: 0; border-bottom: none; }
+    .ctrl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ctrl-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .sub-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+
+    /* 虚线上传框 */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 11px;
+      background-color: #F8FAFC;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .drop-zone:hover, .drop-zone.is-dragover {
+      border-color: #10B981;
+      background-color: rgba(16, 185, 129, 0.04);
+    }
+    .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .drop-icon { color: #10B981; flex-shrink: 0; }
+    .drop-text-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .drop-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drop-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 紧凑可滚动图片排序列表 */
+    .img-sort-list {
+      max-height: 122px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+    .img-sort-list::-webkit-scrollbar { width: 5px; }
+    .img-sort-list::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .sort-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 8px; border-radius: 9px;
+      background-color: #F8FAFC; border: 1px solid #E2E8F0;
+      cursor: grab; transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .sort-item:hover { border-color: #CBD5E1; background-color: #FFFFFF; }
+    .sort-item.is-dragging { opacity: 0.48; }
+    .sort-item.is-over { border-color: #10B981; background-color: rgba(16, 185, 129, 0.05); }
+    .sort-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .sort-thumb {
+      width: 38px; height: 24px; border-radius: 5px; object-fit: cover;
+      border: 1px solid #E2E8F0; background: #FFFFFF; flex-shrink: 0;
+    }
+    .sort-badge {
+      font-size: 10.5px; font-weight: 600; padding: 1.5px 7px; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;
+      background-color: #E2E8F0; color: #475569;
+    }
+    .sort-badge.is-primary {
+      background-color: rgba(16, 185, 129, 0.12); color: #059669;
+    }
+    .sort-name {
+      font-size: 11.5px; font-weight: 500; color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+    .sort-ops { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .sort-op-btn {
+      appearance: none; width: 22px; height: 22px; border-radius: 6px;
+      border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 11px; font-weight: 700; transition: all 0.14s ease;
+    }
+    .sort-op-btn:hover { border-color: #10B981; color: #059669; }
+    .sort-op-btn.is-del:hover { border-color: #EF4444; color: #DC2626; }
+    .sort-empty {
+      padding: 14px; text-align: center; font-size: 12px; color: #94A3B8;
+      border: 1px dashed #E2E8F0; border-radius: 9px; background: #F8FAFC;
+    }
+
+    /* 模式参数面板 */
+    .mode-pane { display: none; flex-direction: column; gap: 9px; }
+    .mode-pane.is-active { display: flex; }
+
+    .sliders-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+    /* 恒定翡翠绿滑块（全状态无高亮） */
+    .range-input {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px;
+      background: linear-gradient(to right, #10B981 var(--range-pct, 0%), #E2E8F0 var(--range-pct, 0%));
+      outline: none; cursor: pointer; margin: 3px 0;
+    }
+    .range-input:hover, .range-input:active, .range-input:focus, .range-input:focus-visible { outline: none; box-shadow: none; filter: none; }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: transparent; }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; margin-top: -4px; cursor: pointer; box-shadow: none; filter: none;
+    }
+    .range-input:hover::-webkit-slider-thumb, .range-input:active::-webkit-slider-thumb, .range-input:focus::-webkit-slider-thumb {
+      background: #10B981; box-shadow: none; filter: none;
+    }
+    .range-input::-moz-range-track { height: 6px; border-radius: 9999px; background: #E2E8F0; }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 9999px; background: #10B981; }
+    .range-input::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;
+      cursor: pointer; box-shadow: none; filter: none;
+    }
+
+    .inline-ctrl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .pill-group { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .opt-pill {
+      appearance: none; border: 1px solid #E2E8F0; background-color: #F8FAFC; color: var(--text-secondary);
+      font-family: inherit; font-size: 11.5px; font-weight: 500; padding: 4.5px 10px; border-radius: 9999px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .opt-pill:hover { border-color: #CBD5E1; color: var(--text-primary); }
+    .opt-pill.is-active { background-color: #0F172A; border-color: #0F172A; color: #FFFFFF; font-weight: 600; }
+
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;
+    }
+    .toggle-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: relative; width: 32px; height: 18px; border-radius: 9999px;
+      background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+      border-radius: 9999px; background-color: #FFFFFF; transition: transform 0.18s ease;
+    }
+    .toggle-pill input:checked + .toggle-track { background-color: #10B981; }
+    .toggle-pill input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    /* 第 3 步浅灰圆角内框 */
+    .export-info-box {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .export-info-box .opt-pill { background-color: #FFFFFF; }
+    .export-info-box .opt-pill.is-active { background-color: #0F172A; }
+    .export-meta-text {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* 右侧固定 390px 实时长图滚动预览舞台 */
+    .preview-stage {
+      position: relative;
+      height: 390px;
+      min-height: 390px;
+      max-height: 390px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #E8EDF3;
+      background-image:
+        linear-gradient(45deg, #DCE3EC 25%, transparent 25%),
+        linear-gradient(-45deg, #DCE3EC 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #DCE3EC 75%),
+        linear-gradient(-45deg, transparent 75%, #DCE3EC 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      border: 1px solid #DCE3EC;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-badge {
+      position: absolute; top: 10px; left: 12px; z-index: 5;
+      font-size: 11.5px; font-weight: 600; color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.96); border: 1px solid #E2E8F0;
+      padding: 3.5px 10px; border-radius: 9999px; font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+    }
+    .preview-scroll {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      padding: 44px 16px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .preview-scroll.is-horizontal {
+      align-items: center;
+      justify-content: flex-start;
+    }
+    #previewCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.24);
+      background-color: #FFFFFF;
+    }
+    .preview-scroll.is-horizontal #previewCanvas {
+      max-width: none;
+      max-height: 318px;
+      width: auto;
+    }
+
+    .export-row {
+      margin-top: auto;
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 10px;
+    }
+    .btn-em {
+      appearance: none; height: 42px; padding: 0 14px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background-color 0.16s ease;
+    }
+    .btn-em:hover:not(:disabled) { background-color: var(--emerald-hover); }
+    .btn-em:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline {
+      appearance: none; height: 42px; padding: 0 12px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+
+    footer { margin-top: 34px; padding: 20px 0 28px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .preview-stage { height: 340px; min-height: 340px; max-height: 340px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .mode-header, .workbench { padding: 14px; }
+      .sliders-dual { grid-template-columns: 1fr; gap: 8px; }
+      .export-row { grid-template-columns: 1fr; }
+    }
+
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-link { font-size: 13px; padding: 5px 10px; }
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .nav-dropdown-trigger svg { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">桌面端效率工具</div>
+              <a class="nav-dropdown-item" href="./mindmap-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">思维导图工作台</span>
+                <span class="nav-dropdown-item-sub">本地离线思维导图桌面工具</span>
+              </a>
+              <a class="nav-dropdown-item" href="./idlemeter.html" role="menuitem">
+                <span class="nav-dropdown-item-title">IdleMeter</span>
+                <span class="nav-dropdown-item-sub">桌面进度条与今日结算助手</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-text-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量填字工具</span>
+                <span class="nav-dropdown-item-sub">表格数据一键套版出图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./pulse-click-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">屏幕自动点击工具</span>
+                <span class="nav-dropdown-item-sub">屏幕变化与颜色触发自动点击</span>
+              </a>
+              <a class="nav-dropdown-item" href="./batch-element-detail.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片批量添加元素</span>
+                <span class="nav-dropdown-item-sub">批量为图片叠加二维码、Logo与水印</span>
+              </a>
+            </div>
+            <div class="nav-dropdown-group">
+              <div class="nav-dropdown-group-title">网页端在线工具</div>
+              <a class="nav-dropdown-item" href="./video-to-gif.html" role="menuitem">
+                <span class="nav-dropdown-item-title">视频转 GIF 动图生成器</span>
+                <span class="nav-dropdown-item-sub">MP4/MOV 本地截取转高清 GIF 与表情包</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-compress-pdf.html" role="menuitem">
+                <span class="nav-dropdown-item-title">图片 / GIF 压缩 &amp; 转 PDF</span>
+                <span class="nav-dropdown-item-sub">批量压缩图片、GIF 抽帧瘦身与转 PDF</span>
+              </a>
+              <a class="nav-dropdown-item" href="./moments-grid.html" role="menuitem">
+                <span class="nav-dropdown-item-title">朋友圈九宫格 &amp; 创意抠图</span>
+                <span class="nav-dropdown-item-sub">九宫格切图、多款蒙版与 AI 人物抠图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./text-card-wallpaper.html" role="menuitem">
+                <span class="nav-dropdown-item-title">文字图文与壁纸</span>
+                <span class="nav-dropdown-item-sub">纯文字排版卡片与手机壁纸</span>
+              </a>
+              <a class="nav-dropdown-item" href="./id-photo.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件照抠图/换背景</span>
+                <span class="nav-dropdown-item-sub">一寸二寸裁剪换底与 6 寸排版</span>
+              </a>
+              <a class="nav-dropdown-item" href="./watermark-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">证件全屏水印 / 印章</span>
+                <span class="nav-dropdown-item-sub">防盗斜向水印与透明印章生成</span>
+              </a>
+              <a class="nav-dropdown-item" href="./list-poster-tool.html" role="menuitem">
+                <span class="nav-dropdown-item-title">微信名单清洗转表格 &amp; 公示海报</span>
+                <span class="nav-dropdown-item-sub">群接龙去重分列导出 Excel 与公示图</span>
+              </a>
+              <a class="nav-dropdown-item" href="./random-picker-timer.html" role="menuitem">
+                <span class="nav-dropdown-item-title">大屏随机点名 &amp; 限时倒计时</span>
+                <span class="nav-dropdown-item-sub">课堂抽签点名与会议全屏倒计时</span>
+              </a>
+              <a class="nav-dropdown-item" href="./qr-code-generator.html" role="menuitem">
+                <span class="nav-dropdown-item-title">高清二维码 &amp; Wi-Fi 码</span>
+                <span class="nav-dropdown-item-sub">纯本地静态二维码与 Wi-Fi 直连码</span>
+              </a>
+              <a class="nav-dropdown-item" href="./white-noise.html" role="menuitem">
+                <span class="nav-dropdown-item-title">沉浸白噪音 &amp; 专注声景</span>
+                <span class="nav-dropdown-item-sub">纯本地算法合成 8 轨环境音混音</span>
+              </a>
+              <a class="nav-dropdown-item" href="./image-stitch.html" role="menuitem">
+                <span class="nav-dropdown-item-title">长图拼接 &amp; 电影台词拼图</span>
+                <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./help.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+            <a class="nav-support-item" href="./support.html" role="menuitem">
+              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">请开发者喝咖啡</span>
+                <span class="nav-support-sub">支持站点持续维护</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地 Canvas 高清拼接，照片与电影截图绝不上传任何服务器，安全隐私无忧</span>
+      </div>
+
+      <section class="tool-shell" aria-label="长图拼接与电影台词拼图">
+        <div class="mode-header">
+          <h1 class="mode-title">长图拼接 &amp; 电影台词拼图</h1>
+          <div class="mode-tabs" role="tablist" aria-label="切换拼接模式">
+            <button type="button" class="mode-tab is-active" data-mode="movie" role="tab" aria-selected="true">电影台词拼图</button>
+            <button type="button" class="mode-tab" data-mode="stitch" role="tab" aria-selected="false">长图无缝拼接</button>
+          </div>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧控制区 -->
+          <div class="controls-col">
+            <!-- 第 1 步：多图导入与顺序调整 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">1. 多图导入与顺序调整</span>
+                <div class="mini-actions">
+                  <button type="button" class="btn-ghost-sm" id="appendImgBtn">追加图片</button>
+                  <button type="button" class="btn-ghost-sm" id="loadDemoBtn">加载示例剧照</button>
+                </div>
+              </div>
+
+              <label class="drop-zone" id="imgDropZone">
+                <input type="file" id="imgFileInput" accept="image/jpeg,image/png,image/webp,image/*" multiple />
+                <svg class="drop-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <div class="drop-text-wrap">
+                  <span class="drop-title" id="dropTitle">点击多选或拖拽多张图片到此处 (JPG / PNG / WebP)</span>
+                  <span class="drop-sub" id="dropSub">支持下方拖拽排序或按钮调序，当前已载入 3 张内置宽屏电影示例</span>
+                </div>
+              </label>
+
+              <div class="img-sort-list" id="imgSortList" aria-label="已导入图片顺序列表"></div>
+            </div>
+
+            <!-- 第 2 步：拼图参数设置 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">2. 拼图参数设置</span>
+                <span class="sub-label" id="modeHintText">首图完整展示，第 2 张起截取底部字幕层叠</span>
+              </div>
+
+              <!-- 模式 A：电影台词拼图 -->
+              <div class="mode-pane is-active" id="moviePane">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span>字幕截取高度</span>
+                    <span id="cropRatioText">16%</span>
+                  </div>
+                  <input type="range" class="range-input" id="cropRatioRange" min="8" max="35" step="1" value="16" aria-label="字幕截取高度比例" />
+                </div>
+
+                <div class="inline-ctrl-row">
+                  <div class="pill-group" id="dividerGroup" role="group" aria-label="层间分割线">
+                    <span class="sub-label">分割线</span>
+                    <button type="button" class="opt-pill" data-div="none">无分割</button>
+                    <button type="button" class="opt-pill is-active" data-div="dark">1px 细暗线</button>
+                    <button type="button" class="opt-pill" data-div="white">2px 白边</button>
+                  </div>
+                  <div class="pill-group" id="movieWidthGroup" role="group" aria-label="统一输出宽度">
+                    <span class="sub-label">宽度</span>
+                    <button type="button" class="opt-pill" data-mw="orig">原图宽度</button>
+                    <button type="button" class="opt-pill" data-mw="800">800px</button>
+                    <button type="button" class="opt-pill is-active" data-mw="1080">1080px</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 模式 B：长图无缝拼接 -->
+              <div class="mode-pane" id="stitchPane">
+                <div class="inline-ctrl-row">
+                  <div class="pill-group" id="dirGroup" role="group" aria-label="拼接方向">
+                    <button type="button" class="opt-pill is-active" data-dir="vertical">竖向长图</button>
+                    <button type="button" class="opt-pill" data-dir="horizontal">横向拼接</button>
+                  </div>
+                  <label class="toggle-pill" title="竖拼自动统一宽度、横拼自动统一高度">
+                    <input type="checkbox" id="unifyDimCheckbox" checked />
+                    <span class="toggle-track"></span>
+                    <span>自动统一宽高</span>
+                  </label>
+                </div>
+
+                <div class="sliders-dual">
+                  <div class="slider-row">
+                    <div class="slider-head">
+                      <span>图片间距</span>
+                      <span id="gapValText">0 px</span>
+                    </div>
+                    <input type="range" class="range-input" id="gapRange" min="0" max="40" step="1" value="0" aria-label="图片间距" />
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head">
+                      <span>图片圆角</span>
+                      <span id="radiusValText">0 px</span>
+                    </div>
+                    <input type="range" class="range-input" id="radiusRange" min="0" max="24" step="1" value="0" aria-label="图片圆角" />
+                  </div>
+                </div>
+
+                <div class="inline-ctrl-row">
+                  <span class="sub-label">画布底色</span>
+                  <div class="pill-group" id="stitchBgGroup" role="group" aria-label="画布底色">
+                    <button type="button" class="opt-pill is-active" data-bg="#FFFFFF">纯白底</button>
+                    <button type="button" class="opt-pill" data-bg="#F8FAFC">浅灰底</button>
+                    <button type="button" class="opt-pill" data-bg="#0F172A">深黑底</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第 3 步：导出格式与尺寸信息 -->
+            <div class="ctrl-block">
+              <div class="ctrl-head">
+                <span class="ctrl-label">3. 导出格式与尺寸信息</span>
+              </div>
+              <div class="export-info-box">
+                <div class="pill-group" id="formatGroup" role="group" aria-label="导出图片格式">
+                  <button type="button" class="opt-pill is-active" data-fmt="png">PNG (无损高清)</button>
+                  <button type="button" class="opt-pill" data-fmt="jpg">JPG (轻量分享)</button>
+                </div>
+                <span class="export-meta-text" id="exportMetaText">1080 × 798 px</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧固定 390px 实时预览舞台与底部贴底导出按钮 -->
+          <div class="preview-col">
+            <div class="preview-stage">
+              <span class="stage-badge" id="stageBadge">实时预览 · 共 3 张 · 1080×798 px</span>
+              <div class="preview-scroll" id="previewScroll">
+                <canvas id="previewCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="export-row">
+              <button type="button" class="btn-em" id="exportBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="exportBtnText">导出高清长图</span>
+              </button>
+              <button type="button" class="btn-outline" id="clearAllBtn">清空重选</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
+  </footer>
+
+  <script>
+    (() => {
+      const state = {
+        mode: "movie",         // "movie" | "stitch"
+        items: [],             // [{ id, name, img, width, height, thumbUrl, isDemo }]
+        // 模式 A：电影台词拼图
+        cropRatio: 0.16,       // 0.08 ~ 0.35
+        divider: "dark",       // "none" | "dark" | "white"
+        movieWidth: "1080",    // "orig" | "800" | "1080"
+        // 模式 B：长图无缝拼接
+        direction: "vertical", // "vertical" | "horizontal"
+        unifyDim: true,
+        gap: 0,
+        radius: 0,
+        stitchBg: "#FFFFFF",
+        // 导出
+        format: "png"          // "png" | "jpg"
+      };
+
+      let nextId = 1;
+      let dragFromIdx = -1;
+      let isAppendMode = false;
+
+      const imgDropZone = document.getElementById("imgDropZone");
+      const imgFileInput = document.getElementById("imgFileInput");
+      const imgSortList = document.getElementById("imgSortList");
+      const dropTitle = document.getElementById("dropTitle");
+      const dropSub = document.getElementById("dropSub");
+      const modeHintText = document.getElementById("modeHintText");
+
+      const cropRatioRange = document.getElementById("cropRatioRange");
+      const cropRatioText = document.getElementById("cropRatioText");
+      const unifyDimCheckbox = document.getElementById("unifyDimCheckbox");
+      const gapRange = document.getElementById("gapRange");
+      const gapValText = document.getElementById("gapValText");
+      const radiusRange = document.getElementById("radiusRange");
+      const radiusValText = document.getElementById("radiusValText");
+      const exportMetaText = document.getElementById("exportMetaText");
+      const stageBadge = document.getElementById("stageBadge");
+      const previewScroll = document.getElementById("previewScroll");
+      const previewCanvas = document.getElementById("previewCanvas");
+      const exportBtn = document.getElementById("exportBtn");
+      const exportBtnText = document.getElementById("exportBtnText");
+
+      function syncRangeTracks() {
+        document.querySelectorAll(".range-input").forEach((el) => {
+          const min = Number(el.min || 0);
+          const max = Number(el.max || 100);
+          const val = Number(el.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          el.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+        });
+      }
+
+      // 动态离屏绘制 3 张带底部字幕的宽屏示例电影剧照（零外部图片依赖）
+      function createDemoMovieFrame(index, skyColors, subtitle, sceneTag) {
+        const w = 960;
+        const h = 540;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+
+        // 电影感氛围渐变天空
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, skyColors[0]);
+        grad.addColorStop(0.62, skyColors[1]);
+        grad.addColorStop(1, skyColors[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 柔和落日/月光光晕
+        const sunX = index === 0 ? 690 : index === 1 ? 650 : 620;
+        const sunY = index === 0 ? 190 : index === 1 ? 210 : 230;
+        const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 180);
+        glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+        glow.addColorStop(0.32, "rgba(16, 185, 129, 0.25)");
+        glow.addColorStop(1, "rgba(16, 185, 129, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        // 远景山脉剪影
+        ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
+        ctx.beginPath();
+        ctx.moveTo(0, 410);
+        ctx.lineTo(220, 290 + index * 10);
+        ctx.lineTo(440, 365);
+        ctx.lineTo(680, 265 + index * 8);
+        ctx.lineTo(960, 375);
+        ctx.lineTo(960, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 近景暗部衬托底部字幕
+        const botGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        botGrad.addColorStop(0, "rgba(15, 23, 42, 0)");
+        botGrad.addColorStop(1, "rgba(15, 23, 42, 0.82)");
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+        // 右上角极简场记角标
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.font = "600 14px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(sceneTag, w - 28, 34);
+
+        // 底部清晰电影字幕
+        ctx.font = '600 30px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeText(subtitle, w * 0.5, h - 42);
+        ctx.fillText(subtitle, w * 0.5, h - 42);
+
+        const dataUrl = c.toDataURL("image/jpeg", 0.92);
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve({
+            id: nextId++,
+            name: `示例剧照_0${index + 1}.jpg`,
+            img,
+            width: w,
+            height: h,
+            thumbUrl: dataUrl,
+            isDemo: true
+          });
+          img.src = dataUrl;
+        });
+      }
+
+      async function loadDemoFrames() {
+        clearItems(false);
+        const demos = await Promise.all([
+          createDemoMovieFrame(0, ["#1E293B", "#334155", "#0F172A"], "有些风景，只有慢下来才能看见。", "SCENE 01 · 00:12:04"),
+          createDemoMovieFrame(1, ["#0F172A", "#1E3A3A", "#0F172A"], "不必急着赶路，把每一帧都留给自己。", "SCENE 02 · 00:12:09"),
+          createDemoMovieFrame(2, ["#111827", "#1F2937", "#0F172A"], "愿你此刻的安静，都能成为明天的底气。", "SCENE 03 · 00:12:15")
+        ]);
+        state.items = demos;
+        dropTitle.textContent = "点击多选或拖拽多张图片到此处 (JPG / PNG / WebP)";
+        dropSub.textContent = "支持下方拖拽排序或按钮调序，当前已载入 3 张内置宽屏电影示例";
+        renderSortList();
+        renderComposite();
+      }
+
+      function clearItems(rerender = true) {
+        state.items.forEach((it) => {
+          if (!it.isDemo && it.thumbUrl) URL.revokeObjectURL(it.thumbUrl);
+        });
+        state.items = [];
+        if (rerender) {
+          dropTitle.textContent = "点击多选或拖拽多张图片到此处 (JPG / PNG / WebP)";
+          dropSub.textContent = "列表已清空，可导入本地图片或点击右上角「加载示例剧照」";
+          renderSortList();
+          renderComposite();
+        }
+      }
+
+      function loadFileToItem(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => resolve({
+            id: nextId++,
+            name: file.name,
+            img,
+            width: img.naturalWidth || img.width,
+            height: img.naturalHeight || img.height,
+            thumbUrl: url,
+            isDemo: false
+          });
+          img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+          img.src = url;
+        });
+      }
+
+      async function handleUploadFiles(fileList, append) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        if (!files.length) return;
+        const loaded = [];
+        for (const f of files) {
+          try { loaded.push(await loadFileToItem(f)); } catch {}
+        }
+        if (!loaded.length) return;
+
+        // 若当前是示例图，新上传直接替换为真实图片
+        const hasOnlyDemo = state.items.length > 0 && state.items.every((it) => it.isDemo);
+        if (!append || hasOnlyDemo) {
+          clearItems(false);
+          state.items = loaded;
+        } else {
+          state.items.push(...loaded);
+        }
+        dropTitle.textContent = `已载入 ${state.items.length} 张本地图片（点击可替换，右上角可追加）`;
+        dropSub.textContent = "支持拖拽调整顺序 · 所有拼接均在本地浏览器内存中完成";
+        renderSortList();
+        renderComposite();
+      }
+
+      // 渲染紧凑排序列表
+      function renderSortList() {
+        imgSortList.innerHTML = "";
+        if (state.items.length === 0) {
+          imgSortList.innerHTML = '<div class="sort-empty">暂无图片，请点击上方虚线框导入或加载示例剧照</div>';
+          exportBtn.disabled = true;
+          return;
+        }
+        exportBtn.disabled = false;
+
+        state.items.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "sort-item";
+          row.draggable = true;
+          row.dataset.idx = String(idx);
+
+          const left = document.createElement("div");
+          left.className = "sort-left";
+
+          const thumb = document.createElement("img");
+          thumb.className = "sort-thumb";
+          thumb.src = item.thumbUrl;
+          thumb.alt = item.name;
+
+          const badge = document.createElement("span");
+          badge.className = "sort-badge" + (idx === 0 && state.mode === "movie" ? " is-primary" : "");
+          if (state.mode === "movie") {
+            badge.textContent = idx === 0 ? "首图 · 完整画面" : `第${idx + 1}层 · 仅字幕`;
+          } else {
+            badge.textContent = `#${String(idx + 1).padStart(2, "0")}`;
+          }
+
+          const name = document.createElement("span");
+          name.className = "sort-name";
+          name.textContent = item.name;
+
+          left.appendChild(thumb);
+          left.appendChild(badge);
+          left.appendChild(name);
+
+          const ops = document.createElement("div");
+          ops.className = "sort-ops";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "sort-op-btn";
+          upBtn.title = "上移";
+          upBtn.textContent = "↑";
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", () => {
+            if (idx === 0) return;
+            [state.items[idx - 1], state.items[idx]] = [state.items[idx], state.items[idx - 1]];
+            renderSortList();
+            renderComposite();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "sort-op-btn";
+          downBtn.title = "下移";
+          downBtn.textContent = "↓";
+          downBtn.disabled = idx === state.items.length - 1;
+          downBtn.addEventListener("click", () => {
+            if (idx === state.items.length - 1) return;
+            [state.items[idx + 1], state.items[idx]] = [state.items[idx], state.items[idx + 1]];
+            renderSortList();
+            renderComposite();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "sort-op-btn is-del";
+          delBtn.title = "删除";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            const removed = state.items.splice(idx, 1)[0];
+            if (removed && !removed.isDemo && removed.thumbUrl) URL.revokeObjectURL(removed.thumbUrl);
+            renderSortList();
+            renderComposite();
+          });
+
+          ops.appendChild(upBtn);
+          ops.appendChild(downBtn);
+          ops.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(ops);
+
+          // 拖拽排序
+          row.addEventListener("dragstart", () => {
+            dragFromIdx = idx;
+            row.classList.add("is-dragging");
+          });
+          row.addEventListener("dragend", () => {
+            dragFromIdx = -1;
+            row.classList.remove("is-dragging");
+            imgSortList.querySelectorAll(".sort-item").forEach((el) => el.classList.remove("is-over"));
+          });
+          row.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (dragFromIdx >= 0 && dragFromIdx !== idx) row.classList.add("is-over");
+          });
+          row.addEventListener("dragleave", () => row.classList.remove("is-over"));
+          row.addEventListener("drop", (e) => {
+            e.preventDefault();
+            row.classList.remove("is-over");
+            if (dragFromIdx < 0 || dragFromIdx === idx) return;
+            const [moved] = state.items.splice(dragFromIdx, 1);
+            state.items.splice(idx, 0, moved);
+            dragFromIdx = -1;
+            renderSortList();
+            renderComposite();
+          });
+
+          imgSortList.appendChild(row);
+        });
+      }
+
+      function traceRoundedRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      // 核心本地 Canvas 高清拼接合成（预览与导出共用同一坐标与尺寸）
+      function buildCompositeCanvas() {
+        const out = document.createElement("canvas");
+        const ctx = out.getContext("2d");
+
+        if (state.items.length === 0) {
+          out.width = 480;
+          out.height = 270;
+          ctx.fillStyle = "#F8FAFC";
+          ctx.fillRect(0, 0, 480, 270);
+          return out;
+        }
+
+        if (state.mode === "movie") {
+          const first = state.items[0];
+          const targetW = state.movieWidth === "orig" ? first.width : Number(state.movieWidth);
+          const divH = state.divider === "none" ? 0 : state.divider === "dark" ? 1 : 2;
+          const divColor = state.divider === "white" ? "#FFFFFF" : "rgba(15, 23, 42, 0.55)";
+
+          const slices = state.items.map((it, idx) => {
+            const scale = targetW / Math.max(1, it.width);
+            const scaledH = Math.max(1, Math.round(it.height * scale));
+            if (idx === 0) {
+              return { item: it, sx: 0, sy: 0, sw: it.width, sh: it.height, dw: targetW, dh: scaledH };
+            }
+            const cropSrcH = Math.max(1, Math.round(it.height * state.cropRatio));
+            const cropSrcY = Math.max(0, it.height - cropSrcH);
+            const cropDstH = Math.max(1, Math.round(scaledH * state.cropRatio));
+            return { item: it, sx: 0, sy: cropSrcY, sw: it.width, sh: cropSrcH, dw: targetW, dh: cropDstH };
+          });
+
+          const totalH = slices.reduce((sum, s) => sum + s.dh, 0) + Math.max(0, slices.length - 1) * divH;
+          out.width = targetW;
+          out.height = Math.max(1, totalH);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.fillStyle = "#0F172A";
+          ctx.fillRect(0, 0, out.width, out.height);
+
+          let curY = 0;
+          slices.forEach((s, idx) => {
+            ctx.drawImage(s.item.img, s.sx, s.sy, s.sw, s.sh, 0, curY, s.dw, s.dh);
+            curY += s.dh;
+            if (idx < slices.length - 1 && divH > 0) {
+              ctx.fillStyle = divColor;
+              ctx.fillRect(0, curY, targetW, divH);
+              curY += divH;
+            }
+          });
+          return out;
+        }
+
+        // 模式 B：长图无缝拼接（竖向 / 横向）
+        const isVert = state.direction === "vertical";
+        const gap = state.gap;
+        const rad = state.radius;
+        const pad = gap > 0 ? gap : 0;
+
+        let baseVal = isVert ? state.items[0].width : state.items[0].height;
+        if (state.unifyDim) {
+          baseVal = Math.min(1600, baseVal);
+        }
+
+        const rects = state.items.map((it) => {
+          if (state.unifyDim) {
+            if (isVert) {
+              const scale = baseVal / Math.max(1, it.width);
+              return { item: it, w: baseVal, h: Math.max(1, Math.round(it.height * scale)) };
+            }
+            const scale = baseVal / Math.max(1, it.height);
+            return { item: it, w: Math.max(1, Math.round(it.width * scale)), h: baseVal };
+          }
+          return { item: it, w: it.width, h: it.height };
+        });
+
+        let totalW, totalH;
+        if (isVert) {
+          const maxW = Math.max(...rects.map((r) => r.w));
+          totalW = maxW + pad * 2;
+          totalH = rects.reduce((s, r) => s + r.h, 0) + Math.max(0, rects.length - 1) * gap + pad * 2;
+        } else {
+          const maxH = Math.max(...rects.map((r) => r.h));
+          totalH = maxH + pad * 2;
+          totalW = rects.reduce((s, r) => s + r.w, 0) + Math.max(0, rects.length - 1) * gap + pad * 2;
+        }
+
+        out.width = Math.max(1, Math.round(totalW));
+        out.height = Math.max(1, Math.round(totalH));
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = state.stitchBg;
+        ctx.fillRect(0, 0, out.width, out.height);
+
+        let cursor = pad;
+        rects.forEach((r) => {
+          const dx = isVert ? Math.round((out.width - r.w) * 0.5) : cursor;
+          const dy = isVert ? cursor : Math.round((out.height - r.h) * 0.5);
+          ctx.save();
+          if (rad > 0) {
+            traceRoundedRect(ctx, dx, dy, r.w, r.h, rad);
+            ctx.clip();
+          }
+          ctx.drawImage(r.item.img, dx, dy, r.w, r.h);
+          ctx.restore();
+          cursor += (isVert ? r.h : r.w) + gap;
+        });
+
+        return out;
+      }
+
+      function estimateSizeStr(w, h, fmt) {
+        const px = w * h;
+        const estBytes = fmt === "png" ? px * 0.72 : px * 0.19;
+        if (estBytes < 1024 * 1024) return `约 ${Math.max(12, Math.round(estBytes / 1024))} KB`;
+        return `约 ${(estBytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function renderComposite() {
+        const full = buildCompositeCanvas();
+        previewCanvas.width = full.width;
+        previewCanvas.height = full.height;
+        const pctx = previewCanvas.getContext("2d");
+        pctx.clearRect(0, 0, full.width, full.height);
+        pctx.drawImage(full, 0, 0);
+
+        const isHoriz = state.mode === "stitch" && state.direction === "horizontal";
+        previewScroll.classList.toggle("is-horizontal", isHoriz);
+
+        if (state.items.length === 0) {
+          stageBadge.textContent = "等待导入图片";
+          exportMetaText.textContent = "0 × 0 px";
+        } else {
+          stageBadge.textContent = `实时预览 · 共 ${state.items.length} 张 · ${full.width}×${full.height} px`;
+          exportMetaText.textContent = `${full.width} × ${full.height} px · ${estimateSizeStr(full.width, full.height, state.format)}`;
+        }
+      }
+
+      // 顶部模式切换
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const m = tab.dataset.mode;
+          state.mode = m;
+          document.querySelectorAll(".mode-tab").forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("is-active", act);
+            t.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          document.getElementById("moviePane").classList.toggle("is-active", m === "movie");
+          document.getElementById("stitchPane").classList.toggle("is-active", m === "stitch");
+          modeHintText.textContent = m === "movie"
+            ? "首图完整展示，第 2 张起截取底部字幕层叠"
+            : "支持竖向长图与横向无缝拼接，自由调节间距圆角";
+          syncRangeTracks();
+          renderSortList();
+          renderComposite();
+        });
+      });
+
+      // 上传、追加、示例、清空
+      imgFileInput.addEventListener("change", (e) => {
+        handleUploadFiles(e.target.files, isAppendMode);
+        isAppendMode = false;
+        e.target.value = "";
+      });
+      document.getElementById("appendImgBtn").addEventListener("click", () => {
+        isAppendMode = true;
+        imgFileInput.click();
+      });
+      document.getElementById("loadDemoBtn").addEventListener("click", loadDemoFrames);
+      document.getElementById("clearAllBtn").addEventListener("click", () => clearItems(true));
+
+      imgDropZone.addEventListener("dragover", (e) => { e.preventDefault(); imgDropZone.classList.add("is-dragover"); });
+      imgDropZone.addEventListener("dragleave", () => imgDropZone.classList.remove("is-dragover"));
+      imgDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        imgDropZone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files.length) handleUploadFiles(e.dataTransfer.files, false);
+      });
+
+      // 模式 A 控件
+      cropRatioRange.addEventListener("input", () => {
+        state.cropRatio = Number(cropRatioRange.value) / 100;
+        cropRatioText.textContent = `${cropRatioRange.value}%`;
+        syncRangeTracks();
+        renderComposite();
+      });
+      document.getElementById("dividerGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#dividerGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.divider = btn.dataset.div;
+        renderComposite();
+      });
+      document.getElementById("movieWidthGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#movieWidthGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.movieWidth = btn.dataset.mw;
+        renderComposite();
+      });
+
+      // 模式 B 控件
+      document.getElementById("dirGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#dirGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.direction = btn.dataset.dir;
+        renderComposite();
+      });
+      unifyDimCheckbox.addEventListener("change", () => {
+        state.unifyDim = unifyDimCheckbox.checked;
+        renderComposite();
+      });
+      gapRange.addEventListener("input", () => {
+        state.gap = Number(gapRange.value);
+        gapValText.textContent = `${state.gap} px`;
+        syncRangeTracks();
+        renderComposite();
+      });
+      radiusRange.addEventListener("input", () => {
+        state.radius = Number(radiusRange.value);
+        radiusValText.textContent = `${state.radius} px`;
+        syncRangeTracks();
+        renderComposite();
+      });
+      document.getElementById("stitchBgGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#stitchBgGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.stitchBg = btn.dataset.bg;
+        renderComposite();
+      });
+
+      // 导出格式
+      document.getElementById("formatGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        document.querySelectorAll("#formatGroup button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.format = btn.dataset.fmt;
+        renderComposite();
+      });
+
+      // 本地无损导出
+      exportBtn.addEventListener("click", () => {
+        if (state.items.length === 0) return;
+        exportBtn.disabled = true;
+        exportBtnText.textContent = "正在本地导出...";
+        const full = buildCompositeCanvas();
+        const mime = state.format === "png" ? "image/png" : "image/jpeg";
+        const ext = state.format === "png" ? "png" : "jpg";
+        const prefix = state.mode === "movie" ? "电影台词拼图" : "长图拼接";
+
+        full.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${prefix}_${full.width}x${full.height}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }
+          exportBtn.disabled = false;
+          exportBtnText.textContent = "导出高清长图";
+        }, mime, state.format === "jpg" ? 0.92 : undefined);
+      });
+
+      // 初始化
+      syncRangeTracks();
+      loadDemoFrames();
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261208n"></script>
+</body>
+</html>

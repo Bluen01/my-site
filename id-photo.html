@@ -827,7 +827,6 @@
                   </svg>
                   <span>复位</span>
                 </button>
-                <button type="button" class="btn-mini-pill" id="dragModeBtn" title="切换拖拽模式">构图移动</button>
               </div>
             </div>
 
@@ -921,7 +920,6 @@
         viewZoom: 1,
         viewX: 0,
         viewY: 0,
-        dragMode: "crop",
         despillEdgePx: 4,
         despillStrength: 65,
         despillColor: null,
@@ -970,7 +968,6 @@
       const viewZoomText = document.getElementById("viewZoomText");
       const resetViewBtn = document.getElementById("resetViewBtn");
       const resetAllBtn = document.getElementById("resetAllBtn");
-      const dragModeBtn = document.getElementById("dragModeBtn");
 
       const customColorToggleBtn = document.getElementById("customColorToggleBtn");
       const customColorSwatch = document.getElementById("customColorSwatch");
@@ -1321,12 +1318,6 @@
         zoomLabel.textContent = "100%";
         resetViewOnly();
         renderCanvas();
-      });
-
-      dragModeBtn.addEventListener("click", () => {
-        state.dragMode = state.dragMode === "crop" ? "view" : "crop";
-        dragModeBtn.textContent = state.dragMode === "crop" ? "构图移动" : "视图平移";
-        dragModeBtn.classList.toggle("is-active", state.dragMode === "view");
       });
 
       // MediaPipe 初始化
@@ -1781,7 +1772,52 @@
       }, { passive: false });
 
       let dragging = false, lastX = 0, lastY = 0, activePanMode = "crop";
+      const touchPointers = new Map();
+      let pinchStartDist = 0, pinchStartZoom = 1, pinchLastMid = null;
+
+      function getTouchPairMetrics() {
+        const pts = Array.from(touchPointers.values());
+        const dx = pts[1].x - pts[0].x;
+        const dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy),
+          midX: (pts[0].x + pts[1].x) / 2,
+          midY: (pts[0].y + pts[1].y) / 2
+        };
+      }
+
       previewStage.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") {
+          if (state.eyedropperActive) {
+            const rgb = sampleCanvasPixelAt(e.clientX, e.clientY);
+            if (rgb) {
+              state.despillColor = rgb;
+              const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
+              despillSwatch.style.background = hex;
+              despillColorLabel.textContent = hex;
+              setEyedropperActive(false);
+              buildProcessedImage();
+              renderCanvas();
+            }
+            return;
+          }
+          touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          previewStage.setPointerCapture(e.pointerId);
+          if (touchPointers.size === 1) {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            activePanMode = "crop";
+          } else if (touchPointers.size === 2) {
+            dragging = false;
+            const pair = getTouchPairMetrics();
+            pinchStartDist = Math.max(10, pair.dist);
+            pinchStartZoom = state.viewZoom;
+            pinchLastMid = { x: pair.midX, y: pair.midY };
+          }
+          return;
+        }
+
         if (e.button === 1) {
           e.preventDefault();
           dragging = true;
@@ -1810,11 +1846,40 @@
         dragging = true;
         lastX = e.clientX;
         lastY = e.clientY;
-        activePanMode = (e.pointerType === "touch" && (spaceDown || state.dragMode === "view")) ? "view" : "crop";
+        activePanMode = "crop";
         previewStage.setPointerCapture(e.pointerId);
       });
 
       previewStage.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" && touchPointers.has(e.pointerId)) {
+          touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (touchPointers.size === 2 && pinchLastMid) {
+            const pair = getTouchPairMetrics();
+            const rect = previewStage.getBoundingClientRect();
+            const mx = pair.midX - (rect.left + rect.width / 2);
+            const my = pair.midY - (rect.top + rect.height / 2);
+            const oldZoom = state.viewZoom;
+            const nextZoom = Number(Math.min(4.0, Math.max(1.0, pinchStartZoom * (pair.dist / pinchStartDist))).toFixed(2));
+            const panDx = pair.midX - pinchLastMid.x;
+            const panDy = pair.midY - pinchLastMid.y;
+            pinchLastMid = { x: pair.midX, y: pair.midY };
+
+            if (nextZoom <= 1.0) {
+              state.viewZoom = 1.0;
+              state.viewX = 0;
+              state.viewY = 0;
+            } else {
+              const px = (mx - state.viewX) / oldZoom;
+              const py = (my - state.viewY) / oldZoom;
+              state.viewZoom = nextZoom;
+              state.viewX = mx - px * nextZoom + panDx;
+              state.viewY = my - py * nextZoom + panDy;
+            }
+            updateViewTransform();
+            return;
+          }
+        }
+
         if (!dragging) return;
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
@@ -1834,7 +1899,19 @@
         }
       });
 
-      function endStageDrag() {
+      function endStageDrag(e) {
+        if (e && e.pointerType === "touch") {
+          touchPointers.delete(e.pointerId);
+          if (touchPointers.size < 2) pinchLastMid = null;
+          if (touchPointers.size === 1) {
+            const rem = Array.from(touchPointers.values())[0];
+            lastX = rem.x;
+            lastY = rem.y;
+            dragging = true;
+            activePanMode = "crop";
+            return;
+          }
+        }
         dragging = false;
         previewStage.classList.remove("is-panning");
       }

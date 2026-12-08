@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>聊天截图隐私打码 &amp; 照片定位抹除 — 纯本地安全脱敏工具</title>
-  <meta name="description" content="纯本地聊天截图隐私打码与照片定位抹除工具，支持自由画笔涂抹、矩形框选马赛克/高斯模糊/纯色遮挡，自动解析并剥离照片 GPS 经纬度与 EXIF 元数据。" />
+  <title>图片打码 &amp; 照片定位抹除 — 纯本地安全脱敏工具</title>
+  <meta name="description" content="纯本地图片打码与照片定位抹除工具，支持自由画笔涂抹、矩形框选马赛克/高斯模糊/纯色遮挡与实时样式切换，自动解析并剥离照片 GPS 经纬度与 EXIF 元数据。" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <style>
     :root {
@@ -1311,7 +1311,7 @@
                 <span class="nav-dropdown-item-sub">多图无缝拼长图与电影字幕层叠拼图</span>
               </a>
               <a class="nav-dropdown-item" href="./privacy-redact.html" role="menuitem">
-                <span class="nav-dropdown-item-title">截图隐私打码 &amp; 照片定位抹除</span>
+                <span class="nav-dropdown-item-title">图片打码 &amp; 照片定位抹除</span>
                 <span class="nav-dropdown-item-sub">涂抹马赛克/模糊与 GPS/EXIF 元数据清除</span>
               </a>
               <a class="nav-dropdown-item" href="./pdf-toolkit.html" role="menuitem">
@@ -1380,7 +1380,7 @@
 
   <main>
     <div class="container">
-      <section class="tool-shell" aria-label="聊天截图隐私打码与照片定位抹除工作台">
+      <section class="tool-shell" aria-label="图片打码与照片定位抹除工作台">
         <div class="shell-header">
           <div class="shell-title-wrap">
             <span class="shell-title-icon" aria-hidden="true">
@@ -1389,7 +1389,7 @@
                 <path d="M9 12l2 2 4-4"></path>
               </svg>
             </span>
-            <h1 class="shell-title">聊天截图隐私打码 &amp; 照片定位抹除</h1>
+            <h1 class="shell-title">图片打码 &amp; 照片定位抹除</h1>
           </div>
           <div class="mode-switch" role="tablist" aria-label="切换处理模式">
             <button type="button" class="mode-pill is-active" data-mode="redact" role="tab" aria-selected="true">
@@ -2314,24 +2314,22 @@
         return layer;
       }
 
-      // 将单次打码操作渲染到目标画布
-      function applyOperation(ctx, op) {
-        if (op.style === 'solid') {
+      // 将单次矢量打码路径按当前实时全局样式、颜色与粗细/粒度渲染到目标画布
+      function applyOperation(ctx, op, liveParams) {
+        const { style, solidColor, brushPx, effectLayer } = liveParams;
+
+        if (style === 'solid') {
           ctx.save();
-          ctx.fillStyle = op.color || '#0F172A';
-          ctx.strokeStyle = op.color || '#0F172A';
+          ctx.fillStyle = solidColor || '#0F172A';
+          ctx.strokeStyle = solidColor || '#0F172A';
           if (op.tool === 'rect') {
             ctx.fillRect(op.x, op.y, op.w, op.h);
           } else {
-            drawStrokePath(ctx, op.points, op.brushPx);
+            drawStrokePath(ctx, op.points, brushPx);
           }
           ctx.restore();
           return;
         }
-
-        const effectLayer = op.style === 'mosaic'
-          ? getMosaicLayer(op.blockPx)
-          : getBlurLayer(op.blurPx);
 
         if (op.tool === 'rect') {
           const rx = Math.max(0, Math.round(op.x));
@@ -2351,7 +2349,7 @@
         const mctx = mask.getContext('2d');
         mctx.fillStyle = '#000000';
         mctx.strokeStyle = '#000000';
-        drawStrokePath(mctx, op.points, op.brushPx);
+        drawStrokePath(mctx, op.points, brushPx);
         mctx.globalCompositeOperation = 'source-in';
         mctx.drawImage(effectLayer, 0, 0);
         ctx.drawImage(mask, 0, 0);
@@ -2376,18 +2374,46 @@
         ctx.stroke();
       }
 
-      // 完整重绘结果画布并同步到预览画布
+      // 完整重绘结果画布并同步到预览画布（所有矢量轨迹均按当前实时参数重绘）
+      let renderRafId = null;
+      function scheduleRenderAll() {
+        if (renderRafId) return;
+        renderRafId = requestAnimationFrame(() => {
+          renderRafId = null;
+          renderAll();
+        });
+      }
+
       function renderAll() {
         resultCanvas.width = state.width;
         resultCanvas.height = state.height;
         resultCtx.clearRect(0, 0, state.width, state.height);
         resultCtx.drawImage(sourceCanvas, 0, 0);
 
-        for (let i = 0; i < state.operations.length; i++) {
-          applyOperation(resultCtx, state.operations[i]);
-        }
-        if (state.activeOp && state.activeOp.tool === 'brush') {
-          applyOperation(resultCtx, state.activeOp);
+        const hasOps = state.operations.length > 0 || (state.activeOp && state.activeOp.tool === 'brush');
+        if (hasOps) {
+          const brushPx = getBrushDiameterInImagePx();
+          const blockPx = getMosaicBlockPx();
+          const blurPx = Math.max(8, Math.round(brushPx * 0.55));
+          const effectLayer = state.style === 'mosaic'
+            ? getMosaicLayer(blockPx)
+            : state.style === 'blur'
+              ? getBlurLayer(blurPx)
+              : null;
+
+          const liveParams = {
+            style: state.style,
+            solidColor: state.solidColor,
+            brushPx,
+            effectLayer
+          };
+
+          for (let i = 0; i < state.operations.length; i++) {
+            applyOperation(resultCtx, state.operations[i], liveParams);
+          }
+          if (state.activeOp && state.activeOp.tool === 'brush') {
+            applyOperation(resultCtx, state.activeOp, liveParams);
+          }
         }
 
         displayCanvas.width = state.width;
@@ -2458,11 +2484,6 @@
         if (state.tool === 'brush') {
           state.activeOp = {
             tool: 'brush',
-            style: state.style,
-            color: state.solidColor,
-            brushPx: getBrushDiameterInImagePx(),
-            blockPx: getMosaicBlockPx(),
-            blurPx: getBrushDiameterInImagePx() * 0.55,
             points: [pt]
           };
           renderAll();
@@ -2532,14 +2553,10 @@
           if (rw >= 4 && rh >= 4) {
             state.operations.push({
               tool: 'rect',
-              style: state.style,
-              color: state.solidColor,
               x: rx,
               y: ry,
               w: rw,
-              h: rh,
-              blockPx: getMosaicBlockPx(),
-              blurPx: Math.max(12, state.size * 0.7)
+              h: rh
             });
             state.redoStack = [];
             syncActionButtons();
@@ -2601,27 +2618,30 @@
           : '按住拖动拉出规整矩形遮挡框';
       });
 
-      // 打码样式切换
+      // 打码样式切换（实时重绘已有矢量打码区域）
       styleGroup.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-style]');
         if (!btn) return;
         state.style = btn.dataset.style;
         styleGroup.querySelectorAll('.opt-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
         solidColorRow.classList.toggle('is-hidden', state.style !== 'solid');
+        renderAll();
       });
 
-      // 纯色色块切换
+      // 纯色色块切换（实时重绘已有矢量打码区域）
       swatchList.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-color]');
         if (!btn) return;
         state.solidColor = btn.dataset.color;
         swatchList.querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderAll();
       });
 
-      // 画笔粗细 / 马赛克粒度滑块
+      // 画笔粗细 / 马赛克粒度滑块（拖动时实时联动重绘）
       sizeSlider.addEventListener('input', () => {
         state.size = Number(sizeSlider.value);
         updateSliderTrack();
+        scheduleRenderAll();
       });
 
       // 撤销 / 重做 / 清空打码
@@ -2829,6 +2849,6 @@
       createDemoImage();
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261208q"></script>
+  <script src="./assets/site-search.js?v=20261208r"></script>
 </body>
 </html>

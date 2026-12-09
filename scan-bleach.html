@@ -385,6 +385,127 @@
     footer { margin-top: 38px; padding: 22px 0 30px; border-top: 1px solid var(--border); }
     .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
 
+    /* 模式切换胶囊 */
+    .mode-tabs {
+      display: inline-flex; background-color: #F1F5F9; padding: 4px; border-radius: 9999px; border: 1px solid #E2E8F0;
+    }
+    .mode-tab {
+      appearance: none; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 6px 15px; border-radius: 9999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-tab.is-active { background-color: #0F172A; color: #FFFFFF; box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.22); }
+
+    /* 矩形框选裁剪浮层 */
+    .btn-ghost-sm.is-emerald { border-color: #10B981; background: rgba(16, 185, 129, 0.10); color: #059669; }
+    .crop-overlay {
+      display: none; position: absolute; inset: 0; z-index: 10; background: rgba(15, 23, 42, 0.28);
+      touch-action: none;
+    }
+    .crop-overlay.is-open { display: block; }
+    .crop-box {
+      position: absolute; border: 2px solid #10B981;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.36);
+      cursor: move; background: transparent;
+    }
+    .crop-handle {
+      position: absolute; width: 12px; height: 12px; border-radius: 9999px;
+      background: #10B981; border: 2px solid #FFFFFF; transform: translate(-50%, -50%);
+    }
+    .crop-handle[data-dir="nw"] { top: 0%; left: 0%; cursor: nwse-resize; }
+    .crop-handle[data-dir="n"]  { top: 0%; left: 50%; cursor: ns-resize; }
+    .crop-handle[data-dir="ne"] { top: 0%; left: 100%; cursor: nesw-resize; }
+    .crop-handle[data-dir="e"]  { top: 50%; left: 100%; cursor: ew-resize; }
+    .crop-handle[data-dir="se"] { top: 100%; left: 100%; cursor: nwse-resize; }
+    .crop-handle[data-dir="s"]  { top: 100%; left: 50%; cursor: ns-resize; }
+    .crop-handle[data-dir="sw"] { top: 100%; left: 0%; cursor: nesw-resize; }
+    .crop-handle[data-dir="w"]  { top: 50%; left: 0%; cursor: ew-resize; }
+
+    /* 模式二：转 Word 排版工作台 */
+    .word-left-col, .word-right-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .word-stage {
+      position: relative; height: 420px; min-height: 420px; background: #E8EDF3;
+      border: 1px solid #DCE3EC; border-radius: 14px; overflow: auto;
+      display: flex; align-items: center; justify-content: center; padding: 12px; user-select: none;
+    }
+    .word-canvas-wrap {
+      position: relative; display: inline-block; line-height: 0; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.24); cursor: crosshair; touch-action: none;
+    }
+    #wordCanvas { display: block; max-width: 100%; max-height: 392px; width: auto; height: auto; }
+    #wordOverlay { position: absolute; inset: 0; pointer-events: none; }
+    .sel-box { position: absolute; border-radius: 4px; pointer-events: none; }
+    .sel-box.is-text { border: 2px solid #2563EB; background: rgba(37, 99, 235, 0.12); }
+    .sel-box.is-img { border: 2px solid #10B981; background: rgba(16, 185, 129, 0.12); }
+    .sel-box.is-draft { border: 2px dashed #0F172A; background: rgba(15, 23, 42, 0.08); }
+    .sel-badge {
+      position: absolute; top: -1px; left: -1px; font-size: 10px; font-weight: 700; color: #FFFFFF;
+      padding: 1px 5px; border-radius: 3px 0 4px 0; line-height: 1.3;
+    }
+    .sel-box.is-text .sel-badge { background: #2563EB; }
+    .sel-box.is-img .sel-badge { background: #10B981; }
+    .quick-pop {
+      display: none; position: absolute; z-index: 20; background: #FFFFFF; border: 1px solid #E2E8F0;
+      border-radius: 9999px; padding: 4px; box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.24);
+      gap: 4px; align-items: center;
+    }
+    .quick-pop.is-open { display: inline-flex; }
+    .qp-btn {
+      appearance: none; border: none; border-radius: 9999px; padding: 5px 11px;
+      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .qp-btn.is-ocr { background: #2563EB; color: #FFFFFF; }
+    .qp-btn.is-crop { background: #10B981; color: #FFFFFF; }
+    .qp-btn.is-cancel { background: #F1F5F9; color: #475569; padding: 5px 8px; }
+    .ocr-prog-bar {
+      display: none; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px;
+      background: #F8FAFC; border: 1px solid #E2E8F0;
+    }
+    .ocr-prog-bar.is-open { display: flex; }
+    .ocr-prog-text { font-size: 12px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+    .ocr-prog-track { flex: 1; height: 6px; border-radius: 9999px; background: #E2E8F0; overflow: hidden; }
+    .ocr-prog-fill { width: 0%; height: 100%; background: #10B981; transition: width 0.15s ease; }
+
+    .word-doc-list {
+      height: 420px; min-height: 420px; max-height: 420px; overflow-y: auto;
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .word-empty { margin: auto; text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.6; padding: 20px; }
+    .doc-block {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .doc-block-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .doc-block-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+    .doc-block-tag.is-text { background: rgba(37, 99, 235, 0.10); color: #2563EB; }
+    .doc-block-tag.is-img { background: rgba(16, 185, 129, 0.10); color: #059669; }
+    .doc-block-tools { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mini-pill {
+      appearance: none; border: 1px solid #E2E8F0; background: #F8FAFC; color: #475569;
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; cursor: pointer;
+    }
+    .mini-pill.is-active { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+    .mini-icon-btn {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B;
+      width: 24px; height: 24px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mini-icon-btn:hover { border-color: #10B981; color: #059669; }
+    .mini-icon-btn.is-del:hover { border-color: #EF4444; color: #EF4444; }
+    .doc-textarea {
+      width: 100%; min-height: 68px; padding: 8px 10px; border-radius: 8px; border: 1px solid #E2E8F0;
+      background: #F8FAFC; font-family: inherit; font-size: 13px; line-height: 1.55; color: var(--text-primary);
+      outline: none; resize: vertical;
+    }
+    .doc-textarea.is-heading { font-size: 15px; font-weight: 700; min-height: 44px; }
+    .doc-textarea:focus { border-color: #10B981; background: #FFFFFF; }
+    .doc-img-preview {
+      display: flex; justify-content: center; padding: 8px; background: #FFFFFF;
+      border: 1px solid #F1F5F9; border-radius: 8px;
+    }
+    .doc-img-preview img { max-height: 150px; max-width: 100%; object-fit: contain; display: block; }
+
     @media (max-width: 960px) {
       .workbench { grid-template-columns: 1fr; }
       .preview-stage { height: 340px; min-height: 340px; max-height: 340px; }
@@ -528,10 +649,13 @@
       <section class="tool-shell" aria-label="拍照去黑底与试卷扫描漂白器">
         <div class="mode-header">
           <h1 class="mode-title">拍照去黑底 / 试卷扫描漂白器</h1>
-          <span class="algo-pill">局部背景估计 · 除法归一化去阴影</span>
+          <div class="mode-tabs" role="tablist" aria-label="切换工作模式">
+            <button type="button" class="mode-tab is-active" data-appmode="bleach" role="tab" aria-selected="true">模式一：漂白导出图片 / PDF</button>
+            <button type="button" class="mode-tab" data-appmode="word" role="tab" aria-selected="false">模式二：转 Word 排版 (.docx)</button>
+          </div>
         </div>
 
-        <div class="workbench">
+        <div class="workbench" id="bleachWorkbench">
           <!-- 左侧控制区 -->
           <div class="controls-col">
             <!-- 1. 批量图片导入与列表 -->
@@ -608,6 +732,14 @@
                 </div>
                 <input type="range" class="range-input" id="sharpenRange" min="0" max="100" value="40" />
               </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>过滤浅灰笔迹（去铅笔印）</span>
+                  <span id="pencilVal">0%</span>
+                </div>
+                <input type="range" class="range-input" id="pencilRange" min="0" max="100" value="0" />
+              </div>
             </div>
           </div>
 
@@ -629,6 +761,9 @@
                   </svg>
                   <span>右旋 90°</span>
                 </button>
+                <button type="button" class="btn-ghost-sm" id="cropPaperBtn" title="框选裁剪纸张区域">裁剪纸张</button>
+                <button type="button" class="btn-ghost-sm is-emerald" id="confirmCropBtn" style="display:none;">确认裁剪</button>
+                <button type="button" class="btn-ghost-sm" id="cancelCropBtn" style="display:none;">取消</button>
               </div>
               <div class="mini-actions">
                 <span class="algo-pill" id="zoomBadge" style="padding: 3px 10px; font-size: 11.5px;">滚轮缩放 · 100%</span>
@@ -661,6 +796,19 @@
                   <span id="processingText">正在处理图像...</span>
                 </div>
               </div>
+
+              <div class="crop-overlay" id="cropOverlay">
+                <div class="crop-box" id="cropBox" style="left:6%;top:6%;width:88%;height:88%;">
+                  <span class="crop-handle" data-dir="nw"></span>
+                  <span class="crop-handle" data-dir="n"></span>
+                  <span class="crop-handle" data-dir="ne"></span>
+                  <span class="crop-handle" data-dir="e"></span>
+                  <span class="crop-handle" data-dir="se"></span>
+                  <span class="crop-handle" data-dir="s"></span>
+                  <span class="crop-handle" data-dir="sw"></span>
+                  <span class="crop-handle" data-dir="w"></span>
+                </div>
+              </div>
             </div>
 
             <div class="export-grid">
@@ -687,6 +835,56 @@
             <div class="helper-row">拖动绿色中线实时对比 · 滚轮缩放查看细节 · 拖拽画面平移</div>
           </div>
         </div>
+
+        <!-- 模式二：转 Word 排版 (.docx) -->
+        <div class="workbench" id="wordWorkbench" style="display:none;">
+          <div class="word-left-col">
+            <div class="preview-toolbar">
+              <span style="font-size:13px;font-weight:700;color:var(--text-primary);">在已漂白试卷上拖拽画框提取</span>
+              <div class="mini-actions">
+                <button type="button" class="btn-ghost-sm is-emerald" id="wordFullOcrBtn">整页提取文字</button>
+                <button type="button" class="btn-ghost-sm" id="wordClearMarksBtn">清除框选</button>
+              </div>
+            </div>
+            <div class="ocr-prog-bar" id="wordOcrBar">
+              <span class="ocr-prog-text" id="wordOcrText">正在初始化本地 OCR 引擎...</span>
+              <div class="ocr-prog-track"><div class="ocr-prog-fill" id="wordOcrFill"></div></div>
+            </div>
+            <div class="word-stage" id="wordStage">
+              <div class="word-canvas-wrap" id="wordCanvasWrap">
+                <canvas id="wordCanvas" width="600" height="420"></canvas>
+                <div id="wordOverlay"></div>
+              </div>
+              <div class="quick-pop" id="wordQuickPop">
+                <button type="button" class="qp-btn is-ocr" id="wordQpOcrBtn">识别为文字</button>
+                <button type="button" class="qp-btn is-crop" id="wordQpCropBtn">截取为白底插图</button>
+                <button type="button" class="qp-btn is-cancel" id="wordQpCancelBtn" title="取消">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="word-right-col">
+            <div class="preview-toolbar">
+              <span style="font-size:13px;font-weight:700;color:var(--text-primary);">Word 排版预览与修订（按顺序）</span>
+              <div class="mini-actions">
+                <button type="button" class="btn-ghost-sm" id="wordAddParaBtn">+ 插入段落</button>
+                <button type="button" class="btn-ghost-sm" id="wordClearDocBtn">清空</button>
+              </div>
+            </div>
+            <div class="word-doc-list" id="wordDocList">
+              <div class="word-empty">请在左侧漂白后的试卷上按住鼠标左键画框，选择「识别为文字」或「截取为白底插图」，也可直接点击「整页提取文字」。</div>
+            </div>
+            <button type="button" class="btn-em" id="exportDocxBtn" style="height:40px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 18 15 15"></polyline>
+              </svg>
+              <span>一键导出 Word (.docx)</span>
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -696,22 +894,25 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="./assets/vendor/docx.umd.js" defer></script>
   <script>
     (() => {
       const PRESET_DEFAULTS = {
-        bw:    { bleach: 82, darken: 55, sharpen: 40, label: "省墨黑白" },
-        gray:  { bleach: 78, darken: 42, sharpen: 32, label: "灰度增强" },
-        color: { bleach: 80, darken: 45, sharpen: 35, label: "彩色漂白" }
+        bw:    { bleach: 82, darken: 55, sharpen: 40, pencil: 0, label: "省墨黑白" },
+        gray:  { bleach: 78, darken: 42, sharpen: 32, pencil: 0, label: "灰度增强" },
+        color: { bleach: 80, darken: 45, sharpen: 35, pencil: 0, label: "彩色漂白" }
       };
 
       const state = {
-        items: [],         // { id, name, img, previewSrcCanvas, previewOutCanvas, mode, bleach, darken, sharpen, rot }
+        items: [],         // { id, name, img, previewSrcCanvas, previewOutCanvas, mode, bleach, darken, sharpen, pencil, rot }
         activeIndex: -1,
         splitPct: 0.5,
         zoom: 1,
         panX: 0,
         panY: 0,
-        pdfLayout: 1
+        pdfLayout: 1,
+        appMode: "bleach"
       };
 
       let uid = 1;
@@ -723,9 +924,11 @@
       const bleachRange = document.getElementById("bleachRange");
       const darkenRange = document.getElementById("darkenRange");
       const sharpenRange = document.getElementById("sharpenRange");
+      const pencilRange = document.getElementById("pencilRange");
       const bleachVal = document.getElementById("bleachVal");
       const darkenVal = document.getElementById("darkenVal");
       const sharpenVal = document.getElementById("sharpenVal");
+      const pencilVal = document.getElementById("pencilVal");
       const compareCanvas = document.getElementById("compareCanvas");
       const compareViewport = document.getElementById("compareViewport");
       const previewStage = document.getElementById("previewStage");
@@ -923,7 +1126,7 @@
       function processIlluminationBleach(srcCanvas, opts) {
         const w = srcCanvas.width;
         const h = srcCanvas.height;
-        const { mode, bleach, darken, sharpen } = opts;
+        const { mode, bleach, darken, sharpen, pencil = 0 } = opts;
 
         // 1. 降采样估计局部低频光照场 L(x, y)
         const bgMax = 160;
@@ -967,8 +1170,9 @@
 
         const bleachAmt = bleach / 100;
         const darkenAmt = darken / 100;
-        // 纸面纯白截断点与字迹黑点
-        const whitePoint = 248 - bleachAmt * 44; // 248 ~ 204
+        const pencilAmt = pencil / 100;
+        // 纸面纯白截断点与字迹黑点（过滤浅灰笔迹提高白场高光截断阈值）
+        const whitePoint = Math.max(115, 248 - bleachAmt * 44 - pencilAmt * 62);
         const blackPoint = 18 + darkenAmt * 72;  // 18 ~ 90
         const span = Math.max(24, whitePoint - blackPoint);
         const gamma = 1 + darkenAmt * 0.85;
@@ -1086,9 +1290,11 @@
         bleachRange.value = item.bleach;
         darkenRange.value = item.darken;
         sharpenRange.value = item.sharpen;
+        pencilRange.value = item.pencil || 0;
         bleachVal.textContent = `${item.bleach}%`;
         darkenVal.textContent = `${item.darken}%`;
         sharpenVal.textContent = `${item.sharpen}%`;
+        pencilVal.textContent = `${item.pencil || 0}%`;
         rightModeLabel.textContent = `漂白后 · ${PRESET_DEFAULTS[item.mode].label}`;
         syncRangeTracks();
       }
@@ -1233,6 +1439,7 @@
             bleach: PRESET_DEFAULTS.bw.bleach,
             darken: PRESET_DEFAULTS.bw.darken,
             sharpen: PRESET_DEFAULTS.bw.sharpen,
+            pencil: PRESET_DEFAULTS.bw.pencil,
             rot: 0
           });
         }
@@ -1280,6 +1487,7 @@
           bleach: PRESET_DEFAULTS.bw.bleach,
           darken: PRESET_DEFAULTS.bw.darken,
           sharpen: PRESET_DEFAULTS.bw.sharpen,
+          pencil: PRESET_DEFAULTS.bw.pencil,
           rot: 0
         });
         state.activeIndex = state.items.length - 1;
@@ -1306,6 +1514,7 @@
         item.bleach = def.bleach;
         item.darken = def.darken;
         item.sharpen = def.sharpen;
+        item.pencil = def.pencil;
         syncControlsFromActive();
         scheduleActiveProcess(true);
       });
@@ -1314,7 +1523,8 @@
       [
         [bleachRange, "bleach", bleachVal],
         [darkenRange, "darken", darkenVal],
-        [sharpenRange, "sharpen", sharpenVal]
+        [sharpenRange, "sharpen", sharpenVal],
+        [pencilRange, "pencil", pencilVal]
       ].forEach(([el, key, labelEl]) => {
         el.addEventListener("input", () => {
           const item = getActiveItem();
@@ -1336,6 +1546,7 @@
           it.bleach = cur.bleach;
           it.darken = cur.darken;
           it.sharpen = cur.sharpen;
+          it.pencil = cur.pencil;
         });
         const btn = document.getElementById("applyAllBtn");
         const old = btn.textContent;
@@ -1350,6 +1561,7 @@
         cur.bleach = def.bleach;
         cur.darken = def.darken;
         cur.sharpen = def.sharpen;
+        cur.pencil = def.pencil;
         syncControlsFromActive();
         scheduleActiveProcess(true);
       });
@@ -1706,12 +1918,467 @@
           bleach: PRESET_DEFAULTS.bw.bleach,
           darken: PRESET_DEFAULTS.bw.darken,
           sharpen: PRESET_DEFAULTS.bw.sharpen,
+          pencil: PRESET_DEFAULTS.bw.pencil,
           rot: 0
         });
         state.activeIndex = 0;
         syncControlsFromActive();
         renderThumbs();
         scheduleActiveProcess(true);
+      });
+
+      // ================== 1. 矩形框选裁剪纸张 ==================
+      const cropPaperBtn = document.getElementById("cropPaperBtn");
+      const confirmCropBtn = document.getElementById("confirmCropBtn");
+      const cancelCropBtn = document.getElementById("cancelCropBtn");
+      const cropOverlay = document.getElementById("cropOverlay");
+      const cropBox = document.getElementById("cropBox");
+      let cropRect = { l: 0.08, t: 0.08, w: 0.84, h: 0.84 };
+      let cropDrag = null;
+
+      function applyCropBoxCss() {
+        cropBox.style.left = `${cropRect.l * 100}%`;
+        cropBox.style.top = `${cropRect.t * 100}%`;
+        cropBox.style.width = `${cropRect.w * 100}%`;
+        cropBox.style.height = `${cropRect.h * 100}%`;
+      }
+
+      function setCropMode(open) {
+        cropOverlay.classList.toggle("is-open", open);
+        cropPaperBtn.style.display = open ? "none" : "inline-flex";
+        confirmCropBtn.style.display = open ? "inline-flex" : "none";
+        cancelCropBtn.style.display = open ? "inline-flex" : "none";
+        if (open) {
+          state.zoom = 1; state.panX = 0; state.panY = 0;
+          updateZoomTransform();
+          cropRect = { l: 0.08, t: 0.08, w: 0.84, h: 0.84 };
+          applyCropBoxCss();
+        }
+      }
+
+      cropPaperBtn.addEventListener("click", () => {
+        if (getActiveItem()) setCropMode(true);
+      });
+      cancelCropBtn.addEventListener("click", () => setCropMode(false));
+
+      cropBox.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        const handle = e.target.closest(".crop-handle");
+        cropDrag = {
+          dir: handle ? handle.dataset.dir : "move",
+          startX: e.clientX,
+          startY: e.clientY,
+          orig: { ...cropRect }
+        };
+        cropBox.setPointerCapture(e.pointerId);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!cropDrag) return;
+        const r = cropOverlay.getBoundingClientRect();
+        const dx = (e.clientX - cropDrag.startX) / Math.max(1, r.width);
+        const dy = (e.clientY - cropDrag.startY) / Math.max(1, r.height);
+        const o = cropDrag.orig;
+        let { l, t, w, h } = o;
+        const minSize = 0.08;
+        if (cropDrag.dir === "move") {
+          l = Math.max(0, Math.min(1 - w, o.l + dx));
+          t = Math.max(0, Math.min(1 - h, o.t + dy));
+        } else {
+          if (cropDrag.dir.includes("w")) {
+            const nl = Math.max(0, Math.min(o.l + o.w - minSize, o.l + dx));
+            w = o.w - (nl - o.l); l = nl;
+          }
+          if (cropDrag.dir.includes("e")) {
+            w = Math.max(minSize, Math.min(1 - o.l, o.w + dx));
+          }
+          if (cropDrag.dir.includes("n")) {
+            const nt = Math.max(0, Math.min(o.t + o.h - minSize, o.t + dy));
+            h = o.h - (nt - o.t); t = nt;
+          }
+          if (cropDrag.dir.includes("s")) {
+            h = Math.max(minSize, Math.min(1 - o.t, o.h + dy));
+          }
+        }
+        cropRect = { l, t, w, h };
+        applyCropBoxCss();
+      });
+      window.addEventListener("pointerup", () => { cropDrag = null; });
+
+      confirmCropBtn.addEventListener("click", () => {
+        const item = getActiveItem();
+        if (!item) return;
+        const ovRect = cropOverlay.getBoundingClientRect();
+        const cvRect = compareCanvas.getBoundingClientRect();
+        const boxLeft = ovRect.left + cropRect.l * ovRect.width;
+        const boxTop = ovRect.top + cropRect.t * ovRect.height;
+        const boxRight = boxLeft + cropRect.w * ovRect.width;
+        const boxBottom = boxTop + cropRect.h * ovRect.height;
+
+        const nx0 = Math.max(0, Math.min(1, (boxLeft - cvRect.left) / Math.max(1, cvRect.width)));
+        const ny0 = Math.max(0, Math.min(1, (boxTop - cvRect.top) / Math.max(1, cvRect.height)));
+        const nx1 = Math.max(0, Math.min(1, (boxRight - cvRect.left) / Math.max(1, cvRect.width)));
+        const ny1 = Math.max(0, Math.min(1, (boxBottom - cvRect.top) / Math.max(1, cvRect.height)));
+        if (nx1 - nx0 < 0.03 || ny1 - ny0 < 0.03) { setCropMode(false); return; }
+
+        const fullRot = buildRotatedCanvas(item.img, item.rot, 3000);
+        const sx = Math.round(nx0 * fullRot.width);
+        const sy = Math.round(ny0 * fullRot.height);
+        const sw = Math.max(10, Math.round((nx1 - nx0) * fullRot.width));
+        const sh = Math.max(10, Math.round((ny1 - ny0) * fullRot.height));
+        const out = document.createElement("canvas");
+        out.width = sw; out.height = sh;
+        out.getContext("2d").drawImage(fullRot, sx, sy, sw, sh, 0, 0, sw, sh);
+
+        const croppedImg = new Image();
+        croppedImg.onload = () => {
+          item.img = croppedImg;
+          item.rot = 0;
+          setCropMode(false);
+          renderThumbs();
+          scheduleActiveProcess(true);
+        };
+        croppedImg.src = out.toDataURL("image/png");
+      });
+
+      // ================== 2. 模式二：转 Word 排版 (.docx) ==================
+      const bleachWorkbench = document.getElementById("bleachWorkbench");
+      const wordWorkbench = document.getElementById("wordWorkbench");
+      const wordCanvas = document.getElementById("wordCanvas");
+      const wordCanvasWrap = document.getElementById("wordCanvasWrap");
+      const wordStage = document.getElementById("wordStage");
+      const wordOverlay = document.getElementById("wordOverlay");
+      const wordQuickPop = document.getElementById("wordQuickPop");
+      const wordOcrBar = document.getElementById("wordOcrBar");
+      const wordOcrText = document.getElementById("wordOcrText");
+      const wordOcrFill = document.getElementById("wordOcrFill");
+      const wordDocList = document.getElementById("wordDocList");
+
+      let wordMarks = [];
+      let wordBlocks = [];
+      let wordDraft = null;
+      let wordWorkerPromise = null;
+
+      function syncWordCanvas() {
+        const item = getActiveItem();
+        if (!item) {
+          wordCanvas.getContext("2d").clearRect(0, 0, wordCanvas.width, wordCanvas.height);
+          return;
+        }
+        if (!item.previewOutCanvas) {
+          item.previewSrcCanvas = buildRotatedCanvas(item.img, item.rot, 1280);
+          item.previewOutCanvas = processIlluminationBleach(item.previewSrcCanvas, item);
+        }
+        const src = item.previewOutCanvas;
+        wordCanvas.width = src.width;
+        wordCanvas.height = src.height;
+        wordCanvas.getContext("2d").drawImage(src, 0, 0);
+        renderWordOverlay();
+      }
+
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.appMode = tab.dataset.appmode;
+          document.querySelectorAll(".mode-tab").forEach((t) => {
+            const act = t === tab;
+            t.classList.toggle("is-active", act);
+            t.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          bleachWorkbench.style.display = state.appMode === "bleach" ? "grid" : "none";
+          wordWorkbench.style.display = state.appMode === "word" ? "grid" : "none";
+          if (state.appMode === "word") syncWordCanvas();
+        });
+      });
+
+      function renderWordOverlay() {
+        wordOverlay.innerHTML = "";
+        wordMarks.forEach((m) => {
+          const box = document.createElement("div");
+          box.className = "sel-box " + (m.type === "text" ? "is-text" : "is-img");
+          box.style.left = `${m.nx * 100}%`;
+          box.style.top = `${m.ny * 100}%`;
+          box.style.width = `${m.nw * 100}%`;
+          box.style.height = `${m.nh * 100}%`;
+          const b = document.createElement("span");
+          b.className = "sel-badge";
+          b.textContent = `${String(m.seq).padStart(2, "0")} ${m.type === "text" ? "文字" : "插图"}`;
+          box.appendChild(b);
+          wordOverlay.appendChild(box);
+        });
+        if (wordDraft) {
+          const box = document.createElement("div");
+          box.className = "sel-box is-draft";
+          box.style.left = `${wordDraft.nx * 100}%`;
+          box.style.top = `${wordDraft.ny * 100}%`;
+          box.style.width = `${wordDraft.nw * 100}%`;
+          box.style.height = `${wordDraft.nh * 100}%`;
+          wordOverlay.appendChild(box);
+        }
+      }
+
+      function hideWordQuickPop() {
+        wordQuickPop.classList.remove("is-open");
+        wordDraft = null;
+        renderWordOverlay();
+      }
+
+      let wDragging = false, wStartX = 0, wStartY = 0;
+      function getWordNorm(cx, cy) {
+        const r = wordCanvasWrap.getBoundingClientRect();
+        return {
+          nx: Math.max(0, Math.min(1, (cx - r.left) / Math.max(1, r.width))),
+          ny: Math.max(0, Math.min(1, (cy - r.top) / Math.max(1, r.height)))
+        };
+      }
+      wordCanvasWrap.addEventListener("pointerdown", (e) => {
+        if (!getActiveItem()) return;
+        wordQuickPop.classList.remove("is-open");
+        wDragging = true;
+        const p = getWordNorm(e.clientX, e.clientY);
+        wStartX = p.nx; wStartY = p.ny;
+        wordDraft = { nx: wStartX, ny: wStartY, nw: 0, nh: 0 };
+        wordCanvasWrap.setPointerCapture(e.pointerId);
+      });
+      wordCanvasWrap.addEventListener("pointermove", (e) => {
+        if (!wDragging) return;
+        const p = getWordNorm(e.clientX, e.clientY);
+        wordDraft = {
+          nx: Math.min(wStartX, p.nx), ny: Math.min(wStartY, p.ny),
+          nw: Math.abs(p.nx - wStartX), nh: Math.abs(p.ny - wStartY)
+        };
+        renderWordOverlay();
+      });
+      wordCanvasWrap.addEventListener("pointerup", () => {
+        if (!wDragging) return;
+        wDragging = false;
+        if (!wordDraft || wordDraft.nw < 0.02 || wordDraft.nh < 0.02) { hideWordQuickPop(); return; }
+        const wr = wordCanvasWrap.getBoundingClientRect();
+        const sr = wordStage.getBoundingClientRect();
+        wordQuickPop.classList.add("is-open");
+        const pw = wordQuickPop.offsetWidth || 240;
+        const left = Math.max(8, Math.min(wordStage.clientWidth - pw - 10, wr.left - sr.left + wordStage.scrollLeft + wordDraft.nx * wr.width));
+        const top = Math.max(8, Math.min(wordStage.clientHeight - 44, wr.top - sr.top + wordStage.scrollTop + (wordDraft.ny + wordDraft.nh) * wr.height + 8));
+        wordQuickPop.style.left = `${left}px`;
+        wordQuickPop.style.top = `${top}px`;
+      });
+      document.getElementById("wordQpCancelBtn").addEventListener("click", hideWordQuickPop);
+
+      function cropWordRect(rect, upscale) {
+        const sx = Math.round(rect.nx * wordCanvas.width);
+        const sy = Math.round(rect.ny * wordCanvas.height);
+        const sw = Math.max(4, Math.round(rect.nw * wordCanvas.width));
+        const sh = Math.max(4, Math.round(rect.nh * wordCanvas.height));
+        const sc = upscale && sw < 900 ? Math.min(2, 900 / sw) : 1;
+        const out = document.createElement("canvas");
+        out.width = Math.round(sw * sc);
+        out.height = Math.round(sh * sc);
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(wordCanvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+        return out;
+      }
+
+      function mergeOcrLines(raw) {
+        const lines = (raw || "").replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+        const out = [];
+        for (const line of lines) {
+          const isNew = /^([一二三四五六七八九十]+[、.]|\d+[.、）)]|[A-D][.、]|[（(]\d+[)）]|解[:：]|答[:：])/.test(line);
+          if (!out.length || isNew) out.push(line);
+          else {
+            const prev = out[out.length - 1];
+            if (/[。？！；：?!:]$/.test(prev)) out.push(line);
+            else out[out.length - 1] = prev + (/^[a-zA-Z0-9]/.test(line) ? " " + line : line);
+          }
+        }
+        return out.join("\n");
+      }
+
+      async function getWordOcrWorker() {
+        if (!window.Tesseract) throw new Error("OCR 脚本尚未加载完成，请稍后重试。");
+        if (!wordWorkerPromise) {
+          wordOcrBar.classList.add("is-open");
+          wordOcrText.textContent = "首次加载中英文 OCR 语言包...";
+          wordOcrFill.style.width = "10%";
+          wordWorkerPromise = window.Tesseract.createWorker("chi_sim+eng", 1, {
+            logger: (m) => {
+              if (m && typeof m.progress === "number") {
+                const pct = Math.round(m.progress * 100);
+                wordOcrFill.style.width = `${pct}%`;
+                wordOcrText.textContent = m.status === "loading language traineddata"
+                  ? `首次加载中文识别包（本地缓存）... ${pct}%`
+                  : `正在本地识别文字... ${pct}%`;
+              }
+            }
+          }).catch((e) => { wordWorkerPromise = null; throw e; });
+        }
+        return wordWorkerPromise;
+      }
+
+      async function runWordOcr(rect) {
+        if (!getActiveItem()) return;
+        wordMarks.push({ type: "text", ...rect, seq: wordBlocks.length + 1 });
+        renderWordOverlay();
+        wordOcrBar.classList.add("is-open");
+        wordOcrText.textContent = "正在识别选中区域文字...";
+        wordOcrFill.style.width = "15%";
+        try {
+          const crop = cropWordRect(rect, true);
+          const worker = await getWordOcrWorker();
+          const res = await worker.recognize(crop);
+          const txt = mergeOcrLines(res && res.data ? res.data.text : "");
+          wordBlocks.push({ id: uid++, type: "text", text: txt || "（未识别到清晰文字，可手动编辑）", style: "body" });
+          renderWordDocList();
+        } catch (err) {
+          alert("本地 OCR 识别失败：" + (err && err.message ? err.message : "请检查网络后重试"));
+        } finally {
+          wordOcrBar.classList.remove("is-open");
+        }
+      }
+
+      document.getElementById("wordQpOcrBtn").addEventListener("click", () => {
+        const r = wordDraft; hideWordQuickPop();
+        if (r) runWordOcr(r);
+      });
+      document.getElementById("wordQpCropBtn").addEventListener("click", () => {
+        const r = wordDraft; hideWordQuickPop();
+        if (!r || !getActiveItem()) return;
+        wordMarks.push({ type: "img", ...r, seq: wordBlocks.length + 1 });
+        renderWordOverlay();
+        const crop = cropWordRect(r, false);
+        wordBlocks.push({ id: uid++, type: "image", dataUrl: crop.toDataURL("image/png"), imgW: crop.width, imgH: crop.height, widthMode: "md" });
+        renderWordDocList();
+      });
+      document.getElementById("wordFullOcrBtn").addEventListener("click", () => {
+        runWordOcr({ nx: 0.02, ny: 0.02, nw: 0.96, nh: 0.96 });
+      });
+      document.getElementById("wordClearMarksBtn").addEventListener("click", () => {
+        wordMarks = []; hideWordQuickPop();
+      });
+
+      function renderWordDocList() {
+        if (!wordBlocks.length) {
+          wordDocList.innerHTML = '<div class="word-empty">请在左侧漂白后的试卷上按住鼠标左键画框，选择「识别为文字」或「截取为白底插图」，也可直接点击「整页提取文字」。</div>';
+          return;
+        }
+        wordDocList.innerHTML = "";
+        wordBlocks.forEach((blk, idx) => {
+          const card = document.createElement("div");
+          card.className = "doc-block";
+          const head = document.createElement("div");
+          head.className = "doc-block-head";
+          const tag = document.createElement("span");
+          tag.className = "doc-block-tag " + (blk.type === "text" ? "is-text" : "is-img");
+          tag.textContent = `${String(idx + 1).padStart(2, "0")} · ${blk.type === "text" ? "文字" : "白底插图"}`;
+
+          const tools = document.createElement("div");
+          tools.className = "doc-block-tools";
+          if (blk.type === "text") {
+            [["heading", "标题"], ["body", "正文"]].forEach(([st, lb]) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "mini-pill" + (blk.style === st ? " is-active" : "");
+              b.textContent = lb;
+              b.addEventListener("click", () => { blk.style = st; renderWordDocList(); });
+              tools.appendChild(b);
+            });
+          } else {
+            [["sm", "小图"], ["md", "中等"], ["lg", "居中大图"]].forEach(([wm, lb]) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "mini-pill" + (blk.widthMode === wm ? " is-active" : "");
+              b.textContent = lb;
+              b.addEventListener("click", () => { blk.widthMode = wm; renderWordDocList(); });
+              tools.appendChild(b);
+            });
+          }
+          const up = document.createElement("button");
+          up.type = "button"; up.className = "mini-icon-btn"; up.textContent = "↑"; up.disabled = idx === 0;
+          up.addEventListener("click", () => { [wordBlocks[idx - 1], wordBlocks[idx]] = [wordBlocks[idx], wordBlocks[idx - 1]]; renderWordDocList(); });
+          const dn = document.createElement("button");
+          dn.type = "button"; dn.className = "mini-icon-btn"; dn.textContent = "↓"; dn.disabled = idx === wordBlocks.length - 1;
+          dn.addEventListener("click", () => { [wordBlocks[idx + 1], wordBlocks[idx]] = [wordBlocks[idx], wordBlocks[idx + 1]]; renderWordDocList(); });
+          const dl = document.createElement("button");
+          dl.type = "button"; dl.className = "mini-icon-btn is-del"; dl.textContent = "×";
+          dl.addEventListener("click", () => { wordBlocks.splice(idx, 1); renderWordDocList(); });
+          tools.append(up, dn, dl);
+          head.append(tag, tools);
+          card.appendChild(head);
+
+          if (blk.type === "text") {
+            const ta = document.createElement("textarea");
+            ta.className = "doc-textarea" + (blk.style === "heading" ? " is-heading" : "");
+            ta.value = blk.text;
+            ta.addEventListener("input", () => { blk.text = ta.value; });
+            card.appendChild(ta);
+          } else {
+            const box = document.createElement("div");
+            box.className = "doc-img-preview";
+            const im = document.createElement("img");
+            im.src = blk.dataUrl;
+            box.appendChild(im);
+            card.appendChild(box);
+          }
+          wordDocList.appendChild(card);
+        });
+      }
+
+      document.getElementById("wordAddParaBtn").addEventListener("click", () => {
+        wordBlocks.push({ id: uid++, type: "text", text: "", style: "body" });
+        renderWordDocList();
+        wordDocList.scrollTop = wordDocList.scrollHeight;
+      });
+      document.getElementById("wordClearDocBtn").addEventListener("click", () => {
+        wordBlocks = []; renderWordDocList();
+      });
+
+      document.getElementById("exportDocxBtn").addEventListener("click", async () => {
+        if (!wordBlocks.length) { alert("右侧暂无内容，请先框选识别文字或截取插图。"); return; }
+        if (!window.docx) { alert("Word 导出组件正在加载，请稍后重试。"); return; }
+        const btn = document.getElementById("exportDocxBtn");
+        const sp = btn.querySelector("span");
+        const old = sp.textContent;
+        sp.textContent = "正在生成 .docx...";
+        btn.disabled = true;
+        try {
+          const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType } = window.docx;
+          const font = { ascii: "Times New Roman", hAnsi: "Times New Roman", eastAsia: "宋体", cs: "Times New Roman" };
+          const children = [];
+          for (const blk of wordBlocks) {
+            if (blk.type === "text") {
+              (blk.text || "").split("\n").forEach((line) => {
+                const isH = blk.style === "heading";
+                children.push(new Paragraph({
+                  alignment: isH ? AlignmentType.CENTER : AlignmentType.LEFT,
+                  spacing: { before: isH ? 180 : 60, after: isH ? 140 : 80, line: 360 },
+                  children: [new TextRun({ text: line, bold: isH, size: isH ? 30 : 22, font })]
+                }));
+              });
+            } else {
+              const tw = blk.widthMode === "sm" ? 220 : blk.widthMode === "lg" ? 480 : 340;
+              const th = Math.max(24, Math.round((blk.imgH / Math.max(1, blk.imgW)) * tw));
+              const bin = Uint8Array.from(atob(blk.dataUrl.split(",")[1]), (c) => c.charCodeAt(0));
+              children.push(new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 100, after: 120 },
+                children: [new ImageRun({ data: bin, transformation: { width: tw, height: th } })]
+              }));
+            }
+          }
+          const doc = new Document({
+            sections: [{
+              properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } },
+              children
+            }]
+          });
+          const blob = await Packer.toBlob(doc);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "试卷漂白提取.docx"; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } finally {
+          sp.textContent = old;
+          btn.disabled = false;
+        }
       });
     })();
   </script>

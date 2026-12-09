@@ -8,6 +8,7 @@
       keywords: "试卷转Word 拍照转Word OCR 识字 公式截图 几何插图 docx 试卷提取 图文混排 文档办公",
       popular: true
     },
+    /* 暂下架，保留条目以便后续重新上架
     {
       name: "拍照去黑底 / 试卷扫描漂白器",
       category: "网页端",
@@ -16,6 +17,7 @@
       keywords: "拍照去黑底 试卷扫描 试卷漂白 去阴影 去黑底 扫描仪 错题 试卷打印 A4 PDF 省墨黑白 保留红笔 图片处理",
       popular: true
     },
+    */
     {
       name: "视频转 GIF 动图生成器",
       category: "网页端",

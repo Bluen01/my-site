@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>试卷拍照转 Word 工作台（图文混排提取）- 纯本地零上传</title>
+  <meta name="description" content="100% 浏览器本地运行，支持试卷拍照去灰漂白、鼠标框选文字本地 OCR 识别与几何公式纯白底截取、右侧实时排版修订，一键导出标准 A4 .docx Word 文档。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --blue: #2563EB;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* 全站统一顶部导航栏 */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 240px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 14px; padding: 10px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+
+    .nav-dropdown-menu.is-cat-menu {
+      width: 480px; min-width: 480px; max-width: calc(100vw - 32px);
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px;
+    }
+    .nav-cat-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+      text-decoration: none; min-width: 0; overflow: hidden; transition: background-color 0.16s ease;
+    }
+    .nav-cat-item:hover { background-color: #F8FAFC; }
+    .nav-cat-icon {
+      width: 32px; height: 32px; border-radius: 9px; background-color: rgba(16, 185, 129, 0.10);
+      color: #059669; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .nav-cat-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow: hidden; }
+    .nav-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .nav-cat-title { font-size: 13px; font-weight: 600; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-cat-count {
+      font-size: 11px; font-weight: 600; color: #059669; background-color: rgba(16, 185, 129, 0.10);
+      padding: 1px 6px; border-radius: 9999px; white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-cat-sub { font-size: 11px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-cat-divider { grid-column: 1 / -1; height: 1px; background-color: #F1F5F9; margin: 2px 0; }
+    .nav-cat-all {
+      grid-column: 1 / -1; text-align: center; font-size: 12.5px; font-weight: 600; color: #059669;
+      text-decoration: none; padding: 6px 10px; border-radius: 8px; transition: background-color 0.16s ease;
+    }
+    .nav-cat-all:hover { background-color: rgba(16, 185, 129, 0.08); }
+
+    .nav-dropdown-menu.is-support { min-width: 224px; display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+    .nav-support-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+      text-decoration: none; transition: background-color 0.16s ease;
+    }
+    .nav-support-item:hover { background-color: #F8FAFC; }
+    .nav-support-icon { width: 18px; height: 18px; color: #64748B; flex-shrink: 0; }
+    .nav-support-icon.is-emerald { color: #10B981; }
+    .nav-support-text { display: flex; flex-direction: column; gap: 1px; }
+    .nav-support-title { font-size: 13px; font-weight: 600; color: #0F172A; }
+    .nav-support-sub { font-size: 11px; color: #64748B; }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 16px 0 30px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 12px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 13px 22px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 17.5px; font-weight: 700; color: var(--text-primary); }
+    .algo-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.24);
+      color: #059669; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+
+    .workbench {
+      padding: 16px 22px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .left-col, .right-col {
+      display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+
+    /* 工具条与导入区 */
+    .top-bar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mini-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-ghost-sm {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475569;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-ghost-sm:hover { border-color: #10B981; color: #059669; }
+    .btn-ghost-sm.is-blue { border-color: rgba(37, 99, 235, 0.3); color: #2563EB; background: rgba(37, 99, 235, 0.04); }
+    .btn-ghost-sm.is-blue:hover { border-color: #2563EB; background: rgba(37, 99, 235, 0.10); }
+
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    }
+    .toggle-pill input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: relative; width: 32px; height: 18px; border-radius: 9999px;
+      background-color: #CBD5E1; transition: background-color 0.18s ease; flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+      border-radius: 9999px; background-color: #FFFFFF; transition: transform 0.18s ease;
+    }
+    .toggle-pill input:checked + .toggle-track { background-color: #10B981; }
+    .toggle-pill input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    .import-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+    }
+    .drop-zone-compact {
+      position: relative; flex: 1; min-width: 0;
+      border: 1.5px dashed #CBD5E1; border-radius: 10px; background-color: #F8FAFC;
+      padding: 8px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .drop-zone-compact:hover, .drop-zone-compact.is-dragover {
+      border-color: #10B981; background-color: rgba(16, 185, 129, 0.04);
+    }
+    .drop-zone-compact input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .drop-text { font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .thumb-strip {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: thin;
+    }
+    .thumb-card {
+      position: relative; width: 46px; height: 46px; border-radius: 8px; flex-shrink: 0;
+      border: 2px solid #E2E8F0; background-color: #F8FAFC; overflow: hidden; cursor: pointer;
+    }
+    .thumb-card.is-active { border-color: #10B981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16); }
+    .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-idx {
+      position: absolute; bottom: 1px; left: 2px; font-size: 9px; font-weight: 700; color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.72); padding: 0 3px; border-radius: 3px; line-height: 1.3;
+    }
+    .thumb-del {
+      position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 9999px;
+      border: none; background: rgba(15, 23, 42, 0.72); color: #FFFFFF; font-size: 10px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .thumb-del:hover { background: #EF4444; }
+
+    /* 框选画布舞台 */
+    .canvas-stage {
+      position: relative;
+      height: 440px;
+      min-height: 440px;
+      background-color: #E8EDF3;
+      border: 1px solid #DCE3EC;
+      border-radius: 14px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+    }
+    .canvas-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.24);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    #examCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 412px;
+      width: auto;
+      height: auto;
+    }
+    #overlayLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .sel-box {
+      position: absolute;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .sel-box.is-text {
+      border: 2px solid #2563EB;
+      background-color: rgba(37, 99, 235, 0.12);
+    }
+    .sel-box.is-img {
+      border: 2px solid #10B981;
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+    .sel-box.is-draft {
+      border: 2px dashed #0F172A;
+      background-color: rgba(15, 23, 42, 0.08);
+    }
+    .sel-badge {
+      position: absolute; top: -1px; left: -1px;
+      font-size: 10px; font-weight: 700; color: #FFFFFF; padding: 1px 5px; border-radius: 3px 0 4px 0; line-height: 1.3;
+    }
+    .sel-box.is-text .sel-badge { background-color: #2563EB; }
+    .sel-box.is-img .sel-badge { background-color: #10B981; }
+
+    /* 框选快捷弹出操作栏 */
+    .quick-pop {
+      display: none;
+      position: absolute;
+      z-index: 20;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9999px;
+      padding: 4px;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.24);
+      gap: 4px;
+      align-items: center;
+    }
+    .quick-pop.is-open { display: inline-flex; }
+    .qp-btn {
+      appearance: none; border: none; border-radius: 9999px; padding: 5px 11px;
+      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;
+    }
+    .qp-btn.is-ocr { background-color: #2563EB; color: #FFFFFF; }
+    .qp-btn.is-ocr:hover { background-color: #1D4ED8; }
+    .qp-btn.is-crop { background-color: #10B981; color: #FFFFFF; }
+    .qp-btn.is-crop:hover { background-color: #059669; }
+    .qp-btn.is-cancel { background-color: #F1F5F9; color: #475569; padding: 5px 8px; }
+    .qp-btn.is-cancel:hover { background-color: #E2E8F0; color: #0F172A; }
+
+    /* OCR 进度条浮层 */
+    .ocr-progress-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+    .ocr-progress-bar.is-open { display: flex; }
+    .ocr-prog-text { font-size: 12px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+    .ocr-prog-track { flex: 1; height: 6px; border-radius: 9999px; background-color: #E2E8F0; overflow: hidden; }
+    .ocr-prog-fill { width: 0%; height: 100%; background-color: #10B981; transition: width 0.15s ease; }
+
+    /* 右侧实时排版区 */
+    .doc-list {
+      flex: 1;
+      height: 440px;
+      min-height: 440px;
+      max-height: 440px;
+      overflow-y: auto;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .doc-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .doc-block {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.05);
+    }
+    .doc-block-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .doc-block-tag {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px;
+    }
+    .doc-block-tag.is-text { background-color: rgba(37, 99, 235, 0.10); color: #2563EB; }
+    .doc-block-tag.is-img { background-color: rgba(16, 185, 129, 0.10); color: #059669; }
+
+    .doc-block-tools {
+      display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    }
+    .mini-pill {
+      appearance: none; border: 1px solid #E2E8F0; background: #F8FAFC; color: #475569;
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .mini-pill.is-active { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+    .mini-icon-btn {
+      appearance: none; border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B;
+      width: 24px; height: 24px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mini-icon-btn:hover { border-color: #10B981; color: #059669; }
+    .mini-icon-btn.is-del:hover { border-color: #EF4444; color: #EF4444; }
+
+    .doc-textarea {
+      width: 100%; min-height: 70px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid #E2E8F0; background-color: #F8FAFC; font-family: inherit;
+      font-size: 13px; line-height: 1.55; color: var(--text-primary); outline: none; resize: vertical;
+    }
+    .doc-textarea.is-heading { font-size: 15px; font-weight: 700; min-height: 46px; }
+    .doc-textarea:focus { border-color: #10B981; background-color: #FFFFFF; }
+
+    .doc-img-preview {
+      display: flex; justify-content: center; padding: 8px; background-color: #FFFFFF;
+      border: 1px solid #F1F5F9; border-radius: 8px;
+    }
+    .doc-img-preview img {
+      max-height: 160px; max-width: 100%; object-fit: contain; display: block;
+    }
+
+    .right-actions-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-em {
+      appearance: none; height: 40px; padding: 0 18px; border-radius: 9999px; border: none;
+      background-color: var(--emerald); color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap; transition: background-color 0.16s ease; flex: 1;
+    }
+    .btn-em:hover { background-color: var(--emerald-hover); }
+    .btn-em:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline {
+      appearance: none; height: 40px; padding: 0 14px; border-radius: 9999px; border: 1px solid #CBD5E1;
+      background-color: #FFFFFF; color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; transition: all 0.16s ease;
+    }
+    .btn-outline:hover { border-color: #10B981; color: #059669; }
+
+    footer { margin-top: 34px; padding: 20px 0 28px; border-top: 1px solid var(--border); }
+    .footer-copy { text-align: center; font-size: 12.5px; color: #94A3B8; }
+
+    @media (max-width: 980px) {
+      .workbench { grid-template-columns: 1fr; }
+      .canvas-stage, .doc-list { height: 360px; min-height: 360px; max-height: 360px; }
+    }
+    @media (max-width: 767px) {
+      .container { padding: 0 14px; }
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 2px; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { padding: 5px 10px; font-size: 13px; }
+      .nav-contact-btn { padding: 6px 11px; font-size: 12.5px; }
+      .nav-dropdown-menu.is-cat-menu { min-width: 280px; width: calc(100vw - 28px); grid-template-columns: 1fr; }
+      .mode-header, .workbench { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-cat-menu" role="menu">
+            <a class="nav-cat-item" href="./tools.html?cat=image" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">图片处理</span><span class="nav-cat-count">6 款</span></span>
+                <span class="nav-cat-sub">压缩 · 扫描漂白 · 九宫格 · 长图</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=media" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">音视频处理</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">视频转GIF · 音频剪辑 · 白噪音</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=doc" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">文档办公</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">试卷转Word · PDF工具 · 名单转表</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=security" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">图片打码去定位 · 证件水印</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=utility" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">效率工具</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">随机点名倒计时 · 二维码</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=desktop" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">桌面软件</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">思维导图 · 批量制图 · 自动点击</span>
+              </span>
+            </a>
+            <div class="nav-cat-divider" role="separator"></div>
+            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (21 款) →</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./help.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+            <a class="nav-support-item" href="./support.html" role="menuitem">
+              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                <line x1="6" y1="1" x2="6" y2="4"></line>
+                <line x1="10" y1="1" x2="10" y2="4"></line>
+                <line x1="14" y1="1" x2="14" y2="4"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">请开发者喝咖啡</span>
+                <span class="nav-support-sub">支持站点持续维护</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <svg class="privacy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>100% 浏览器本地 OCR 识别与 Word 打包，试卷图片与内容绝不上传任何服务器</span>
+      </div>
+
+      <section class="tool-shell" aria-label="试卷拍照转 Word 工作台">
+        <div class="mode-header">
+          <h1 class="mode-title">试卷拍照转 Word 工作台（图文混排提取）</h1>
+          <span class="algo-pill">手动框选 · 本地 OCR 识字 + 公式纯白底截取</span>
+        </div>
+
+        <div class="workbench">
+          <!-- 左侧：导入、白底预处理与框选画布 -->
+          <div class="left-col">
+            <div class="top-bar-row">
+              <div class="mini-actions">
+                <label class="toggle-pill" title="局部光照均衡算法，将发灰发暗纸面漂白为纯白 #FFFFFF">
+                  <input type="checkbox" id="bleachToggle" checked />
+                  <span class="toggle-track"></span>
+                  <span>纸面漂白去灰</span>
+                </label>
+                <button type="button" class="btn-ghost-sm" id="rotLeftBtn">左旋 90°</button>
+                <button type="button" class="btn-ghost-sm" id="rotRightBtn">右旋 90°</button>
+              </div>
+              <div class="mini-actions">
+                <button type="button" class="btn-ghost-sm is-blue" id="fullPageOcrBtn">整页一键提取文字</button>
+                <button type="button" class="btn-ghost-sm" id="clearMarksBtn">清除本页框选</button>
+              </div>
+            </div>
+
+            <div class="import-row">
+              <label class="drop-zone-compact" id="dropZone">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" multiple />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="drop-text">点击上传、多图拖拽或 Ctrl+V 粘贴试卷图片</span>
+              </label>
+              <button type="button" class="btn-ghost-sm" id="loadSampleBtn">示例试卷</button>
+              <button type="button" class="btn-ghost-sm" id="clearPagesBtn">清空</button>
+            </div>
+
+            <div class="thumb-strip" id="thumbStrip" aria-label="试卷页面列表"></div>
+
+            <div class="ocr-progress-bar" id="ocrProgressBar">
+              <span class="ocr-prog-text" id="ocrProgText">正在初始化本地 OCR 引擎...</span>
+              <div class="ocr-prog-track"><div class="ocr-prog-fill" id="ocrProgFill"></div></div>
+            </div>
+
+            <div class="canvas-stage" id="canvasStage">
+              <div class="canvas-wrap" id="canvasWrap">
+                <canvas id="examCanvas" width="600" height="420"></canvas>
+                <div id="overlayLayer"></div>
+              </div>
+
+              <div class="quick-pop" id="quickPop">
+                <button type="button" class="qp-btn is-ocr" id="qpOcrBtn">识别文字</button>
+                <button type="button" class="qp-btn is-crop" id="qpCropBtn">截取插图/公式</button>
+                <button type="button" class="qp-btn is-cancel" id="qpCancelBtn" title="取消选框">×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：实时排版与错字修订 -->
+          <div class="right-col">
+            <div class="top-bar-row">
+              <span style="font-size: 13px; font-weight: 700; color: var(--text-primary);">右侧排版与错字修订（按提取顺序）</span>
+              <div class="mini-actions">
+                <button type="button" class="btn-ghost-sm" id="addTextBlockBtn">+ 插入段落</button>
+                <button type="button" class="btn-ghost-sm" id="clearBlocksBtn">清空内容</button>
+              </div>
+            </div>
+
+            <div class="doc-list" id="docList">
+              <div class="doc-empty">请在左侧试卷上按住鼠标左键拖拽框选区域，选择「识别文字」或「截取插图/公式」，提取内容将按顺序在此处展示。</div>
+            </div>
+
+            <div class="right-actions-bar">
+              <button type="button" class="btn-em" id="exportDocxBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <polyline points="9 15 12 18 15 15"></polyline>
+                </svg>
+                <span>一键导出标准 Word (.docx)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+  <script>
+    (() => {
+      const state = {
+        pages: [],       // { id, name, img, rot, bleachedCanvas, rawCanvas, marks: [{ id, type, nx, ny, nw, nh, seq }] }
+        activePage: -1,
+        bleachOn: true,
+        blocks: [],      // { id, type: 'text'|'image', text, style: 'heading'|'body', dataUrl, imgW, imgH, widthMode: 'sm'|'md'|'lg' }
+        draftRect: null  // { nx, ny, nw, nh } in 0..1 normalized coords
+      };
+
+      let uid = 1;
+      let ocrWorkerPromise = null;
+
+      const examCanvas = document.getElementById("examCanvas");
+      const canvasWrap = document.getElementById("canvasWrap");
+      const canvasStage = document.getElementById("canvasStage");
+      const overlayLayer = document.getElementById("overlayLayer");
+      const quickPop = document.getElementById("quickPop");
+      const thumbStrip = document.getElementById("thumbStrip");
+      const docList = document.getElementById("docList");
+      const ocrProgressBar = document.getElementById("ocrProgressBar");
+      const ocrProgText = document.getElementById("ocrProgText");
+      const ocrProgFill = document.getElementById("ocrProgFill");
+      const bleachToggle = document.getElementById("bleachToggle");
+      const fileInput = document.getElementById("fileInput");
+      const dropZone = document.getElementById("dropZone");
+
+      // 内置示例数学试卷（含灰底阴影、清晰文字与几何三角形插图）
+      function createSampleExamImage() {
+        const c = document.createElement("canvas");
+        c.width = 1100;
+        c.height = 1400;
+        const ctx = c.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, 1100, 1400);
+        grad.addColorStop(0, "#EFECE4");
+        grad.addColorStop(0.6, "#D9D4C7");
+        grad.addColorStop(1, "#A8A295");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1100, 1400);
+
+        ctx.fillStyle = "#1E293B";
+        ctx.font = "bold 40px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("八年级数学几何专项练习（示例）", 550, 110);
+
+        ctx.textAlign = "left";
+        ctx.font = "28px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText("1. 如图，在直角三角形 ABC 中，角 C 等于 90 度，", 90, 220);
+        ctx.fillText("已知 AC = 6 cm，BC = 8 cm，点 D 为斜边 AB 的中点。", 90, 275);
+        ctx.fillText("求斜边 AB 的长度以及中线 CD 的长度。", 90, 330);
+
+        // 绘制几何插图（直角三角形 + 中线 + 圆弧）
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(260, 440);
+        ctx.lineTo(260, 780);
+        ctx.lineTo(780, 780);
+        ctx.closePath();
+        ctx.stroke();
+
+        // 直角标记
+        ctx.strokeRect(260, 748, 32, 32);
+
+        // 中线 CD
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(260, 780);
+        ctx.lineTo(520, 610);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = "bold 28px Inter, sans-serif";
+        ctx.fillText("A", 230, 435);
+        ctx.fillText("C", 230, 805);
+        ctx.fillText("B", 795, 805);
+        ctx.fillText("D", 532, 595);
+
+        ctx.font = "28px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText("2. 解答：由勾股定理得 AB = 10 cm，直角三角形斜边中线", 90, 910);
+        ctx.fillText("等于斜边的一半，因此 CD = 5 cm。", 90, 965);
+
+        const img = new Image();
+        img.src = c.toDataURL("image/jpeg", 0.92);
+        return new Promise((resolve) => { img.onload = () => resolve(img); });
+      }
+
+      // 局部光照均衡去灰漂白算法（与扫描漂白器一致）
+      function buildRotatedCanvas(img, rotDeg, maxEdge) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = maxEdge && Math.max(iw, ih) > maxEdge ? maxEdge / Math.max(iw, ih) : 1;
+        const sw = Math.max(1, Math.round(iw * scale));
+        const sh = Math.max(1, Math.round(ih * scale));
+        const swap = rotDeg === 90 || rotDeg === 270;
+        const c = document.createElement("canvas");
+        c.width = swap ? sh : sw;
+        c.height = swap ? sw : sh;
+        const ctx = c.getContext("2d");
+        ctx.translate(c.width / 2, c.height / 2);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+        return c;
+      }
+
+      function separableMaxFilter(src, w, h, radius) {
+        const tmp = new Uint8ClampedArray(src.length);
+        const dst = new Uint8ClampedArray(src.length);
+        for (let y = 0; y < h; y++) {
+          const row = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            let mr = 0, mg = 0, mb = 0;
+            for (let k = Math.max(0, x - radius); k <= Math.min(w - 1, x + radius); k++) {
+              const p = row + k * 4;
+              if (src[p] > mr) mr = src[p];
+              if (src[p + 1] > mg) mg = src[p + 1];
+              if (src[p + 2] > mb) mb = src[p + 2];
+            }
+            const o = row + x * 4;
+            tmp[o] = mr; tmp[o + 1] = mg; tmp[o + 2] = mb; tmp[o + 3] = 255;
+          }
+        }
+        for (let x = 0; x < w; x++) {
+          for (let y = 0; y < h; y++) {
+            let mr = 0, mg = 0, mb = 0;
+            for (let k = Math.max(0, y - radius); k <= Math.min(h - 1, y + radius); k++) {
+              const p = (k * w + x) * 4;
+              if (tmp[p] > mr) mr = tmp[p];
+              if (tmp[p + 1] > mg) mg = tmp[p + 1];
+              if (tmp[p + 2] > mb) mb = tmp[p + 2];
+            }
+            const o = (y * w + x) * 4;
+            dst[o] = mr; dst[o + 1] = mg; dst[o + 2] = mb; dst[o + 3] = 255;
+          }
+        }
+        return dst;
+      }
+
+      function separableBoxBlur(src, w, h, radius) {
+        const tmp = new Uint8ClampedArray(src.length);
+        const dst = new Uint8ClampedArray(src.length);
+        for (let y = 0; y < h; y++) {
+          const row = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            let sr = 0, sg = 0, sb = 0, cnt = 0;
+            for (let k = Math.max(0, x - radius); k <= Math.min(w - 1, x + radius); k++) {
+              const p = row + k * 4;
+              sr += src[p]; sg += src[p + 1]; sb += src[p + 2]; cnt++;
+            }
+            const o = row + x * 4;
+            tmp[o] = sr / cnt; tmp[o + 1] = sg / cnt; tmp[o + 2] = sb / cnt; tmp[o + 3] = 255;
+          }
+        }
+        for (let x = 0; x < w; x++) {
+          for (let y = 0; y < h; y++) {
+            let sr = 0, sg = 0, sb = 0, cnt = 0;
+            for (let k = Math.max(0, y - radius); k <= Math.min(h - 1, y + radius); k++) {
+              const p = (k * w + x) * 4;
+              sr += tmp[p]; sg += tmp[p + 1]; sb += tmp[p + 2]; cnt++;
+            }
+            const o = (y * w + x) * 4;
+            dst[o] = sr / cnt; dst[o + 1] = sg / cnt; dst[o + 2] = sb / cnt; dst[o + 3] = 255;
+          }
+        }
+        return dst;
+      }
+
+      function bleachPaperCanvas(srcCanvas) {
+        const w = srcCanvas.width, h = srcCanvas.height;
+        const bgMax = 150;
+        const sc = Math.min(1, bgMax / Math.max(w, h));
+        const bw = Math.max(16, Math.round(w * sc));
+        const bh = Math.max(16, Math.round(h * sc));
+        const smallC = document.createElement("canvas");
+        smallC.width = bw; smallC.height = bh;
+        const sCtx = smallC.getContext("2d");
+        sCtx.drawImage(srcCanvas, 0, 0, bw, bh);
+        const sImg = sCtx.getImageData(0, 0, bw, bh);
+        const dil = separableMaxFilter(sImg.data, bw, bh, Math.max(3, Math.round(Math.max(bw, bh) * 0.045)));
+        const sm = separableBoxBlur(dil, bw, bh, Math.max(4, Math.round(Math.max(bw, bh) * 0.055)));
+        sImg.data.set(sm);
+        sCtx.putImageData(sImg, 0, 0);
+
+        const bgC = document.createElement("canvas");
+        bgC.width = w; bgC.height = h;
+        const bgCtx = bgC.getContext("2d");
+        bgCtx.imageSmoothingEnabled = true;
+        bgCtx.drawImage(smallC, 0, 0, w, h);
+
+        const px = srcCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+        const bg = bgCtx.getImageData(0, 0, w, h).data;
+        const outC = document.createElement("canvas");
+        outC.width = w; outC.height = h;
+        const outCtx = outC.getContext("2d");
+        const outImg = outCtx.createImageData(w, h);
+        const out = outImg.data;
+
+        for (let i = 0; i < px.length; i += 4) {
+          const r = (px[i] / Math.max(20, bg[i])) * 255;
+          const g = (px[i + 1] / Math.max(20, bg[i + 1])) * 255;
+          const b = (px[i + 2] / Math.max(20, bg[i + 2])) * 255;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if (sat < 22 && lum > 210) {
+            out[i] = 255; out[i + 1] = 255; out[i + 2] = 255; out[i + 3] = 255;
+          } else {
+            const stretch = (v) => {
+              let t = (v - 28) / 184;
+              t = Math.max(0, Math.min(1, t));
+              return Math.round(Math.pow(t, 1.35) * 255);
+            };
+            out[i] = stretch(r);
+            out[i + 1] = stretch(g);
+            out[i + 2] = stretch(b);
+            out[i + 3] = 255;
+          }
+        }
+        outCtx.putImageData(outImg, 0, 0);
+        return outC;
+      }
+
+      function getActivePage() {
+        return state.pages[state.activePage] || null;
+      }
+
+      function ensurePageCanvases(page) {
+        if (!page) return null;
+        if (!page.rawCanvas) {
+          page.rawCanvas = buildRotatedCanvas(page.img, page.rot, 2000);
+        }
+        if (state.bleachOn && !page.bleachedCanvas) {
+          page.bleachedCanvas = bleachPaperCanvas(page.rawCanvas);
+        }
+        return state.bleachOn ? page.bleachedCanvas : page.rawCanvas;
+      }
+
+      function renderExamCanvas() {
+        const page = getActivePage();
+        if (!page) {
+          examCanvas.getContext("2d").clearRect(0, 0, examCanvas.width, examCanvas.height);
+          overlayLayer.innerHTML = "";
+          return;
+        }
+        const src = ensurePageCanvases(page);
+        if (examCanvas.width !== src.width || examCanvas.height !== src.height) {
+          examCanvas.width = src.width;
+          examCanvas.height = src.height;
+        }
+        examCanvas.getContext("2d").drawImage(src, 0, 0);
+        renderOverlayMarks();
+      }
+
+      function renderOverlayMarks() {
+        const page = getActivePage();
+        overlayLayer.innerHTML = "";
+        if (!page) return;
+
+        page.marks.forEach((m) => {
+          const box = document.createElement("div");
+          box.className = "sel-box " + (m.type === "text" ? "is-text" : "is-img");
+          box.style.left = `${m.nx * 100}%`;
+          box.style.top = `${m.ny * 100}%`;
+          box.style.width = `${m.nw * 100}%`;
+          box.style.height = `${m.nh * 100}%`;
+          const badge = document.createElement("span");
+          badge.className = "sel-badge";
+          badge.textContent = `${String(m.seq).padStart(2, "0")} ${m.type === "text" ? "文字" : "插图"}`;
+          box.appendChild(badge);
+          overlayLayer.appendChild(box);
+        });
+
+        if (state.draftRect) {
+          const d = state.draftRect;
+          const box = document.createElement("div");
+          box.className = "sel-box is-draft";
+          box.style.left = `${d.nx * 100}%`;
+          box.style.top = `${d.ny * 100}%`;
+          box.style.width = `${d.nw * 100}%`;
+          box.style.height = `${d.nh * 100}%`;
+          overlayLayer.appendChild(box);
+        }
+      }
+
+      function renderThumbs() {
+        thumbStrip.innerHTML = "";
+        state.pages.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = "thumb-card" + (idx === state.activePage ? " is-active" : "");
+          card.title = p.name;
+          const img = document.createElement("img");
+          img.src = p.img.src;
+          img.alt = p.name;
+          const idxSpan = document.createElement("span");
+          idxSpan.className = "thumb-idx";
+          idxSpan.textContent = String(idx + 1).padStart(2, "0");
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "thumb-del";
+          del.textContent = "×";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.pages.splice(idx, 1);
+            state.activePage = state.pages.length ? Math.min(state.activePage, state.pages.length - 1) : -1;
+            hideQuickPop();
+            renderThumbs();
+            renderExamCanvas();
+          });
+          card.addEventListener("click", () => {
+            state.activePage = idx;
+            hideQuickPop();
+            renderThumbs();
+            renderExamCanvas();
+          });
+          card.appendChild(img);
+          card.appendChild(idxSpan);
+          card.appendChild(del);
+          thumbStrip.appendChild(card);
+        });
+      }
+
+      function hideQuickPop() {
+        quickPop.classList.remove("is-open");
+        state.draftRect = null;
+        renderOverlayMarks();
+      }
+
+      function showQuickPopForDraft() {
+        if (!state.draftRect) return;
+        const wrapRect = canvasWrap.getBoundingClientRect();
+        const stageRect = canvasStage.getBoundingClientRect();
+        const boxBottom = (state.draftRect.ny + state.draftRect.nh) * wrapRect.height;
+        const boxLeft = state.draftRect.nx * wrapRect.width;
+
+        const relLeft = wrapRect.left - stageRect.left + canvasStage.scrollLeft + boxLeft;
+        const relTop = wrapRect.top - stageRect.top + canvasStage.scrollTop + boxBottom + 8;
+
+        quickPop.classList.add("is-open");
+        const popW = quickPop.offsetWidth || 230;
+        const maxLeft = Math.max(8, canvasStage.clientWidth - popW - 10);
+        quickPop.style.left = `${Math.max(8, Math.min(maxLeft, relLeft))}px`;
+        quickPop.style.top = `${Math.max(8, Math.min(canvasStage.clientHeight - 44, relTop))}px`;
+      }
+
+      // 鼠标/指针拖拽框选
+      let dragging = false;
+      let startNx = 0, startNy = 0;
+
+      function getNormPos(clientX, clientY) {
+        const r = canvasWrap.getBoundingClientRect();
+        return {
+          nx: Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width))),
+          ny: Math.max(0, Math.min(1, (clientY - r.top) / Math.max(1, r.height)))
+        };
+      }
+
+      canvasWrap.addEventListener("pointerdown", (e) => {
+        if (!getActivePage()) return;
+        quickPop.classList.remove("is-open");
+        dragging = true;
+        const pos = getNormPos(e.clientX, e.clientY);
+        startNx = pos.nx;
+        startNy = pos.ny;
+        state.draftRect = { nx: startNx, ny: startNy, nw: 0, nh: 0 };
+        canvasWrap.setPointerCapture(e.pointerId);
+      });
+
+      canvasWrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const pos = getNormPos(e.clientX, e.clientY);
+        state.draftRect = {
+          nx: Math.min(startNx, pos.nx),
+          ny: Math.min(startNy, pos.ny),
+          nw: Math.abs(pos.nx - startNx),
+          nh: Math.abs(pos.ny - startNy)
+        };
+        renderOverlayMarks();
+      });
+
+      canvasWrap.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!state.draftRect || state.draftRect.nw < 0.02 || state.draftRect.nh < 0.02) {
+          hideQuickPop();
+          return;
+        }
+        showQuickPopForDraft();
+      });
+
+      document.getElementById("qpCancelBtn").addEventListener("click", hideQuickPop);
+
+      function cropRegionCanvas(rect, upscaleForOcr) {
+        const page = getActivePage();
+        const src = ensurePageCanvases(page);
+        const sx = Math.round(rect.nx * src.width);
+        const sy = Math.round(rect.ny * src.height);
+        const sw = Math.max(4, Math.round(rect.nw * src.width));
+        const sh = Math.max(4, Math.round(rect.nh * src.height));
+        const scale = upscaleForOcr && sw < 900 ? Math.min(2, 900 / sw) : 1;
+        const out = document.createElement("canvas");
+        out.width = Math.round(sw * scale);
+        out.height = Math.round(sh * scale);
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, sx, sy, sw, sh, 0, 0, out.width, out.height);
+        return out;
+      }
+
+      // 智能合并 OCR 异常换行（保留题号、选项、解答换行，合并同一句的断行）
+      function mergeOcrLines(rawText) {
+        const lines = (rawText || "").replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return "";
+        const merged = [];
+        for (const line of lines) {
+          const isNewPara = /^([一二三四五六七八九十]+[、.]|\d+[.、）)]|[A-D][.、]|[（(]\d+[)）]|解[:：]|答[:：])/.test(line);
+          if (!merged.length || isNewPara) {
+            merged.push(line);
+          } else {
+            const prev = merged[merged.length - 1];
+            const endsWithSentence = /[。？！；：?!:]$/.test(prev);
+            if (endsWithSentence) merged.push(line);
+            else merged[merged.length - 1] = prev + (/^[a-zA-Z0-9]/.test(line) ? " " + line : line);
+          }
+        }
+        return merged.join("\n");
+      }
+
+      // 初始化本地 Tesseract.js Worker（支持简体中文 + 英文，带中文进度提示）
+      async function getOcrWorker() {
+        if (!window.Tesseract) {
+          throw new Error("OCR 引擎脚本尚未加载完成，请稍后重试或检查网络连接。");
+        }
+        if (!ocrWorkerPromise) {
+          ocrProgressBar.classList.add("is-open");
+          ocrProgText.textContent = "首次加载中英文 OCR 语言包...";
+          ocrProgFill.style.width = "10%";
+
+          ocrWorkerPromise = window.Tesseract.createWorker("chi_sim+eng", 1, {
+            logger: (m) => {
+              if (m && typeof m.progress === "number") {
+                const pct = Math.round(m.progress * 100);
+                ocrProgFill.style.width = `${pct}%`;
+                if (m.status === "loading language traineddata") {
+                  ocrProgText.textContent = `首次下载中文识别模型（纯本地缓存）... ${pct}%`;
+                } else if (m.status === "recognizing text") {
+                  ocrProgText.textContent = `正在本地识别文字... ${pct}%`;
+                } else {
+                  ocrProgText.textContent = `正在准备本地 OCR 引擎... ${pct}%`;
+                }
+              }
+            }
+          }).catch((err) => {
+            ocrWorkerPromise = null;
+            throw err;
+          });
+        }
+        return ocrWorkerPromise;
+      }
+
+      async function runOcrOnRect(rect) {
+        const page = getActivePage();
+        if (!page) return;
+        const seq = state.blocks.length + 1;
+        page.marks.push({ id: uid++, type: "text", ...rect, seq });
+        renderOverlayMarks();
+
+        ocrProgressBar.classList.add("is-open");
+        ocrProgText.textContent = "正在准备本地识别...";
+        ocrProgFill.style.width = "15%";
+
+        try {
+          const crop = cropRegionCanvas(rect, true);
+          const worker = await getOcrWorker();
+          const res = await worker.recognize(crop);
+          const cleaned = mergeOcrLines(res && res.data ? res.data.text : "");
+          state.blocks.push({
+            id: uid++,
+            type: "text",
+            text: cleaned || "（未识别到清晰文字，可在此手动输入修订）",
+            style: "body"
+          });
+          renderDocList();
+        } catch (err) {
+          alert("本地 OCR 识别失败：" + (err && err.message ? err.message : "请检查网络后重试加载语言包"));
+        } finally {
+          ocrProgressBar.classList.remove("is-open");
+        }
+      }
+
+      document.getElementById("qpOcrBtn").addEventListener("click", () => {
+        const rect = state.draftRect;
+        hideQuickPop();
+        if (rect) runOcrOnRect(rect);
+      });
+
+      document.getElementById("qpCropBtn").addEventListener("click", () => {
+        const rect = state.draftRect;
+        const page = getActivePage();
+        hideQuickPop();
+        if (!rect || !page) return;
+        const seq = state.blocks.length + 1;
+        page.marks.push({ id: uid++, type: "img", ...rect, seq });
+        renderOverlayMarks();
+
+        const crop = cropRegionCanvas(rect, false);
+        state.blocks.push({
+          id: uid++,
+          type: "image",
+          dataUrl: crop.toDataURL("image/png"),
+          imgW: crop.width,
+          imgH: crop.height,
+          widthMode: "md"
+        });
+        renderDocList();
+      });
+
+      document.getElementById("fullPageOcrBtn").addEventListener("click", () => {
+        if (!getActivePage()) return;
+        runOcrOnRect({ nx: 0.02, ny: 0.02, nw: 0.96, nh: 0.96 });
+      });
+
+      document.getElementById("clearMarksBtn").addEventListener("click", () => {
+        const page = getActivePage();
+        if (!page) return;
+        page.marks = [];
+        hideQuickPop();
+        renderOverlayMarks();
+      });
+
+      // 右侧文档块渲染与编辑
+      function renderDocList() {
+        if (!state.blocks.length) {
+          docList.innerHTML = '<div class="doc-empty">请在左侧试卷上按住鼠标左键拖拽框选区域，选择「识别文字」或「截取插图/公式」，提取内容将按顺序在此处展示。</div>';
+          return;
+        }
+        docList.innerHTML = "";
+        state.blocks.forEach((blk, idx) => {
+          const card = document.createElement("div");
+          card.className = "doc-block";
+
+          const head = document.createElement("div");
+          head.className = "doc-block-head";
+
+          const tag = document.createElement("span");
+          tag.className = "doc-block-tag " + (blk.type === "text" ? "is-text" : "is-img");
+          tag.textContent = `${String(idx + 1).padStart(2, "0")} · ${blk.type === "text" ? "文字段落" : "插图/公式"}`;
+
+          const tools = document.createElement("div");
+          tools.className = "doc-block-tools";
+
+          if (blk.type === "text") {
+            [
+              ["heading", "大标题"],
+              ["body", "题干正文"]
+            ].forEach(([st, label]) => {
+              const p = document.createElement("button");
+              p.type = "button";
+              p.className = "mini-pill" + (blk.style === st ? " is-active" : "");
+              p.textContent = label;
+              p.addEventListener("click", () => { blk.style = st; renderDocList(); });
+              tools.appendChild(p);
+            });
+          } else {
+            [
+              ["sm", "小"],
+              ["md", "中"],
+              ["lg", "居中大图"]
+            ].forEach(([wm, label]) => {
+              const p = document.createElement("button");
+              p.type = "button";
+              p.className = "mini-pill" + (blk.widthMode === wm ? " is-active" : "");
+              p.textContent = label;
+              p.addEventListener("click", () => { blk.widthMode = wm; renderDocList(); });
+              tools.appendChild(p);
+            });
+          }
+
+          const insertAfterBtn = document.createElement("button");
+          insertAfterBtn.type = "button";
+          insertAfterBtn.className = "mini-pill";
+          insertAfterBtn.textContent = "+ 段落";
+          insertAfterBtn.title = "在此块下方插入新文字段落";
+          insertAfterBtn.addEventListener("click", () => {
+            state.blocks.splice(idx + 1, 0, { id: uid++, type: "text", text: "", style: "body" });
+            renderDocList();
+          });
+          tools.appendChild(insertAfterBtn);
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "mini-icon-btn";
+          upBtn.textContent = "↑";
+          upBtn.title = "上移";
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", () => {
+            if (idx === 0) return;
+            [state.blocks[idx - 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx - 1]];
+            renderDocList();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "mini-icon-btn";
+          downBtn.textContent = "↓";
+          downBtn.title = "下移";
+          downBtn.disabled = idx === state.blocks.length - 1;
+          downBtn.addEventListener("click", () => {
+            if (idx === state.blocks.length - 1) return;
+            [state.blocks[idx + 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx + 1]];
+            renderDocList();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-icon-btn is-del";
+          delBtn.textContent = "×";
+          delBtn.title = "删除";
+          delBtn.addEventListener("click", () => {
+            state.blocks.splice(idx, 1);
+            renderDocList();
+          });
+
+          tools.appendChild(upBtn);
+          tools.appendChild(downBtn);
+          tools.appendChild(delBtn);
+
+          head.appendChild(tag);
+          head.appendChild(tools);
+          card.appendChild(head);
+
+          if (blk.type === "text") {
+            const ta = document.createElement("textarea");
+            ta.className = "doc-textarea" + (blk.style === "heading" ? " is-heading" : "");
+            ta.value = blk.text;
+            ta.placeholder = "在此输入或修订识别文字...";
+            ta.addEventListener("input", () => { blk.text = ta.value; });
+            card.appendChild(ta);
+          } else {
+            const imgBox = document.createElement("div");
+            imgBox.className = "doc-img-preview";
+            const im = document.createElement("img");
+            im.src = blk.dataUrl;
+            im.alt = "截取的插图或公式";
+            imgBox.appendChild(im);
+            card.appendChild(imgBox);
+          }
+
+          docList.appendChild(card);
+        });
+      }
+
+      document.getElementById("addTextBlockBtn").addEventListener("click", () => {
+        state.blocks.push({ id: uid++, type: "text", text: "", style: "body" });
+        renderDocList();
+        docList.scrollTop = docList.scrollHeight;
+      });
+      document.getElementById("clearBlocksBtn").addEventListener("click", () => {
+        state.blocks = [];
+        renderDocList();
+      });
+
+      // 导入与页面操作
+      function loadFileAsImage(file) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = r.result;
+          };
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+      }
+
+      async function addPages(files) {
+        const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
+        if (!list.length) return;
+        for (const f of list) {
+          const img = await loadFileAsImage(f);
+          state.pages.push({
+            id: uid++,
+            name: f.name || `试卷_${uid}.png`,
+            img,
+            rot: 0,
+            rawCanvas: null,
+            bleachedCanvas: null,
+            marks: []
+          });
+        }
+        state.activePage = state.pages.length - 1;
+        hideQuickPop();
+        renderThumbs();
+        renderExamCanvas();
+      }
+
+      fileInput.addEventListener("change", (e) => { addPages(e.target.files); fileInput.value = ""; });
+      dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("is-dragover"); });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("is-dragover"));
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files.length) addPages(e.dataTransfer.files);
+      });
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const imgs = [];
+        for (const it of items) {
+          if (it.type && it.type.startsWith("image/")) {
+            const f = it.getAsFile();
+            if (f) imgs.push(f);
+          }
+        }
+        if (imgs.length) addPages(imgs);
+      });
+
+      bleachToggle.addEventListener("change", () => {
+        state.bleachOn = bleachToggle.checked;
+        renderExamCanvas();
+      });
+
+      document.getElementById("rotLeftBtn").addEventListener("click", () => {
+        const page = getActivePage();
+        if (!page) return;
+        page.rot = (page.rot + 270) % 360;
+        page.rawCanvas = null;
+        page.bleachedCanvas = null;
+        hideQuickPop();
+        renderExamCanvas();
+      });
+      document.getElementById("rotRightBtn").addEventListener("click", () => {
+        const page = getActivePage();
+        if (!page) return;
+        page.rot = (page.rot + 90) % 360;
+        page.rawCanvas = null;
+        page.bleachedCanvas = null;
+        hideQuickPop();
+        renderExamCanvas();
+      });
+
+      document.getElementById("loadSampleBtn").addEventListener("click", async () => {
+        const img = await createSampleExamImage();
+        state.pages.push({
+          id: uid++,
+          name: "示例几何试卷.jpg",
+          img,
+          rot: 0,
+          rawCanvas: null,
+          bleachedCanvas: null,
+          marks: []
+        });
+        state.activePage = state.pages.length - 1;
+        hideQuickPop();
+        renderThumbs();
+        renderExamCanvas();
+      });
+
+      document.getElementById("clearPagesBtn").addEventListener("click", () => {
+        state.pages = [];
+        state.activePage = -1;
+        hideQuickPop();
+        renderThumbs();
+        renderExamCanvas();
+      });
+
+      // 一键导出标准 Word (.docx)
+      document.getElementById("exportDocxBtn").addEventListener("click", async () => {
+        if (!state.blocks.length) {
+          alert("右侧暂无可导出的内容块，请先在左侧框选提取文字或插图，或点击「+ 插入段落」。");
+          return;
+        }
+        if (!window.docx) {
+          alert("Word 导出组件尚未加载完成，请稍后重试或检查网络连接。");
+          return;
+        }
+
+        const btn = document.getElementById("exportDocxBtn");
+        const span = btn.querySelector("span");
+        const oldText = span.textContent;
+        span.textContent = "正在生成 .docx...";
+        btn.disabled = true;
+
+        try {
+          const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType } = window.docx;
+          const children = [];
+
+          for (const blk of state.blocks) {
+            if (blk.type === "text") {
+              const lines = (blk.text || "").split("\n");
+              lines.forEach((line) => {
+                const isHeading = blk.style === "heading";
+                children.push(
+                  new Paragraph({
+                    alignment: isHeading ? AlignmentType.CENTER : AlignmentType.LEFT,
+                    spacing: { before: isHeading ? 200 : 80, after: isHeading ? 160 : 100, line: 360 },
+                    children: [
+                      new TextRun({
+                        text: line,
+                        bold: isHeading,
+                        size: isHeading ? 30 : 22, // 15pt / 11pt
+                        font: { name: "Microsoft YaHei", eastAsia: "SimSun" }
+                      })
+                    ]
+                  })
+                );
+              });
+            } else {
+              const targetW = blk.widthMode === "sm" ? 240 : blk.widthMode === "lg" ? 500 : 360;
+              const targetH = Math.max(24, Math.round((blk.imgH / Math.max(1, blk.imgW)) * targetW));
+              const b64 = blk.dataUrl.split(",")[1];
+              const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+              children.push(
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  spacing: { before: 120, after: 140 },
+                  children: [
+                    new ImageRun({
+                      data: bin,
+                      transformation: { width: targetW, height: targetH }
+                    })
+                  ]
+                })
+              );
+            }
+          }
+
+          const doc = new Document({
+            sections: [
+              {
+                properties: {
+                  page: {
+                    size: { width: 11906, height: 16838 }, // 标准 A4
+                    margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
+                  }
+                },
+                children
+              }
+            ]
+          });
+
+          const blob = await Packer.toBlob(doc);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "试卷提取排版.docx";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } finally {
+          span.textContent = oldText;
+          btn.disabled = false;
+        }
+      });
+
+      // 初始化载入示例试卷
+      createSampleExamImage().then((img) => {
+        state.pages.push({
+          id: uid++,
+          name: "示例几何试卷.jpg",
+          img,
+          rot: 0,
+          rawCanvas: null,
+          bleachedCanvas: null,
+          marks: []
+        });
+        state.activePage = 0;
+        renderThumbs();
+        renderExamCanvas();
+      });
+    })();
+  </script>
+  <script>
+    (() => {
+      const page = location.pathname;
+      const key = "visited_" + page;
+      try { if (sessionStorage.getItem(key)) return; } catch {}
+      fetch("https://api.bluen01.ccwu.cc/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page }),
+        keepalive: true
+      }).then((res) => { if (res.ok) { try { sessionStorage.setItem(key, "1"); } catch {} } }).catch(() => {});
+    })();
+  </script>
+  <script src="./assets/site-search.js?v=20261209b"></script>
+</body>
+</html>

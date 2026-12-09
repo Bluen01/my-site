@@ -1452,6 +1452,35 @@
     .tsb-divider {
       position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #10B981; transform: translateX(-1px);
     }
+
+    /* 专属示意图：试卷拍照转 Word 工作台 */
+    .thumb-examtoword {
+      position: relative; width: 100%; height: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .tew-badge {
+      position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; color: #059669;
+      background: rgba(16, 185, 129, 0.10); padding: 2px 7px; border-radius: 9999px;
+    }
+    .tew-page {
+      width: 62px; height: 74px; border-radius: 6px; border: 1px solid #CBD5E1; background: #F8FAFC;
+      padding: 6px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .tew-ocr-box {
+      height: 22px; border: 1.5px dashed #2563EB; background: rgba(37, 99, 235, 0.08); border-radius: 3px;
+      padding: 4px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .tew-line { height: 3px; border-radius: 2px; background: #334155; width: 90%; }
+    .tew-fig-box {
+      flex: 1; border: 1.5px dashed #10B981; background: rgba(16, 185, 129, 0.08); border-radius: 3px;
+      display: flex; align-items: center; justify-content: center; color: #059669;
+    }
+    .tew-doc {
+      width: 44px; height: 54px; border-radius: 6px; border: 1.5px solid #10B981; background: #FFFFFF;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .tew-doc-w { font-size: 13px; font-weight: 800; color: #10B981; line-height: 1; }
+    .tew-doc-sub { font-size: 8px; font-weight: 700; color: #64748B; }
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
 </head>
@@ -1485,8 +1514,8 @@
             <a class="nav-cat-item" href="./tools.html?cat=doc" role="menuitem">
               <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg></span>
               <span class="nav-cat-body">
-                <span class="nav-cat-head"><span class="nav-cat-title">文档办公</span><span class="nav-cat-count">2 款</span></span>
-                <span class="nav-cat-sub">PDF合并拆分 · 名单转表格</span>
+                <span class="nav-cat-head"><span class="nav-cat-title">文档办公</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">试卷转Word · PDF工具 · 名单转表</span>
               </span>
             </a>
             <a class="nav-cat-item" href="./tools.html?cat=security" role="menuitem">
@@ -1511,7 +1540,7 @@
               </span>
             </a>
             <div class="nav-cat-divider" role="separator"></div>
-            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (20 款) →</a>
+            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (21 款) →</a>
           </div>
         </div>
         <div class="nav-dropdown" id="supportDropdown">
@@ -1575,10 +1604,10 @@
           <p class="page-subtitle">纯本地运行 · 轻量高效的日常办公与创作辅助工具箱</p>
         </div>
         <div class="cat-filter-bar" id="catFilterBar" role="tablist" aria-label="按分类筛选工具">
-          <button type="button" class="cat-pill is-active" data-cat="all" role="tab" aria-selected="true"><span>全部工具</span><span class="cat-pill-num">(20)</span></button>
+          <button type="button" class="cat-pill is-active" data-cat="all" role="tab" aria-selected="true"><span>全部工具</span><span class="cat-pill-num">(21)</span></button>
           <button type="button" class="cat-pill" data-cat="image" role="tab" aria-selected="false"><span>图片处理</span><span class="cat-pill-num">(6)</span></button>
           <button type="button" class="cat-pill" data-cat="media" role="tab" aria-selected="false"><span>音视频处理</span><span class="cat-pill-num">(3)</span></button>
-          <button type="button" class="cat-pill" data-cat="doc" role="tab" aria-selected="false"><span>文档办公</span><span class="cat-pill-num">(2)</span></button>
+          <button type="button" class="cat-pill" data-cat="doc" role="tab" aria-selected="false"><span>文档办公</span><span class="cat-pill-num">(3)</span></button>
           <button type="button" class="cat-pill" data-cat="security" role="tab" aria-selected="false"><span>隐私安全</span><span class="cat-pill-num">(2)</span></button>
           <button type="button" class="cat-pill" data-cat="utility" role="tab" aria-selected="false"><span>效率工具</span><span class="cat-pill-num">(2)</span></button>
           <button type="button" class="cat-pill" data-cat="desktop" role="tab" aria-selected="false"><span>桌面软件</span><span class="cat-pill-num">(5)</span></button>
@@ -1905,9 +1934,40 @@
         <div class="tools-group-head">
           <span class="tools-group-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg></span>
           <h2 class="tools-group-heading">文档办公</h2>
-          <span class="tools-group-count">· 2 款</span>
+          <span class="tools-group-count">· 3 款</span>
         </div>
         <div class="web-tools-grid">
+          <a class="tool-card" href="./exam-to-word.html" data-category="doc">
+            <div class="tool-thumb" aria-hidden="true">
+              <div class="tool-thumb-inner">
+                <div class="thumb-examtoword">
+                  <span class="tew-badge">OCR + 插图</span>
+                  <div class="tew-page">
+                    <div class="tew-ocr-box">
+                      <span class="tew-line"></span>
+                      <span class="tew-line" style="width:65%;"></span>
+                    </div>
+                    <div class="tew-fig-box">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 4 4 20 20 20 12 4"></polygon></svg>
+                    </div>
+                  </div>
+                  <div class="tew-doc">
+                    <span class="tew-doc-w">W</span>
+                    <span class="tew-doc-sub">.DOCX</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tool-body">
+              <span class="tool-cat"><span class="tool-cat-dot"></span>文档办公</span>
+              <h3 class="tool-title">试卷拍照转 Word 工作台</h3>
+              <p class="tool-sub is-two-line">框选文字本地 OCR 识别 + 公式纯白底截取，实时修订导出标准 .docx。</p>
+            </div>
+            <div class="tool-foot">
+              <span class="tool-mode">网页版</span>
+              <span class="tool-free-badge">免费</span>
+            </div>
+          </a>
           <a class="tool-card" href="./pdf-toolkit.html" data-category="doc">
             <div class="tool-thumb" aria-hidden="true">
               <div class="tool-thumb-inner">
@@ -2331,6 +2391,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261209a"></script>
+  <script src="./assets/site-search.js?v=20261209b"></script>
 </body>
 </html>

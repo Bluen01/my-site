@@ -1,6 +1,14 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "试卷拍照转 Word 工作台",
+      category: "网页端",
+      desc: "手动框选试卷区域，本地 OCR 识字 + 公式纯白底截取，实时排版修订导出标准 .docx",
+      url: "./exam-to-word.html",
+      keywords: "试卷转Word 拍照转Word OCR 识字 公式截图 几何插图 docx 试卷提取 图文混排 文档办公",
+      popular: true
+    },
+    {
       name: "拍照去黑底 / 试卷扫描漂白器",
       category: "网页端",
       desc: "局部光照均衡去阴影与发黄底色，支持省墨黑白、彩色漂白保留红笔、批量 ZIP 与 A4 打印 PDF",

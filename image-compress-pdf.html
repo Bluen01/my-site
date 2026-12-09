@@ -1064,10 +1064,17 @@
       font-variant-numeric: tabular-nums;
       box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
     }
+    .gif-stats-badge.is-warn {
+      border-color: rgba(234, 88, 12, 0.35);
+      background-color: #FFF7ED;
+    }
     .gif-stats-pct {
       color: #10B981;
       font-weight: 700;
       margin-left: 3px;
+    }
+    .gif-stats-pct.is-warn {
+      color: #EA580C;
     }
     .gif-wechat-badge {
       display: none;
@@ -1665,9 +1672,9 @@
                     <span class="gif-group-label">快捷预设</span>
                   </div>
                   <div class="gif-pill-row" id="gifPresetGroup" role="group" aria-label="GIF 压缩快捷预设">
-                    <button type="button" class="gif-pill is-active" data-preset="balanced">均衡压缩</button>
-                    <button type="button" class="gif-pill" data-preset="wechat">微信表情包 (&lt;1MB)</button>
-                    <button type="button" class="gif-pill" data-preset="extreme">极限瘦身</button>
+                    <button type="button" class="gif-pill" data-preset="light">轻度瘦身</button>
+                    <button type="button" class="gif-pill is-active" data-preset="balanced">均衡推荐</button>
+                    <button type="button" class="gif-pill" data-preset="extreme">极限压缩（适合微信表情包）</button>
                   </div>
                 </div>
 
@@ -1678,30 +1685,36 @@
                     <span class="gif-group-val" id="gifScaleText">80%</span>
                   </div>
                   <input type="range" class="gif-range" id="gifScaleRange" min="30" max="100" step="1" value="80" aria-label="GIF 尺寸缩放比例" />
+                  <div class="gif-pill-row" id="gifScalePills" style="margin-top:4px;" role="group" aria-label="快捷缩放比例">
+                    <button type="button" class="gif-pill" data-scale="100">100%</button>
+                    <button type="button" class="gif-pill is-active" data-scale="80">80%</button>
+                    <button type="button" class="gif-pill" data-scale="60">60%</button>
+                    <button type="button" class="gif-pill" data-scale="50">50%</button>
+                  </div>
                 </div>
 
                 <!-- 抽帧降频 -->
                 <div class="gif-group">
                   <div class="gif-group-head">
-                    <span class="gif-group-label">抽帧降频</span>
-                    <span class="gif-hint">自动累加帧延迟，保持原速播放</span>
+                    <span class="gif-group-label">抽帧比例</span>
+                    <span class="gif-hint">自动成倍增加延迟，保持原速播放</span>
                   </div>
-                  <div class="gif-pill-row" id="gifFrameStepGroup" role="group" aria-label="抽帧降频">
-                    <button type="button" class="gif-pill is-active" data-step="1">保留全帧</button>
-                    <button type="button" class="gif-pill" data-step="2">隔帧抽 1 (1/2)</button>
-                    <button type="button" class="gif-pill" data-step="3">三帧留 1 (1/3)</button>
+                  <div class="gif-pill-row" id="gifFrameStepGroup" role="group" aria-label="抽帧比例">
+                    <button type="button" class="gif-pill" data-step="1">不抽帧</button>
+                    <button type="button" class="gif-pill is-active" data-step="2">隔 2 帧删 1 帧</button>
+                    <button type="button" class="gif-pill" data-step="3">隔 3 帧删 1 帧</button>
                   </div>
                 </div>
 
                 <!-- 色彩数量 -->
                 <div class="gif-group">
                   <div class="gif-group-head">
-                    <span class="gif-group-label">色彩数量</span>
+                    <span class="gif-group-label">调色板色数（默认关闭抖动防膨胀）</span>
                   </div>
                   <div class="gif-pill-row" id="gifColorsGroup" role="group" aria-label="调色板色彩数量">
-                    <button type="button" class="gif-pill" data-colors="256">256色 (高画质)</button>
-                    <button type="button" class="gif-pill is-active" data-colors="128">128色 (推荐)</button>
-                    <button type="button" class="gif-pill" data-colors="64">64色 (轻量)</button>
+                    <button type="button" class="gif-pill" data-colors="128">128 色</button>
+                    <button type="button" class="gif-pill is-active" data-colors="64">64 色 (推荐)</button>
+                    <button type="button" class="gif-pill" data-colors="32">32 色 (极限)</button>
                   </div>
                 </div>
               </div>
@@ -1811,7 +1824,7 @@
     </div>
   </footer>
 
-  <script src="./assets/gif-codec.js?v=20261208j"></script>
+  <script src="./assets/gif-codec.js?v=20261209d"></script>
   <script>
     (() => {
       // 模式切换
@@ -2777,13 +2790,14 @@
 
       // ================== 模式二：100% 本地 GIF 动图压缩 ==================
       const gifState = {
-        preset: "balanced", // "balanced" | "wechat" | "extreme"
+        preset: "balanced", // "light" | "balanced" | "extreme"
         scalePct: 80,
-        frameStep: 1,       // 1 | 2 | 3
-        maxColors: 128,     // 256 | 128 | 64
-        maxLongSide: 0,     // 微信表情包预设限制长边 <= 280px
+        frameStep: 2,       // 1(不抽帧) | 2(隔2帧删1帧) | 3(隔3帧删1帧)
+        maxColors: 64,      // 128 | 64 | 32
+        maxLongSide: 0,
         sourceName: "demo-animation.gif",
         origBytes: 0,
+        origBlob: null,
         origWidth: 0,
         origHeight: 0,
         frames: [],         // [{ rgba, width, height, delayMs }]
@@ -2855,6 +2869,9 @@
         });
         document.querySelectorAll("#gifColorsGroup button").forEach((b) => {
           b.classList.toggle("is-active", Number(b.dataset.colors) === gifState.maxColors);
+        });
+        document.querySelectorAll("#gifScalePills button").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.scale) === gifState.scalePct);
         });
         gifScaleRange.value = String(gifState.scalePct);
         updateGifScaleReadout();
@@ -2950,6 +2967,7 @@
           const demo = await buildDemoGifBuffer();
           gifState.sourceName = "demo-animation.gif";
           gifState.origBytes = demo.blob.size;
+          gifState.origBlob = demo.blob;
           gifState.origWidth = demo.width;
           gifState.origHeight = demo.height;
           gifState.frames = demo.frames;
@@ -2972,6 +2990,7 @@
           gifState.demoLoaded = true;
           gifState.sourceName = file.name;
           gifState.origBytes = file.size;
+          gifState.origBlob = file;
           gifState.origWidth = decoded.width;
           gifState.origHeight = decoded.height;
           gifState.frames = decoded.frames;
@@ -3003,15 +3022,15 @@
         const sampled = [];
         let totalDurationMs = 0;
 
-        // 抽帧时严格累加被跳过帧的延迟时间，确保压缩后播放速度与原图完全一致
-        for (let i = 0; i < gifState.frames.length; i += step) {
-          let accDelay = 0;
-          for (let j = i; j < Math.min(i + step, gifState.frames.length); j++) {
-            accDelay += gifState.frames[j].delayMs;
-          }
-          totalDurationMs += accDelay;
-
+        // 抽帧时严格累加被跳过帧的延迟时间，确保压缩后播放总时长和速度完全不变
+        for (let i = 0; i < gifState.frames.length; i++) {
+          const drop = (step === 2 && i % 2 === 1) || (step === 3 && i % 3 === 2);
           const f = gifState.frames[i];
+          totalDurationMs += f.delayMs;
+          if (drop && sampled.length > 0) {
+            sampled[sampled.length - 1].delayMs += f.delayMs;
+            continue;
+          }
           const srcImgData = new ImageData(f.rgba, f.width, f.height);
           sctx.putImageData(srcImgData, 0, 0);
           dctx.clearRect(0, 0, targetW, targetH);
@@ -3021,11 +3040,15 @@
             rgba: new Uint8ClampedArray(outData.data),
             width: targetW,
             height: targetH,
-            delayMs: accDelay
+            delayMs: f.delayMs
           });
         }
 
-        const blob = window.LocalGifCodec.encodeGif(sampled, targetW, targetH, { maxColors });
+        const blob = window.LocalGifCodec.encodeGif(sampled, targetW, targetH, {
+          maxColors,
+          dither: false,
+          frameDiff: true
+        });
         return { blob, frameCount: sampled.length, totalDurationMs, w: targetW, h: targetH };
       }
 
@@ -3046,12 +3069,34 @@
           let colors = gifState.maxColors;
           let res = encodeSampledFrames(w, h, step, colors);
 
-          // 微信表情包 (<1MB) 预设自动兜底确保 < 1MB
-          if (gifState.preset === "wechat" && res.blob.size >= 1024 * 1024) {
+          // 体积兜底：若生成体积仍 >= 原图，自动加一档压缩强度重新尝试
+          if (gifState.origBytes > 0 && res.blob.size >= gifState.origBytes) {
+            const retryScale = Math.min(gifState.scalePct, 75);
+            const retryDims = {
+              w: Math.max(16, Math.round(gifState.origWidth * (retryScale / 100))),
+              h: Math.max(16, Math.round(gifState.origHeight * (retryScale / 100)))
+            };
+            const retryStep = Math.max(2, step);
+            const retryColors = Math.min(64, colors);
+            const retryRes = encodeSampledFrames(retryDims.w, retryDims.h, retryStep, retryColors);
+            if (retryRes.blob.size < res.blob.size) res = retryRes;
+
+            if (res.blob.size >= gifState.origBytes) {
+              const extScale = Math.min(gifState.scalePct, 50);
+              const extDims = {
+                w: Math.max(16, Math.round(gifState.origWidth * (extScale / 100))),
+                h: Math.max(16, Math.round(gifState.origHeight * (extScale / 100)))
+              };
+              const extRes = encodeSampledFrames(extDims.w, extDims.h, 2, 32);
+              if (extRes.blob.size < res.blob.size) res = extRes;
+            }
+          }
+
+          // 极限预设（适合微信表情包）确保 < 1MB
+          if (gifState.preset === "extreme" && res.blob.size >= 1024 * 1024) {
             const fallbacks = [
-              { cap: 240, step: Math.max(2, step), colors: 128 },
-              { cap: 240, step: Math.max(2, step), colors: 64 },
-              { cap: 200, step: 3, colors: 64 }
+              { cap: 240, step: 2, colors: 64 },
+              { cap: 200, step: 2, colors: 32 }
             ];
             for (const fb of fallbacks) {
               if (res.blob.size < 1024 * 1024) break;
@@ -3062,18 +3107,29 @@
 
           if (myRunId !== gifState.runId) return;
 
+          const keptOriginal = gifState.origBytes > 0 && res.blob.size >= gifState.origBytes && gifState.origBlob;
+          const finalBlob = keptOriginal ? gifState.origBlob : res.blob;
+
           if (gifState.outUrl) URL.revokeObjectURL(gifState.outUrl);
-          gifState.outBlob = res.blob;
-          gifState.outUrl = URL.createObjectURL(res.blob);
+          gifState.outBlob = finalBlob;
+          gifState.outUrl = URL.createObjectURL(finalBlob);
           gifPreviewImg.src = gifState.outUrl;
 
           const deltaPct = gifState.origBytes > 0
             ? Math.round((1 - res.blob.size / gifState.origBytes) * 100)
             : 0;
-          const pctStr = deltaPct >= 0 ? `(-${deltaPct}%)` : `(+${Math.abs(deltaPct)}%)`;
-          gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct">${pctStr}</span>`;
+          const isSmaller = res.blob.size < gifState.origBytes;
 
-          const showWechatOk = gifState.preset === "wechat" && res.blob.size < 1024 * 1024;
+          gifStatsBadge.classList.toggle("is-warn", !isSmaller);
+          if (isSmaller) {
+            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct">(-${deltaPct}%)</span>`;
+          } else {
+            const incPct = Math.abs(deltaPct);
+            gifStatsBadge.innerHTML = `重编码 ${formatSize(res.blob.size)} <span class="gif-stats-pct is-warn">(+${incPct}% · 已保留原图 ${formatSize(gifState.origBytes)})</span>`;
+            showGifAutoToast("该 GIF 已是极限压缩状态，建议手动调低缩放比例或开启抽帧");
+          }
+
+          const showWechatOk = finalBlob.size < 1024 * 1024;
           gifWechatBadge.classList.toggle("is-visible", showWechatOk);
 
           const secStr = (res.totalDurationMs / 1000).toFixed(2);
@@ -3101,29 +3157,41 @@
         if (!btn) return;
         const preset = btn.dataset.preset;
         gifState.preset = preset;
-        if (preset === "balanced") {
-          gifState.scalePct = 80;
+        if (preset === "light") {
+          gifState.scalePct = 90;
           gifState.frameStep = 1;
           gifState.maxColors = 128;
           gifState.maxLongSide = 0;
-        } else if (preset === "wechat") {
+        } else if (preset === "balanced") {
           gifState.scalePct = 80;
           gifState.frameStep = 2;
-          gifState.maxColors = 128;
-          gifState.maxLongSide = 280;
+          gifState.maxColors = 64;
+          gifState.maxLongSide = 0;
         } else if (preset === "extreme") {
           gifState.scalePct = 55;
           gifState.frameStep = 3;
-          gifState.maxColors = 64;
-          gifState.maxLongSide = 0;
+          gifState.maxColors = 32;
+          gifState.maxLongSide = 280;
         }
+        syncGifControlPills();
+        scheduleGifRecompress();
+      });
+
+      document.getElementById("gifScalePills").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        gifState.scalePct = Number(btn.dataset.scale);
+        gifState.maxLongSide = 0;
         syncGifControlPills();
         scheduleGifRecompress();
       });
 
       gifScaleRange.addEventListener("input", () => {
         gifState.scalePct = Number(gifScaleRange.value);
-        if (gifState.preset !== "wechat") gifState.maxLongSide = 0;
+        gifState.maxLongSide = 0;
+        document.querySelectorAll("#gifScalePills button").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.scale) === gifState.scalePct);
+        });
         scheduleGifRecompress();
       });
 

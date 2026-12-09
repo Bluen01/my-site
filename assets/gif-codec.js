@@ -668,13 +668,14 @@
   }
 
   function encodeGif(frames, width, height, options = {}) {
-    const maxColors = Math.max(8, Math.min(256, options.maxColors || 256));
-    const enableDither = options.dither !== false;
-    const writer = new ByteWriter(Math.max(32768, width * height * Math.min(frames.length, 4)));
+    const maxColors = Math.max(8, Math.min(256, options.maxColors || 128));
+    const enableDither = options.dither === true; // 默认关闭高噪点抖动以大幅提升 LZW 压缩率
+    const useFrameDiff = options.frameDiff !== false;
+    const diffTol = typeof options.diffTolerance === "number" ? options.diffTolerance : 12;
+    const writer = new ByteWriter(Math.max(32768, width * height * Math.min(frames.length, 3)));
 
     // Header
     writer.writeAscii("GIF89a");
-    // Logical Screen Descriptor (no GCT, each frame carries optimized Per-Frame Local Palette)
     writer.writeUint16LE(width);
     writer.writeUint16LE(height);
     writer.writeByte(0x70); // Color Resolution = 8-bit, no GCT
@@ -688,42 +689,138 @@
       0x03, 0x01, 0x00, 0x00, 0x00
     ]);
 
+    const prevCanvas = new Uint8ClampedArray(width * height * 4);
+    let hasPrev = false;
+
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i];
+      const src = f.rgba;
+      const delayCs = Math.max(2, Math.round((f.delayMs || 100) / 10));
+
+      // 检测源帧自身是否含有透明像素（若有，为安全还原透明背景不叠加 prevCanvas）
+      let srcHasAlpha = false;
+      if (useFrameDiff && hasPrev) {
+        for (let p = 3; p < src.length; p += 4) {
+          if (src[p] < 128) { srcHasAlpha = true; break; }
+        }
+      }
+
+      let left = 0, top = 0, fw = width, fh = height;
+      let frameRgba = src;
+      let isDiffFrame = false;
+
+      if (useFrameDiff && hasPrev && !srcHasAlpha) {
+        let minX = width, minY = height, maxX = -1, maxY = -1;
+        for (let y = 0; y < height; y++) {
+          const rowOff = y * width * 4;
+          for (let x = 0; x < width; x++) {
+            const p = rowOff + x * 4;
+            const dr = Math.abs(src[p] - prevCanvas[p]);
+            const dg = Math.abs(src[p + 1] - prevCanvas[p + 1]);
+            const db = Math.abs(src[p + 2] - prevCanvas[p + 2]);
+            if (dr + dg + db > diffTol) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX < minX || maxY < minY) {
+          // 完全静止帧：输出 1x1 全透明帧
+          left = 0; top = 0; fw = 1; fh = 1;
+          frameRgba = new Uint8ClampedArray([0, 0, 0, 0]);
+          isDiffFrame = true;
+        } else {
+          left = minX; top = minY;
+          fw = maxX - minX + 1;
+          fh = maxY - minY + 1;
+          frameRgba = new Uint8ClampedArray(fw * fh * 4);
+          for (let fy = 0; fy < fh; fy++) {
+            const gy = top + fy;
+            for (let fx = 0; fx < fw; fx++) {
+              const gx = left + fx;
+              const sp = (gy * width + gx) * 4;
+              const dp = (fy * fw + fx) * 4;
+              const dr = Math.abs(src[sp] - prevCanvas[sp]);
+              const dg = Math.abs(src[sp + 1] - prevCanvas[sp + 1]);
+              const db = Math.abs(src[sp + 2] - prevCanvas[sp + 2]);
+              if (dr + dg + db <= diffTol) {
+                frameRgba[dp + 3] = 0; // 未变化像素设为透明
+              } else {
+                frameRgba[dp] = src[sp];
+                frameRgba[dp + 1] = src[sp + 1];
+                frameRgba[dp + 2] = src[sp + 2];
+                frameRgba[dp + 3] = 255;
+              }
+            }
+          }
+          isDiffFrame = true;
+        }
+      }
+
       const { palette, paletteSize, indices, transparentIndex } = quantizeFrame(
-        f.rgba, width, height, maxColors, enableDither
+        frameRgba, fw, fh, maxColors, enableDither
       );
       const lctBits = Math.round(Math.log2(paletteSize)) - 1;
       const minCodeSize = Math.max(2, Math.round(Math.log2(paletteSize)));
-      const delayCs = Math.max(2, Math.round((f.delayMs || 100) / 10));
       const hasTrans = transparentIndex >= 0;
 
+      // 更新 prevCanvas 为当前实际解码后画面，避免误差累积
+      if (!isDiffFrame) {
+        for (let p = 0; p < width * height; p++) {
+          const ci = indices[p];
+          const gp = p * 4;
+          if (hasTrans && ci === transparentIndex) {
+            prevCanvas[gp] = 0; prevCanvas[gp + 1] = 0; prevCanvas[gp + 2] = 0; prevCanvas[gp + 3] = 0;
+          } else {
+            prevCanvas[gp] = palette[ci * 3];
+            prevCanvas[gp + 1] = palette[ci * 3 + 1];
+            prevCanvas[gp + 2] = palette[ci * 3 + 2];
+            prevCanvas[gp + 3] = 255;
+          }
+        }
+        hasPrev = true;
+      } else {
+        for (let fy = 0; fy < fh; fy++) {
+          const gy = top + fy;
+          for (let fx = 0; fx < fw; fx++) {
+            const gx = left + fx;
+            const ci = indices[fy * fw + fx];
+            if (hasTrans && ci === transparentIndex) continue;
+            const gp = (gy * width + gx) * 4;
+            prevCanvas[gp] = palette[ci * 3];
+            prevCanvas[gp + 1] = palette[ci * 3 + 1];
+            prevCanvas[gp + 2] = palette[ci * 3 + 2];
+            prevCanvas[gp + 3] = 255;
+          }
+        }
+      }
+
       // Graphic Control Extension
+      // 差异帧使用 disposal=1 (0x04) 保留上一帧底图；含透明源帧使用 disposal=2 (0x08)
+      const disposalByte = (srcHasAlpha && hasTrans) ? 0x08 : 0x04;
       writer.writeByte(0x21);
       writer.writeByte(0xf9);
       writer.writeByte(0x04);
-      // disposal = 2 (restore to background) when transparent, else 1 (do not dispose)
-      writer.writeByte((hasTrans ? 0x08 : 0x04) | (hasTrans ? 0x01 : 0x00));
+      writer.writeByte(disposalByte | (hasTrans ? 0x01 : 0x00));
       writer.writeUint16LE(delayCs);
       writer.writeByte(hasTrans ? transparentIndex : 0x00);
       writer.writeByte(0x00);
 
       // Image Descriptor
       writer.writeByte(0x2c);
-      writer.writeUint16LE(0);
-      writer.writeUint16LE(0);
-      writer.writeUint16LE(width);
-      writer.writeUint16LE(height);
-      writer.writeByte(0x80 | (lctBits & 0x07)); // LCT flag + LCT size
+      writer.writeUint16LE(left);
+      writer.writeUint16LE(top);
+      writer.writeUint16LE(fw);
+      writer.writeUint16LE(fh);
+      writer.writeByte(0x80 | (lctBits & 0x07));
 
-      // Local Color Table
       writer.writeBytes(palette);
-
-      // LZW Image Data
       lzwEncodeToWriter(writer, indices, minCodeSize);
     }
 
-    // Trailer
     writer.writeByte(0x3b);
     return new Blob([writer.toUint8Array()], { type: "image/gif" });
   }

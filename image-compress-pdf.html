@@ -1087,6 +1087,17 @@
       border-radius: 9999px;
     }
     .gif-wechat-badge.is-visible { display: inline-flex; }
+    .gif-auto-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0369A1;
+      background-color: rgba(240, 249, 255, 0.96);
+      border: 1px solid rgba(14, 165, 233, 0.30);
+      padding: 3.5px 9px;
+      border-radius: 9999px;
+    }
+    .gif-auto-badge.is-visible { display: inline-flex; }
     .gif-preview-img {
       max-width: 100%;
       max-height: 100%;
@@ -1726,6 +1737,7 @@
                 <div class="gif-stage-badges">
                   <span class="gif-stats-badge" id="gifStatsBadge">正在生成示例动图...</span>
                   <span class="gif-wechat-badge" id="gifWechatBadge">符合微信表情包 &lt;1MB 规范</span>
+                  <span class="gif-auto-badge" id="gifAutoBadge">已自动抽帧防膨胀</span>
                 </div>
                 <img class="gif-preview-img" id="gifPreviewImg" alt="压缩后的 GIF 实时循环预览" />
                 <div class="gif-stage-foot" id="gifStageFoot">本地逐帧重编码 · 零服务器上传</div>
@@ -2815,6 +2827,7 @@
       const gifScaleText = document.getElementById("gifScaleText");
       const gifStatsBadge = document.getElementById("gifStatsBadge");
       const gifWechatBadge = document.getElementById("gifWechatBadge");
+      const gifAutoBadge = document.getElementById("gifAutoBadge");
       const gifPreviewImg = document.getElementById("gifPreviewImg");
       const gifStageFoot = document.getElementById("gifStageFoot");
       const gifLoadingMask = document.getElementById("gifLoadingMask");
@@ -3064,31 +3077,51 @@
         if (myRunId !== gifState.runId) return;
 
         try {
-          let { w, h } = computeGifTargetDims(gifState.maxLongSide);
-          let step = gifState.frameStep;
-          let colors = gifState.maxColors;
-          let res = encodeSampledFrames(w, h, step, colors);
+          const origScale = gifState.scalePct;
+          const origStep = gifState.frameStep;
+          const origColors = gifState.maxColors;
+          const origCap = gifState.maxLongSide;
 
-          // 体积兜底：若生成体积仍 >= 原图，自动加一档压缩强度重新尝试
+          let appliedScale = origScale;
+          let appliedStep = origStep;
+          let appliedColors = origColors;
+          let appliedCap = origCap;
+
+          let { w, h } = computeGifTargetDims(appliedCap);
+          let res = encodeSampledFrames(w, h, appliedStep, appliedColors);
+
+          // 体积兜底：若生成体积仍 >= 原图，自动加一档压缩强度重新尝试并同步参数
           if (gifState.origBytes > 0 && res.blob.size >= gifState.origBytes) {
-            const retryScale = Math.min(gifState.scalePct, 75);
+            const retryScale = Math.min(origScale, 75);
             const retryDims = {
               w: Math.max(16, Math.round(gifState.origWidth * (retryScale / 100))),
               h: Math.max(16, Math.round(gifState.origHeight * (retryScale / 100)))
             };
-            const retryStep = Math.max(2, step);
-            const retryColors = Math.min(64, colors);
+            const retryStep = Math.max(2, origStep);
+            const retryColors = Math.min(64, origColors);
             const retryRes = encodeSampledFrames(retryDims.w, retryDims.h, retryStep, retryColors);
-            if (retryRes.blob.size < res.blob.size) res = retryRes;
+            if (retryRes.blob.size < res.blob.size) {
+              res = retryRes;
+              appliedScale = retryScale;
+              appliedStep = retryStep;
+              appliedColors = retryColors;
+              appliedCap = 0;
+            }
 
             if (res.blob.size >= gifState.origBytes) {
-              const extScale = Math.min(gifState.scalePct, 50);
+              const extScale = Math.min(origScale, 50);
               const extDims = {
                 w: Math.max(16, Math.round(gifState.origWidth * (extScale / 100))),
                 h: Math.max(16, Math.round(gifState.origHeight * (extScale / 100)))
               };
               const extRes = encodeSampledFrames(extDims.w, extDims.h, 2, 32);
-              if (extRes.blob.size < res.blob.size) res = extRes;
+              if (extRes.blob.size < res.blob.size) {
+                res = extRes;
+                appliedScale = extScale;
+                appliedStep = 2;
+                appliedColors = 32;
+                appliedCap = 0;
+              }
             }
           }
 
@@ -3101,11 +3134,43 @@
             for (const fb of fallbacks) {
               if (res.blob.size < 1024 * 1024) break;
               const dims = computeGifTargetDims(fb.cap);
-              res = encodeSampledFrames(dims.w, dims.h, fb.step, fb.colors);
+              const fbRes = encodeSampledFrames(dims.w, dims.h, fb.step, fb.colors);
+              if (fbRes.blob.size < res.blob.size) {
+                res = fbRes;
+                appliedStep = fb.step;
+                appliedColors = fb.colors;
+                appliedCap = fb.cap;
+              }
             }
           }
 
           if (myRunId !== gifState.runId) return;
+
+          const didStepUp = appliedStep > origStep;
+          const didScaleDown = appliedScale < origScale || appliedCap !== origCap;
+          const didReduceColors = appliedColors < origColors;
+          const autoAdjusted = didStepUp || didScaleDown || didReduceColors;
+
+          if (autoAdjusted) {
+            gifState.scalePct = appliedScale;
+            gifState.frameStep = appliedStep;
+            gifState.maxColors = appliedColors;
+            gifState.maxLongSide = appliedCap;
+            syncGifControlPills();
+          }
+
+          if (autoAdjusted && res.blob.size < gifState.origBytes) {
+            gifAutoBadge.textContent = didStepUp && didScaleDown
+              ? "已自动降维抽帧防膨胀"
+              : didStepUp
+                ? "已自动抽帧防膨胀"
+                : didScaleDown
+                  ? "已自动降维防膨胀"
+                  : "已自动减色防膨胀";
+            gifAutoBadge.classList.add("is-visible");
+          } else {
+            gifAutoBadge.classList.remove("is-visible");
+          }
 
           const keptOriginal = gifState.origBytes > 0 && res.blob.size >= gifState.origBytes && gifState.origBlob;
           const finalBlob = keptOriginal ? gifState.origBlob : res.blob;

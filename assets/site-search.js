@@ -1,6 +1,14 @@
 (() => {
   const SEARCH_ITEMS = [
     {
+      name: "拍照去黑底 / 试卷扫描漂白器",
+      category: "网页端",
+      desc: "局部光照均衡去阴影与发黄底色，支持省墨黑白、彩色漂白保留红笔、批量 ZIP 与 A4 打印 PDF",
+      url: "./scan-bleach.html",
+      keywords: "拍照去黑底 试卷扫描 试卷漂白 去阴影 去黑底 扫描仪 错题 试卷打印 A4 PDF 省墨黑白 保留红笔 图片处理",
+      popular: true
+    },
+    {
       name: "视频转 GIF 动图生成器",
       category: "网页端",
       desc: "纯本地截取 MP4/MOV 视频转高清 GIF，支持画布自由裁剪、防断层与配文",

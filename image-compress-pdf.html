@@ -1098,6 +1098,11 @@
       border-radius: 9999px;
     }
     .gif-auto-badge.is-visible { display: inline-flex; }
+    .gif-auto-badge.is-warn {
+      color: #EA580C;
+      background-color: #FFF7ED;
+      border-color: rgba(234, 88, 12, 0.35);
+    }
     .gif-preview-img {
       max-width: 100%;
       max-height: 100%;
@@ -2802,7 +2807,8 @@
 
       // ================== 模式二：100% 本地 GIF 动图压缩 ==================
       const gifState = {
-        preset: "balanced", // "light" | "balanced" | "extreme"
+        preset: "balanced", // "light" | "balanced" | "extreme" | ""
+        isManual: false,    // 手动调整任意参数后设为 true，禁止自动修改用户选项
         scalePct: 80,
         frameStep: 2,       // 1(不抽帧) | 2(隔2帧删1帧) | 3(隔3帧删1帧)
         maxColors: 64,      // 128 | 64 | 32
@@ -3001,6 +3007,7 @@
           const buf = await file.arrayBuffer();
           const decoded = await window.LocalGifCodec.decodeGif(buf);
           gifState.demoLoaded = true;
+          gifState.isManual = false;
           gifState.sourceName = file.name;
           gifState.origBytes = file.size;
           gifState.origBlob = file;
@@ -3090,56 +3097,57 @@
           let { w, h } = computeGifTargetDims(appliedCap);
           let res = encodeSampledFrames(w, h, appliedStep, appliedColors);
 
-          // 体积兜底：若生成体积仍 >= 原图，自动加一档压缩强度重新尝试并同步参数
-          if (gifState.origBytes > 0 && res.blob.size >= gifState.origBytes) {
-            const retryScale = Math.min(origScale, 75);
-            const retryDims = {
-              w: Math.max(16, Math.round(gifState.origWidth * (retryScale / 100))),
-              h: Math.max(16, Math.round(gifState.origHeight * (retryScale / 100)))
-            };
-            const retryStep = Math.max(2, origStep);
-            const retryColors = Math.min(64, origColors);
-            const retryRes = encodeSampledFrames(retryDims.w, retryDims.h, retryStep, retryColors);
-            if (retryRes.blob.size < res.blob.size) {
-              res = retryRes;
-              appliedScale = retryScale;
-              appliedStep = retryStep;
-              appliedColors = retryColors;
-              appliedCap = 0;
-            }
-
-            if (res.blob.size >= gifState.origBytes) {
-              const extScale = Math.min(origScale, 50);
-              const extDims = {
-                w: Math.max(16, Math.round(gifState.origWidth * (extScale / 100))),
-                h: Math.max(16, Math.round(gifState.origHeight * (extScale / 100)))
+          // 仅在「预设模式（非手动模式）」下允许自动防膨胀兜底并同步左侧参数
+          if (!gifState.isManual) {
+            if (gifState.origBytes > 0 && res.blob.size >= gifState.origBytes) {
+              const retryScale = Math.min(origScale, 75);
+              const retryDims = {
+                w: Math.max(16, Math.round(gifState.origWidth * (retryScale / 100))),
+                h: Math.max(16, Math.round(gifState.origHeight * (retryScale / 100)))
               };
-              const extRes = encodeSampledFrames(extDims.w, extDims.h, 2, 32);
-              if (extRes.blob.size < res.blob.size) {
-                res = extRes;
-                appliedScale = extScale;
-                appliedStep = 2;
-                appliedColors = 32;
+              const retryStep = Math.max(2, origStep);
+              const retryColors = Math.min(64, origColors);
+              const retryRes = encodeSampledFrames(retryDims.w, retryDims.h, retryStep, retryColors);
+              if (retryRes.blob.size < res.blob.size) {
+                res = retryRes;
+                appliedScale = retryScale;
+                appliedStep = retryStep;
+                appliedColors = retryColors;
                 appliedCap = 0;
               }
-            }
-          }
 
-          // 极限预设（适合微信表情包）确保 < 1MB
-          if (gifState.preset === "extreme" && res.blob.size >= 1024 * 1024) {
-            const fallbacks = [
-              { cap: 240, step: 2, colors: 64 },
-              { cap: 200, step: 2, colors: 32 }
-            ];
-            for (const fb of fallbacks) {
-              if (res.blob.size < 1024 * 1024) break;
-              const dims = computeGifTargetDims(fb.cap);
-              const fbRes = encodeSampledFrames(dims.w, dims.h, fb.step, fb.colors);
-              if (fbRes.blob.size < res.blob.size) {
-                res = fbRes;
-                appliedStep = fb.step;
-                appliedColors = fb.colors;
-                appliedCap = fb.cap;
+              if (res.blob.size >= gifState.origBytes) {
+                const extScale = Math.min(origScale, 50);
+                const extDims = {
+                  w: Math.max(16, Math.round(gifState.origWidth * (extScale / 100))),
+                  h: Math.max(16, Math.round(gifState.origHeight * (extScale / 100)))
+                };
+                const extRes = encodeSampledFrames(extDims.w, extDims.h, 2, 32);
+                if (extRes.blob.size < res.blob.size) {
+                  res = extRes;
+                  appliedScale = extScale;
+                  appliedStep = 2;
+                  appliedColors = 32;
+                  appliedCap = 0;
+                }
+              }
+            }
+
+            if (gifState.preset === "extreme" && res.blob.size >= 1024 * 1024) {
+              const fallbacks = [
+                { cap: 240, step: 2, colors: 64 },
+                { cap: 200, step: 2, colors: 32 }
+              ];
+              for (const fb of fallbacks) {
+                if (res.blob.size < 1024 * 1024) break;
+                const dims = computeGifTargetDims(fb.cap);
+                const fbRes = encodeSampledFrames(dims.w, dims.h, fb.step, fb.colors);
+                if (fbRes.blob.size < res.blob.size) {
+                  res = fbRes;
+                  appliedStep = fb.step;
+                  appliedColors = fb.colors;
+                  appliedCap = fb.cap;
+                }
               }
             }
           }
@@ -3149,7 +3157,7 @@
           const didStepUp = appliedStep > origStep;
           const didScaleDown = appliedScale < origScale || appliedCap !== origCap;
           const didReduceColors = appliedColors < origColors;
-          const autoAdjusted = didStepUp || didScaleDown || didReduceColors;
+          const autoAdjusted = !gifState.isManual && (didStepUp || didScaleDown || didReduceColors);
 
           if (autoAdjusted) {
             gifState.scalePct = appliedScale;
@@ -3159,20 +3167,7 @@
             syncGifControlPills();
           }
 
-          if (autoAdjusted && res.blob.size < gifState.origBytes) {
-            gifAutoBadge.textContent = didStepUp && didScaleDown
-              ? "已自动降维抽帧防膨胀"
-              : didStepUp
-                ? "已自动抽帧防膨胀"
-                : didScaleDown
-                  ? "已自动降维防膨胀"
-                  : "已自动减色防膨胀";
-            gifAutoBadge.classList.add("is-visible");
-          } else {
-            gifAutoBadge.classList.remove("is-visible");
-          }
-
-          const keptOriginal = gifState.origBytes > 0 && res.blob.size >= gifState.origBytes && gifState.origBlob;
+          const keptOriginal = !gifState.isManual && gifState.origBytes > 0 && res.blob.size >= gifState.origBytes && gifState.origBlob;
           const finalBlob = keptOriginal ? gifState.origBlob : res.blob;
 
           if (gifState.outUrl) URL.revokeObjectURL(gifState.outUrl);
@@ -3186,8 +3181,25 @@
           const isSmaller = res.blob.size < gifState.origBytes;
 
           gifStatsBadge.classList.toggle("is-warn", !isSmaller);
+          gifAutoBadge.classList.remove("is-visible", "is-warn");
+
           if (isSmaller) {
             gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct">(-${deltaPct}%)</span>`;
+            if (autoAdjusted) {
+              gifAutoBadge.textContent = didStepUp && didScaleDown
+                ? "已自动降维抽帧防膨胀"
+                : didStepUp
+                  ? "已自动抽帧防膨胀"
+                  : didScaleDown
+                    ? "已自动降维防膨胀"
+                    : "已自动减色防膨胀";
+              gifAutoBadge.classList.add("is-visible");
+            }
+          } else if (gifState.isManual) {
+            const incPct = Math.abs(deltaPct);
+            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct is-warn">(+${incPct}%)</span>`;
+            gifAutoBadge.textContent = "当前参数下体积未减小，建议调低尺寸或开启抽帧";
+            gifAutoBadge.classList.add("is-visible", "is-warn");
           } else {
             const incPct = Math.abs(deltaPct);
             gifStatsBadge.innerHTML = `重编码 ${formatSize(res.blob.size)} <span class="gif-stats-pct is-warn">(+${incPct}% · 已保留原图 ${formatSize(gifState.origBytes)})</span>`;
@@ -3216,11 +3228,12 @@
         }, 160);
       }
 
-      // 预设切换
+      // 预设切换（退出手动模式，允许防膨胀自动优化）
       document.getElementById("gifPresetGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
         const preset = btn.dataset.preset;
+        gifState.isManual = false;
         gifState.preset = preset;
         if (preset === "light") {
           gifState.scalePct = 90;
@@ -3245,6 +3258,8 @@
       document.getElementById("gifScalePills").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isManual = true;
+        gifState.preset = "";
         gifState.scalePct = Number(btn.dataset.scale);
         gifState.maxLongSide = 0;
         syncGifControlPills();
@@ -3252,17 +3267,19 @@
       });
 
       gifScaleRange.addEventListener("input", () => {
+        gifState.isManual = true;
+        gifState.preset = "";
         gifState.scalePct = Number(gifScaleRange.value);
         gifState.maxLongSide = 0;
-        document.querySelectorAll("#gifScalePills button").forEach((b) => {
-          b.classList.toggle("is-active", Number(b.dataset.scale) === gifState.scalePct);
-        });
+        syncGifControlPills();
         scheduleGifRecompress();
       });
 
       document.getElementById("gifFrameStepGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isManual = true;
+        gifState.preset = "";
         gifState.frameStep = Number(btn.dataset.step);
         syncGifControlPills();
         scheduleGifRecompress();
@@ -3271,6 +3288,8 @@
       document.getElementById("gifColorsGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isManual = true;
+        gifState.preset = "";
         gifState.maxColors = Number(btn.dataset.colors);
         syncGifControlPills();
         scheduleGifRecompress();

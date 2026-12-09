@@ -366,21 +366,7 @@
     return out;
   }
 
-  function quantizeFrame(rgba, width, height, maxColors, enableDither) {
-    // 使用 RGB565 (5-bit R, 6-bit G, 5-bit B = 65536 桶) 高位深精度，避免人像肤色与暗部偏色死黑
-    const hist = new Uint32Array(65536);
-    let hasTransparent = false;
-    const totalPixels = rgba.length >>> 2;
-
-    for (let i = 0; i < rgba.length; i += 4) {
-      if (rgba[i + 3] < 128) {
-        hasTransparent = true;
-        continue;
-      }
-      const key = ((rgba[i] >> 3) << 11) | ((rgba[i + 1] >> 2) << 5) | (rgba[i + 2] >> 3);
-      hist[key]++;
-    }
-
+  function buildPaletteFromHist(hist, maxColors, reserveTransparent) {
     const entries = [];
     for (let key = 0; key < 65536; key++) {
       const count = hist[key];
@@ -395,7 +381,7 @@
       }
     }
 
-    const colorSlots = hasTransparent ? Math.max(2, maxColors - 1) : Math.max(2, maxColors);
+    const colorSlots = reserveTransparent ? Math.max(2, maxColors - 1) : Math.max(2, maxColors);
     let boxes = [];
 
     function makeBox(list) {
@@ -410,7 +396,6 @@
         if (e.b > bMax) bMax = e.b;
         count += e.count;
       }
-      // 统一换算到 8-bit 量纲比较跨度，G 通道视觉权重略高
       const rSpan = (rMax - rMin) * 8;
       const gSpan = (gMax - gMin) * 4 * 1.15;
       const bSpan = (bMax - bMin) * 8 * 0.85;
@@ -427,30 +412,20 @@
           const b = boxes[i];
           if (b.list.length > 1 && b.range > 0) {
             const score = b.range * Math.sqrt(b.count);
-            if (score > bestScore) {
-              bestScore = score;
-              bestIdx = i;
-            }
+            if (score > bestScore) { bestScore = score; bestIdx = i; }
           }
         }
         if (bestIdx === -1) break;
         const box = boxes.splice(bestIdx, 1)[0];
-        if (box.gSpan >= box.rSpan && box.gSpan >= box.bSpan) {
-          box.list.sort((a, b) => a.g - b.g);
-        } else if (box.rSpan >= box.bSpan) {
-          box.list.sort((a, b) => a.r - b.r);
-        } else {
-          box.list.sort((a, b) => a.b - b.b);
-        }
+        if (box.gSpan >= box.rSpan && box.gSpan >= box.bSpan) box.list.sort((a, b) => a.g - b.g);
+        else if (box.rSpan >= box.bSpan) box.list.sort((a, b) => a.r - b.r);
+        else box.list.sort((a, b) => a.b - b.b);
         let acc = 0;
         const half = box.count / 2;
         let split = 1;
         for (let i = 0; i < box.list.length - 1; i++) {
           acc += box.list[i].count;
-          if (acc >= half) {
-            split = i + 1;
-            break;
-          }
+          if (acc >= half) { split = i + 1; break; }
         }
         boxes.push(makeBox(box.list.slice(0, split)));
         boxes.push(makeBox(box.list.slice(split)));
@@ -477,20 +452,15 @@
       const r = cSum ? Math.round(rSum / cSum) : 0;
       const g = cSum ? Math.round(gSum / cSum) : 0;
       const b = cSum ? Math.round(bSum / cSum) : 0;
-      palette[i * 3] = r;
-      palette[i * 3 + 1] = g;
-      palette[i * 3 + 2] = b;
-      palR[i] = r;
-      palG[i] = g;
-      palB[i] = b;
+      palette[i * 3] = r; palette[i * 3 + 1] = g; palette[i * 3 + 2] = b;
+      palR[i] = r; palG[i] = g; palB[i] = b;
     }
 
     const colorCount = boxes.length;
-    const transparentIndex = hasTransparent ? Math.min(paletteSize - 1, colorCount) : -1;
-
-    // RGB565 高速查表缓存
+    const transparentIndex = reserveTransparent ? Math.min(paletteSize - 1, colorCount) : -1;
     const lut = new Int16Array(65536);
     lut.fill(-1);
+
     function nearestColor(r, g, b) {
       const cr = r < 0 ? 0 : r > 255 ? 255 : r | 0;
       const cg = g < 0 ? 0 : g > 255 ? 255 : g | 0;
@@ -498,18 +468,11 @@
       const key = ((cr >> 3) << 11) | ((cg >> 2) << 5) | (cb >> 3);
       let idx = lut[key];
       if (idx === -1) {
-        let best = 0;
-        let bestDist = Infinity;
+        let best = 0, bestDist = Infinity;
         for (let c = 0; c < colorCount; c++) {
-          const dr = cr - palR[c];
-          const dg = cg - palG[c];
-          const db = cb - palB[c];
+          const dr = cr - palR[c], dg = cg - palG[c], db = cb - palB[c];
           const dist = dr * dr * 2 + dg * dg * 4 + db * db;
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = c;
-            if (dist === 0) break;
-          }
+          if (dist < bestDist) { bestDist = dist; best = c; if (dist === 0) break; }
         }
         lut[key] = best;
         idx = best;
@@ -517,50 +480,42 @@
       return idx;
     }
 
+    return { palette, paletteSize, palR, palG, palB, colorCount, transparentIndex, nearestColor };
+  }
+
+  function mapPixelsWithPalette(rgba, width, height, palInfo, enableDither) {
+    const totalPixels = rgba.length >>> 2;
     const indices = new Uint8Array(totalPixels);
+    const { palR, palG, palB, transparentIndex, nearestColor } = palInfo;
+    const hasTrans = transparentIndex >= 0;
 
     if (enableDither && width > 2 && height > 2) {
-      // Atkinson 平滑误差扩散抖动（扩散 6/8 误差，消除渐变断层且保持暗部/纯色区干净无噪点）
       const bufR = new Float32Array(totalPixels);
       const bufG = new Float32Array(totalPixels);
       const bufB = new Float32Array(totalPixels);
       for (let p = 0, i = 0; p < totalPixels; p++, i += 4) {
-        bufR[p] = rgba[i];
-        bufG[p] = rgba[i + 1];
-        bufB[p] = rgba[i + 2];
+        bufR[p] = rgba[i]; bufG[p] = rgba[i + 1]; bufB[p] = rgba[i + 2];
       }
-
       for (let y = 0; y < height; y++) {
         const row = y * width;
         for (let x = 0; x < width; x++) {
           const p = row + x;
-          if (hasTransparent && rgba[p * 4 + 3] < 128) {
-            indices[p] = transparentIndex;
-            continue;
-          }
+          if (hasTrans && rgba[p * 4 + 3] < 128) { indices[p] = transparentIndex; continue; }
           const oldR = bufR[p], oldG = bufG[p], oldB = bufB[p];
           const idx = nearestColor(oldR, oldG, oldB);
           indices[p] = idx;
-
           const errR = (oldR - palR[idx]) * 0.125;
           const errG = (oldG - palG[idx]) * 0.125;
           const errB = (oldB - palB[idx]) * 0.125;
-
           if (x + 1 < width) {
             bufR[p + 1] += errR; bufG[p + 1] += errG; bufB[p + 1] += errB;
-            if (x + 2 < width) {
-              bufR[p + 2] += errR; bufG[p + 2] += errG; bufB[p + 2] += errB;
-            }
+            if (x + 2 < width) { bufR[p + 2] += errR; bufG[p + 2] += errG; bufB[p + 2] += errB; }
           }
           if (y + 1 < height) {
             const pDown = p + width;
-            if (x > 0) {
-              bufR[pDown - 1] += errR; bufG[pDown - 1] += errG; bufB[pDown - 1] += errB;
-            }
+            if (x > 0) { bufR[pDown - 1] += errR; bufG[pDown - 1] += errG; bufB[pDown - 1] += errB; }
             bufR[pDown] += errR; bufG[pDown] += errG; bufB[pDown] += errB;
-            if (x + 1 < width) {
-              bufR[pDown + 1] += errR; bufG[pDown + 1] += errG; bufB[pDown + 1] += errB;
-            }
+            if (x + 1 < width) { bufR[pDown + 1] += errR; bufG[pDown + 1] += errG; bufB[pDown + 1] += errB; }
           }
           if (y + 2 < height) {
             const pDown2 = p + width * 2;
@@ -570,15 +525,28 @@
       }
     } else {
       for (let p = 0, i = 0; p < totalPixels; p++, i += 4) {
-        if (hasTransparent && rgba[i + 3] < 128) {
-          indices[p] = transparentIndex;
-          continue;
-        }
+        if (hasTrans && rgba[i + 3] < 128) { indices[p] = transparentIndex; continue; }
         indices[p] = nearestColor(rgba[i], rgba[i + 1], rgba[i + 2]);
       }
     }
+    return indices;
+  }
 
-    return { palette, paletteSize, indices, transparentIndex };
+  function quantizeFrame(rgba, width, height, maxColors, enableDither) {
+    const hist = new Uint32Array(65536);
+    let hasTransparent = false;
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] < 128) { hasTransparent = true; continue; }
+      hist[((rgba[i] >> 3) << 11) | ((rgba[i + 1] >> 2) << 5) | (rgba[i + 2] >> 3)]++;
+    }
+    const palInfo = buildPaletteFromHist(hist, maxColors, hasTransparent);
+    const indices = mapPixelsWithPalette(rgba, width, height, palInfo, enableDither);
+    return {
+      palette: palInfo.palette,
+      paletteSize: palInfo.paletteSize,
+      indices,
+      transparentIndex: palInfo.transparentIndex
+    };
   }
 
   function lzwEncodeToWriter(writer, indices, minCodeSize) {
@@ -668,19 +636,45 @@
   }
 
   function encodeGif(frames, width, height, options = {}) {
-    const maxColors = Math.max(8, Math.min(256, options.maxColors || 128));
-    const enableDither = options.dither === true; // 默认关闭高噪点抖动以大幅提升 LZW 压缩率
+    const maxColors = Math.max(8, Math.min(256, options.maxColors || 64));
+    const enableDither = options.dither === true;
     const useFrameDiff = options.frameDiff !== false;
-    const diffTol = typeof options.diffTolerance === "number" ? options.diffTolerance : 12;
+    const useGlobalPalette = options.globalPalette !== false;
+    const diffTol = typeof options.diffTolerance === "number" ? options.diffTolerance : 22;
     const writer = new ByteWriter(Math.max(32768, width * height * Math.min(frames.length, 3)));
+
+    // 若启用全局共享调色板：采样首帧及均匀分布的关键帧构建统一 GCT
+    let globalPal = null;
+    if (useGlobalPalette && frames.length > 0) {
+      const gHist = new Uint32Array(65536);
+      const sampleCount = Math.min(frames.length, 6);
+      for (let s = 0; s < sampleCount; s++) {
+        const fi = s === 0 ? 0 : Math.min(frames.length - 1, Math.floor((s * frames.length) / sampleCount));
+        const rgba = frames[fi].rgba;
+        const stepBytes = rgba.length > 262144 ? 8 : 4;
+        for (let i = 0; i < rgba.length; i += stepBytes) {
+          if (rgba[i + 3] < 128) continue;
+          gHist[((rgba[i] >> 3) << 11) | ((rgba[i + 1] >> 2) << 5) | (rgba[i + 2] >> 3)]++;
+        }
+      }
+      globalPal = buildPaletteFromHist(gHist, maxColors, useFrameDiff || frames.length > 1);
+    }
 
     // Header
     writer.writeAscii("GIF89a");
     writer.writeUint16LE(width);
     writer.writeUint16LE(height);
-    writer.writeByte(0x70); // Color Resolution = 8-bit, no GCT
-    writer.writeByte(0x00); // Background color index
-    writer.writeByte(0x00); // Pixel aspect ratio
+    if (globalPal) {
+      const gctBits = Math.round(Math.log2(globalPal.paletteSize)) - 1;
+      writer.writeByte(0x80 | 0x70 | (gctBits & 0x07)); // 启用全局共享调色板
+      writer.writeByte(0x00);
+      writer.writeByte(0x00);
+      writer.writeBytes(globalPal.palette);
+    } else {
+      writer.writeByte(0x70);
+      writer.writeByte(0x00);
+      writer.writeByte(0x00);
+    }
 
     // NETSCAPE2.0 Application Extension (infinite loop)
     writer.writeBytes([
@@ -697,7 +691,6 @@
       const src = f.rgba;
       const delayCs = Math.max(2, Math.round((f.delayMs || 100) / 10));
 
-      // 检测源帧自身是否含有透明像素（若有，为安全还原透明背景不叠加 prevCanvas）
       let srcHasAlpha = false;
       if (useFrameDiff && hasPrev) {
         for (let p = 3; p < src.length; p += 4) {
@@ -718,7 +711,7 @@
             const dr = Math.abs(src[p] - prevCanvas[p]);
             const dg = Math.abs(src[p + 1] - prevCanvas[p + 1]);
             const db = Math.abs(src[p + 2] - prevCanvas[p + 2]);
-            if (dr + dg + db > diffTol) {
+            if (dr > diffTol || dg > diffTol || db > diffTol) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -728,7 +721,6 @@
         }
 
         if (maxX < minX || maxY < minY) {
-          // 完全静止帧：输出 1x1 全透明帧
           left = 0; top = 0; fw = 1; fh = 1;
           frameRgba = new Uint8ClampedArray([0, 0, 0, 0]);
           isDiffFrame = true;
@@ -746,8 +738,8 @@
               const dr = Math.abs(src[sp] - prevCanvas[sp]);
               const dg = Math.abs(src[sp + 1] - prevCanvas[sp + 1]);
               const db = Math.abs(src[sp + 2] - prevCanvas[sp + 2]);
-              if (dr + dg + db <= diffTol) {
-                frameRgba[dp + 3] = 0; // 未变化像素设为透明
+              if (dr <= diffTol && dg <= diffTol && db <= diffTol) {
+                frameRgba[dp + 3] = 0;
               } else {
                 frameRgba[dp] = src[sp];
                 frameRgba[dp + 1] = src[sp + 1];
@@ -760,14 +752,22 @@
         }
       }
 
-      const { palette, paletteSize, indices, transparentIndex } = quantizeFrame(
-        frameRgba, fw, fh, maxColors, enableDither
-      );
+      let palette, paletteSize, indices, transparentIndex;
+      if (globalPal) {
+        palette = globalPal.palette;
+        paletteSize = globalPal.paletteSize;
+        transparentIndex = globalPal.transparentIndex;
+        indices = mapPixelsWithPalette(frameRgba, fw, fh, globalPal, enableDither);
+      } else {
+        ({ palette, paletteSize, indices, transparentIndex } = quantizeFrame(
+          frameRgba, fw, fh, maxColors, enableDither
+        ));
+      }
+
       const lctBits = Math.round(Math.log2(paletteSize)) - 1;
       const minCodeSize = Math.max(2, Math.round(Math.log2(paletteSize)));
-      const hasTrans = transparentIndex >= 0;
+      const hasTrans = transparentIndex >= 0 && (isDiffFrame || srcHasAlpha);
 
-      // 更新 prevCanvas 为当前实际解码后画面，避免误差累积
       if (!isDiffFrame) {
         for (let p = 0; p < width * height; p++) {
           const ci = indices[p];
@@ -798,8 +798,6 @@
         }
       }
 
-      // Graphic Control Extension
-      // 差异帧使用 disposal=1 (0x04) 保留上一帧底图；含透明源帧使用 disposal=2 (0x08)
       const disposalByte = (srcHasAlpha && hasTrans) ? 0x08 : 0x04;
       writer.writeByte(0x21);
       writer.writeByte(0xf9);
@@ -809,15 +807,17 @@
       writer.writeByte(hasTrans ? transparentIndex : 0x00);
       writer.writeByte(0x00);
 
-      // Image Descriptor
       writer.writeByte(0x2c);
       writer.writeUint16LE(left);
       writer.writeUint16LE(top);
       writer.writeUint16LE(fw);
       writer.writeUint16LE(fh);
-      writer.writeByte(0x80 | (lctBits & 0x07));
-
-      writer.writeBytes(palette);
+      if (globalPal) {
+        writer.writeByte(0x00); // 使用全局共享调色板，不重复写入 LCT
+      } else {
+        writer.writeByte(0x80 | (lctBits & 0x07));
+        writer.writeBytes(palette);
+      }
       lzwEncodeToWriter(writer, indices, minCodeSize);
     }
 

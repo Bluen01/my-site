@@ -1824,7 +1824,7 @@
     </div>
   </footer>
 
-  <script src="./assets/gif-codec.js?v=20261209d"></script>
+  <script src="./assets/gif-codec.js?v=20261209e"></script>
   <script>
     (() => {
       // 模式切换
@@ -2790,7 +2790,8 @@
 
       // ================== 模式二：100% 本地 GIF 动图压缩 ==================
       const gifState = {
-        preset: "balanced", // "light" | "balanced" | "extreme" | ""
+        preset: "balanced", // "light" | "balanced" | "extreme"
+        isCustom: false,
         scalePct: 100,
         frameStep: 2,       // 1(不抽帧) | 2(隔2帧删1帧) | 3(隔3帧删1帧)
         maxColors: 64,      // 128 | 64 | 32
@@ -2989,6 +2990,7 @@
           const decoded = await window.LocalGifCodec.decodeGif(buf);
           gifState.demoLoaded = true;
           gifState.preset = "balanced";
+          gifState.isCustom = false;
           gifState.scalePct = 100;
           gifState.frameStep = 2;
           gifState.maxColors = 64;
@@ -3011,7 +3013,13 @@
         }
       }
 
-      function encodeSampledFrames(targetW, targetH, step, maxColors) {
+      function getPresetDiffTolerance(preset) {
+        if (preset === "light") return 15;
+        if (preset === "extreme") return 30;
+        return 22;
+      }
+
+      function encodeSampledFrames(targetW, targetH, step, maxColors, diffTolerance = 22) {
         const srcCanvas = document.createElement("canvas");
         srcCanvas.width = gifState.origWidth;
         srcCanvas.height = gifState.origHeight;
@@ -3052,7 +3060,9 @@
         const blob = window.LocalGifCodec.encodeGif(sampled, targetW, targetH, {
           maxColors,
           dither: false,
-          frameDiff: true
+          frameDiff: true,
+          globalPalette: true,
+          diffTolerance
         });
         return { blob, frameCount: sampled.length, totalDurationMs, w: targetW, h: targetH };
       }
@@ -3070,29 +3080,43 @@
 
         try {
           const { w, h } = computeGifTargetDims(gifState.maxLongSide);
-          const res = encodeSampledFrames(w, h, gifState.frameStep, gifState.maxColors);
+          const tol = getPresetDiffTolerance(gifState.preset);
+          let res = encodeSampledFrames(w, h, gifState.frameStep, gifState.maxColors, tol);
+
+          // 预设模式“只减不增”静默兜底（绝不修改界面上的任何按钮状态）
+          if (!gifState.isCustom && gifState.origBytes > 0 && res.blob.size >= gifState.origBytes) {
+            const silentRes = encodeSampledFrames(w, h, gifState.frameStep, gifState.maxColors, 38);
+            if (silentRes.blob.size < res.blob.size) {
+              res = silentRes;
+            }
+          }
 
           if (myRunId !== gifState.runId) return;
 
+          const keptOriginal = !gifState.isCustom && gifState.origBytes > 0 && res.blob.size >= gifState.origBytes && gifState.origBlob;
+          const finalBlob = keptOriginal ? gifState.origBlob : res.blob;
+
           if (gifState.outUrl) URL.revokeObjectURL(gifState.outUrl);
-          gifState.outBlob = res.blob;
-          gifState.outUrl = URL.createObjectURL(res.blob);
+          gifState.outBlob = finalBlob;
+          gifState.outUrl = URL.createObjectURL(finalBlob);
           gifPreviewImg.src = gifState.outUrl;
 
           const deltaPct = gifState.origBytes > 0
-            ? Math.round((1 - res.blob.size / gifState.origBytes) * 100)
+            ? Math.round((1 - finalBlob.size / gifState.origBytes) * 100)
             : 0;
-          const isSmaller = res.blob.size < gifState.origBytes;
+          const isSmaller = finalBlob.size < gifState.origBytes;
 
-          gifStatsBadge.classList.toggle("is-warn", !isSmaller);
-          if (isSmaller) {
-            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct">(-${deltaPct}%)</span>`;
+          gifStatsBadge.classList.toggle("is-warn", !keptOriginal && !isSmaller);
+          if (keptOriginal) {
+            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 优化后 ${formatSize(gifState.origBytes)} <span class="gif-stats-pct">（已达最优体积，无损保留原图）</span>`;
+          } else if (isSmaller) {
+            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(finalBlob.size)} <span class="gif-stats-pct">(-${deltaPct}%)</span>`;
           } else {
             const incPct = Math.abs(deltaPct);
-            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(res.blob.size)} <span class="gif-stats-pct is-warn">(+${incPct}% · 体积略增，可尝试开启抽帧或调低缩放)</span>`;
+            gifStatsBadge.innerHTML = `原始 ${formatSize(gifState.origBytes)} → 压缩后 ${formatSize(finalBlob.size)} <span class="gif-stats-pct is-warn">(+${incPct}% · 体积略增，可尝试开启抽帧或调低缩放)</span>`;
           }
 
-          const showWechatOk = res.blob.size < 1024 * 1024;
+          const showWechatOk = finalBlob.size < 1024 * 1024;
           gifWechatBadge.classList.toggle("is-visible", showWechatOk);
 
           const secStr = (res.totalDurationMs / 1000).toFixed(2);
@@ -3120,6 +3144,7 @@
         if (!btn) return;
         const preset = btn.dataset.preset;
         gifState.preset = preset;
+        gifState.isCustom = false;
         if (preset === "light") {
           gifState.scalePct = 100;
           gifState.frameStep = 1;
@@ -3143,6 +3168,7 @@
       document.getElementById("gifScalePills").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isCustom = true;
         gifState.scalePct = Number(btn.dataset.scale);
         gifState.maxLongSide = 0;
         syncGifControlPills();
@@ -3150,6 +3176,7 @@
       });
 
       gifScaleRange.addEventListener("input", () => {
+        gifState.isCustom = true;
         gifState.scalePct = Number(gifScaleRange.value);
         gifState.maxLongSide = 0;
         syncGifControlPills();
@@ -3159,6 +3186,7 @@
       document.getElementById("gifFrameStepGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isCustom = true;
         gifState.frameStep = Number(btn.dataset.step);
         syncGifControlPills();
         scheduleGifRecompress();
@@ -3167,6 +3195,7 @@
       document.getElementById("gifColorsGroup").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
+        gifState.isCustom = true;
         gifState.maxColors = Number(btn.dataset.colors);
         syncGifControlPills();
         scheduleGifRecompress();

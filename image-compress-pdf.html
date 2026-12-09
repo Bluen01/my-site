@@ -384,32 +384,104 @@
 
     .kb-custom-row {
       display: none;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 10px;
-      flex-wrap: wrap;
+      padding-top: 4px;
     }
 
     .kb-custom-row.is-visible {
       display: flex;
     }
 
+    .custom-mode-tabs {
+      display: inline-flex;
+      background-color: #F1F5F9;
+      padding: 3px;
+      border-radius: 9999px;
+      border: 1px solid #E2E8F0;
+      gap: 2px;
+    }
+
+    .custom-mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .custom-mode-btn.is-active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .custom-inputs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .custom-pane {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .custom-pane.is-active {
+      display: flex;
+    }
+
     .input-kb {
-      width: 130px;
-      height: 38px;
-      padding: 0 12px;
+      width: 92px;
+      height: 36px;
+      padding: 0 10px;
       border-radius: 10px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid #CBD5E1;
       background-color: #FFFFFF;
       font-family: inherit;
-      font-size: 14px;
-      color: var(--text-primary);
+      font-size: 13px;
+      color: #0F172A;
       outline: none;
     }
 
     .input-kb:focus {
-      border-color: var(--emerald);
+      border-color: #10B981;
     }
 
+    .unit-select {
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .unit-select:focus {
+      border-color: #10B981;
+    }
+
+    .range-hint-text {
+      font-size: 11.5px;
+      color: #059669;
+      font-weight: 500;
+    }
     .btn-dark-sm {
       appearance: none;
       height: 38px;
@@ -620,6 +692,17 @@
       border-radius: 9999px;
       background-color: rgba(16, 185, 129, 0.12);
       color: #059669;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .badge-warn {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.14);
+      color: #B45309;
       font-weight: 600;
       font-size: 11.5px;
     }
@@ -1494,9 +1577,37 @@
               </div>
             </div>
             <div class="kb-custom-row" id="kbCustomRow">
-              <label for="customKbInput" class="control-label" style="font-weight:500;">目标上限 (KB)：</label>
-              <input type="number" class="input-kb" id="customKbInput" min="10" max="20480" value="300" />
-              <button type="button" class="btn-dark-sm" id="recompressBtn">应用并重新压缩</button>
+              <div class="custom-mode-tabs" id="customModeTabs" role="tablist" aria-label="自定义体积模式">
+                <button type="button" class="custom-mode-btn is-active" data-cmode="upper">仅限上限（不超过）</button>
+                <button type="button" class="custom-mode-btn" data-cmode="range">区间范围（不低于 ~ 不高于）</button>
+              </div>
+              <div class="custom-inputs-wrap">
+                <div class="custom-pane is-active" id="customUpperPane">
+                  <label for="customKbInput" class="control-label" style="font-weight:500;">目标上限：</label>
+                  <input type="number" class="input-kb" id="customKbInput" min="1" max="51200" step="any" value="300" />
+                  <select class="unit-select" id="customUpperUnit" aria-label="上限单位">
+                    <option value="KB" selected>KB</option>
+                    <option value="MB">MB</option>
+                  </select>
+                </div>
+                <div class="custom-pane" id="customRangePane">
+                  <label for="customMinInput" class="control-label" style="font-weight:500;">最小体积（不低于）：</label>
+                  <input type="number" class="input-kb" id="customMinInput" min="1" max="51200" step="any" value="1" />
+                  <select class="unit-select" id="customMinUnit" aria-label="最小体积单位">
+                    <option value="KB">KB</option>
+                    <option value="MB" selected>MB</option>
+                  </select>
+                  <span style="color:#64748B;font-weight:600;">~</span>
+                  <label for="customMaxInput" class="control-label" style="font-weight:500;">最大体积（不高于）：</label>
+                  <input type="number" class="input-kb" id="customMaxInput" min="1" max="51200" step="any" value="2" />
+                  <select class="unit-select" id="customMaxUnit" aria-label="最大体积单位">
+                    <option value="KB">KB</option>
+                    <option value="MB" selected>MB</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-dark-sm" id="recompressBtn">应用并重新压缩</button>
+                <span class="range-hint-text" id="rangeSwapHint" style="display:none;"></span>
+              </div>
             </div>
           </div>
 
@@ -1760,6 +1871,12 @@
         });
       }
 
+      function canvasToPngBlob(canvas) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+        });
+      }
+
       function triggerDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1771,13 +1888,24 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
-      // ================== 模式一：指定 KB 批量图片压缩 ==================
+      // ================== 模式一：指定 KB / 区间批量图片压缩 ==================
       let targetKb = 200;
+      let isCustomSelected = false;
+      let customMode = "upper"; // "upper" | "range"
       const compressItems = [];
 
       const kbPills = document.querySelectorAll(".kb-pill");
       const kbCustomRow = document.getElementById("kbCustomRow");
+      const customModeBtns = document.querySelectorAll("#customModeTabs .custom-mode-btn");
+      const customUpperPane = document.getElementById("customUpperPane");
+      const customRangePane = document.getElementById("customRangePane");
       const customKbInput = document.getElementById("customKbInput");
+      const customUpperUnit = document.getElementById("customUpperUnit");
+      const customMinInput = document.getElementById("customMinInput");
+      const customMinUnit = document.getElementById("customMinUnit");
+      const customMaxInput = document.getElementById("customMaxInput");
+      const customMaxUnit = document.getElementById("customMaxUnit");
+      const rangeSwapHint = document.getElementById("rangeSwapHint");
       const recompressBtn = document.getElementById("recompressBtn");
       const compressDropZone = document.getElementById("compressDropZone");
       const compressFileInput = document.getElementById("compressFileInput");
@@ -1787,74 +1915,256 @@
       const compressClearBtn = document.getElementById("compressClearBtn");
       const compressZipBtn = document.getElementById("compressZipBtn");
 
-      async function compressToTargetKb(file, kbLimit) {
-        const targetBytes = Math.max(10, kbLimit) * 1024;
+      function unitToBytes(val, unit) {
+        const n = Math.max(1, Number(val) || 1);
+        return unit === "MB" ? Math.round(n * 1024 * 1024) : Math.round(n * 1024);
+      }
+
+      function formatShortLimit(val, unit) {
+        const n = Number(val);
+        return `${Number.isInteger(n) ? n : n.toFixed(1)}${unit}`;
+      }
+
+      function showRangeHint(msg) {
+        rangeSwapHint.textContent = msg;
+        rangeSwapHint.style.display = "inline";
+        clearTimeout(showRangeHint._t);
+        showRangeHint._t = setTimeout(() => { rangeSwapHint.style.display = "none"; }, 2600);
+      }
+
+      function getActiveRule(allowSwap) {
+        if (!isCustomSelected) {
+          return { mode: "upper", minBytes: 0, maxBytes: Math.max(10, targetKb) * 1024, label: `${targetKb}KB` };
+        }
+        if (customMode === "upper") {
+          const val = Math.max(1, parseFloat(customKbInput.value) || 300);
+          const unit = customUpperUnit.value;
+          return { mode: "upper", minBytes: 0, maxBytes: unitToBytes(val, unit), label: formatShortLimit(val, unit) };
+        }
+        let minVal = Math.max(1, parseFloat(customMinInput.value) || 1);
+        let minUnit = customMinUnit.value;
+        let maxVal = Math.max(1, parseFloat(customMaxInput.value) || 2);
+        let maxUnit = customMaxUnit.value;
+        let minBytes = unitToBytes(minVal, minUnit);
+        let maxBytes = unitToBytes(maxVal, maxUnit);
+
+        if (minBytes > maxBytes) {
+          if (allowSwap) {
+            [customMinInput.value, customMaxInput.value] = [String(maxVal), String(minVal)];
+            [customMinUnit.value, customMaxUnit.value] = [maxUnit, minUnit];
+            [minVal, maxVal] = [maxVal, minVal];
+            [minUnit, maxUnit] = [maxUnit, minUnit];
+            [minBytes, maxBytes] = [maxBytes, minBytes];
+            showRangeHint("最小值大于最大值，已自动为您对调");
+          } else {
+            [minBytes, maxBytes] = [maxBytes, minBytes];
+          }
+        }
+        const label = `${formatShortLimit(minVal, minUnit)}~${formatShortLimit(maxVal, maxUnit)}`;
+        return { mode: "range", minBytes, maxBytes, label };
+      }
+
+      async function compressToTargetKb(file, rule) {
+        const r = typeof rule === "number"
+          ? { mode: "upper", minBytes: 0, maxBytes: Math.max(10, rule) * 1024, label: `${rule}KB` }
+          : rule;
+        const { mode, minBytes, maxBytes, label } = r;
         const img = await readImageElement(file);
-
-        // 生成缩略图 URL
         const thumbUrl = URL.createObjectURL(file);
+        const baseName = file.name.replace(/\.[^.]+$/, "");
 
-        if (file.size <= targetBytes) {
+        // 仅限上限模式
+        if (mode === "upper") {
+          if (file.size <= maxBytes) {
+            return {
+              name: file.name, origSize: file.size, outSize: file.size, outBlob: file, thumbUrl,
+              statusType: "ok", statusText: "已符合目标大小"
+            };
+          }
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const renderScaled = (width, height) => {
+            canvas.width = Math.max(1, Math.round(width));
+            canvas.height = Math.max(1, Math.round(height));
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          };
+
+          let bestBlob = null;
+          for (let step = 0; step < 8; step++) {
+            renderScaled(w, h);
+            const lowBlob = await canvasToJpegBlob(canvas, 0.15);
+            if (lowBlob && lowBlob.size <= maxBytes) {
+              let lo = 0.15, hi = 0.94;
+              bestBlob = lowBlob;
+              for (let iter = 0; iter < 8; iter++) {
+                const mid = (lo + hi) / 2;
+                const probe = await canvasToJpegBlob(canvas, mid);
+                if (probe && probe.size <= maxBytes) {
+                  bestBlob = probe;
+                  lo = mid;
+                } else {
+                  hi = mid;
+                }
+              }
+              break;
+            }
+            bestBlob = lowBlob;
+            if (w <= 120 && h <= 120) break;
+            w *= 0.85;
+            h *= 0.85;
+          }
+          return {
+            name: `${baseName}_compressed.jpg`,
+            origSize: file.size,
+            outSize: bestBlob ? bestBlob.size : file.size,
+            outBlob: bestBlob || file,
+            thumbUrl,
+            statusType: "compressed",
+            statusText: ""
+          };
+        }
+
+        // 区间范围模式：情况 A（原图已在区间内）
+        if (file.size >= minBytes && file.size <= maxBytes) {
           return {
             name: file.name,
             origSize: file.size,
             outSize: file.size,
             outBlob: file,
             thumbUrl,
-            alreadyOk: true
+            statusType: "in-range-orig",
+            statusText: `原图已符合 ${label} 区间`
           };
         }
 
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
+        const origW = img.naturalWidth || img.width;
+        const origH = img.naturalHeight || img.height;
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
-
-        function renderScaled(width, height) {
+        const renderScaled = (width, height) => {
           canvas.width = Math.max(1, Math.round(width));
           canvas.height = Math.max(1, Math.round(height));
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        }
+        };
 
-        let bestBlob = null;
-        for (let step = 0; step < 8; step++) {
-          renderScaled(w, h);
+        // 情况 B（原图大于上限）：优先调节画质，目标贴近上限 90%~98%，必要时等比缩小分辨率
+        if (file.size > maxBytes) {
+          const idealTarget = Math.max(minBytes, Math.round(maxBytes * 0.94));
+          let w = origW, h = origH;
+          let bestBlob = null;
 
-          // 先测最低画质 0.15 是否满足
-          const lowBlob = await canvasToJpegBlob(canvas, 0.15);
-          if (lowBlob && lowBlob.size <= targetBytes) {
-            let lo = 0.15;
-            let hi = 0.92;
-            bestBlob = lowBlob;
-            for (let iter = 0; iter < 7; iter++) {
-              const mid = (lo + hi) / 2;
-              const probe = await canvasToJpegBlob(canvas, mid);
-              if (probe && probe.size <= targetBytes) {
-                bestBlob = probe;
-                lo = mid;
-              } else {
-                hi = mid;
+          for (let step = 0; step < 8; step++) {
+            renderScaled(w, h);
+            const lowBlob = await canvasToJpegBlob(canvas, 0.15);
+            if (lowBlob && lowBlob.size <= maxBytes) {
+              let lo = 0.15, hi = 0.98;
+              bestBlob = lowBlob;
+              for (let iter = 0; iter < 9; iter++) {
+                const mid = (lo + hi) / 2;
+                const probe = await canvasToJpegBlob(canvas, mid);
+                if (probe && probe.size <= maxBytes) {
+                  bestBlob = probe;
+                  if (probe.size >= idealTarget) break;
+                  lo = mid;
+                } else {
+                  hi = mid;
+                }
               }
+              break;
             }
-            break;
+            bestBlob = lowBlob;
+            if (w <= 120 && h <= 120) break;
+            w *= 0.85;
+            h *= 0.85;
           }
 
-          bestBlob = lowBlob;
-          if (w <= 120 && h <= 120) break;
-          w *= 0.85;
-          h *= 0.85;
+          const finalSize = bestBlob ? bestBlob.size : file.size;
+          const hitRange = finalSize >= minBytes && finalSize <= maxBytes;
+          return {
+            name: `${baseName}_range.jpg`,
+            origSize: file.size,
+            outSize: finalSize,
+            outBlob: bestBlob || file,
+            thumbUrl,
+            statusType: hitRange ? "in-range" : "compressed",
+            statusText: hitRange ? `符合 ${label} 区间` : `已压缩至 ${formatSize(finalSize)}`
+          };
         }
 
-        const baseName = file.name.replace(/\.[^.]+$/, "");
+        // 情况 C（原图小于下限）：最高画质导出，并尝试适度放大画布分辨率（1.2x ~ 2.6x）填充至区间内
+        let bestCandidate = file;
+        let outExt = file.name.split(".").pop() || "jpg";
+
+        renderScaled(origW, origH);
+        const hqJpg = await canvasToJpegBlob(canvas, 1.0);
+        if (hqJpg && hqJpg.size > bestCandidate.size && hqJpg.size <= maxBytes) {
+          bestCandidate = hqJpg;
+          outExt = "jpg";
+        }
+
+        const scales = [1.25, 1.5, 1.85, 2.2, 2.6];
+        for (const sc of scales) {
+          if (bestCandidate.size >= minBytes && bestCandidate.size <= maxBytes) break;
+          const sw = Math.round(origW * sc);
+          const sh = Math.round(origH * sc);
+          if (Math.max(sw, sh) > 4600) break;
+
+          renderScaled(sw, sh);
+          const probeFull = await canvasToJpegBlob(canvas, 1.0);
+          if (probeFull) {
+            if (probeFull.size <= maxBytes) {
+              if (probeFull.size > bestCandidate.size) {
+                bestCandidate = probeFull;
+                outExt = "jpg";
+              }
+            } else {
+              // 超过上限时二分画质落回区间
+              let lo = 0.55, hi = 1.0;
+              for (let iter = 0; iter < 8; iter++) {
+                const mid = (lo + hi) / 2;
+                const p = await canvasToJpegBlob(canvas, mid);
+                if (p && p.size <= maxBytes) {
+                  if (p.size >= minBytes || p.size > bestCandidate.size) {
+                    bestCandidate = p;
+                    outExt = "jpg";
+                  }
+                  lo = mid;
+                } else {
+                  hi = mid;
+                }
+              }
+              break;
+            }
+          }
+        }
+
+        // 若 JPEG 最高画质仍不足下限，尝试 PNG 无损格式
+        if (bestCandidate.size < minBytes) {
+          renderScaled(Math.min(4000, Math.round(origW * 1.5)), Math.min(4000, Math.round(origH * 1.5)));
+          const pngBlob = await canvasToPngBlob(canvas);
+          if (pngBlob && pngBlob.size <= maxBytes && pngBlob.size > bestCandidate.size) {
+            bestCandidate = pngBlob;
+            outExt = "png";
+          }
+        }
+
+        const hitRange = bestCandidate.size >= minBytes && bestCandidate.size <= maxBytes;
         return {
-          name: `${baseName}_compressed.jpg`,
+          name: `${baseName}_hq.${outExt}`,
           origSize: file.size,
-          outSize: bestBlob ? bestBlob.size : file.size,
-          outBlob: bestBlob || file,
+          outSize: bestCandidate.size,
+          outBlob: bestCandidate,
           thumbUrl,
-          alreadyOk: false
+          statusType: hitRange ? "in-range" : "too-small",
+          statusText: hitRange ? `符合 ${label} 区间` : "原图较小，已保持最高画质"
         };
       }
 
@@ -1890,12 +2200,17 @@
           sizeSpan.textContent = `${formatSize(item.origSize)} → ${formatSize(item.outSize)}`;
 
           const badge = document.createElement("span");
-          badge.className = "badge-em";
-          if (item.alreadyOk) {
-            badge.textContent = "已符合目标大小";
+          if (item.statusType === "too-small") {
+            badge.className = "badge-warn";
+            badge.textContent = item.statusText;
           } else {
-            const pct = Math.max(1, Math.round((1 - item.outSize / item.origSize) * 100));
-            badge.textContent = `-${pct}%`;
+            badge.className = "badge-em";
+            if (item.statusText) {
+              badge.textContent = item.statusText;
+            } else {
+              const pct = Math.max(1, Math.round((1 - item.outSize / item.origSize) * 100));
+              badge.textContent = `-${pct}%`;
+            }
           }
 
           meta.appendChild(sizeSpan);
@@ -1937,9 +2252,10 @@
         }
 
         if (staticFiles.length === 0) return;
+        const rule = getActiveRule(true);
         for (const f of staticFiles) {
           try {
-            const res = await compressToTargetKb(f, targetKb);
+            const res = await compressToTargetKb(f, rule);
             res.sourceFile = f;
             compressItems.push(res);
           } catch {}
@@ -1949,10 +2265,11 @@
 
       async function recompressAll() {
         if (compressItems.length === 0) return;
+        const rule = getActiveRule(true);
         for (let i = 0; i < compressItems.length; i++) {
           const old = compressItems[i];
           if (!old.sourceFile) continue;
-          const res = await compressToTargetKb(old.sourceFile, targetKb);
+          const res = await compressToTargetKb(old.sourceFile, rule);
           res.sourceFile = old.sourceFile;
           URL.revokeObjectURL(old.thumbUrl);
           compressItems[i] = res;
@@ -1965,10 +2282,10 @@
           kbPills.forEach((p) => p.classList.toggle("is-active", p === pill));
           const val = pill.dataset.kb;
           if (val === "custom") {
+            isCustomSelected = true;
             kbCustomRow.classList.add("is-visible");
-            const num = parseInt(customKbInput.value, 10);
-            if (num >= 10) targetKb = num;
           } else {
+            isCustomSelected = false;
             kbCustomRow.classList.remove("is-visible");
             targetKb = parseInt(val, 10);
             recompressAll();
@@ -1976,10 +2293,16 @@
         });
       });
 
+      customModeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          customMode = btn.dataset.cmode;
+          customModeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          customUpperPane.classList.toggle("is-active", customMode === "upper");
+          customRangePane.classList.toggle("is-active", customMode === "range");
+        });
+      });
+
       recompressBtn.addEventListener("click", () => {
-        const num = parseInt(customKbInput.value, 10);
-        targetKb = Number.isFinite(num) && num >= 10 ? num : 200;
-        customKbInput.value = String(targetKb);
         recompressAll();
       });
 

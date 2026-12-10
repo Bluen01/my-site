@@ -608,140 +608,6 @@
       cursor: not-allowed;
     }
 
-    /* 极简纯文字社交入口与向上弹出悬浮窗 */
-    .social-links-bar {
-      margin-top: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 14px;
-      color: #9CA3AF;
-    }
-
-    .social-item {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .social-text-link {
-      appearance: none;
-      background: none;
-      border: none;
-      padding: 6px 2px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 1.4;
-      color: #6B7280;
-      cursor: pointer;
-      transition: color 0.18s ease;
-    }
-
-    .social-text-link:hover,
-    .social-item.is-open .social-text-link {
-      color: #10B981;
-    }
-
-    .social-sep {
-      font-size: 16px;
-      font-weight: 700;
-      color: #9CA3AF;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      user-select: none;
-    }
-
-    .qr-popover {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 10px);
-      transform: translateX(-50%) translateY(6px);
-      width: 212px;
-      background-color: #FFFFFF;
-      border: 1px solid #EAECEF;
-      border-radius: 16px;
-      padding: 14px 14px 12px;
-      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
-      text-align: center;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-      z-index: 60;
-    }
-
-    .social-item.is-open .qr-popover {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-      pointer-events: auto;
-    }
-
-    .qr-popover-img-wrap {
-      width: 164px;
-      height: 164px;
-      margin: 0 auto 10px;
-      padding: 6px;
-      border-radius: 10px;
-      background-color: #FFFFFF;
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qr-popover-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .qr-popover-account {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 4px 5px 4px 10px;
-      background-color: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-    }
-
-    .qr-popover-id {
-      font-size: 12px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .qr-popover-copy {
-      appearance: none;
-      border: none;
-      background-color: #E2E8F0;
-      color: #334155;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 9999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .qr-popover-copy:hover {
-      background-color: #CBD5E1;
-      color: var(--text-primary);
-    }
-
-    .qr-popover-copy.is-copied {
-      background-color: #ECFDF5;
-      color: #059669;
-    }
-
     footer {
       padding: 32px 0 calc(56px + env(safe-area-inset-bottom, 0px));
       text-align: center;
@@ -1084,19 +950,6 @@
                 <span class="nav-support-sub">常见问题与隐私说明</span>
               </span>
             </a>
-            <a class="nav-support-item" href="./support.html" role="menuitem">
-              <svg class="nav-support-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
-                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
-                <line x1="6" y1="1" x2="6" y2="4"></line>
-                <line x1="10" y1="1" x2="10" y2="4"></line>
-                <line x1="14" y1="1" x2="14" y2="4"></line>
-              </svg>
-              <span class="nav-support-text">
-                <span class="nav-support-title">请开发者喝咖啡</span>
-                <span class="nav-support-sub">支持站点持续维护</span>
-              </span>
-            </a>
           </div>
         </div>
       </nav>
@@ -1244,36 +1097,6 @@
           <button type="submit" class="submit-btn" id="submitBtn">发送留言</button>
         </form>
       </section>
-
-      <div class="social-links-bar" aria-label="创作者社交账号">
-        <div class="social-item" data-popover-item>
-          <button type="button" class="social-text-link" data-popover-trigger aria-expanded="false">小红书</button>
-          <div class="qr-popover" role="dialog" aria-label="小红书二维码">
-            <div class="qr-popover-img-wrap">
-              <img class="qr-popover-img" src="./assets/qr-xhs.png" alt="小红书二维码 - 蜉蝣微生物">
-            </div>
-            <div class="qr-popover-account">
-              <span class="qr-popover-id">9475456989</span>
-              <button type="button" class="qr-popover-copy" data-copy-id="9475456989">复制账号</button>
-            </div>
-          </div>
-        </div>
-
-        <span class="social-sep" aria-hidden="true">•</span>
-
-        <div class="social-item" data-popover-item>
-          <button type="button" class="social-text-link" data-popover-trigger aria-expanded="false">抖音</button>
-          <div class="qr-popover" role="dialog" aria-label="抖音二维码">
-            <div class="qr-popover-img-wrap">
-              <img class="qr-popover-img" src="./assets/qr-douyin.png" alt="抖音二维码 - 蜉蝣微生物">
-            </div>
-            <div class="qr-popover-account">
-              <span class="qr-popover-id">62035535736</span>
-              <button type="button" class="qr-popover-copy" data-copy-id="62035535736">复制账号</button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </main>
 
@@ -1478,76 +1301,6 @@
         submitBtn.textContent = "发送留言";
       }
     });
-
-    async function copyAccountText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
-
-    const popoverItems = [...document.querySelectorAll("[data-popover-item]")];
-
-    function closeAllPopovers(exceptItem = null) {
-      popoverItems.forEach((item) => {
-        if (item !== exceptItem) {
-          item.classList.remove("is-open");
-          const btn = item.querySelector("[data-popover-trigger]");
-          if (btn) btn.setAttribute("aria-expanded", "false");
-        }
-      });
-    }
-
-    popoverItems.forEach((item) => {
-      const trigger = item.querySelector("[data-popover-trigger]");
-      if (!trigger) return;
-      trigger.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = !item.classList.contains("is-open");
-        closeAllPopovers(willOpen ? item : null);
-        item.classList.toggle("is-open", willOpen);
-        trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      });
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!popoverItems.some((item) => item.contains(e.target))) {
-        closeAllPopovers();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllPopovers();
-    });
-
-    document.querySelectorAll("[data-copy-id]").forEach((btn) => {
-      let timer = null;
-      btn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const accountId = btn.dataset.copyId;
-        if (!accountId) return;
-        try {
-          await copyAccountText(accountId);
-          btn.textContent = "已复制";
-          btn.classList.add("is-copied");
-        } catch {
-          btn.textContent = "复制失败";
-        }
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          btn.textContent = "复制账号";
-          btn.classList.remove("is-copied");
-        }, 2000);
-      });
-    });
   </script>
   <script>
     (() => {
@@ -1570,6 +1323,6 @@
         .catch(() => {});
     })();
   </script>
-  <script src="./assets/site-search.js?v=20261209c"></script>
+  <script src="./assets/site-search.js?v=20261210a"></script>
 </body>
 </html>

@@ -1961,6 +1961,54 @@
         return { mode: "range", minBytes, maxBytes, label };
       }
 
+      async function compressPng(file, img, rule) {
+        const { minBytes, maxBytes } = rule;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const width = img.naturalWidth || img.width;
+        const height = img.naturalHeight || img.height;
+        const encodeAtScale = (scale) => {
+          canvas.width = Math.max(1, Math.round(width * scale));
+          canvas.height = Math.max(1, Math.round(height * scale));
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          return canvasToPngBlob(canvas);
+        };
+
+        let best = file;
+        if (file.size > maxBytes) {
+          const sameSize = await encodeAtScale(1);
+          if (sameSize && sameSize.size < best.size) best = sameSize;
+          if (best.size <= maxBytes) return best;
+
+          let lo = 0;
+          let hi = 1;
+          const smallest = await encodeAtScale(lo);
+          if (!smallest || smallest.size > maxBytes) return best;
+          best = smallest;
+          for (let i = 0; i < 10; i++) {
+            const scale = (lo + hi) / 2;
+            const probe = await encodeAtScale(scale);
+            if (probe && probe.size <= maxBytes) {
+              best = probe;
+              lo = scale;
+            } else {
+              hi = scale;
+            }
+          }
+        } else if (file.size < minBytes) {
+          for (const scale of [1, 1.25, 1.5, 1.85, 2.2, 2.6]) {
+            if (Math.round(Math.max(width, height) * scale) > 4600) break;
+            const probe = await encodeAtScale(scale);
+            if (probe && probe.size > best.size && probe.size <= maxBytes) {
+              best = probe;
+              if (best.size >= minBytes) break;
+            }
+          }
+        }
+        return best;
+      }
+
       async function compressToTargetKb(file, rule) {
         const r = typeof rule === "number"
           ? { mode: "upper", minBytes: 0, maxBytes: Math.max(10, rule) * 1024, label: `${rule}KB` }
@@ -1969,6 +2017,34 @@
         const img = await readImageElement(file);
         const thumbUrl = URL.createObjectURL(file);
         const baseName = file.name.replace(/\.[^.]+$/, "");
+
+        if (file.type === "image/png" || /\.png$/i.test(file.name)) {
+          try {
+            const outBlob = await compressPng(file, img, r);
+            const outSize = outBlob.size;
+            const unchanged = outBlob === file;
+            const inRange = outSize >= minBytes && outSize <= maxBytes;
+            const suffix = mode === "range" ? "range" : "compressed";
+            let statusType = "compressed";
+            let statusText = "";
+            if (inRange && mode === "range") {
+              statusType = unchanged ? "in-range-orig" : "in-range";
+              statusText = unchanged ? `原图已符合 ${label} 区间` : `符合 ${label} 区间`;
+            } else if (inRange && unchanged) {
+              statusType = "ok";
+              statusText = "已符合目标大小";
+            } else if (!inRange) {
+              statusText = `未达到 ${label}，当前为 ${formatSize(outSize)}`;
+            }
+            return {
+              name: unchanged ? file.name : `${baseName}_${suffix}.png`,
+              origSize: file.size, outSize, outBlob, thumbUrl, statusType, statusText
+            };
+          } catch (error) {
+            URL.revokeObjectURL(thumbUrl);
+            throw error;
+          }
+        }
 
         // 仅限上限模式
         if (mode === "upper") {
@@ -2236,7 +2312,7 @@
       }
 
       async function handleCompressFiles(fileList) {
-        const allFiles = Array.from(fileList || []).filter((f) => f.type.startsWith("image/") || /\.gif$/i.test(f.name));
+        const allFiles = Array.from(fileList || []).filter((f) => f.type.startsWith("image/") || /\.(?:gif|png)$/i.test(f.name));
         if (allFiles.length === 0) return;
 
         const gifFile = allFiles.find((f) => f.type === "image/gif" || /\.gif$/i.test(f.name));

@@ -1,10 +1,10 @@
+import { resetComparison, showComparison } from "./video-comparison.js?v=5";
+
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
 const dropZone = byId("drop-zone");
 const settings = byId("settings");
-const convertSettings = byId("convert-settings");
-const modeSwitch = byId("mode-switch");
-const convertMethod = byId("convert-method");
+const format = byId("output-format");
 const quality = byId("quality");
 const resolution = byId("resolution");
 const start = byId("start");
@@ -12,8 +12,6 @@ const cancel = byId("cancel");
 const remove = byId("remove");
 const sourceVideo = byId("source-video");
 const sourceNote = byId("source-note");
-const outputVideo = byId("output-video");
-const outputNote = byId("output-note");
 const download = byId("download");
 const progress = byId("progress");
 const percent = byId("percent");
@@ -23,9 +21,10 @@ const error = byId("error");
 const MAX_BYTES = 500_000_000;
 const EXTENSIONS = /\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|wmv|flv|mts|m2ts|3gp|ogv)$/i;
 const QUALITY_HINTS = {
-  high: "尽可能保留原始画质，适度压缩。",
-  standard: "在文件大小和画质之间取得平衡。",
-  small: "尽可能减小文件体积，允许一定程度的画质损失。"
+  preserve: "保持原分辨率，优先直接封装。格式不兼容时使用高质量编码。",
+  high: "优先保留画质，适当减小文件。",
+  standard: "平衡文件大小和画质。",
+  small: "优先减小文件，画质损失可能更明显。"
 };
 const STAGES = {
   worker: "正在启动视频处理程序…",
@@ -55,7 +54,7 @@ let outputURL = null;
 let metadata = {};
 let worker = null;
 let loadTimer;
-let mode = "compress";
+
 
 function formatBytes(bytes) {
   if (bytes < 1_000) return bytes + " B";
@@ -84,21 +83,20 @@ function syncControls() {
   const busy = worker !== null;
   input.disabled = !supported || busy;
   settings.disabled = !supported || !file || busy;
-  convertSettings.disabled = settings.disabled;
-  modeSwitch.disabled = !supported || busy;
   start.disabled = settings.disabled;
-  remove.disabled = busy;
+  remove.disabled = !file || busy;
   cancel.hidden = !busy;
 }
 
-function syncMode() {
-  const converting = mode === "convert";
-  settings.hidden = converting;
-  convertSettings.hidden = !converting;
-  start.textContent = converting ? "开始转换" : "开始压缩";
-  const preserve = convertMethod.value === "remux";
-  byId("convert-compression").hidden = preserve;
-  byId("convert-hint").hidden = !preserve;
+function syncOutputSettings() {
+  const sourceExtension = file?.name.split(".").pop()?.toLowerCase();
+  const guessedFormat = { mp4: "MP4", m4v: "MP4", webm: "WebM", mov: "MOV" }[sourceExtension];
+  format.options[0].textContent = guessedFormat ? "跟随原格式（" + guessedFormat + "）" : "跟随原格式";
+  byId("format-hint").textContent = format.value === "source"
+    ? "自动识别原格式。当前无法输出的格式会使用 MP4。"
+    : "输出为 " + format.selectedOptions[0].textContent + "。";
+  byId("quality-hint").textContent = QUALITY_HINTS[quality.value];
+  resolution.disabled = quality.value === "preserve";
 }
 
 function unloadVideo(video) {
@@ -108,11 +106,15 @@ function unloadVideo(video) {
 }
 
 function clearResult() {
-  byId("result").hidden = true;
+  for (const cell of byId("result").querySelectorAll("dd")) {
+    cell.textContent = "—";
+    cell.removeAttribute("title");
+  }
+  byId("result-note").textContent = "处理后的文件大小和画面将在此处对比。";
+  download.hidden = true;
   download.removeAttribute("href");
-  if (!outputURL) return;
-  unloadVideo(outputVideo);
-  URL.revokeObjectURL(outputURL);
+  resetComparison();
+  if (outputURL) URL.revokeObjectURL(outputURL);
   outputURL = null;
 }
 
@@ -122,7 +124,10 @@ function clearFile() {
   input.value = "";
   error.textContent = "";
   status.textContent = "";
-  byId("file-details").hidden = true;
+  byId("file-name").textContent = "尚未选择视频";
+  byId("file-name").removeAttribute("title");
+  byId("metadata").textContent = "文件大小 · 分辨率 · 时长";
+  byId("metadata").removeAttribute("title");
   sourceVideo.hidden = true;
   sourceNote.hidden = false;
   sourceNote.textContent = "选择视频后可在这里预览";
@@ -132,6 +137,7 @@ function clearFile() {
     sourceURL = null;
   }
   clearResult();
+  syncOutputSettings();
   syncControls();
 }
 
@@ -146,7 +152,9 @@ function selectFile(selected) {
   clearFile();
   file = selected;
   byId("file-name").textContent = file.name;
-  byId("file-details").hidden = false;
+  byId("file-name").title = file.name;
+  format.value = "source";
+  syncOutputSettings();
   byId("metadata").textContent = formatBytes(file.size) + " · 正在读取视频信息…";
   byId("metadata").title = file.size.toLocaleString("zh-CN") + " 字节";
   sourceNote.textContent = "正在读取视频预览…";
@@ -176,9 +184,8 @@ function stopWorker() {
   syncControls();
 }
 
-function showResult(result, jobSettings) {
+function showResult(result) {
   const { blob, sourceFormat, outputFormat, width, height, videoCopied, audioEncoded } = result;
-  const converting = jobSettings.mode === "convert";
   const change = file.size - blob.size;
   const ratio = Math.abs(change / file.size * 100);
   const ratioText = ratio < 0.1 && change !== 0 ? "小于 0.1%" : ratio.toFixed(1) + "%";
@@ -187,26 +194,23 @@ function showResult(result, jobSettings) {
   byId("after").textContent = formatBytes(blob.size);
   byId("difference").textContent = change === 0 ? "无变化" : direction + " " + formatBytes(Math.abs(change));
   byId("ratio").textContent = change === 0 ? "0%" : direction + " " + ratioText;
-  byId("result-title").textContent = converting ? "转换结果" : "压缩结果";
   byId("source-format").textContent = sourceFormat;
   byId("result-format").textContent = outputFormat;
   byId("result-resolution").textContent = width + " × " + height;
   byId("result-method").textContent = videoCopied
     ? (audioEncoded ? "视频直接封装，音频重新编码" : "直接封装")
     : "视频已重新编码";
-  const resultNote = byId("result-note");
-  resultNote.hidden = change >= 0;
-  resultNote.textContent = change < 0 ? "输出文件比原文件更大。可选择压缩设置或较低的输出分辨率。" : "";
+  for (const cell of byId("result").querySelectorAll("dd")) cell.title = cell.textContent;
+  byId("result-note").textContent = change < 0
+    ? "输出文件比原文件更大。可选择更高的压缩程度或较低的分辨率。"
+    : "拖动竖线，对比原视频和输出视频的同一时刻。";
 
   outputURL = URL.createObjectURL(blob);
-  outputVideo.hidden = false;
-  outputNote.hidden = true;
-  outputVideo.src = outputURL;
+  showComparison(sourceURL, outputURL);
   download.href = outputURL;
-  const suffix = converting ? "-转换." : "-压缩.";
-  download.download = (file.name.replace(/\.[^.]+$/, "") || "视频") + suffix + jobSettings.format;
+  download.download = (file.name.replace(/\.[^.]+$/, "") || "视频") + "-输出." + result.extension;
   download.textContent = "下载 " + outputFormat;
-  byId("result").hidden = false;
+  download.hidden = false;
 }
 
 function fail(message) {
@@ -224,7 +228,7 @@ function runJob(jobSettings) {
   byId("processing").hidden = false;
 
   try {
-    const job = new Worker(new URL("./video-compress-worker.js?v=4", import.meta.url));
+    const job = new Worker(new URL("./video-compress-worker.js?v=5", import.meta.url));
     worker = job;
     syncControls();
 
@@ -281,7 +285,7 @@ function runJob(jobSettings) {
         case "result":
           stopWorker();
           try {
-            showResult(data, jobSettings);
+            showResult(data);
             status.textContent = "处理完成，可以预览并下载 " + data.outputFormat + "。";
           } catch {
             clearResult();
@@ -299,17 +303,8 @@ function runJob(jobSettings) {
   }
 }
 
-quality.addEventListener("change", () => {
-  byId("quality-hint").textContent = QUALITY_HINTS[quality.value];
-});
-modeSwitch.addEventListener("change", (event) => {
-  mode = event.target.value;
-  clearResult();
-  status.textContent = "";
-  error.textContent = "";
-  syncMode();
-});
-convertMethod.addEventListener("change", syncMode);
+quality.addEventListener("change", syncOutputSettings);
+format.addEventListener("change", syncOutputSettings);
 input.addEventListener("change", () => selectFile(input.files[0]));
 remove.addEventListener("click", () => {
   clearFile();
@@ -333,12 +328,6 @@ sourceVideo.addEventListener("error", () => {
   showMetadata({});
   if (!metadata.width) runJob(null);
 });
-outputVideo.addEventListener("error", () => {
-  if (!outputURL) return;
-  outputVideo.hidden = true;
-  outputNote.hidden = false;
-});
-
 dropZone.addEventListener("dragover", (event) => {
   if (!event.dataTransfer.types.includes("Files")) return;
   event.preventDefault();
@@ -363,16 +352,10 @@ start.addEventListener("click", () => {
   if (start.disabled) return;
   sourceVideo.pause();
   clearResult();
-  if (mode === "compress") {
-    runJob({ mode, format: "mp4", quality: quality.value, resolution: Number(resolution.value) });
-  } else {
-    const preserve = convertMethod.value === "remux";
-    runJob({
-      mode, format: byId("output-format").value,
-      quality: preserve ? "preserve" : byId("convert-quality").value,
-      resolution: preserve ? 0 : Number(byId("convert-resolution").value)
-    });
-  }
+  runJob({
+    format: format.value, quality: quality.value,
+    resolution: quality.value === "preserve" ? 0 : Number(resolution.value)
+  });
 });
 cancel.addEventListener("click", () => {
   stopWorker();
@@ -388,7 +371,7 @@ window.addEventListener("pagehide", (event) => {
 });
 
 syncControls();
-syncMode();
+syncOutputSettings();
 if (!supported) {
   error.textContent = location.protocol === "file:"
     ? "请通过网站地址打开此页面，以加载本地压缩引擎。"

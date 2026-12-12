@@ -11,7 +11,7 @@ const MAX_BYTES = 500_000_000;
 const OUTPUT_CHUNK_BYTES = 4 * 1024 * 1024;
 const QUALITY = {
   preserve: { h264: "16", vp9: "18", aac: 256, opus: 160 },
-  high: { h264: "20", aac: 160 },
+  high: { h264: "20", vp9: "25", aac: 160, opus: 144 },
   standard: { h264: "25", vp9: "31", aac: 128, opus: 112 },
   small: { h264: "31", vp9: "38", aac: 96, opus: 80 }
 };
@@ -219,13 +219,17 @@ function encodeAudio(audio, format, preset, preserve) {
 
 function processVideo(engine, tracks, settings, hasMemoryError) {
   const { video, audio, metadata } = tracks;
-  const format = FORMATS[settings.format];
+  const sourceFormat = tracks.format.toLowerCase();
+  const extension = settings.format === "source"
+    ? (Object.keys(FORMATS).includes(sourceFormat) ? sourceFormat : "mp4")
+    : settings.format;
+  const format = FORMATS[extension];
   const preserve = settings.quality === "preserve";
   const preset = QUALITY[settings.quality];
-  const output = "/output." + settings.format;
+  const output = "/output." + extension;
   let copyVideo = preserve && format.videoCopy.includes(video.codec_name);
   let copyAudio = Boolean(audio && format.audioCopy.includes(audio.codec_name));
-  const outputArgs = settings.format === "webm" ? [] : ["-movflags", "+faststart"];
+  const outputArgs = extension === "webm" ? [] : ["-movflags", "+faststart"];
 
   function run() {
     let lastPercent = 0;
@@ -237,15 +241,15 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
       send("progress", { percent });
     });
     send("stage", { stage: copyVideo && (!audio || copyAudio) ? "remux" : "encode" });
-    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(settings.format, preset, settings.resolution);
+    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution);
     const audioArgs = !audio ? [] : [
       "-map", "0:" + audio.index,
-      ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, settings.format, preset, preserve))
+      ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, extension, preset, preserve))
     ];
     const code = engine.exec(
       "-protocol_whitelist", "file", "-filter_threads", "1", "-threads", "1", "-i", INPUT,
       "-map", "0:" + video.index, ...videoArgs, ...audioArgs,
-      "-map_metadata", "-1", "-map_chapters", "-1", ...outputArgs, "-f", settings.format, output
+      "-map_metadata", "-1", "-map_chapters", "-1", ...outputArgs, "-f", extension, output
     );
     engine.reset();
     return code;
@@ -266,7 +270,7 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
   const { metadata: outputMetadata } = inspect(engine, output, output);
   const blob = outputBlob(engine.FS, output, format.mime);
   return {
-    blob, sourceFormat: tracks.format, outputFormat: format.label,
+    blob, extension, sourceFormat: tracks.format, outputFormat: format.label,
     width: outputMetadata.width, height: outputMetadata.height,
     videoCopied: copyVideo, audioEncoded: Boolean(audio && !copyAudio)
   };

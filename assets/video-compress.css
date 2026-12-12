@@ -55,29 +55,6 @@ legend { padding: 0 5px; }
 .setting { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; }
 .setting label { font-weight: 600; }
 
-.mode-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border-radius: 9999px;
-}
-.mode-switch label { position: relative; min-width: 0; }
-.mode-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.mode-switch span {
-  display: block;
-  padding: 7px 10px;
-  border-radius: 9999px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.mode-switch input:checked + span { background: #ECFDF5; color: #065F46; }
-.mode-switch input:focus-visible + span { outline: 2px solid var(--emerald-hover); }
-.mode-switch:disabled span { cursor: default; opacity: 0.65; }
-
 select {
   width: 100%;
   min-height: 38px;
@@ -119,26 +96,117 @@ progress { flex: 1; height: 12px; accent-color: var(--emerald-hover); }
 #percent { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 .preview { display: grid; gap: 12px; }
-.preview video, .preview-empty {
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--text-primary);
+}
+.video-frame video, .preview-empty {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-height: 320px;
-  border-radius: 9px;
+  height: 100%;
+  object-fit: contain;
 }
-.preview video { background: var(--text-primary); }
 .preview-empty {
   display: grid;
-  min-height: 150px;
   place-items: center;
   padding: 16px;
   border: 1px dashed var(--border-strong);
+  border-radius: inherit;
+  background: var(--bg);
   text-align: center;
   color: var(--text-muted);
   font-size: 13px;
 }
+
+.comparison { --split: 50%; }
+.comparison-source {
+  z-index: 1;
+  background: var(--text-primary);
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.comparison-labels {
+  position: absolute;
+  z-index: 2;
+  inset: 8px 8px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.comparison-labels span {
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.84);
+  color: white;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+.comparison-divider {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 clamp(1px, var(--split), calc(100% - 1px));
+  width: 2px;
+  background: white;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.comparison-divider span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 32px;
+  border: 1px solid white;
+  border-radius: 9999px;
+  padding: 4px;
+  background: #047857;
+  color: white;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.comparison:focus-within .comparison-divider span { outline: 2px solid white; outline-offset: 2px; }
+.comparison-split {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.comparison-controls {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.comparison-controls input { width: 100%; min-width: 0; accent-color: var(--emerald-hover); }
+#comparison-clock { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.file-heading strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#format-hint, #quality-hint, .result-note, .activity-slot {
+  min-height: 3em;
+  max-height: 3em;
+  overflow: auto;
+}
+.activity-slot { min-height: 4.5rem; max-height: 4.5rem; }
+.activity-slot p { margin-top: 4px; }
+.result-actions { min-height: 38px; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; }
 .stats dt { color: var(--text-muted); }
-.stats dd { margin-top: 3px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats > div { min-width: 0; }
+.stats dd {
+  min-height: 1.4em;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 #download { justify-self: start; }
 
 @media (max-width: 767px) {

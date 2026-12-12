@@ -20,7 +20,12 @@ main.container { padding-top: 16px; padding-bottom: 28px; }
 }
 .controls > #settings { flex: 1; display: flex; flex-direction: column; }
 .settings-fields { display: grid; flex: 1; align-content: space-between; gap: 12px; }
-.previews { grid-area: preview; }
+.previews {
+  grid-area: preview;
+  align-self: stretch;
+  grid-template-rows: auto minmax(min-content, 1fr);
+}
+#result { align-content: start; }
 .actions { grid-area: start; }
 .result-actions { grid-area: download; }
 .muted, .error { font-size: 13px; line-height: 1.5; }
@@ -227,7 +232,8 @@ select {
   gap: 10px;
   align-items: center;
 }
-#comparison-play { padding: 0; }
+#comparison-play { padding: 0; border: 0; background: transparent; }
+#comparison-play:hover:not(:disabled) { color: var(--emerald-hover); }
 #comparison-clock {
   min-width: 12ch;
   text-align: right;

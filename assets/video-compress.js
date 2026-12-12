@@ -218,7 +218,7 @@ function runJob(jobSettings) {
   setComparisonProcessing(true);
 
   try {
-    const job = new Worker(new URL("./video-compress-worker.js?v=10", import.meta.url));
+    const job = new Worker(new URL("./video-compress-worker.js?v=11", import.meta.url));
     worker = job;
     syncControls();
 

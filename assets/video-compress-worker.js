@@ -9,6 +9,8 @@ const WASM_PARTS = [
 const INPUT = "/input/video";
 const MAX_BYTES = 500_000_000;
 const OUTPUT_CHUNK_BYTES = 4 * 1024 * 1024;
+const MIB = 1024 * 1024;
+const MEMORY_LIMIT_MESSAGE = "本次任务的内存开销较高，已停止处理。请尝试较低的输出分辨率或较短的视频。";
 const QUALITY = {
   preserve: { h264: "16", vp9: "18", aac: 256, opus: 160 },
   high: { h264: "20", vp9: "25", aac: 160, opus: 144 },
@@ -206,7 +208,7 @@ function encodeVideo(format, preset, resolution, speed) {
   const webm = format === "webm";
   const filter = videoFilter(resolution, !webm, speed);
   const encoder = webm
-    ? ["-c:v", "libvpx-vp9", "-crf", preset.vp9, "-b:v", "0", "-deadline", "good", "-cpu-used", "4"]
+    ? ["-c:v", "libvpx-vp9", "-crf", preset.vp9, "-b:v", "0", "-deadline", "good", "-cpu-used", "4", "-lag-in-frames", "12"]
     : ["-c:v", "libx264", "-preset", "veryfast", "-crf", preset.h264, "-pix_fmt", "yuv420p"];
   const timing = speed === 1 ? [] : ["-fps_mode:v", "vfr", "-enc_time_base:v", "1:90000"];
   return [...(filter ? ["-vf", filter] : []), ...encoder, ...timing, "-threads:v", "1"];
@@ -231,15 +233,36 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
   const preserve = settings.quality === "preserve";
   const preset = QUALITY[settings.quality];
   const output = "/output." + extension;
+  // Device memory is a coarse hint, not a reading of currently available RAM.
+  const memory = self.navigator.deviceMemory;
+  const budget = (!memory || memory >= 8 ? 1280 : memory >= 4 ? 768 : 512) * MIB;
+  const initialHeap = engine.HEAPU8.byteLength;
+  const outputLimit = Math.min(550 * MIB, Math.floor((budget - initialHeap) / 2));
+  if (outputLimit < 16 * MIB) throw new VideoError(MEMORY_LIMIT_MESSAGE);
+  let overBudget = false;
   let copyVideo = speed === 1 && preserve && format.videoCopy.includes(video.codec_name);
   let copyAudio = Boolean(speed === 1 && audio && format.audioCopy.includes(audio.codec_name));
   const outputArgs = extension === "webm" ? [] : ["-movflags", "+faststart"];
+
+  function exceedsBudget() {
+    const fs = engine.FS;
+    const size = fs.analyzePath(output).exists ? fs.stat(output).size : 0;
+    // Allow for the output in MEMFS and the Blob made from its contents.
+    return engine.HEAPU8.byteLength + 2 * size > budget || size >= outputLimit - MIB;
+  }
 
   function run() {
     send("stage", { stage: copyVideo && (!audio || copyAudio) ? "remux" : "encode" });
     const duration = metadata.duration / speed;
     let lastPercent = -1;
     engine.setProgress(({ time }) => {
+      if (overBudget) return;
+      if (exceedsBudget()) {
+        overBudget = true;
+        // The page terminates this worker immediately on failure.
+        send("failure", { message: MEMORY_LIMIT_MESSAGE });
+        return;
+      }
       if (!(duration > 0) || !Number.isFinite(time) || time < 0) return;
       const percent = Math.min(99, Math.floor(time / 1_000_000 / duration * 100));
       if (percent <= lastPercent) return;
@@ -254,13 +277,14 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
     const code = engine.exec(
       "-protocol_whitelist", "file", "-filter_threads", "1", "-threads", "1", "-i", INPUT,
       "-map", "0:" + video.index, ...videoArgs, ...audioArgs,
-      "-map_metadata", "-1", "-map_chapters", "-1", ...outputArgs, "-f", extension, output
+      "-map_metadata", "-1", "-map_chapters", "-1", ...outputArgs, "-fs", String(outputLimit), "-f", extension, output
     );
     engine.reset();
     return code;
   }
 
   let code = run();
+  if (overBudget || exceedsBudget()) throw new VideoError(MEMORY_LIMIT_MESSAGE);
   if (code !== 0 && !hasMemoryError() && (copyVideo || copyAudio)) {
     // Some streams need re-encoding despite a supported codec (for example, unusual codec tags).
     if (engine.FS.analyzePath(output).exists) engine.FS.unlink(output);
@@ -268,6 +292,7 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
     copyAudio = false;
     code = run();
   }
+  if (overBudget || exceedsBudget()) throw new VideoError(MEMORY_LIMIT_MESSAGE);
   if (code !== 0) throw new VideoError("视频处理失败。源视频编码、音轨或尺寸可能不受支持，设备也可能已达到内存限制。");
 
   send("stage", { stage: "finish" });

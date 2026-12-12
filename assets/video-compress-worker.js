@@ -11,11 +11,12 @@ const MAX_BYTES = 500_000_000;
 const OUTPUT_CHUNK_BYTES = 4 * 1024 * 1024;
 const MIB = 1024 * 1024;
 const MEMORY_LIMIT_MESSAGE = "本次任务的内存开销较高，已停止处理。请尝试较低的输出分辨率或较短的视频。";
+const MEMORY_ALLOCATION_ERROR = /out of memory|not enough memory|cannot allocate memory|allocation failed|failed to allocate|enlarge memory|array buffer allocation/i;
 const QUALITY = {
-  preserve: { h264: "16", vp9: "18", aac: 256, opus: 160 },
-  high: { h264: "20", vp9: "25", aac: 160, opus: 144 },
-  standard: { h264: "25", vp9: "31", aac: 128, opus: 112 },
-  small: { h264: "31", vp9: "38", aac: 96, opus: 80 }
+  preserve: { h264: "16", vp8: "9", vp8Rate: 4, aac: 256, opus: 160 },
+  high: { h264: "20", vp8: "15", vp8Rate: 2.7, aac: 160, opus: 144 },
+  standard: { h264: "25", vp8: "23", vp8Rate: 1.8, aac: 128, opus: 112 },
+  small: { h264: "31", vp8: "33", vp8Rate: 1, aac: 96, opus: 80 }
 };
 const FORMATS = {
   mp4: {
@@ -58,7 +59,7 @@ async function loadEngine() {
   try {
     return await self.createFFmpegCore({ wasmBinary });
   } catch (error) {
-    if (/out of memory|allocation|memory access/i.test(error?.message)) throw error;
+    if (MEMORY_ALLOCATION_ERROR.test(error?.message)) throw error;
     if (/content security policy|wasm-eval|unsafe-eval/i.test(error?.message)) {
       throw new VideoError("网站的安全策略阻止了 WebAssembly 初始化。");
     }
@@ -111,7 +112,7 @@ async function loadWasmBinary() {
       binary.set(parts[1], parts[0].length);
     }
   } catch (error) {
-    if (error instanceof VideoError || /out of memory|allocation|array buffer/i.test(error?.message)) throw error;
+    if (error instanceof VideoError || MEMORY_ALLOCATION_ERROR.test(error?.message)) throw error;
     throw new VideoError("压缩引擎文件无法解包，请刷新后重试，或换用较新的浏览器。");
   }
   if (binary.length !== WASM_SIZE || new DataView(binary.buffer).getUint32(0) !== 0x0061736d) {
@@ -204,11 +205,25 @@ function videoFilter(resolution, evenDimensions, speed) {
   return filters.join(",");
 }
 
-function encodeVideo(format, preset, resolution, speed) {
+function webmBitrate(tracks, preset, resolution, speed) {
+  const { width, height } = tracks.metadata;
+  const [frames, seconds] = (tracks.video.avg_frame_rate ?? "").split("/").map(Number);
+  const frameRate = frames / seconds;
+  const scale = resolution ? Math.min(1, resolution / Math.min(width, height),
+    Math.round(resolution * 16 / 9) / Math.max(width, height)) : 1;
+  const frameRateFactor = Math.min(2, (Number.isFinite(frameRate) && frameRate > 0 ? frameRate : 30) * speed / 30);
+  const bitrate = Math.round(width * height * scale ** 2 * frameRateFactor * preset.vp8Rate / 1000);
+  return Math.max(100, Math.min(24_000, bitrate)) + "k";
+}
+
+function encodeVideo(format, preset, resolution, speed, tracks) {
   const webm = format === "webm";
   const filter = videoFilter(resolution, !webm, speed);
+  // The vendored core can trap when encoding VP9. VP8 still produces WebM,
+  // and compatible source VP9 can continue to be copied without encoding.
   const encoder = webm
-    ? ["-c:v", "libvpx-vp9", "-crf", preset.vp9, "-b:v", "0", "-deadline", "good", "-cpu-used", "4", "-lag-in-frames", "12"]
+    ? ["-c:v", "libvpx", "-crf", preset.vp8, "-b:v", webmBitrate(tracks, preset, resolution, speed),
+      "-deadline", "good", "-cpu-used", "4", "-lag-in-frames", "12", "-pix_fmt", "yuv420p"]
     : ["-c:v", "libx264", "-preset", "veryfast", "-crf", preset.h264, "-pix_fmt", "yuv420p"];
   const timing = speed === 1 ? [] : ["-fps_mode:v", "vfr", "-enc_time_base:v", "1:90000"];
   return [...(filter ? ["-vf", filter] : []), ...encoder, ...timing, "-threads:v", "1"];
@@ -269,7 +284,7 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
       lastPercent = percent;
       send("progress", { percent });
     });
-    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution, speed);
+    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution, speed, tracks);
     const audioArgs = !audio ? [] : [
       "-map", "0:" + audio.index,
       ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, extension, preset, preserve, speed))
@@ -338,7 +353,7 @@ self.onmessage = async ({ data: { file, settings } }) => {
     }
     const engine = await loadEngine();
     engine.setLogger(({ message }) => {
-      if (/out of memory|not enough memory|cannot allocate memory|memory access out of bounds|enlarge memory/i.test(message)) {
+      if (MEMORY_ALLOCATION_ERROR.test(message)) {
         memoryError = true;
       }
     });
@@ -362,7 +377,7 @@ self.onmessage = async ({ data: { file, settings } }) => {
     send("result", result);
   } catch (error) {
     let message;
-    if (memoryError || /out of memory|allocation|memory access|array buffer/i.test(error?.message)) {
+    if (memoryError || MEMORY_ALLOCATION_ERROR.test(error?.message)) {
       message = "浏览器可用内存不足。请关闭其他标签页，或换一个较小的视频再试。";
     } else if (error instanceof VideoError) {
       message = error.message;
@@ -372,6 +387,8 @@ self.onmessage = async ({ data: { file, settings } }) => {
       message = "无法读取本地文件，请重新选择视频。";
     } else if (stage === "read") {
       message = "无法读取视频，请重新选择一个完整的视频文件。";
+    } else if (error instanceof WebAssembly.RuntimeError || /memory access out of bounds/i.test(error?.message)) {
+      message = "视频编码引擎意外中断。请尝试其他输出格式或压缩设置。";
     } else {
       message = "压缩遇到问题。请尝试较低的输出分辨率，或换一个较小的视频。";
     }

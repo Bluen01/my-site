@@ -19,6 +19,13 @@
     },
     */
     {
+      name: "视频压缩",
+      category: "网页端",
+      desc: "减小视频文件体积，尽可能保持原有画质。",
+      url: "./video-compress.html",
+      keywords: "压缩视频 MP4 本地压缩 减小视频体积 音视频处理"
+    },
+    {
       name: "视频转 GIF 动图生成器",
       category: "网页端",
       desc: "纯本地截取 MP4/MOV 视频转高清 GIF，支持画布自由裁剪、防断层与配文",

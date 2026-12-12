@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频压缩 - 在线免费压缩 MP4</title>
+  <meta name="description" content="免费在浏览器本地压缩视频，支持画质和分辨率设置，导出 MP4。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-card: #EAECEF;
+      --border-strong: #CBD5E1;
+      --emerald: #10B981;
+      --emerald-hover: #059669;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* 全站统一顶部导航栏 */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(248, 250, 252, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+    }
+    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 9999px;
+      font-size: 14px; font-weight: 500; color: #64748B; background: transparent;
+      text-decoration: none; white-space: nowrap; line-height: 1.4; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: rgba(15, 23, 42, 0.04); color: #0F172A; }
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-dropdown-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9999px; }
+    .nav-dropdown-trigger svg { transition: transform 0.2s ease; flex-shrink: 0; }
+    .nav-dropdown:hover .nav-dropdown-trigger svg { transform: rotate(180deg); }
+
+    .nav-dropdown-menu {
+      position: absolute; top: calc(100% + 8px); left: 0; min-width: 480px;
+      background-color: var(--surface); border: 1px solid #EAECEF; border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .nav-dropdown-menu::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
+    .nav-dropdown:hover .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto; }
+    .nav-dropdown-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dropdown-group-title { font-size: 11px; font-weight: 700; color: #94A3B8; padding: 4px 10px 6px; letter-spacing: 0.04em; }
+    .nav-dropdown-item { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.16s ease; }
+    .nav-dropdown-item:hover { background-color: #F8FAFC; }
+    .nav-dropdown-item-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .nav-dropdown-item-sub { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+
+    /* 支持 ▾ 单列紧凑下拉菜单 */
+    .nav-dropdown-menu.is-support {
+      min-width: 196px; grid-template-columns: 1fr; gap: 2px; padding: 6px;
+      border-radius: 12px; border: 1px solid #E2E8F0; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .nav-support-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
+      border-radius: 8px; text-decoration: none; transition: background-color 0.16s ease;
+    }
+    .nav-support-item:hover { background-color: #F8FAFC; }
+    .nav-support-icon { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; color: #64748B; }
+    .nav-support-icon.is-emerald { color: #10B981; }
+    .nav-support-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .nav-support-title { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.35; }
+    .nav-support-sub { font-size: 11px; color: #64748B; line-height: 1.35; white-space: nowrap; }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-search-btn {
+      appearance: none; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
+    }
+    .nav-search-btn:hover { border-color: #10B981; color: #10B981; background-color: rgba(16, 185, 129, 0.04); }
+
+    .nav-contact-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: #FFFFFF; background: #0F172A; border: none; border-radius: 9999px; padding: 7px 16px;
+      cursor: pointer; font-family: inherit; text-decoration: none; line-height: 1.4; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .nav-contact-btn:hover { background: #1E293B; }
+
+    main { padding: 16px 0 28px; }
+
+    .privacy-banner {
+      display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 12px;
+      background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #065F46; font-size: 13px; font-weight: 500; margin-bottom: 14px;
+    }
+    .privacy-icon { color: #10B981; flex-shrink: 0; }
+
+    /* 主工具卡片 */
+    .tool-shell {
+      background-color: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .mode-header {
+      padding: 13px 24px;
+      border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .mode-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    /* mobile-nav-direct-tools */
+    @media (max-width: 768px) {
+      .nav { height: 54px; gap: 8px; }
+      .nav-links { gap: 10px; flex-wrap: nowrap; }
+      .nav-link { font-size: 13px; padding: 5px 10px; }
+      .nav-dropdown-menu,
+      .nav-dropdown:hover .nav-dropdown-menu {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .nav-dropdown-trigger svg { display: none !important; }
+      .nav-actions { gap: 6px; }
+      .nav-contact-btn { font-size: 12.5px; padding: 6px 11px; gap: 4px; }
+    }
+
+    /* nav-cat-menu */
+    .nav-dropdown-menu.is-cat-menu {
+      width: 480px !important;
+      min-width: 480px !important;
+      max-width: calc(100vw - 32px) !important;
+      box-sizing: border-box !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 14px !important;
+      border-radius: 14px;
+    }
+    .nav-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      min-width: 0;
+      overflow: hidden;
+      transition: background-color 0.16s ease;
+    }
+    .nav-cat-item:hover {
+      background-color: #F8FAFC;
+    }
+    .nav-cat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: rgba(16, 185, 129, 0.10);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-cat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .nav-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .nav-cat-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-cat-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background-color: rgba(16, 185, 129, 0.10);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-cat-sub {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-cat-divider {
+      grid-column: 1 / -1;
+      height: 1px;
+      background-color: #F1F5F9;
+      margin: 2px 2px 0;
+    }
+    .nav-cat-all {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #059669;
+      text-decoration: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-cat-all:hover {
+      background-color: #ECFDF5;
+      color: #047857;
+    }
+    @media (max-width: 768px) {
+      .nav-dropdown-menu.is-cat-menu {
+        width: auto !important;
+        min-width: 260px !important;
+        grid-template-columns: 1fr !important;
+      }
+    }
+    /* end-nav-cat-menu */
+      html { scrollbar-gutter: stable; overflow-y: scroll; }
+  </style>
+  <link rel="stylesheet" href="./assets/video-compress.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <div class="nav-dropdown" id="toolsDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./tools.html">
+            <span>工具</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-cat-menu" role="menu">
+            <a class="nav-cat-item" href="./tools.html?cat=image" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">图片处理</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">压缩 · 九宫格 · 长图 · 证件照</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=media" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">音视频处理</span><span class="nav-cat-count">4 款</span></span>
+                <span class="nav-cat-sub">视频转GIF · 音频剪辑 · 白噪音</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=doc" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">文档办公</span><span class="nav-cat-count">3 款</span></span>
+                <span class="nav-cat-sub">试卷转Word · PDF工具 · 名单转表</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=security" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">隐私安全</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">图片打码去定位 · 证件水印</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=utility" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">效率工具</span><span class="nav-cat-count">2 款</span></span>
+                <span class="nav-cat-sub">随机点名倒计时 · 二维码</span>
+              </span>
+            </a>
+            <a class="nav-cat-item" href="./tools.html?cat=desktop" role="menuitem">
+              <span class="nav-cat-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></span>
+              <span class="nav-cat-body">
+                <span class="nav-cat-head"><span class="nav-cat-title">桌面软件</span><span class="nav-cat-count">5 款</span></span>
+                <span class="nav-cat-sub">思维导图 · 批量制图 · 自动点击</span>
+              </span>
+            </a>
+            <div class="nav-cat-divider" role="separator"></div>
+            <a class="nav-cat-all" href="./tools.html" role="menuitem">查看全部工具 (21 款) →</a>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="supportDropdown">
+          <a class="nav-link nav-dropdown-trigger" href="./help.html">
+            <span>支持</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </a>
+          <div class="nav-dropdown-menu is-support" role="menu">
+            <a class="nav-support-item" href="./help.html" role="menuitem">
+              <svg class="nav-support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-support-text">
+                <span class="nav-support-title">帮助</span>
+                <span class="nav-support-sub">常见问题与隐私说明</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-search-btn" data-site-search-trigger title="搜索工具 (Ctrl+K)" aria-label="搜索工具 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <a class="nav-contact-btn" href="./contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="privacy-banner" role="note">视频在您的浏览器本地处理，不会上传至服务器。</p>
+    <section class="tool-shell" aria-labelledby="tool-title">
+      <div class="mode-header">
+        <h1 class="mode-title" id="tool-title">视频压缩</h1>
+        <p class="muted">减小视频文件体积，尽可能保持原有画质。</p>
+      </div>
+      <div class="workbench">
+        <div class="controls">
+          <label class="drop-zone" id="drop-zone">
+            <strong>点击选择或拖入视频</strong>
+            <span class="muted" id="input-hint">支持 MP4、MOV、WebM、MKV、AVI 等格式，单个文件最多 250 MB</span>
+            <input type="file" id="file-input" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.mpeg,.mpg,.wmv,.flv,.mts,.m2ts,.3gp,.ogv" aria-describedby="input-hint" disabled />
+          </label>
+          <div class="file-details" id="file-details" hidden>
+            <div class="file-heading">
+              <strong id="file-name"></strong>
+              <button class="btn btn-secondary" type="button" id="remove">移除</button>
+            </div>
+            <p class="muted" id="metadata"></p>
+          </div>
+          <fieldset id="settings" disabled>
+            <legend>压缩设置</legend>
+            <div class="setting">
+              <label for="quality">画质</label>
+              <select id="quality" aria-describedby="quality-hint">
+                <option value="high">高质量</option>
+                <option value="standard" selected>标准</option>
+                <option value="small">高压缩</option>
+              </select>
+              <p id="quality-hint" class="muted">在文件大小和画质之间取得平衡。</p>
+            </div>
+            <div class="setting">
+              <label for="resolution">输出分辨率</label>
+              <select id="resolution">
+                <option value="0">保持原始分辨率</option>
+                <option value="1080">1080P</option>
+                <option value="720">720P</option>
+                <option value="480">480P</option>
+              </select>
+            </div>
+            <p class="muted">输出格式为 MP4，低于目标分辨率的视频会保持原有大小。</p>
+          </fieldset>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="start" disabled>开始压缩</button>
+            <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
+          </div>
+          <div id="processing" hidden>
+            <progress id="progress" max="100" aria-label="视频压缩进度"></progress>
+            <span id="percent" aria-hidden="true"></span>
+          </div>
+          <p id="status" role="status" class="muted"></p>
+          <p id="error" role="alert" class="error"></p>
+          <noscript><p class="error">请开启 JavaScript 后使用视频压缩。</p></noscript>
+        </div>
+        <div class="previews">
+          <section class="preview" aria-labelledby="source-title">
+            <h2 id="source-title">原始视频</h2>
+            <video id="source-video" controls playsinline preload="metadata" aria-label="原始视频预览" hidden></video>
+            <p id="source-note" class="preview-empty">选择视频后可在这里预览</p>
+          </section>
+          <section class="preview" id="result" aria-labelledby="result-title" hidden>
+            <h2 id="result-title">压缩结果</h2>
+            <dl class="stats">
+              <div><dt>原始大小</dt><dd id="before"></dd></div>
+              <div><dt>压缩后大小</dt><dd id="after"></dd></div>
+              <div><dt>体积变化</dt><dd id="difference"></dd></div>
+              <div><dt>压缩比例</dt><dd id="ratio"></dd></div>
+            </dl>
+            <p id="result-note" class="muted" hidden></p>
+            <video id="output-video" controls playsinline preload="metadata" aria-label="压缩后视频预览"></video>
+            <p id="output-note" class="muted" hidden>当前浏览器无法预览导出的 MP4，可以下载后在本地播放器中打开。</p>
+            <a class="btn btn-primary" id="download" download>下载 MP4</a>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
+  </footer>
+  <script src="./assets/site-search.js?v=20261212a"></script>
+  <script type="module" src="./assets/video-compress.js"></script>
+</body>
+</html>

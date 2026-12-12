@@ -1,5 +1,9 @@
 const CORE_URL = new URL("../vendor/ffmpeg/core/ffmpeg-core.js", import.meta.url);
-const WASM_URL = new URL("ffmpeg-core.wasm", CORE_URL);
+// Static hosts such as Cloudflare Pages cap individual assets at 25 MiB.
+const WASM_PARTS = [
+  { name: "ffmpeg-core.wasm.part-1", size: 16_777_216 },
+  { name: "ffmpeg-core.wasm.part-2", size: 15_455_203 }
+];
 const INPUT = "/input/video";
 const OUTPUT = "/output.mp4";
 const PROBE_OUTPUT = "/metadata.json";
@@ -16,9 +20,25 @@ function send(type, data) {
 }
 
 async function loadEngine() {
-  const { default: createCore } = await import(CORE_URL.href);
-  const paths = btoa(JSON.stringify({ wasmURL: WASM_URL.href, workerURL: "" }));
-  return createCore({ mainScriptUrlOrBlob: CORE_URL.href + "#" + paths });
+  const [{ default: createCore }, wasmBinary] = await Promise.all([
+    import(CORE_URL.href),
+    loadWasmBinary()
+  ]);
+  return createCore({ wasmBinary });
+}
+
+async function loadWasmBinary() {
+  const parts = await Promise.all(WASM_PARTS.map(async ({ name, size }) => {
+    const response = await fetch(new URL(name, CORE_URL));
+    if (!response.ok) throw new Error("FFmpeg asset could not be downloaded");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length !== size) throw new Error("Unexpected FFmpeg asset length");
+    return bytes;
+  }));
+  const binary = new Uint8Array(parts[0].length + parts[1].length);
+  binary.set(parts[0]);
+  binary.set(parts[1], parts[0].length);
+  return binary;
 }
 
 function inspect(engine) {

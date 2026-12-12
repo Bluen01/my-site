@@ -7,6 +7,10 @@ const output = get("output-video");
 const note = get("source-note");
 const split = get("comparison-split");
 const play = get("comparison-play");
+const time = get("comparison-time");
+const clock = get("comparison-clock");
+const playIcon = get("play-icon");
+const pauseIcon = get("pause-icon");
 
 let active = false;
 let sourceMuted;
@@ -45,6 +49,7 @@ function updateAvailability() {
   }
   viewport.refresh();
   updatePlay();
+  updateTimeline();
 }
 
 function alignOriginal(force = false) {
@@ -65,7 +70,30 @@ function playOriginal() {
 
 function updatePlay() {
   const video = playbackVideo();
-  play.textContent = video.paused || video.ended ? "播放" : "暂停";
+  const paused = video.paused || video.ended;
+  playIcon.hidden = !paused;
+  pauseIcon.hidden = paused;
+  const label = paused ? "播放" : "暂停";
+  play.setAttribute("aria-label", label);
+  play.title = label;
+}
+
+function timestamp(value) {
+  const seconds = Math.floor(Math.max(value, 0));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function updateTimeline() {
+  const video = playbackVideo();
+  const duration = Number.isFinite(video.duration) ? video.duration : 0;
+  const elapsed = duration > 0 ? Math.min(video.currentTime, duration) : 0;
+  time.disabled = play.disabled || duration <= 0;
+  time.max = duration || 1;
+  time.value = elapsed;
+  time.style.setProperty("--range-pct", (duration ? elapsed / duration * 100 : 0) + "%");
+  const label = timestamp(elapsed) + " / " + timestamp(duration);
+  time.setAttribute("aria-valuetext", label);
+  clock.textContent = label;
 }
 
 export function setSourcePreview(url) {
@@ -120,6 +148,12 @@ play.addEventListener("click", () => {
     video.pause();
   }
 });
+time.addEventListener("input", () => {
+  if (time.disabled) return;
+  playbackVideo().currentTime = Number(time.value);
+  alignOriginal(true);
+  updateTimeline();
+});
 original.addEventListener("loadedmetadata", () => {
   updateAvailability();
   alignOriginal(true);
@@ -129,6 +163,11 @@ original.addEventListener("error", updateAvailability);
 for (const event of ["play", "pause", "ended"]) {
   original.addEventListener(event, () => {
     if (output.hidden) updatePlay();
+  });
+}
+for (const event of ["timeupdate", "durationchange", "seeked"]) {
+  original.addEventListener(event, () => {
+    if (output.hidden) updateTimeline();
   });
 }
 output.addEventListener("loadedmetadata", () => {
@@ -152,10 +191,13 @@ for (const event of ["pause", "waiting", "seeking", "ended"]) {
 output.addEventListener("seeked", () => {
   alignOriginal(true);
   playOriginal();
+  updateTimeline();
 });
 output.addEventListener("timeupdate", () => {
   alignOriginal();
+  updateTimeline();
 });
+output.addEventListener("durationchange", updateTimeline);
 output.addEventListener("error", () => {
   if (!active) return;
   original.pause();

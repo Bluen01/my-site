@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css?v=9" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=10" />
 </head>
 <body>
   <header>
@@ -382,27 +382,27 @@
           </div>
           <fieldset id="settings" disabled>
             <legend>输出设置</legend>
-            <div class="setting">
-              <label for="output-format">输出格式</label>
-              <select id="output-format" aria-describedby="format-hint">
-                <option value="source">跟随原格式</option>
-                <option value="mp4">MP4</option>
-                <option value="webm">WebM</option>
-                <option value="mov">MOV</option>
-              </select>
-              <p id="format-hint" class="muted">原格式不支持输出时使用 MP4。</p>
-            </div>
-            <div class="setting">
-              <label for="quality">压缩程度</label>
-              <select id="quality" aria-describedby="quality-hint">
-                <option value="preserve">原画质</option>
-                <option value="high">轻度压缩</option>
-                <option value="standard" selected>适度压缩</option>
-                <option value="small">高压缩</option>
-              </select>
-              <p id="quality-hint" class="muted">平衡文件大小和画质。</p>
-            </div>
-            <div class="setting-pair">
+            <div class="settings-fields">
+              <div class="setting">
+                <label for="output-format">输出格式</label>
+                <select id="output-format" aria-describedby="format-hint">
+                  <option value="source">跟随原格式</option>
+                  <option value="mp4">MP4</option>
+                  <option value="webm">WebM</option>
+                  <option value="mov">MOV</option>
+                </select>
+                <p id="format-hint" class="muted">原格式不支持输出时使用 MP4。</p>
+              </div>
+              <div class="setting">
+                <label for="quality">压缩程度</label>
+                <select id="quality" aria-describedby="quality-hint">
+                  <option value="preserve">原画质</option>
+                  <option value="high">轻度压缩</option>
+                  <option value="standard" selected>适度压缩</option>
+                  <option value="small">高压缩</option>
+                </select>
+                <p id="quality-hint" class="muted">平衡文件大小和画质。</p>
+              </div>
               <div class="setting">
                 <label for="resolution">输出分辨率</label>
                 <select id="resolution">
@@ -429,7 +429,6 @@
         </div>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="start" disabled>开始处理</button>
-          <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
         </div>
         <div class="previews">
           <section class="preview" aria-labelledby="source-title">
@@ -453,13 +452,22 @@
               </div>
               <div class="comparison-divider" id="comparison-divider" aria-hidden="true" hidden><span>‹ ›</span></div>
               <input id="comparison-split" class="comparison-split" type="range" min="0" max="100" value="50" aria-label="原视频和输出视频的分割位置" hidden disabled />
-              <div id="processing" class="processing-overlay" role="status" hidden>
-                <span class="processing-spinner" aria-hidden="true"></span>
-                <span id="processing-stage"></span>
+              <div id="processing" class="processing-overlay" hidden>
+                <div class="processing-meter">
+                  <span class="processing-spinner" aria-hidden="true"></span>
+                  <span id="processing-percent" aria-hidden="true"></span>
+                </div>
+                <span id="processing-stage" role="status"></span>
+                <button class="btn btn-secondary btn-compact" type="button" id="cancel" disabled>取消</button>
               </div>
             </div>
             <div class="comparison-controls">
-              <button class="btn btn-secondary" id="comparison-play" type="button" disabled>播放</button>
+              <button class="btn btn-secondary" id="comparison-play" type="button" aria-label="播放" title="播放" disabled>
+                <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pause-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <input id="comparison-time" class="range-input" type="range" min="0" max="1" step="0.01" value="0" aria-label="视频播放进度" disabled />
+              <span id="comparison-clock" class="muted">0:00 / 0:00</span>
             </div>
           </section>
           <section class="preview" id="result" aria-labelledby="result-title">
@@ -495,6 +503,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js?v=9"></script>
+  <script type="module" src="./assets/video-compress.js?v=10"></script>
 </body>
 </html>

@@ -221,7 +221,7 @@ function encodeAudio(audio, format, preset, preserve, speed) {
 }
 
 function processVideo(engine, tracks, settings, hasMemoryError) {
-  const { video, audio } = tracks;
+  const { video, audio, metadata } = tracks;
   const speed = [0.5, 0.75, 1, 1.25, 1.5, 2].includes(settings.speed) ? settings.speed : 1;
   const sourceFormat = tracks.format.toLowerCase();
   const extension = settings.format === "source"
@@ -237,6 +237,15 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
 
   function run() {
     send("stage", { stage: copyVideo && (!audio || copyAudio) ? "remux" : "encode" });
+    const duration = metadata.duration / speed;
+    let lastPercent = -1;
+    engine.setProgress(({ time }) => {
+      if (!(duration > 0) || !Number.isFinite(time) || time < 0) return;
+      const percent = Math.min(99, Math.floor(time / 1_000_000 / duration * 100));
+      if (percent <= lastPercent) return;
+      lastPercent = percent;
+      send("progress", { percent });
+    });
     const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution, speed);
     const audioArgs = !audio ? [] : [
       "-map", "0:" + audio.index,

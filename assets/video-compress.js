@@ -1,4 +1,4 @@
-import { resetComparison, setComparisonProcessing, setSourcePreview, showComparison } from "./video-comparison.js?v=9";
+import { resetComparison, setComparisonProcessing, setSourcePreview, showComparison } from "./video-comparison.js?v=10";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
@@ -15,6 +15,7 @@ const sourceVideo = byId("source-video");
 const download = byId("download");
 const processing = byId("processing");
 const processingStage = byId("processing-stage");
+const processingPercent = byId("processing-percent");
 const error = byId("error");
 
 const MAX_BYTES = 500_000_000;
@@ -84,7 +85,7 @@ function syncControls() {
   settings.disabled = !supported || !file || busy;
   start.disabled = settings.disabled;
   remove.disabled = !file || busy;
-  cancel.hidden = !busy;
+  cancel.disabled = !busy;
 }
 
 function syncOutputSettings() {
@@ -212,11 +213,12 @@ function runJob(jobSettings) {
   if (worker || !file || !checkFileSize(file)) return;
   error.textContent = "";
   processingStage.textContent = STAGES.worker;
+  processingPercent.textContent = "";
   processing.hidden = false;
   setComparisonProcessing(true);
 
   try {
-    const job = new Worker(new URL("./video-compress-worker.js?v=9", import.meta.url));
+    const job = new Worker(new URL("./video-compress-worker.js?v=10", import.meta.url));
     worker = job;
     syncControls();
 
@@ -224,6 +226,7 @@ function runJob(jobSettings) {
     function setStage(stage) {
       currentStage = stage;
       processingStage.textContent = STAGES[stage];
+      if (stage !== "finish") processingPercent.textContent = "";
       window.clearTimeout(loadTimer);
       const timeout = STARTUP_TIMEOUTS[stage];
       if (timeout) {
@@ -254,6 +257,9 @@ function runJob(jobSettings) {
       switch (data.type) {
         case "stage":
           setStage(data.stage);
+          break;
+        case "progress":
+          processingPercent.textContent = data.percent + "%";
           break;
         case "metadata":
           showMetadata(data);

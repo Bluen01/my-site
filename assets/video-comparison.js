@@ -41,6 +41,8 @@ function refreshTime() {
   const duration = Number.isFinite(output.duration) ? output.duration : 0;
   time.max = duration || 1;
   time.value = output.currentTime;
+  const percentage = duration ? Math.min(100, output.currentTime / duration * 100) : 0;
+  time.style.setProperty("--range-pct", percentage + "%");
   clock.textContent = timestamp(output.currentTime) + " / " + timestamp(duration);
 }
 

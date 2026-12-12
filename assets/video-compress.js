@@ -1,4 +1,4 @@
-import { resetComparison, showComparison } from "./video-comparison.js?v=5";
+import { resetComparison, showComparison } from "./video-comparison.js?v=6";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
@@ -209,7 +209,7 @@ function showResult(result) {
   showComparison(sourceURL, outputURL);
   download.href = outputURL;
   download.download = (file.name.replace(/\.[^.]+$/, "") || "视频") + "-输出." + result.extension;
-  download.textContent = "下载 " + outputFormat;
+  byId("download-label").textContent = "下载 " + outputFormat;
   download.hidden = false;
 }
 

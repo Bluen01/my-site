@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css?v=5" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=6" />
 </head>
 <body>
   <header>
@@ -373,7 +373,7 @@
           <div class="file-details">
             <div class="file-heading">
               <strong id="file-name">尚未选择视频</strong>
-              <button class="btn btn-secondary" type="button" id="remove" disabled>移除</button>
+              <button class="btn btn-secondary btn-compact" type="button" id="remove" disabled>移除</button>
             </div>
             <p class="muted" id="metadata">文件大小 · 分辨率 · 时长</p>
           </div>
@@ -455,12 +455,19 @@
             </div>
             <div class="comparison-controls">
               <button class="btn btn-secondary" id="comparison-play" type="button" disabled>播放</button>
-              <input id="comparison-time" type="range" min="0" max="1" step="0.01" value="0" aria-label="对比视频播放进度" disabled />
+              <input id="comparison-time" class="range-input" type="range" min="0" max="1" step="0.01" value="0" aria-label="对比视频播放进度" disabled />
               <span id="comparison-clock" class="muted">0:00 / 0:00</span>
             </div>
             <p id="result-note" class="muted result-note" role="status">处理后的文件大小和画面将在此处对比。</p>
             <div class="result-actions">
-              <a class="btn btn-primary" id="download" download hidden>下载视频</a>
+              <a class="btn btn-primary" id="download" download hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="download-label">下载视频</span>
+              </a>
             </div>
           </section>
         </div>
@@ -472,6 +479,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js?v=5"></script>
+  <script type="module" src="./assets/video-compress.js?v=6"></script>
 </body>
 </html>

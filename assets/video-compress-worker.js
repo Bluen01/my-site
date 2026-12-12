@@ -9,7 +9,6 @@ const WASM_PARTS = [
 const INPUT = "/input/video";
 const MAX_BYTES = 500_000_000;
 const OUTPUT_CHUNK_BYTES = 4 * 1024 * 1024;
-const PROBE_OUTPUT = "/metadata.json";
 const QUALITY = {
   preserve: { h264: "16", vp9: "18", aac: 256, opus: 160 },
   high: { h264: "20", aac: 160 },
@@ -137,15 +136,33 @@ function inputFormat(format, filename) {
 }
 
 function inspect(engine, path, filename) {
-  const code = engine.ffprobe(
-    "-v", "error", "-protocol_whitelist", "file",
-    "-show_format", "-show_streams", "-of", "json", "-o", PROBE_OUTPUT, path
-  );
-  engine.reset();
-  if (code !== 0) throw new VideoError("无法读取视频信息，请确认文件完整并尝试常见的视频格式。");
-
-  const { streams = [], format = {} } = JSON.parse(engine.FS.readFile(PROBE_OUTPUT, { encoding: "utf8" }));
-  engine.FS.unlink(PROBE_OUTPUT);
+  // Reports must be written to MEMFS because WORKERFS mounts the source read-only.
+  const reportPath = "/" + path.split("/").pop() + ".metadata.json";
+  const message = path === INPUT
+    ? "无法读取原始视频信息，请确认文件完整并尝试常见的视频格式。"
+    : "已生成输出，但无法读取其视频信息，请尝试其他输出设置。";
+  let data;
+  try {
+    const code = engine.ffprobe(
+      "-v", "error", "-protocol_whitelist", "file",
+      "-show_format", "-show_streams", "-of", "json", "-o", reportPath, path
+    );
+    // @ffmpeg/core 0.12.10 can leave ret at -1 even when ffprobe writes a valid report.
+    if ((code !== 0 && code !== -1) || !engine.FS.analyzePath(reportPath).exists) {
+      throw new VideoError(message);
+    }
+    try {
+      data = JSON.parse(engine.FS.readFile(reportPath, { encoding: "utf8" }));
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      throw new VideoError(message);
+    }
+  } finally {
+    engine.reset();
+    if (engine.FS.analyzePath(reportPath).exists) engine.FS.unlink(reportPath);
+  }
+  if (!data?.format?.format_name || !Array.isArray(data.streams)) throw new VideoError(message);
+  const { streams, format } = data;
   const video = streams.find((stream) => stream.codec_type === "video" && !stream.disposition?.attached_pic);
   if (!video?.width || !video.height) throw new VideoError("文件中没有可用的视频轨。");
 

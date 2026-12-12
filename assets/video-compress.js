@@ -224,7 +224,7 @@ function runJob(jobSettings) {
   byId("processing").hidden = false;
 
   try {
-    const job = new Worker(new URL("./video-compress-worker.js?v=3", import.meta.url));
+    const job = new Worker(new URL("./video-compress-worker.js?v=4", import.meta.url));
     worker = job;
     syncControls();
 

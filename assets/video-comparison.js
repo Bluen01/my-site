@@ -203,6 +203,8 @@ output.addEventListener("error", () => {
   original.pause();
   updateAvailability();
   if (!original.hidden) {
-    get("result-note").textContent += " 当前浏览器无法预览输出视频，可以下载后查看。";
+    const alert = get("preview-alert");
+    alert.textContent = "当前浏览器无法预览输出视频，可以下载后查看。";
+    alert.hidden = false;
   }
 });

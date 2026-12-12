@@ -1,4 +1,4 @@
-import { resetComparison, setComparisonProcessing, setSourcePreview, showComparison } from "./video-comparison.js?v=10";
+import { resetComparison, setComparisonProcessing, setSourcePreview, showComparison } from "./video-comparison.js?v=12";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
@@ -101,12 +101,28 @@ function syncOutputSettings() {
   resolution.disabled = quality.value === "preserve";
 }
 
+function formatPercent(ratio) {
+  const value = ratio * 100;
+  if (value > 0 && value < 0.1) return "<0.1%";
+  return new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 }).format(value) + "%";
+}
+
+function setSizeRow(id, bytes, originalBytes, barScale) {
+  byId(id).textContent = bytes ? formatBytes(bytes) : "—";
+  byId(id + "-percent").textContent = bytes ? formatPercent(bytes / originalBytes) : "—";
+  byId(id + "-bar").style.width = (bytes ? 100 * bytes / barScale : 0) + "%";
+}
+
 function clearResult() {
-  for (const cell of byId("result").querySelectorAll("dd")) {
+  const originalBytes = file?.size ?? 0;
+  setSizeRow("before", originalBytes, originalBytes, originalBytes);
+  setSizeRow("after", 0, originalBytes, originalBytes);
+  for (const cell of byId("result").querySelectorAll(".stats dd")) {
     cell.textContent = "—";
     cell.removeAttribute("title");
   }
-  byId("result-note").textContent = "处理后的文件大小和画面将在此处对比。";
+  byId("preview-alert").textContent = "";
+  byId("preview-alert").hidden = true;
   download.setAttribute("aria-disabled", "true");
   download.removeAttribute("href");
   resetComparison();
@@ -143,6 +159,7 @@ function selectFile(selected) {
   }
   clearFile();
   file = selected;
+  setSizeRow("before", file.size, file.size, file.size);
   byId("file-name").textContent = file.name;
   byId("file-name").title = file.name;
   format.value = "source";
@@ -177,25 +194,17 @@ function stopWorker() {
 }
 
 function showResult(result) {
-  const { blob, sourceFormat, outputFormat, width, height, videoCopied, audioEncoded } = result;
+  const { blob, outputFormat, width, height } = result;
   const change = file.size - blob.size;
-  const ratio = Math.abs(change / file.size * 100);
-  const ratioText = ratio < 0.1 && change !== 0 ? "小于 0.1%" : ratio.toFixed(1) + "%";
   const direction = change > 0 ? "减少" : "增加";
-  byId("before").textContent = formatBytes(file.size);
-  byId("after").textContent = formatBytes(blob.size);
-  byId("difference").textContent = change === 0 ? "无变化" : direction + " " + formatBytes(Math.abs(change));
-  byId("ratio").textContent = change === 0 ? "0%" : direction + " " + ratioText;
-  byId("source-format").textContent = sourceFormat;
+  const barScale = Math.max(file.size, blob.size);
+  setSizeRow("before", file.size, file.size, barScale);
+  setSizeRow("after", blob.size, file.size, barScale);
+  byId("difference").textContent = change === 0 ? "无变化"
+    : direction + " " + formatBytes(Math.abs(change)) + "（" + formatPercent(Math.abs(change) / file.size) + "）";
   byId("result-format").textContent = outputFormat;
   byId("result-resolution").textContent = width + " × " + height;
-  byId("result-method").textContent = videoCopied
-    ? (audioEncoded ? "视频直接封装，音频重新编码" : "直接封装")
-    : "视频已重新编码";
-  for (const cell of byId("result").querySelectorAll("dd")) cell.title = cell.textContent;
-  byId("result-note").textContent = change < 0
-    ? "输出文件比原文件更大。可选择更高的压缩程度或较低的分辨率。"
-    : "拖动竖线，对比原视频和输出视频的同一时刻。";
+  for (const cell of byId("result").querySelectorAll(".stats dd")) cell.title = cell.textContent;
 
   outputURL = URL.createObjectURL(blob);
   showComparison(outputURL, result.speed);

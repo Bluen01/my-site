@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css?v=11" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=12" />
 </head>
 <body>
   <header>
@@ -472,17 +472,24 @@
           </section>
           <section class="preview" id="result" aria-labelledby="result-title">
             <h2 id="result-title">处理结果</h2>
+            <dl class="size-comparison" aria-label="文件大小对比，以原始文件为 100%">
+              <div class="size-row">
+                <dt>原始文件</dt>
+                <dd><strong id="before">—</strong><span id="before-percent" class="size-percent">—</span></dd>
+                <dd class="size-track" aria-hidden="true"><span class="size-fill size-fill-original" id="before-bar"></span></dd>
+              </div>
+              <div class="size-row">
+                <dt>输出文件</dt>
+                <dd><strong id="after">—</strong><span id="after-percent" class="size-percent">—</span></dd>
+                <dd class="size-track" aria-hidden="true"><span class="size-fill" id="after-bar"></span></dd>
+              </div>
+            </dl>
             <dl class="stats">
-              <div><dt>原始大小</dt><dd id="before">—</dd></div>
-              <div><dt>输出大小</dt><dd id="after">—</dd></div>
               <div><dt>体积变化</dt><dd id="difference">—</dd></div>
-              <div><dt>变化比例</dt><dd id="ratio">—</dd></div>
-              <div><dt>原始格式</dt><dd id="source-format">—</dd></div>
               <div><dt>输出格式</dt><dd id="result-format">—</dd></div>
               <div><dt>输出分辨率</dt><dd id="result-resolution">—</dd></div>
-              <div><dt>处理结果</dt><dd id="result-method">—</dd></div>
             </dl>
-            <p id="result-note" class="muted result-note" role="status">处理后的文件大小和画面将在此处对比。</p>
+            <p id="preview-alert" class="muted" role="status" hidden></p>
           </section>
         </div>
         <div class="result-actions">
@@ -503,6 +510,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js?v=11"></script>
+  <script type="module" src="./assets/video-compress.js?v=12"></script>
 </body>
 </html>

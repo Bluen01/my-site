@@ -138,7 +138,7 @@ progress { flex: 1; height: 12px; accent-color: var(--emerald); }
 }
 
 .comparison { --split: 50%; }
-.comparison-source {
+.comparison.is-comparing .comparison-source {
   z-index: 1;
   background: var(--text-primary);
   clip-path: inset(0 calc(100% - var(--split)) 0 0);
@@ -198,6 +198,7 @@ progress { flex: 1; height: 12px; accent-color: var(--emerald); }
   gap: 10px;
   align-items: center;
 }
+.comparison-controls[aria-hidden="true"] { visibility: hidden; }
 .range-input {
   -webkit-appearance: none;
   appearance: none;

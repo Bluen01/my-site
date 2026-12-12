@@ -1,4 +1,4 @@
-import { resetComparison, showComparison } from "./video-comparison.js?v=6";
+import { resetComparison, setSourcePreview, showComparison } from "./video-comparison.js?v=7";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
@@ -11,7 +11,6 @@ const start = byId("start");
 const cancel = byId("cancel");
 const remove = byId("remove");
 const sourceVideo = byId("source-video");
-const sourceNote = byId("source-note");
 const download = byId("download");
 const progress = byId("progress");
 const percent = byId("percent");
@@ -99,12 +98,6 @@ function syncOutputSettings() {
   resolution.disabled = quality.value === "preserve";
 }
 
-function unloadVideo(video) {
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-}
-
 function clearResult() {
   for (const cell of byId("result").querySelectorAll("dd")) {
     cell.textContent = "—";
@@ -128,11 +121,8 @@ function clearFile() {
   byId("file-name").removeAttribute("title");
   byId("metadata").textContent = "文件大小 · 分辨率 · 时长";
   byId("metadata").removeAttribute("title");
-  sourceVideo.hidden = true;
-  sourceNote.hidden = false;
-  sourceNote.textContent = "选择视频后可在这里预览";
+  setSourcePreview(null);
   if (sourceURL) {
-    unloadVideo(sourceVideo);
     URL.revokeObjectURL(sourceURL);
     sourceURL = null;
   }
@@ -157,9 +147,8 @@ function selectFile(selected) {
   syncOutputSettings();
   byId("metadata").textContent = formatBytes(file.size) + " · 正在读取视频信息…";
   byId("metadata").title = file.size.toLocaleString("zh-CN") + " 字节";
-  sourceNote.textContent = "正在读取视频预览…";
   sourceURL = URL.createObjectURL(file);
-  sourceVideo.src = sourceURL;
+  setSourcePreview(sourceURL);
   syncControls();
 }
 
@@ -206,7 +195,7 @@ function showResult(result) {
     : "拖动竖线，对比原视频和输出视频的同一时刻。";
 
   outputURL = URL.createObjectURL(blob);
-  showComparison(sourceURL, outputURL);
+  showComparison(outputURL);
   download.href = outputURL;
   download.download = (file.name.replace(/\.[^.]+$/, "") || "视频") + "-输出." + result.extension;
   byId("download-label").textContent = "下载 " + outputFormat;
@@ -317,14 +306,9 @@ sourceVideo.addEventListener("loadedmetadata", () => {
     height: sourceVideo.videoHeight,
     duration: sourceVideo.duration
   });
-  sourceVideo.hidden = false;
-  sourceNote.hidden = true;
 });
 sourceVideo.addEventListener("error", () => {
   if (!file) return;
-  sourceVideo.hidden = true;
-  sourceNote.hidden = false;
-  sourceNote.textContent = "当前浏览器无法预览原视频。处理完成后可尝试预览输出文件。";
   showMetadata({});
   if (!metadata.width) runJob(null);
 });

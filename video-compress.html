@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css?v=7" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=8" />
 </head>
 <body>
   <header>
@@ -409,26 +409,36 @@
               </select>
             </div>
           </fieldset>
-          <div class="actions">
-            <button class="btn btn-primary" type="button" id="start" disabled>开始处理</button>
-            <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
-          </div>
-          <div class="activity-slot">
-            <div id="processing" hidden>
-              <progress id="progress" max="100" aria-label="视频处理进度"></progress>
-              <span id="percent" aria-hidden="true"></span>
-            </div>
-            <p id="status" role="status" class="muted"></p>
-            <p id="error" role="alert" class="error"></p>
-          </div>
           <noscript><p class="error">请开启 JavaScript 后使用视频压缩。</p></noscript>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="start" disabled>开始处理</button>
+          <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
+        </div>
+        <div class="activity-slot">
+          <div id="processing" hidden>
+            <progress id="progress" max="100" aria-label="视频处理进度"></progress>
+            <span id="percent" aria-hidden="true"></span>
+          </div>
+          <p id="status" role="status" class="muted"></p>
+          <p id="error" role="alert" class="error"></p>
         </div>
         <div class="previews">
           <section class="preview" aria-labelledby="source-title">
-            <h2 id="source-title">原始视频</h2>
+            <div class="preview-heading">
+              <h2 id="source-title">原始视频</h2>
+              <div class="preview-tools">
+                <span class="muted">滚轮缩放 · 中键拖动</span>
+                <button type="button" class="btn btn-secondary btn-compact" id="preview-reset" aria-label="恢复视频原始缩放和位置" disabled>1× · 复位</button>
+              </div>
+            </div>
             <div class="video-frame comparison" id="comparison">
-              <video id="source-video" class="comparison-source" controls playsinline preload="metadata" aria-label="原始视频预览" hidden></video>
-              <video id="output-video" playsinline preload="metadata" aria-hidden="true" hidden></video>
+              <div class="video-layer comparison-source">
+                <video id="source-video" controls playsinline preload="metadata" aria-label="原始视频预览" hidden></video>
+              </div>
+              <div class="video-layer">
+                <video id="output-video" playsinline preload="metadata" aria-hidden="true" hidden></video>
+              </div>
               <p id="source-note" class="preview-empty">选择视频后可在这里预览</p>
               <div class="comparison-labels" id="comparison-labels" aria-hidden="true" hidden>
                 <span>原视频</span><span>输出视频</span>
@@ -455,17 +465,17 @@
               <div><dt>处理结果</dt><dd id="result-method">—</dd></div>
             </dl>
             <p id="result-note" class="muted result-note" role="status">处理后的文件大小和画面将在此处对比。</p>
-            <div class="result-actions">
-              <a class="btn btn-primary" id="download" download hidden>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span id="download-label">下载视频</span>
-              </a>
-            </div>
           </section>
+        </div>
+        <div class="result-actions">
+          <a class="btn btn-primary" id="download" download hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="download-label">下载视频</span>
+          </a>
         </div>
       </div>
     </section>
@@ -475,6 +485,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js?v=7"></script>
+  <script type="module" src="./assets/video-compress.js?v=8"></script>
 </body>
 </html>

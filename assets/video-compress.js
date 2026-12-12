@@ -1,4 +1,4 @@
-import { resetComparison, setSourcePreview, showComparison } from "./video-comparison.js?v=7";
+import { resetComparison, setSourcePreview, showComparison } from "./video-comparison.js?v=8";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");

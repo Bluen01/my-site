@@ -13,10 +13,10 @@ const MIB = 1024 * 1024;
 const MEMORY_LIMIT_MESSAGE = "本次任务的内存开销较高，已停止处理。请尝试较低的输出分辨率或较短的视频。";
 const MEMORY_ALLOCATION_ERROR = /out of memory|not enough memory|cannot allocate memory|allocation failed|failed to allocate|enlarge memory|array buffer allocation/i;
 const QUALITY = {
-  preserve: { h264: "16", vp8: "9", vp8Rate: 4, aac: 256, opus: 160 },
-  high: { h264: "20", vp8: "15", vp8Rate: 2.7, aac: 160, opus: 144 },
-  standard: { h264: "25", vp8: "23", vp8Rate: 1.8, aac: 128, opus: 112 },
-  small: { h264: "31", vp8: "33", vp8Rate: 1, aac: 96, opus: 80 }
+  preserve: { h264: "16", vp8: "9", vp8Rate: 4, aac: 256, vorbis: "6" },
+  high: { h264: "20", vp8: "15", vp8Rate: 2.7, aac: 160, vorbis: "5" },
+  standard: { h264: "25", vp8: "23", vp8Rate: 1.8, aac: 128, vorbis: "4" },
+  small: { h264: "31", vp8: "33", vp8Rate: 1, aac: 96, vorbis: "2" }
 };
 const FORMATS = {
   mp4: {
@@ -230,11 +230,12 @@ function encodeVideo(format, preset, resolution, speed, tracks) {
 }
 
 function encodeAudio(audio, format, preset, preserve, speed) {
-  const webm = format === "webm";
-  const base = webm ? preset.opus : preset.aac;
-  const bitrate = preserve ? Math.max(base, Math.min(512, (audio.channels ?? 2) * 80)) : base;
   const timing = speed === 1 ? [] : ["-af", "atempo=" + speed];
-  return [...timing, "-c:a", webm ? "libopus" : "aac", "-b:a", bitrate + "k"];
+  // The vendored core can trap when encoding Opus at 48 kHz.
+  // Already-compatible Opus and Vorbis tracks can still be passed through.
+  if (format === "webm") return [...timing, "-c:a", "libvorbis", "-q:a", preset.vorbis];
+  const bitrate = preserve ? Math.max(preset.aac, Math.min(512, (audio.channels ?? 2) * 80)) : preset.aac;
+  return [...timing, "-c:a", "aac", "-b:a", bitrate + "k"];
 }
 
 function processVideo(engine, tracks, settings, hasMemoryError) {
@@ -388,7 +389,8 @@ self.onmessage = async ({ data: { file, settings } }) => {
     } else if (stage === "read") {
       message = "无法读取视频，请重新选择一个完整的视频文件。";
     } else if (error instanceof WebAssembly.RuntimeError || /memory access out of bounds/i.test(error?.message)) {
-      message = "视频编码引擎意外中断。请尝试其他输出格式或压缩设置。";
+      const format = settings?.format === "webm" ? "WebM " : "";
+      message = format + "编码引擎意外中断（WASM 运行异常）。可尝试其他输出格式或压缩设置。";
     } else {
       message = "压缩遇到问题。请尝试较低的输出分辨率，或换一个较小的视频。";
     }

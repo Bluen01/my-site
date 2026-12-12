@@ -55,6 +55,29 @@ legend { padding: 0 5px; }
 .setting { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; }
 .setting label { font-weight: 600; }
 
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+}
+.mode-switch label { position: relative; min-width: 0; }
+.mode-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mode-switch span {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 9999px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.mode-switch input:checked + span { background: #ECFDF5; color: #065F46; }
+.mode-switch input:focus-visible + span { outline: 2px solid var(--emerald-hover); }
+.mode-switch:disabled span { cursor: default; opacity: 0.65; }
+
 select {
   width: 100%;
   min-height: 38px;
@@ -83,8 +106,8 @@ select {
   white-space: nowrap;
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
-.btn-primary { background: #0F172A; color: white; }
-.btn-primary:hover:not(:disabled) { background: #1E293B; }
+.btn-primary { background: #047857; color: white; }
+.btn-primary:hover:not(:disabled) { background: #065F46; }
 .btn-secondary { border-color: var(--border-strong); background: var(--surface); color: var(--text-primary); }
 .btn-secondary:hover:not(:disabled) { border-color: var(--emerald); color: #047857; }
 .btn:disabled { opacity: 0.5; cursor: default; }

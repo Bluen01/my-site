@@ -1,16 +1,37 @@
-const CORE_URL = new URL("../vendor/ffmpeg/core/ffmpeg-core.js", import.meta.url);
+const CORE_DIR = new URL("../vendor/ffmpeg/core/", self.location.href);
+const CORE_VERSION = "0.12.10-1";
+const WASM_SIZE = 32_232_419;
 // Static hosts such as Cloudflare Pages cap individual assets at 25 MiB.
 const WASM_PARTS = [
   { name: "ffmpeg-core.wasm.part-1", size: 16_777_216 },
   { name: "ffmpeg-core.wasm.part-2", size: 15_455_203 }
 ];
 const INPUT = "/input/video";
-const OUTPUT = "/output.mp4";
+const MAX_BYTES = 500_000_000;
+const OUTPUT_CHUNK_BYTES = 4 * 1024 * 1024;
 const PROBE_OUTPUT = "/metadata.json";
 const QUALITY = {
-  high: { crf: "20", audio: "160" },
-  standard: { crf: "25", audio: "128" },
-  small: { crf: "31", audio: "96" }
+  preserve: { h264: "16", vp9: "18", aac: 256, opus: 160 },
+  high: { h264: "20", aac: 160 },
+  standard: { h264: "25", vp9: "31", aac: 128, opus: 112 },
+  small: { h264: "31", vp9: "38", aac: 96, opus: 80 }
+};
+const FORMATS = {
+  mp4: {
+    label: "MP4", mime: "video/mp4",
+    videoCopy: ["h264", "hevc", "mpeg4", "vp9", "av1"],
+    audioCopy: ["aac", "mp3", "ac3", "eac3", "alac"]
+  },
+  webm: {
+    label: "WebM", mime: "video/webm",
+    videoCopy: ["vp8", "vp9", "av1"],
+    audioCopy: ["opus", "vorbis"]
+  },
+  mov: {
+    label: "MOV", mime: "video/quicktime",
+    videoCopy: ["h264", "hevc", "mpeg4", "prores", "mjpeg", "dnxhd"],
+    audioCopy: ["aac", "mp3", "alac", "pcm_s16le", "pcm_s16be", "pcm_s24le", "pcm_s24be"]
+  }
 };
 
 class VideoError extends Error {}
@@ -20,36 +41,111 @@ function send(type, data) {
 }
 
 async function loadEngine() {
-  const [{ default: createCore }, wasmBinary] = await Promise.all([
-    import(CORE_URL.href),
-    loadWasmBinary()
-  ]);
-  return createCore({ wasmBinary });
+  send("stage", { stage: "core" });
+  try {
+    importScripts(assetURL("ffmpeg-core.js").href);
+  } catch {
+    throw new VideoError("无法加载压缩引擎脚本。请刷新后重试，或检查网站是否正确提供核心 JS 文件。");
+  }
+  if (typeof self.createFFmpegCore !== "function") {
+    throw new VideoError("压缩引擎脚本格式不正确，请刷新页面后重试。");
+  }
+
+  send("stage", { stage: "wasm" });
+  const wasmBinary = await loadWasmBinary();
+  send("stage", { stage: "init" });
+  try {
+    return await self.createFFmpegCore({ wasmBinary });
+  } catch (error) {
+    if (/out of memory|allocation|memory access/i.test(error?.message)) throw error;
+    if (/content security policy|wasm-eval|unsafe-eval/i.test(error?.message)) {
+      throw new VideoError("网站的安全策略阻止了 WebAssembly 初始化。");
+    }
+    throw new VideoError("压缩引擎已下载，但 WebAssembly 初始化失败。请刷新后重试，或换用较新的浏览器。");
+  }
+}
+
+function assetURL(name) {
+  const url = new URL(name, CORE_DIR);
+  url.searchParams.set("v", CORE_VERSION);
+  return url;
+}
+
+async function downloadWasm(name) {
+  let response;
+  try {
+    response = await fetch(assetURL(name), { mode: "same-origin", cache: "force-cache" });
+  } catch {
+    throw new VideoError("无法连接网站下载压缩引擎文件，请检查网络连接后重试。");
+  }
+  if (!response.ok) {
+    throw new VideoError("压缩引擎文件下载失败（HTTP " + response.status + "），请刷新后重试。");
+  }
+  if (response.headers.get("Content-Type")?.includes("text/html")) {
+    throw new VideoError("网站返回了网页，压缩引擎文件可能尚未完成部署。请稍后刷新。");
+  }
+  try {
+    return await response.arrayBuffer();
+  } catch {
+    throw new VideoError("压缩引擎文件下载中断，请检查网络连接后重试。");
+  }
 }
 
 async function loadWasmBinary() {
-  const parts = await Promise.all(WASM_PARTS.map(async ({ name, size }) => {
-    const response = await fetch(new URL(name, CORE_URL));
-    if (!response.ok) throw new Error("FFmpeg asset could not be downloaded");
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length !== size) throw new Error("Unexpected FFmpeg asset length");
-    return bytes;
-  }));
-  const binary = new Uint8Array(parts[0].length + parts[1].length);
-  binary.set(parts[0]);
-  binary.set(parts[1], parts[0].length);
+  let binary;
+  try {
+    if (typeof DecompressionStream === "function") {
+      const compressed = await downloadWasm("ffmpeg-core.wasm-gzip");
+      send("stage", { stage: "unpack" });
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+      binary = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else {
+      const parts = await Promise.all(WASM_PARTS.map(async ({ name, size }) => {
+        const bytes = new Uint8Array(await downloadWasm(name));
+        if (bytes.length !== size) throw new VideoError("压缩引擎文件下载不完整，请刷新后重试。");
+        return bytes;
+      }));
+      binary = new Uint8Array(WASM_SIZE);
+      binary.set(parts[0]);
+      binary.set(parts[1], parts[0].length);
+    }
+  } catch (error) {
+    if (error instanceof VideoError || /out of memory|allocation|array buffer/i.test(error?.message)) throw error;
+    throw new VideoError("压缩引擎文件无法解包，请刷新后重试，或换用较新的浏览器。");
+  }
+  if (binary.length !== WASM_SIZE || new DataView(binary.buffer).getUint32(0) !== 0x0061736d) {
+    throw new VideoError("压缩引擎文件不完整或格式不正确，请刷新后重试。");
+  }
   return binary;
 }
 
-function inspect(engine) {
+function inputFormat(format, filename) {
+  const names = (format.format_name ?? "").split(",");
+  if (names.includes("mov")) {
+    const brand = format.tags?.major_brand?.trim().toLowerCase();
+    if (brand === "qt") return "MOV";
+    if (brand?.startsWith("3gp") || brand?.startsWith("3g2")) return brand.slice(0, 3).toUpperCase();
+    if (brand) return "MP4";
+    return /\.mov$/i.test(filename) ? "MOV" : "MP4 / MOV";
+  }
+  if (names.includes("matroska")) {
+    if (/\.webm$/i.test(filename)) return "WebM";
+    if (/\.mkv$/i.test(filename)) return "MKV";
+    return "Matroska / WebM";
+  }
+  return format.format_long_name ?? (names[0]?.toUpperCase() || "未知");
+}
+
+function inspect(engine, path, filename) {
   const code = engine.ffprobe(
     "-v", "error", "-protocol_whitelist", "file",
-    "-show_format", "-show_streams", "-of", "json", "-o", PROBE_OUTPUT, INPUT
+    "-show_format", "-show_streams", "-of", "json", "-o", PROBE_OUTPUT, path
   );
   engine.reset();
   if (code !== 0) throw new VideoError("无法读取视频信息，请确认文件完整并尝试常见的视频格式。");
 
   const { streams = [], format = {} } = JSON.parse(engine.FS.readFile(PROBE_OUTPUT, { encoding: "utf8" }));
+  engine.FS.unlink(PROBE_OUTPUT);
   const video = streams.find((stream) => stream.codec_type === "video" && !stream.disposition?.attached_pic);
   if (!video?.width || !video.height) throw new VideoError("文件中没有可用的视频轨。");
 
@@ -62,7 +158,7 @@ function inspect(engine) {
   );
 
   return {
-    video, audio,
+    video, audio, format: inputFormat(format, filename),
     metadata: {
       width: rotated ? video.height : video.width,
       height: rotated ? video.width : video.height,
@@ -71,7 +167,7 @@ function inspect(engine) {
   };
 }
 
-function videoFilter(resolution) {
+function videoFilter(resolution, evenDimensions) {
   // FFmpeg applies rotation before this filter. Bound the frame to a landscape or portrait box.
   const filters = [];
   if (resolution) {
@@ -84,61 +180,126 @@ function videoFilter(resolution) {
   }
 
   // H.264 with 4:2:0 requires even dimensions. Padding preserves the picture without enlarging it.
-  filters.push("pad=ceil(iw/2)*2:ceil(ih/2)*2");
+  if (evenDimensions) filters.push("pad=ceil(iw/2)*2:ceil(ih/2)*2");
   return filters.join(",");
 }
 
-function compress(engine, tracks, { quality, resolution }) {
-  const preset = QUALITY[quality];
-  const { video, audio, metadata } = tracks;
-  const audioArgs = audio
-    ? ["-map", "0:" + audio.index, ...(audio.codec_name === "aac"
-      ? ["-c:a", "copy"]
-      : ["-c:a", "aac", "-b:a", preset.audio + "k"])]
-    : [];
+function encodeVideo(format, preset, resolution) {
+  const webm = format === "webm";
+  const filter = videoFilter(resolution, !webm);
+  const encoder = webm
+    ? ["-c:v", "libvpx-vp9", "-crf", preset.vp9, "-b:v", "0", "-deadline", "good", "-cpu-used", "4"]
+    : ["-c:v", "libx264", "-preset", "veryfast", "-crf", preset.h264, "-pix_fmt", "yuv420p"];
+  return [...(filter ? ["-vf", filter] : []), ...encoder, "-threads:v", "1"];
+}
 
-  let lastPercent = 0;
-  engine.setProgress(({ time }) => {
-    if (!metadata.duration || !Number.isFinite(time)) return;
-    const percent = Math.min(99, Math.floor(time / 1_000_000 / metadata.duration * 100));
-    if (percent <= lastPercent) return;
-    lastPercent = percent;
-    send("progress", { percent });
-  });
-  send("stage", { stage: "encode" });
-  const code = engine.exec(
-    "-protocol_whitelist", "file", "-threads", "1", "-i", INPUT,
-    "-map", "0:" + video.index, ...audioArgs,
-    "-vf", videoFilter(resolution), "-c:v", "libx264", "-preset", "veryfast",
-    "-crf", preset.crf, "-pix_fmt", "yuv420p", "-threads:v", "1", "-filter_threads", "1",
-    "-map_metadata", "-1", "-map_chapters", "-1", "-movflags", "+faststart", OUTPUT
-  );
-  if (code !== 0) throw new VideoError("压缩失败。视频编码可能不受支持，或设备可用内存不足。");
+function encodeAudio(audio, format, preset, preserve) {
+  const webm = format === "webm";
+  const base = webm ? preset.opus : preset.aac;
+  const bitrate = preserve ? Math.max(base, Math.min(512, (audio.channels ?? 2) * 80)) : base;
+  return ["-c:a", webm ? "libopus" : "aac", "-b:a", bitrate + "k"];
+}
+
+function processVideo(engine, tracks, settings, hasMemoryError) {
+  const { video, audio, metadata } = tracks;
+  const format = FORMATS[settings.format];
+  const preserve = settings.quality === "preserve";
+  const preset = QUALITY[settings.quality];
+  const output = "/output." + settings.format;
+  let copyVideo = preserve && format.videoCopy.includes(video.codec_name);
+  let copyAudio = Boolean(audio && format.audioCopy.includes(audio.codec_name));
+  const outputArgs = settings.format === "webm" ? [] : ["-movflags", "+faststart"];
+
+  function run() {
+    let lastPercent = 0;
+    engine.setProgress(({ time }) => {
+      if (!metadata.duration || !Number.isFinite(time)) return;
+      const percent = Math.min(99, Math.floor(time / 1_000_000 / metadata.duration * 100));
+      if (percent <= lastPercent) return;
+      lastPercent = percent;
+      send("progress", { percent });
+    });
+    send("stage", { stage: copyVideo && (!audio || copyAudio) ? "remux" : "encode" });
+    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(settings.format, preset, settings.resolution);
+    const audioArgs = !audio ? [] : [
+      "-map", "0:" + audio.index,
+      ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, settings.format, preset, preserve))
+    ];
+    const code = engine.exec(
+      "-protocol_whitelist", "file", "-filter_threads", "1", "-threads", "1", "-i", INPUT,
+      "-map", "0:" + video.index, ...videoArgs, ...audioArgs,
+      "-map_metadata", "-1", "-map_chapters", "-1", ...outputArgs, "-f", settings.format, output
+    );
+    engine.reset();
+    return code;
+  }
+
+  let code = run();
+  if (code !== 0 && !hasMemoryError() && (copyVideo || copyAudio)) {
+    // Some streams need re-encoding despite a supported codec (for example, unusual codec tags).
+    if (engine.FS.analyzePath(output).exists) engine.FS.unlink(output);
+    copyVideo = false;
+    copyAudio = false;
+    code = run();
+  }
+  if (code !== 0) throw new VideoError("视频处理失败。源视频编码、音轨或尺寸可能不受支持，设备也可能已达到内存限制。");
 
   send("stage", { stage: "finish" });
-  const bytes = engine.FS.readFile(OUTPUT);
-  if (!bytes.length) throw new VideoError("压缩未生成可下载的视频。");
-  return bytes;
+  engine.FS.unmount("/input");
+  const { metadata: outputMetadata } = inspect(engine, output, output);
+  const blob = outputBlob(engine.FS, output, format.mime);
+  return {
+    blob, sourceFormat: tracks.format, outputFormat: format.label,
+    width: outputMetadata.width, height: outputMetadata.height,
+    videoCopied: copyVideo, audioEncoded: Boolean(audio && !copyAudio)
+  };
+}
+
+function outputBlob(fs, path, mime) {
+  const size = fs.stat(path).size;
+  if (!size) throw new VideoError("处理未生成可下载的视频。");
+
+  // Take bounded snapshots of the output and send a Blob, avoiding a full-size
+  // Uint8Array copy on top of MEMFS and another copy on the main thread.
+  const buffer = new Uint8Array(Math.min(size, OUTPUT_CHUNK_BYTES));
+  const parts = [];
+  const stream = fs.open(path, "r");
+  try {
+    for (let position = 0; position < size;) {
+      const count = fs.read(stream, buffer, 0, Math.min(buffer.length, size - position), position);
+      if (!count) throw new VideoError("无法读取完整的输出视频。");
+      parts.push(new Blob([buffer.subarray(0, count)]));
+      position += count;
+    }
+  } finally {
+    fs.close(stream);
+    fs.unlink(path);
+  }
+  return new Blob(parts, { type: mime });
 }
 
 self.onmessage = async ({ data: { file, settings } }) => {
   let stage = "load";
   let memoryError = false;
   try {
+    if (!file?.size || file.size > MAX_BYTES) {
+      throw new VideoError("请选择一个非空且大小不超过 500 MB 的视频。");
+    }
     const engine = await loadEngine();
     engine.setLogger(({ message }) => {
-      if (/out of memory|cannot allocate memory|memory access out of bounds/i.test(message)) {
+      if (/out of memory|not enough memory|cannot allocate memory|memory access out of bounds|enlarge memory/i.test(message)) {
         memoryError = true;
       }
     });
 
     stage = "read";
     send("stage", { stage });
+    // WORKERFS reads slices of the original Blob without copying the complete input to MEMFS.
     engine.FS.mkdir("/input");
     engine.FS.mount(engine.FS.filesystems.WORKERFS, {
       blobs: [{ name: "video", data: file }]
     }, "/input");
-    const tracks = inspect(engine);
+    const tracks = inspect(engine, INPUT, file.name);
     send("metadata", tracks.metadata);
     if (!settings) {
       send("inspected");
@@ -146,8 +307,8 @@ self.onmessage = async ({ data: { file, settings } }) => {
     }
 
     stage = "encode";
-    const bytes = compress(engine, tracks, settings);
-    self.postMessage({ type: "result", bytes }, [bytes.buffer]);
+    const result = processVideo(engine, tracks, settings, () => memoryError);
+    send("result", result);
   } catch (error) {
     let message;
     if (memoryError || /out of memory|allocation|memory access|array buffer/i.test(error?.message)) {

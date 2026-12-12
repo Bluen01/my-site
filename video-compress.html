@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>视频压缩 - 在线免费压缩 MP4</title>
-  <meta name="description" content="免费在浏览器本地压缩视频，支持画质和分辨率设置，导出 MP4。" />
+  <title>视频压缩与格式转换 - MP4、WebM、MOV</title>
+  <meta name="description" content="在浏览器本地免费压缩或转换视频，支持 MP4、WebM、MOV 输出，单个文件最多 500 MB。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=3" />
 </head>
 <body>
   <header>
@@ -361,13 +361,13 @@
     <section class="tool-shell" aria-labelledby="tool-title">
       <div class="mode-header">
         <h1 class="mode-title" id="tool-title">视频压缩</h1>
-        <p class="muted">减小视频文件体积，尽可能保持原有画质。</p>
+        <p class="muted">在浏览器本地压缩视频，或转换为 MP4、WebM、MOV。</p>
       </div>
       <div class="workbench">
         <div class="controls">
           <label class="drop-zone" id="drop-zone">
             <strong>点击选择或拖入视频</strong>
-            <span class="muted" id="input-hint">支持 MP4、MOV、WebM、MKV、AVI 等格式，单个文件最多 250 MB</span>
+            <span class="muted" id="input-hint">支持 MP4、MOV、WebM、MKV、AVI 等格式，单个文件最多 500 MB</span>
             <input type="file" id="file-input" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.mpeg,.mpg,.wmv,.flv,.mts,.m2ts,.3gp,.ogv" aria-describedby="input-hint" disabled />
           </label>
           <div class="file-details" id="file-details" hidden>
@@ -377,6 +377,10 @@
             </div>
             <p class="muted" id="metadata"></p>
           </div>
+          <fieldset id="mode-switch" class="mode-switch" aria-label="处理模式" disabled>
+            <label><input type="radio" name="video-mode" value="compress" checked /><span>视频压缩</span></label>
+            <label><input type="radio" name="video-mode" value="convert" /><span>格式转换</span></label>
+          </fieldset>
           <fieldset id="settings" disabled>
             <legend>压缩设置</legend>
             <div class="setting">
@@ -399,12 +403,50 @@
             </div>
             <p class="muted">输出格式为 MP4，低于目标分辨率的视频会保持原有大小。</p>
           </fieldset>
+          <fieldset id="convert-settings" hidden disabled>
+            <legend>转换设置</legend>
+            <div class="setting">
+              <label for="output-format">输出格式</label>
+              <select id="output-format">
+                <option value="mp4">MP4</option>
+                <option value="webm">WebM</option>
+                <option value="mov">MOV</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label for="convert-method">处理方式</label>
+              <select id="convert-method">
+                <option value="remux">仅转换格式</option>
+                <option value="compress">转换并压缩</option>
+              </select>
+            </div>
+            <p id="convert-hint" class="muted">保留原始分辨率。兼容的音视频轨可直接封装，必要时使用高质量编码。</p>
+            <div id="convert-compression" hidden>
+              <div class="setting">
+                <label for="convert-quality">画质</label>
+                <select id="convert-quality">
+                  <option value="standard">标准</option>
+                  <option value="small">高压缩</option>
+                </select>
+              </div>
+              <div class="setting">
+                <label for="convert-resolution">输出分辨率</label>
+                <select id="convert-resolution">
+                  <option value="0">保持原始分辨率</option>
+                  <option value="1080">1080P</option>
+                  <option value="720">720P</option>
+                  <option value="480">480P</option>
+                </select>
+              </div>
+              <p class="muted">低于目标分辨率的视频会保持原有大小。</p>
+            </div>
+          </fieldset>
           <div class="actions">
             <button class="btn btn-primary" type="button" id="start" disabled>开始压缩</button>
             <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
           </div>
           <div id="processing" hidden>
-            <progress id="progress" max="100" aria-label="视频压缩进度"></progress>
+            <progress id="progress" max="100" aria-label="视频处理进度"></progress>
             <span id="percent" aria-hidden="true"></span>
           </div>
           <p id="status" role="status" class="muted"></p>
@@ -421,13 +463,17 @@
             <h2 id="result-title">压缩结果</h2>
             <dl class="stats">
               <div><dt>原始大小</dt><dd id="before"></dd></div>
-              <div><dt>压缩后大小</dt><dd id="after"></dd></div>
+              <div><dt>输出大小</dt><dd id="after"></dd></div>
               <div><dt>体积变化</dt><dd id="difference"></dd></div>
-              <div><dt>压缩比例</dt><dd id="ratio"></dd></div>
+              <div><dt>变化比例</dt><dd id="ratio"></dd></div>
+              <div><dt>原始格式</dt><dd id="source-format"></dd></div>
+              <div><dt>输出格式</dt><dd id="result-format"></dd></div>
+              <div><dt>输出分辨率</dt><dd id="result-resolution"></dd></div>
+              <div><dt>处理结果</dt><dd id="result-method"></dd></div>
             </dl>
             <p id="result-note" class="muted" hidden></p>
-            <video id="output-video" controls playsinline preload="metadata" aria-label="压缩后视频预览"></video>
-            <p id="output-note" class="muted" hidden>当前浏览器无法预览导出的 MP4，可以下载后在本地播放器中打开。</p>
+            <video id="output-video" controls playsinline preload="metadata" aria-label="输出视频预览"></video>
+            <p id="output-note" class="muted" hidden>当前浏览器无法预览此输出格式或编码，可以下载后在本地播放器中打开。</p>
             <a class="btn btn-primary" id="download" download>下载 MP4</a>
           </section>
         </div>
@@ -439,6 +485,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js"></script>
+  <script type="module" src="./assets/video-compress.js?v=3"></script>
 </body>
 </html>

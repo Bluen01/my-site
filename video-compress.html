@@ -255,7 +255,7 @@
     /* end-nav-cat-menu */
       html { scrollbar-gutter: stable; overflow-y: scroll; }
   </style>
-  <link rel="stylesheet" href="./assets/video-compress.css?v=8" />
+  <link rel="stylesheet" href="./assets/video-compress.css?v=9" />
 </head>
 <body>
   <header>
@@ -367,7 +367,10 @@
         <div class="controls">
           <label class="drop-zone" id="drop-zone">
             <strong>点击选择或拖入视频</strong>
-            <span class="muted" id="input-hint">支持 MP4、MOV、WebM、MKV、AVI 等格式，单个文件最多 500 MB</span>
+            <span class="drop-hint">
+              <span class="muted" id="input-hint">支持 MP4、MOV、WebM、MKV、AVI 等格式，单个文件最多 500 MB</span>
+              <span id="error" class="error" role="alert"></span>
+            </span>
             <input type="file" id="file-input" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.mpeg,.mpg,.wmv,.flv,.mts,.m2ts,.3gp,.ogv" aria-describedby="input-hint" disabled />
           </label>
           <div class="file-details">
@@ -399,14 +402,27 @@
               </select>
               <p id="quality-hint" class="muted">平衡文件大小和画质。</p>
             </div>
-            <div class="setting">
-              <label for="resolution">输出分辨率</label>
-              <select id="resolution">
-                <option value="0">保持原始分辨率</option>
-                <option value="1080">1080P</option>
-                <option value="720">720P</option>
-                <option value="480">480P</option>
-              </select>
+            <div class="setting-pair">
+              <div class="setting">
+                <label for="resolution">输出分辨率</label>
+                <select id="resolution">
+                  <option value="0">保持原始分辨率</option>
+                  <option value="1080">1080P</option>
+                  <option value="720">720P</option>
+                  <option value="480">480P</option>
+                </select>
+              </div>
+              <div class="setting">
+                <label for="speed">输出倍速</label>
+                <select id="speed">
+                  <option value="0.5">0.5× 慢速</option>
+                  <option value="0.75">0.75× 慢速</option>
+                  <option value="1" selected>1× 原速</option>
+                  <option value="1.25">1.25× 快速</option>
+                  <option value="1.5">1.5× 快速</option>
+                  <option value="2">2× 快速</option>
+                </select>
+              </div>
             </div>
           </fieldset>
           <noscript><p class="error">请开启 JavaScript 后使用视频压缩。</p></noscript>
@@ -414,14 +430,6 @@
         <div class="actions">
           <button class="btn btn-primary" type="button" id="start" disabled>开始处理</button>
           <button class="btn btn-secondary" type="button" id="cancel" hidden>取消</button>
-        </div>
-        <div class="activity-slot">
-          <div id="processing" hidden>
-            <progress id="progress" max="100" aria-label="视频处理进度"></progress>
-            <span id="percent" aria-hidden="true"></span>
-          </div>
-          <p id="status" role="status" class="muted"></p>
-          <p id="error" role="alert" class="error"></p>
         </div>
         <div class="previews">
           <section class="preview" aria-labelledby="source-title">
@@ -434,7 +442,7 @@
             </div>
             <div class="video-frame comparison" id="comparison">
               <div class="video-layer comparison-source">
-                <video id="source-video" controls playsinline preload="metadata" aria-label="原始视频预览" hidden></video>
+                <video id="source-video" playsinline preload="metadata" aria-label="原始视频预览" hidden></video>
               </div>
               <div class="video-layer">
                 <video id="output-video" playsinline preload="metadata" aria-hidden="true" hidden></video>
@@ -445,11 +453,13 @@
               </div>
               <div class="comparison-divider" id="comparison-divider" aria-hidden="true" hidden><span>‹ ›</span></div>
               <input id="comparison-split" class="comparison-split" type="range" min="0" max="100" value="50" aria-label="原视频和输出视频的分割位置" hidden disabled />
+              <div id="processing" class="processing-overlay" role="status" hidden>
+                <span class="processing-spinner" aria-hidden="true"></span>
+                <span id="processing-stage"></span>
+              </div>
             </div>
-            <div class="comparison-controls" id="comparison-controls" aria-hidden="true">
+            <div class="comparison-controls">
               <button class="btn btn-secondary" id="comparison-play" type="button" disabled>播放</button>
-              <input id="comparison-time" class="range-input" type="range" min="0" max="1" step="0.01" value="0" aria-label="对比视频播放进度" disabled />
-              <span id="comparison-clock" class="muted">0:00 / 0:00</span>
             </div>
           </section>
           <section class="preview" id="result" aria-labelledby="result-title">
@@ -468,13 +478,13 @@
           </section>
         </div>
         <div class="result-actions">
-          <a class="btn btn-primary" id="download" download hidden>
+          <a class="btn btn-primary" id="download" role="link" aria-disabled="true" download>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span id="download-label">下载视频</span>
+            <span>下载</span>
           </a>
         </div>
       </div>
@@ -485,6 +495,6 @@
     <div class="container footer-copy">© 2026 工具箱 · 纯本地浏览器运算 · 零服务器存储</div>
   </footer>
   <script src="./assets/site-search.js?v=20261212a"></script>
-  <script type="module" src="./assets/video-compress.js?v=8"></script>
+  <script type="module" src="./assets/video-compress.js?v=9"></script>
 </body>
 </html>

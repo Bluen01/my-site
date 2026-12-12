@@ -1,25 +1,19 @@
-import { installVideoViewport } from "./video-viewport.js?v=8";
+import { installVideoViewport } from "./video-viewport.js?v=9";
 
 const get = (id) => document.getElementById(id);
 const frame = get("comparison");
 const original = get("source-video");
 const output = get("output-video");
 const note = get("source-note");
-const controls = get("comparison-controls");
 const split = get("comparison-split");
 const play = get("comparison-play");
-const time = get("comparison-time");
-const clock = get("comparison-clock");
 
 let active = false;
 let sourceMuted;
 let startTime = 0;
-const viewport = installVideoViewport(frame, [original, output], get("preview-reset"), updateAvailability);
-
-function timestamp(value) {
-  const seconds = Math.max(0, Math.floor(value || 0));
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-}
+let outputSpeed = 1;
+let processing = false;
+const viewport = installVideoViewport(frame, [original, output], get("preview-reset"));
 
 function updateSplit() {
   frame.style.setProperty("--split", split.value + "%");
@@ -29,9 +23,7 @@ function updateAvailability() {
   const hasSource = original.readyState >= 1 && !original.error;
   const hasOutput = active && output.readyState >= 1 && !output.error;
   const comparable = hasSource && hasOutput;
-  const showControls = hasOutput || (hasSource && viewport.isZoomed());
   frame.classList.toggle("is-comparing", comparable);
-  original.controls = !showControls;
   original.hidden = !hasSource;
   output.hidden = !hasOutput;
   note.hidden = hasSource || hasOutput;
@@ -40,40 +32,29 @@ function updateAvailability() {
     : original.hasAttribute("src") ? "正在读取视频预览…" : "选择视频后可在这里预览";
   get("source-title").textContent = comparable ? "原视频与输出对比" : hasOutput ? "输出视频" : "原始视频";
   for (const id of ["comparison-labels", "comparison-divider", "comparison-split"]) get(id).hidden = !comparable;
-  controls.setAttribute("aria-hidden", String(!showControls));
-  split.disabled = !comparable;
-  play.disabled = !showControls;
-  time.disabled = !showControls || !Number.isFinite(playbackVideo().duration);
+  split.disabled = processing || !comparable;
+  play.disabled = processing || (!hasSource && !hasOutput);
   if (comparable && sourceMuted === undefined) {
     sourceMuted = original.muted;
     original.muted = true;
+    original.playbackRate = outputSpeed;
   } else if (!comparable && sourceMuted !== undefined) {
     original.muted = sourceMuted;
+    original.playbackRate = 1;
     sourceMuted = undefined;
   }
   viewport.refresh();
   updatePlay();
-  refreshTime();
 }
 
 function alignOriginal(force = false) {
   if (split.disabled) return;
-  const target = Math.min(output.currentTime, original.duration || output.currentTime);
+  const target = Math.min(output.currentTime * outputSpeed, original.duration || Infinity);
   if (force || Math.abs(original.currentTime - target) > 0.12) original.currentTime = target;
 }
 
 function playbackVideo() {
   return output.hidden ? original : output;
-}
-
-function refreshTime() {
-  const video = playbackVideo();
-  const duration = Number.isFinite(video.duration) ? video.duration : 0;
-  time.max = duration || 1;
-  time.value = video.currentTime;
-  const percentage = duration ? Math.min(100, video.currentTime / duration * 100) : 0;
-  time.style.setProperty("--range-pct", percentage + "%");
-  clock.textContent = timestamp(video.currentTime) + " / " + timestamp(duration);
 }
 
 function playOriginal() {
@@ -96,6 +77,7 @@ export function setSourcePreview(url) {
     original.load();
   }
   viewport.reset();
+  updateAvailability();
 }
 
 export function resetComparison() {
@@ -111,9 +93,20 @@ export function resetComparison() {
   updateAvailability();
 }
 
-export function showComparison(outputURL) {
+export function setComparisonProcessing(busy) {
+  processing = busy;
+  frame.classList.toggle("is-processing", busy);
+  if (busy) {
+    original.pause();
+    output.pause();
+  }
+  updateAvailability();
+}
+
+export function showComparison(outputURL, speed) {
   original.pause();
-  startTime = original.currentTime;
+  outputSpeed = speed;
+  startTime = original.currentTime / speed;
   active = true;
   output.src = outputURL;
 }
@@ -127,22 +120,15 @@ play.addEventListener("click", () => {
     video.pause();
   }
 });
-time.addEventListener("input", () => {
-  playbackVideo().currentTime = Number(time.value);
-  alignOriginal(true);
-  refreshTime();
-});
 original.addEventListener("loadedmetadata", () => {
   updateAvailability();
   alignOriginal(true);
   playOriginal();
 });
 original.addEventListener("error", updateAvailability);
-for (const event of ["playing", "pause", "ended", "timeupdate"]) {
+for (const event of ["play", "pause", "ended"]) {
   original.addEventListener(event, () => {
-    if (!output.hidden) return;
-    updatePlay();
-    refreshTime();
+    if (output.hidden) updatePlay();
   });
 }
 output.addEventListener("loadedmetadata", () => {
@@ -151,7 +137,6 @@ output.addEventListener("loadedmetadata", () => {
   if (Number.isFinite(output.duration) && startTime > 0) output.currentTime = Math.min(startTime, output.duration);
   updateAvailability();
   alignOriginal(true);
-  refreshTime();
 });
 output.addEventListener("playing", () => {
   playOriginal();
@@ -170,7 +155,6 @@ output.addEventListener("seeked", () => {
 });
 output.addEventListener("timeupdate", () => {
   alignOriginal();
-  refreshTime();
 });
 output.addEventListener("error", () => {
   if (!active) return;

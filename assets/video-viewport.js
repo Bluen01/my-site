@@ -2,7 +2,7 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
-export function installVideoViewport(frame, videos, resetButton, onZoomChanged) {
+export function installVideoViewport(frame, videos, resetButton) {
   let zoom = MIN_ZOOM;
   let x = 0;
   let y = 0;
@@ -25,7 +25,9 @@ export function installVideoViewport(frame, videos, resetButton, onZoomChanged) 
     frame.style.setProperty("--video-pan-x", x + "px");
     frame.style.setProperty("--video-pan-y", y + "px");
     resetButton.textContent = Number(zoom.toFixed(1)) + "× · 复位";
-    resetButton.disabled = zoom === MIN_ZOOM;
+    const busy = frame.classList.contains("is-processing");
+    resetButton.disabled = busy || zoom === MIN_ZOOM;
+    if (busy) stopDrag();
   }
 
   function stopDrag() {
@@ -42,11 +44,10 @@ export function installVideoViewport(frame, videos, resetButton, onZoomChanged) 
     x = 0;
     y = 0;
     refresh();
-    onZoomChanged();
   }
 
   frame.addEventListener("wheel", (event) => {
-    if (!visibleVideo() || event.ctrlKey || event.metaKey || !event.deltaY) return;
+    if (frame.classList.contains("is-processing") || !visibleVideo() || event.ctrlKey || event.metaKey || !event.deltaY) return;
     const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1;
     const step = clamp(event.deltaY * units, -160, 160);
     const nextZoom = clamp(zoom * Math.exp(-step * 0.003), MIN_ZOOM, MAX_ZOOM);
@@ -60,14 +61,12 @@ export function installVideoViewport(frame, videos, resetButton, onZoomChanged) 
     const scale = nextZoom / zoom;
     x = anchorX - (anchorX - x) * scale;
     y = anchorY - (anchorY - y) * scale;
-    const wasZoomed = zoom > MIN_ZOOM;
     zoom = nextZoom;
     refresh();
-    if (wasZoomed !== (zoom > MIN_ZOOM)) onZoomChanged();
   }, { passive: false });
 
   frame.addEventListener("pointerdown", (event) => {
-    if (event.button !== 1 || !visibleVideo()) return;
+    if (event.button !== 1 || frame.classList.contains("is-processing") || !visibleVideo()) return;
     event.preventDefault();
     if (zoom === MIN_ZOOM) return;
     stopDrag();
@@ -101,5 +100,5 @@ export function installVideoViewport(frame, videos, resetButton, onZoomChanged) 
   } else {
     window.addEventListener("resize", refresh);
   }
-  return { refresh, reset, isZoomed: () => zoom > MIN_ZOOM };
+  return { refresh, reset };
 }

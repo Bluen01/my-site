@@ -184,7 +184,7 @@ function inspect(engine, path, filename) {
   };
 }
 
-function videoFilter(resolution, evenDimensions) {
+function videoFilter(resolution, evenDimensions, speed) {
   // FFmpeg applies rotation before this filter. Bound the frame to a landscape or portrait box.
   const filters = [];
   if (resolution) {
@@ -198,27 +198,31 @@ function videoFilter(resolution, evenDimensions) {
 
   // H.264 with 4:2:0 requires even dimensions. Padding preserves the picture without enlarging it.
   if (evenDimensions) filters.push("pad=ceil(iw/2)*2:ceil(ih/2)*2");
+  if (speed !== 1) filters.push("settb=AVTB", "setpts=PTS/" + speed);
   return filters.join(",");
 }
 
-function encodeVideo(format, preset, resolution) {
+function encodeVideo(format, preset, resolution, speed) {
   const webm = format === "webm";
-  const filter = videoFilter(resolution, !webm);
+  const filter = videoFilter(resolution, !webm, speed);
   const encoder = webm
     ? ["-c:v", "libvpx-vp9", "-crf", preset.vp9, "-b:v", "0", "-deadline", "good", "-cpu-used", "4"]
     : ["-c:v", "libx264", "-preset", "veryfast", "-crf", preset.h264, "-pix_fmt", "yuv420p"];
-  return [...(filter ? ["-vf", filter] : []), ...encoder, "-threads:v", "1"];
+  const timing = speed === 1 ? [] : ["-fps_mode:v", "vfr", "-enc_time_base:v", "1:90000"];
+  return [...(filter ? ["-vf", filter] : []), ...encoder, ...timing, "-threads:v", "1"];
 }
 
-function encodeAudio(audio, format, preset, preserve) {
+function encodeAudio(audio, format, preset, preserve, speed) {
   const webm = format === "webm";
   const base = webm ? preset.opus : preset.aac;
   const bitrate = preserve ? Math.max(base, Math.min(512, (audio.channels ?? 2) * 80)) : base;
-  return ["-c:a", webm ? "libopus" : "aac", "-b:a", bitrate + "k"];
+  const timing = speed === 1 ? [] : ["-af", "atempo=" + speed];
+  return [...timing, "-c:a", webm ? "libopus" : "aac", "-b:a", bitrate + "k"];
 }
 
 function processVideo(engine, tracks, settings, hasMemoryError) {
-  const { video, audio, metadata } = tracks;
+  const { video, audio } = tracks;
+  const speed = [0.5, 0.75, 1, 1.25, 1.5, 2].includes(settings.speed) ? settings.speed : 1;
   const sourceFormat = tracks.format.toLowerCase();
   const extension = settings.format === "source"
     ? (Object.keys(FORMATS).includes(sourceFormat) ? sourceFormat : "mp4")
@@ -227,24 +231,16 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
   const preserve = settings.quality === "preserve";
   const preset = QUALITY[settings.quality];
   const output = "/output." + extension;
-  let copyVideo = preserve && format.videoCopy.includes(video.codec_name);
-  let copyAudio = Boolean(audio && format.audioCopy.includes(audio.codec_name));
+  let copyVideo = speed === 1 && preserve && format.videoCopy.includes(video.codec_name);
+  let copyAudio = Boolean(speed === 1 && audio && format.audioCopy.includes(audio.codec_name));
   const outputArgs = extension === "webm" ? [] : ["-movflags", "+faststart"];
 
   function run() {
-    let lastPercent = 0;
-    engine.setProgress(({ time }) => {
-      if (!metadata.duration || !Number.isFinite(time)) return;
-      const percent = Math.min(99, Math.floor(time / 1_000_000 / metadata.duration * 100));
-      if (percent <= lastPercent) return;
-      lastPercent = percent;
-      send("progress", { percent });
-    });
     send("stage", { stage: copyVideo && (!audio || copyAudio) ? "remux" : "encode" });
-    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution);
+    const videoArgs = copyVideo ? ["-c:v", "copy"] : encodeVideo(extension, preset, settings.resolution, speed);
     const audioArgs = !audio ? [] : [
       "-map", "0:" + audio.index,
-      ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, extension, preset, preserve))
+      ...(copyAudio ? ["-c:a", "copy"] : encodeAudio(audio, extension, preset, preserve, speed))
     ];
     const code = engine.exec(
       "-protocol_whitelist", "file", "-filter_threads", "1", "-threads", "1", "-i", INPUT,
@@ -270,7 +266,7 @@ function processVideo(engine, tracks, settings, hasMemoryError) {
   const { metadata: outputMetadata } = inspect(engine, output, output);
   const blob = outputBlob(engine.FS, output, format.mime);
   return {
-    blob, extension, sourceFormat: tracks.format, outputFormat: format.label,
+    blob, extension, speed, sourceFormat: tracks.format, outputFormat: format.label,
     width: outputMetadata.width, height: outputMetadata.height,
     videoCopied: copyVideo, audioEncoded: Boolean(audio && !copyAudio)
   };

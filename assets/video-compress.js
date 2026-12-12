@@ -1,4 +1,4 @@
-import { resetComparison, setSourcePreview, showComparison } from "./video-comparison.js?v=8";
+import { resetComparison, setComparisonProcessing, setSourcePreview, showComparison } from "./video-comparison.js?v=9";
 
 const byId = (id) => document.getElementById(id);
 const input = byId("file-input");
@@ -7,14 +7,14 @@ const settings = byId("settings");
 const format = byId("output-format");
 const quality = byId("quality");
 const resolution = byId("resolution");
+const speed = byId("speed");
 const start = byId("start");
 const cancel = byId("cancel");
 const remove = byId("remove");
 const sourceVideo = byId("source-video");
 const download = byId("download");
-const progress = byId("progress");
-const percent = byId("percent");
-const status = byId("status");
+const processing = byId("processing");
+const processingStage = byId("processing-stage");
 const error = byId("error");
 
 const MAX_BYTES = 500_000_000;
@@ -94,7 +94,9 @@ function syncOutputSettings() {
   byId("format-hint").textContent = format.value === "source"
     ? "自动识别原格式。当前无法输出的格式会使用 MP4。"
     : "输出为 " + format.selectedOptions[0].textContent + "。";
-  byId("quality-hint").textContent = QUALITY_HINTS[quality.value];
+  byId("quality-hint").textContent = quality.value === "preserve" && speed.value !== "1"
+    ? "保持原分辨率。变速需要重新编码，将使用高画质参数。"
+    : QUALITY_HINTS[quality.value];
   resolution.disabled = quality.value === "preserve";
 }
 
@@ -104,7 +106,7 @@ function clearResult() {
     cell.removeAttribute("title");
   }
   byId("result-note").textContent = "处理后的文件大小和画面将在此处对比。";
-  download.hidden = true;
+  download.setAttribute("aria-disabled", "true");
   download.removeAttribute("href");
   resetComparison();
   if (outputURL) URL.revokeObjectURL(outputURL);
@@ -116,7 +118,6 @@ function clearFile() {
   metadata = {};
   input.value = "";
   error.textContent = "";
-  status.textContent = "";
   byId("file-name").textContent = "尚未选择视频";
   byId("file-name").removeAttribute("title");
   byId("metadata").textContent = "文件大小 · 分辨率 · 时长";
@@ -169,7 +170,8 @@ function stopWorker() {
   window.clearTimeout(loadTimer);
   worker?.terminate();
   worker = null;
-  byId("processing").hidden = true;
+  processing.hidden = true;
+  setComparisonProcessing(false);
   syncControls();
 }
 
@@ -195,36 +197,33 @@ function showResult(result) {
     : "拖动竖线，对比原视频和输出视频的同一时刻。";
 
   outputURL = URL.createObjectURL(blob);
-  showComparison(outputURL);
+  showComparison(outputURL, result.speed);
   download.href = outputURL;
   download.download = (file.name.replace(/\.[^.]+$/, "") || "视频") + "-输出." + result.extension;
-  byId("download-label").textContent = "下载 " + outputFormat;
-  download.hidden = false;
+  download.removeAttribute("aria-disabled");
 }
 
 function fail(message) {
   stopWorker();
-  status.textContent = "";
   error.textContent = message;
 }
 
 function runJob(jobSettings) {
   if (worker || !file || !checkFileSize(file)) return;
   error.textContent = "";
-  status.textContent = STAGES.worker;
-  progress.removeAttribute("value");
-  percent.textContent = "";
-  byId("processing").hidden = false;
+  processingStage.textContent = STAGES.worker;
+  processing.hidden = false;
+  setComparisonProcessing(true);
 
   try {
-    const job = new Worker(new URL("./video-compress-worker.js?v=5", import.meta.url));
+    const job = new Worker(new URL("./video-compress-worker.js?v=9", import.meta.url));
     worker = job;
     syncControls();
 
     let currentStage = "worker";
     function setStage(stage) {
       currentStage = stage;
-      status.textContent = STAGES[stage];
+      processingStage.textContent = STAGES[stage];
       window.clearTimeout(loadTimer);
       const timeout = STARTUP_TIMEOUTS[stage];
       if (timeout) {
@@ -255,27 +254,17 @@ function runJob(jobSettings) {
       switch (data.type) {
         case "stage":
           setStage(data.stage);
-          if (["remux", "encode", "finish"].includes(data.stage)) {
-            progress.removeAttribute("value");
-            percent.textContent = "";
-          }
           break;
         case "metadata":
           showMetadata(data);
           break;
-        case "progress":
-          progress.value = data.percent;
-          percent.textContent = data.percent + "%";
-          break;
         case "inspected":
           stopWorker();
-          status.textContent = "视频信息已读取，可以开始处理。";
           break;
         case "result":
           stopWorker();
           try {
             showResult(data);
-            status.textContent = "处理完成，可以预览并下载 " + data.outputFormat + "。";
           } catch {
             clearResult();
             fail("浏览器无法生成下载文件，请尝试较小的视频。");
@@ -294,6 +283,7 @@ function runJob(jobSettings) {
 
 quality.addEventListener("change", syncOutputSettings);
 format.addEventListener("change", syncOutputSettings);
+speed.addEventListener("change", syncOutputSettings);
 input.addEventListener("change", () => selectFile(input.files[0]));
 remove.addEventListener("click", () => {
   clearFile();
@@ -338,19 +328,16 @@ start.addEventListener("click", () => {
   clearResult();
   runJob({
     format: format.value, quality: quality.value,
-    resolution: quality.value === "preserve" ? 0 : Number(resolution.value)
+    resolution: quality.value === "preserve" ? 0 : Number(resolution.value),
+    speed: Number(speed.value)
   });
 });
 cancel.addEventListener("click", () => {
   stopWorker();
-  status.textContent = "已取消处理。";
   start.focus();
 });
 window.addEventListener("pagehide", (event) => {
-  if (worker) {
-    stopWorker();
-    status.textContent = "已取消处理。";
-  }
+  if (worker) stopWorker();
   if (!event.persisted) clearFile();
 });
 

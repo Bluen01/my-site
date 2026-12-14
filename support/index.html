@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>支持开发者 · Bluen01</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --emerald: #10B981;
+      --emerald-deep: #059669;
+      --wechat: #07C160;
+      --alipay: #1677FF;
+      --shadow-card: 0 24px 60px -24px rgba(15, 23, 42, 0.10), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+      --shadow-qr: 0 12px 30px -14px rgba(15, 23, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-y: scroll;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 顶部毛玻璃吸顶导航栏（与全站一致） */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(248, 250, 252, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #0F172A;
+    }
+
+    .nav-link.is-active,
+    .nav-link.is-active:hover {
+      background: rgba(15, 23, 42, 0.07);
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: #0F172A;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-contact-btn:hover {
+      background: #F1F5F9;
+      border-color: rgba(15, 23, 42, 0.22);
+      transform: translateY(-1px);
+    }
+
+    main {
+      flex: 1;
+      padding: 52px 0 40px;
+    }
+
+    .support-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .support-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      padding: 48px 44px 42px;
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .support-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.09);
+      color: var(--emerald-deep);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .support-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-bottom: 18px;
+    }
+
+    .support-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 34px 0 30px;
+    }
+
+    .methods-heading {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .qr-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .qr-card:hover {
+      transform: translateY(-3px);
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: var(--shadow-qr);
+    }
+
+    .qr-frame {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .qr-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .qr-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .qr-dot.wechat {
+      background: var(--wechat);
+    }
+
+    .qr-dot.alipay {
+      background: var(--alipay);
+    }
+
+    .qr-hint {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .voluntary-box {
+      margin-top: 30px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voluntary-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .voluntary-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .support-actions {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-home:hover {
+      background: #1E293B;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #F1F5F9;
+      color: var(--text-primary);
+    }
+
+    footer {
+      padding: 28px 0 calc(48px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      .nav {
+        height: 54px;
+        gap: 8px;
+      }
+
+      .nav-links {
+        gap: 6px;
+      }
+
+      .nav-link {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+
+      .nav-contact-btn {
+        font-size: 12.5px;
+        padding: 6px 11px;
+        gap: 4px;
+      }
+
+      main {
+        padding: 28px 0 24px;
+      }
+
+      .support-card {
+        padding: 30px 22px 28px;
+        border-radius: 20px;
+      }
+
+      .support-title {
+        font-size: 26px;
+      }
+
+      .support-intro {
+        font-size: 14.5px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .qr-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .qr-frame {
+        max-width: 220px;
+      }
+
+      .support-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-home,
+      .btn-secondary {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/">首页</a>
+        <a class="nav-link" href="/tools.html">工具</a>
+        <a class="nav-link" href="/help.html">帮助</a>
+        <a class="nav-link is-active" href="/support/" aria-current="page">支持开发者</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-contact-btn" href="/contact.html">
+          <span>联系开发者</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="support-wrap">
+        <article class="support-card">
+          <div class="support-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span>支持独立开发</span>
+          </div>
+
+          <h1 class="support-title">感谢你的支持</h1>
+
+          <div class="support-intro">
+            <p>这些工具由独立开发者开发与维护，希望通过简单、实用的软件，为大家的工作、学习和生活带来一些便利。</p>
+            <p>如果这些工具对你有所帮助，并且你愿意支持后续的开发与维护，欢迎请开发者喝一杯咖啡。</p>
+            <p>你的每一份支持，都将用于开发工具、服务器及日常维护等相关支出，帮助这些工具持续更新。</p>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <section aria-labelledby="methods-title">
+            <h2 class="methods-heading" id="methods-title">支持方式</h2>
+            <div class="qr-grid">
+              <div class="qr-card">
+                <div class="qr-frame">
+                  <img src="/assets/support/wechat_pay.jpg" alt="微信支付收款二维码" loading="eager">
+                </div>
+                <div class="qr-label">
+                  <span class="qr-dot wechat" aria-hidden="true"></span>
+                  <span>微信支付</span>
+                </div>
+                <p class="qr-hint">打开微信扫一扫</p>
+              </div>
+
+              <div class="qr-card">
+                <div class="qr-frame">
+                  <img src="/assets/support/alipay.jpg" alt="支付宝收款二维码" loading="eager">
+                </div>
+                <div class="qr-label">
+                  <span class="qr-dot alipay" aria-hidden="true"></span>
+                  <span>支付宝</span>
+                </div>
+                <p class="qr-hint">打开支付宝扫一扫</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="voluntary-box" aria-label="自愿支持说明">
+            <p class="voluntary-title">支持完全自愿。</p>
+            <p class="voluntary-text">无论是否打赏，你都可以正常使用所有现有免费功能。即使不打赏，使用、分享和提出建议，也是对开发者很好的支持。</p>
+            <p class="voluntary-text">感谢每一位使用这些工具的朋友。</p>
+          </section>
+
+          <div class="support-actions">
+            <a class="btn-home" href="/">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>返回网站首页</span>
+            </a>
+            <a class="btn-secondary" href="/tools.html">
+              <span>浏览全部免费工具</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="footer-copy">&copy; 2026 Bluen01</p>
+    </div>
+  </footer>
+</body>
+</html>
